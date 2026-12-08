@@ -32,7 +32,7 @@ function externalLinksInNewTab() {
 const config = {
   title: 'Hata API Documentation',
   tagline: '',
-  url: 'https://hata-malaysia.github.io',
+  url: 'https://hata-exchange.github.io',
   baseUrl: '/docs/',
   onBrokenLinks: 'throw',
   markdown: {hooks: {onBrokenMarkdownLinks: 'warn'}},
@@ -61,7 +61,7 @@ const config = {
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
-  organizationName: 'HATA-Malaysia', // Usually your GitHub org/user name.
+  organizationName: 'hata-exchange', // Usually your GitHub org/user name.
   projectName: 'docs', // Usually your repo name.
   trailingSlash: false,
 
