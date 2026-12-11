@@ -38,7 +38,7 @@ sidebar_position: 16
 |feeType|false|integer |手續費選項 <ul><li>`0`(默認): 輸入金額即實際收到的金額, 所以您需要額外考慮手續費</li><li>`1`: 輸入金額不是實際收到的金額, 系統將會自動計算所需的手續費</li></ul> |
 |requestId |false |string |自定義ID, 全局唯一, 用於冪等校驗<ul><li>字母(區分大小寫)數字組合, 可以是純字母或者純數字, 長度在1-32字符之間</li></ul> |
 |transactionPurpose |false |string |舊版交易目的；新接入請在 `questionnaire` 中傳入 `transactionPurpose` |
-|questionnaire |false |string |Travel Rule JSON 字串（最多 16,384 位元組）。每筆提現都須提供此欄位或 `beneficiary`；與舊版欄位同時提供時以本欄位為準。參見[問卷說明](/my/v5/asset/withdraw/questionnaire) |
+|questionnaire |**true** |string |Travel Rule JSON 字串（最多 16,384 位元組）。每筆提現都必須提供，無論提至 VASP 還是非託管錢包；若同時傳入舊版 `beneficiary` 或 `transactionPurpose`，以本欄位為準。參見[問卷說明](/my/v5/asset/withdraw/questionnaire) |
 ### 舊版 beneficiary 欄位
 
 新接入請使用 `questionnaire`；舊版物件僅供現有接入參考。
