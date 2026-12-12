@@ -39,36 +39,8 @@ Note that, although the API rate limit for this endpoint is 5 req/s, there is al
 |accountType|**true**|string |Select the wallet to be withdrawn from <ul><li>`FUND`: Funding wallet</li><li>`UTA`: System transfers the funds to Funding wallet to withdraw</li><li>`EARN`: some coins may not support to be withdrawn via Earn account, please transfer it to Funding wallet then withdraw</li><li>`FUND,UTA,EARN`: For combo withdrawals, funds will be deducted from the Funding wallet first. If the balance is insufficient, the remaining amount will be deducted from the UTA wallet and Earn account.</li></ul>|
 |feeType|false|integer |Handling fee option <ul><li>`0`(default): input amount is the actual amount received, so you have to calculate handling fee manually</li><li>`1`: input amount is not the actual amount you received, the system will help to deduct the handling fee automatically</li></ul> |
 |requestId |false |string |Customised ID, globally unique, it is used for idempotent verification <ul><li>A combination of letters (case sensitive) and numbers, which can be pure letters or pure numbers and the length must be between 1 and 32 digits</li></ul> |
-|questionnaire |**true** |string |Travel Rule information as a JSON string (maximum 16,384 bytes). Required for every withdrawal, whether to a VASP or an unhosted wallet. If the legacy `beneficiary` or `transactionPurpose` fields are also sent, this field takes precedence. See [Questionnaire](/global/v5/asset/withdraw/questionnaire) |
+|questionnaire |**true** |string |Travel Rule information as a JSON string (maximum 16,384 bytes). Required for every withdrawal, whether to a VASP or an unhosted wallet. If the legacy `transactionPurpose` field is also sent, this field takes precedence. See [Questionnaire](/global/v5/asset/withdraw/questionnaire) |
 |transactionPurpose |false |string |Legacy transaction purpose. Use `transactionPurpose` inside `questionnaire` for new integrations |
-### Legacy beneficiary fields
-
-For new integrations, use `questionnaire` instead. The legacy object remains documented for existing integrations.
-
-| Parameter | Type | Comments |
-|:----------|:-----|:---------|
-|beneficiary |object |Travel Rule counterparty information for legacy integrations. Required unless `questionnaire` is provided; applies to all Hata Malaysia and Hata Global withdrawals. |
-|> vaspEntityId |string |Counterparty VASP code. Required if `beneficiaryWalletType=0`. |
-|> beneficiaryWalletType |string |Required. `0`: custodial/VASP; `1`: unhosted wallet. |
-|> beneficiaryUnhostedWalletType |string |Required if `beneficiaryWalletType=1`. `0`: own wallet; `1`: another person's or company's wallet. |
-|> beneficiaryLegalType |string |Required. `individual` or `company`. |
-|> beneficiaryName |string |Required. Individual's full name or registered company name. |
-|> beneficiaryPoiType |string |Identity document type. Optional for VASP; required for another person's unhosted wallet. |
-|> beneficiaryPoiNumber |string |Identity document number. Optional for VASP; required for another person's unhosted wallet. |
-|> beneficiaryPoiIssuingCountry |string |ISO alpha-3 issuing country. Optional for VASP; required for another person's unhosted wallet. |
-|> beneficiaryPoiExpiredDate |string |Optional document expiry date (`YYYY-MM-DD`). |
-|> beneficiaryAddressCountry |string |Optional ISO alpha-3 country code. |
-|> beneficiaryAddressState |string |Optional state or province. |
-|> beneficiaryAddressCity |string |Optional city. |
-|> beneficiaryAddressBuilding |string |Optional building name. |
-|> beneficiaryAddressStreet |string |Optional street or registered business address; required for a company transfer to a VASP. |
-|> beneficiaryAddressPostalCode |string |Optional postal code; required for a company transfer to a VASP. |
-|> beneficiaryDateOfBirth |string |Optional date of birth (`YYYY-MM-DD`). |
-|> beneficiaryPlaceOfBirth |string |Optional place of birth. |
-|> beneficiaryRepresentativeFirstName |string |Optional company representative's first name. |
-|> beneficiaryRepresentativeLastName |string |Optional company representative's last name. |
-|> beneficiaryRegistrationNumber |string |Required when `beneficiaryLegalType=company`. |
-|> beneficiaryTransactionPurpose |string |Required purpose of the transfer. |
 
 ### Response Parameters
 | Parameter | Type | Comments|
