@@ -38,35 +38,7 @@ sidebar_position: 16
 |feeType|false|integer |手續費選項 <ul><li>`0`(默認): 輸入金額即實際收到的金額, 所以您需要額外考慮手續費</li><li>`1`: 輸入金額不是實際收到的金額, 系統將會自動計算所需的手續費</li></ul> |
 |requestId |false |string |自定義ID, 全局唯一, 用於冪等校驗<ul><li>字母(區分大小寫)數字組合, 可以是純字母或者純數字, 長度在1-32字符之間</li></ul> |
 |transactionPurpose |false |string |舊版交易目的；新接入請在 `questionnaire` 中傳入 `transactionPurpose` |
-|questionnaire |**true** |string |Travel Rule JSON 字串（最多 16,384 位元組）。每筆提現都必須提供，無論提至 VASP 還是非託管錢包；若同時傳入舊版 `beneficiary` 或 `transactionPurpose`，以本欄位為準。參見[問卷說明](/global/v5/asset/withdraw/questionnaire) |
-### 舊版 beneficiary 欄位
-
-新接入請使用 `questionnaire`；舊版物件僅供現有接入參考。
-
-| 參數 | 類型 | 說明 |
-|:----------|:-----|:---------|
-|beneficiary |object |舊版對手方資訊。未提供 `questionnaire` 時必填；適用於所有 Hata Malaysia／Global 提現。 |
-|> vaspEntityId |string |`beneficiaryWalletType=0` 時必填，對手方 VASP 代碼。 |
-|> beneficiaryWalletType |string |必填。`0`：託管／VASP；`1`：非託管錢包。 |
-|> beneficiaryUnhostedWalletType |string |`beneficiaryWalletType=1` 時必填。`0`：本人錢包；`1`：其他人的錢包。 |
-|> beneficiaryLegalType |string |必填。`individual` 或 `company`。 |
-|> beneficiaryName |string |必填。個人全名或公司註冊名稱。 |
-|> beneficiaryPoiType |string |證件類型；VASP 選填，其他人的非託管錢包必填。 |
-|> beneficiaryPoiNumber |string |證件號碼；VASP 選填，其他人的非託管錢包必填。 |
-|> beneficiaryPoiIssuingCountry |string |ISO alpha-3 簽發國家；VASP 選填，其他人的非託管錢包必填。 |
-|> beneficiaryPoiExpiredDate |string |選填的證件到期日（`YYYY-MM-DD`）。 |
-|> beneficiaryAddressCountry |string |選填的 ISO alpha-3 國家碼。 |
-|> beneficiaryAddressState |string |選填的州／省。 |
-|> beneficiaryAddressCity |string |選填的城市。 |
-|> beneficiaryAddressBuilding |string |選填的建築名稱。 |
-|> beneficiaryAddressStreet |string |選填的街道或註冊營業地址；公司轉至 VASP 時必填。 |
-|> beneficiaryAddressPostalCode |string |選填的郵遞區號；公司轉至 VASP 時必填。 |
-|> beneficiaryDateOfBirth |string |選填的出生日期（`YYYY-MM-DD`）。 |
-|> beneficiaryPlaceOfBirth |string |選填的出生地。 |
-|> beneficiaryRepresentativeFirstName |string |選填的公司代表人名。 |
-|> beneficiaryRepresentativeLastName |string |選填的公司代表人姓。 |
-|> beneficiaryRegistrationNumber |string |`beneficiaryLegalType=company` 時必填。 |
-|> beneficiaryTransactionPurpose |string |必填的轉帳目的。 |
+|questionnaire |**true** |string |Travel Rule JSON 字串（最多 16,384 位元組）。每筆提現都必須提供，無論提至 VASP 還是非託管錢包；若同時傳入舊版 `transactionPurpose`，以本欄位為準。參見[問卷說明](/global/v5/asset/withdraw/questionnaire) |
 
 ### 響應參數
 | 參數 | 類型 | 說明|
