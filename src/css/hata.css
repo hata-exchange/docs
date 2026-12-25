@@ -130,12 +130,11 @@ html {
   }
 }
 
-.navbar__logo img {
-  filter: brightness(0);
-}
-
-[data-theme='dark'] .navbar__logo img {
-  filter: none;
+/* Keep the sidebar logo clear of the theme toggle on very narrow screens */
+@media (max-width: 340px) {
+  .navbar-sidebar .navbar__logo {
+    height: 1.5rem;
+  }
 }
 
 [data-theme='dark'] .navbar {
