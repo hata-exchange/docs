@@ -245,7 +245,7 @@ const config = {
         title: '',
         logo: {
           alt: 'Hata Logo',
-          src: 'img/hata_logo.svg',
+          src: 'img/hata_logo_blue.svg',
           srcDark: 'img/hata_logo.svg',
         },
         items: [

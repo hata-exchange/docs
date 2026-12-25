@@ -120,10 +120,9 @@ html {
    NAVBAR
    ============================================================ */
 
-/* backdrop-filter 仅在桌面端生效
-   移动端下 .navbar-sidebar 是 .navbar 的子元素且为 position:fixed，
-   若祖先有 backdrop-filter 会创建新的 stacking context，
-   导致 fixed 退化为 absolute，侧边栏被裁剪在 navbar 高度内 */
+/* Desktop only: on mobile, .navbar-sidebar is a position: fixed child of .navbar.
+   backdrop-filter on an ancestor makes it the containing block for fixed children,
+   so the sidebar would be clipped to the navbar height. */
 @media (min-width: 997px) {
   .navbar {
     backdrop-filter: blur(12px);
@@ -131,12 +130,11 @@ html {
   }
 }
 
-.navbar__logo img {
-  filter: brightness(0);
-}
-
-[data-theme='dark'] .navbar__logo img {
-  filter: none;
+/* Keep the sidebar logo clear of the theme toggle on very narrow screens */
+@media (max-width: 340px) {
+  .navbar-sidebar .navbar__logo {
+    height: 1.5rem;
+  }
 }
 
 [data-theme='dark'] .navbar {
