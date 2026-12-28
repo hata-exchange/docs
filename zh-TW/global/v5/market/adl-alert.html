@@ -5,8 +5,8 @@
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">查詢ADL告警 | Hata API Documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://hata-exchange.github.io/docs/zh-TW/global/v5/market/adl-alert"><meta data-rh="true" property="og:locale" content="zh_TW"><meta data-rh="true" property="og:locale:alternate" content="en"><meta data-rh="true" name="docusaurus_locale" content="zh-TW"><meta data-rh="true" name="docsearch:language" content="zh-TW"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="查詢ADL告警 | Hata API Documentation"><meta data-rh="true" name="description" content="查詢按組劃分保險池 ADL 告警及相關資訊"><meta data-rh="true" property="og:description" content="查詢按組劃分保險池 ADL 告警及相關資訊"><link data-rh="true" rel="icon" href="/docs/zh-TW/img/hata_icon.png"><link data-rh="true" rel="canonical" href="https://hata-exchange.github.io/docs/zh-TW/global/v5/market/adl-alert"><link data-rh="true" rel="alternate" href="https://hata-exchange.github.io/docs/global/v5/market/adl-alert" hreflang="en"><link data-rh="true" rel="alternate" href="https://hata-exchange.github.io/docs/zh-TW/global/v5/market/adl-alert" hreflang="zh-TW"><link data-rh="true" rel="alternate" href="https://hata-exchange.github.io/docs/global/v5/market/adl-alert" hreflang="x-default"><link data-rh="true" rel="preconnect" href="https://T441D2N3XZ-dsn.algolia.net" crossorigin="anonymous"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"查詢ADL告警","item":"https://hata-exchange.github.io/docs/zh-TW/global/v5/market/adl-alert"}]}</script><link rel="search" type="application/opensearchdescription+xml" title="Hata API Documentation" href="/docs/zh-TW/opensearch.xml">
 <meta name="algolia-site-verification" content="A9AB12977E14F77D"><link rel="stylesheet" href="/docs/zh-TW/assets/css/styles.cfb7d27d.css">
-<script src="/docs/zh-TW/assets/js/runtime~main.b598ef36.js" defer="defer"></script>
-<script src="/docs/zh-TW/assets/js/main.53d809fc.js" defer="defer"></script>
+<script src="/docs/zh-TW/assets/js/runtime~main.71ab7a97.js" defer="defer"></script>
+<script src="/docs/zh-TW/assets/js/main.46b6c5d5.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -53,7 +53,7 @@
 <li class="">
 <p><strong>symbol 在分組保險池中出現過於劇烈的保證金虧損 (可視作保險池整體淨值虧損的一種特殊情況)</strong></p>
 <ul>
-<li class=""> 為確保資金池整體安全性, 風控團隊可將該幣對自分組保險池中移出, 並臨時設立為獨立保險池</li>
+<li class="">為確保資金池整體安全性, 風控團隊可將該幣對自分組保險池中移出, 並臨時設立為獨立保險池</li>
 <li class=""><strong>觸發條件</strong>:
 當虧損的 symbol 被移出所屬保險池, 且 <code>balance</code> (保險基金餘額) ≤ 0 時, 觸發 ADL</li>
 <li class=""><strong>停止條件</strong>:
@@ -82,7 +82,7 @@
 </ul>
 </li>
 <li class="">→ 觸發合約盈虧回撤 ADL</li>
-<li class="">系統依據 <strong>-30% 回撤比例</strong>計算破產價格, 用戶需補貼 <strong>50K</strong>, 使 A 的 <code>pnlRatio</code> 控制在 -30%</li>
+<li class="">系統依據 <strong>-30% 回撤比例</strong>計算破產價格, 用戶需補貼 <strong>50K</strong>, 使 A  的 <code>pnlRatio</code> 控制在 -30%</li>
 <li class=""><strong>停止條件</strong>: 若 A 的 <code>pnlRatio</code> &gt; <code>adlStopRatio</code> (-0.25, Hata配置常數), 則停止 ADL</li>
 </ul>
 <p><strong>恢復方式</strong>:</p>
@@ -123,7 +123,7 @@
 </ol>
 </li>
 </ol><hr><ol start="3">
-<li class=""><strong>場景 3: 保險池餘額歸零觸 發 ADL</strong>
+<li class=""><strong>場景 3: 保險池餘額 歸零觸發 ADL</strong>
 <ul>
 <li class="">假設 A、B、C、D 四個 symbol 共用保險池, 初始 <code>balance</code> = <strong>1M USDT</strong></li>
 <li class="">雖然各 symbol 的 <code>pnlRatio</code> 均未達 -30%, 但保險池 <code>balance</code> 已降至 0</li>
