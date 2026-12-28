@@ -375,14 +375,6 @@
     "message": "私有頻道",
     "description": "The label for category Private in sidebar v5SideBar"
   },
-  "sidebar.mySideBar.category.SBE": {
-    "message": "SBE",
-    "description": "The label for category SBE in sidebar v5SideBar"
-  },
-  "sidebar.globalSideBar.category.SBE": {
-    "message": "SBE",
-    "description": "The label for category SBE in sidebar v5SideBar"
-  },
   "version.label": {
     "message": "Next",
     "description": "The label for version current"

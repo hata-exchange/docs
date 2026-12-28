@@ -157,10 +157,13 @@ const config = {
       ({
         docs: {
           routeBasePath: '/',
-          sidebarPath: require.resolve('./sidebars.js'),
+          sidebarPath: './sidebars.js',
           rehypePlugins: [externalLinksInNewTab],
           // Two platforms (my / global): the leading */ makes each pattern match both trees.
           exclude: [
+            '*/v5/sbe/**',
+            '*/v5/system-status.mdx',
+            '*/v5/websocket/system/system-status.mdx',
             '*/v5/lt/**',
             '*/v5/rfq/**',
             '*/v5/new-crypto-loan/fixed/**',
@@ -209,8 +212,8 @@ const config = {
         blog: false,
         theme: {
           customCss: [
-            require.resolve('./src/css/hata.css'),
-            require.resolve('./src/css/custom.css'),
+            './src/css/hata.css',
+            './src/css/custom.css',
           ],
         },
       }),

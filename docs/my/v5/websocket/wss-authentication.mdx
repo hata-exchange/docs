@@ -16,9 +16,6 @@ Spot: `wss://stream-my.hata.io/v5/public/spot`
 **[WebSocket Order Entry](../websocket/trade/guideline#):**
 `wss://stream-my.hata.io/v5/trade`
 
-**[WebSocket GET System Status](../websocket/system/system-status#):**
-`wss://stream-my.hata.io/v5/public/misc/status`
-
 :::tip Customise Private Connection Alive Time
 For private stream and order entry, you can customise alive duration by adding a param `max_active_time`, the lowest value is `30s` (30 seconds), the highest value is `600s` (10 minutes). You can also pass `1m`, `2m` etc when you try to configure by minute level. e.g., <i>wss://stream-my.hata.io/v5/private?max_active_time=1m</i>.
 
