@@ -161,6 +161,9 @@ const config = {
           rehypePlugins: [externalLinksInNewTab],
           // Two platforms (my / global): the leading */ makes each pattern match both trees.
           exclude: [
+            '*/v5/sbe/**',
+            '*/v5/system-status.mdx',
+            '*/v5/websocket/system/system-status.mdx',
             '*/v5/lt/**',
             '*/v5/rfq/**',
             '*/v5/new-crypto-loan/fixed/**',
