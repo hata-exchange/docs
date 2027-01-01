@@ -1,0 +1,54 @@
+---
+title: Garis panduan penukaran
+sidebar_label: Garis panduan
+sidebar_position: 0.5
+---
+:::info
+* Semua endpoint API penukaran memerlukan pengesahan
+* Kebenaran API key: "Exchange"
+:::
+
+## Aliran kerja {#workflow}
+### Langkah 1: [Dapatkan senarai syiling penukaran](convert-coin-list#) {#step-1-get-convert-coin-list}
+* Dapatkan senarai syiling yang disokong untuk ditukar daripada/kepada dalam jenis akaun yang berbeza.
+* Baki juga diberikan apabila mendapatkan senarai syiling asal penukaran.
+
+### Langkah 2: [Minta sebut harga](apply-quote#) {#step-2-request-a-quote}
+* Pilih fromCoin, toCoin, accountType dan tetapkan kuantiti fromCoin untuk mendapatkan sebut harga
+* Terdapat prasemakan baki pada peringkat ini.
+
+### Langkah 3: [Sahkan sebut harga](confirm-quote#) {#step-3-confirm-a-quote}
+* Sahkan sebut harga anda dalam tempoh yang sah (15 saat). Setelah disahkan, sistem akan memproses transaksi anda.
+* Operasi ini adalah tak segerak, jadi ia mungkin gagal jika anda telah memindahkan dana keluar. Sila semak hasil transaksi melalui langkah 4.
+
+### Langkah 4: [Dapatkan status penukaran](get-convert-result#) {#step-4-get-convert-status}
+Semak status akhir penukaran syiling.
+
+## Ralat {#error}
+|Kod |Mesej |Keterangan|
+|:----:|:-------------------------------|:------|
+| 32024 |melebihi ambang pertukaran |Jika kadar pertukaran masa nyata (sahkan sebut harga) dan kadar yang disebut harga (minta sebut harga) berbeza lebih daripada 0.5%, penukaran anda akan ditolak/dibatalkan|
+| 790000 |ralat sistem, sila cuba lagi kemudian||
+| 700000 |ralat parameter||
+| 700001 |sebut harga gagal: tiada peniaga yang boleh digunakan||
+| 700002 |sebut harga gagal: jenis sebut harga tidak disokong|apabila requestCoin=toCoin semasa peringkat meminta sebut harga|
+| 700003 |status pesanan tidak dibenarkan||
+| 700004 |pesanan tidak wujud| 1. semak sama ada quoteTxId betul; 2. semak sama ada quoteTxId sepadan dengan accountType|
+| 700005 |Baki tersedia anda tidak mencukupi atau dompet tidak wujud|
+| 700006 |Had jumlah rendah| jumlah permintaan tidak boleh lebih kecil daripada minFromCoinLimit|
+| 700007 |Had jumlah besar| jumlah permintaan tidak boleh lebih besar daripada maxFromCoinLimit|
+| 700008 |sebut harga gagal: harga tamat masa| 1. sebut harga telah tamat tempoh; 2. quoteTxId tidak wujud|
+| 700009 |quoteTxId telah digunakan| ralat ini diterima apabila anda memanggil sahkan sebut harga lebih daripada sekali sebelum masa tamat tempoh|
+| 700011 |operasi tidak sah| apabila meminta sebut harga dengan pengguna A, tetapi mengesahkan sebut harga dengan pengguna B|
+
+## Had kadar API {#api-rate-limit}
+<span class="blocky_table">
+
+|Kaedah |Laluan |Had |Boleh dinaik taraf|
+|:----|:----:|----|----|
+|GET |/v5/asset/exchange/query-coin-list | 100 req/s| N |
+|POST |/v5/asset/exchange/quote-apply | 50 req/s| N |
+|POST |/v5/asset/exchange/convert-execute | 50 req/s| N |
+|GET |/v5/asset/exchange/convert-result-query | 100 req/s| N |
+|GET |/v5/asset/exchange/query-convert-history| 100 req/s| N |
+</span>

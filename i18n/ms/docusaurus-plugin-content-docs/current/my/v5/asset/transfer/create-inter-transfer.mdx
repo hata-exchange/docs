@@ -1,0 +1,72 @@
+---
+title: Cipta pindahan dalaman
+sidebar_label: Cipta pindahan dalaman
+sidebar_position: 1
+---
+
+Cipta pindahan dalaman antara [jenis akaun](../../enum#accounttype) yang berbeza di bawah UID yang sama.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/asset/transfer/inter-transfer" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|transferId |**true** |string |[UUID](https://www.uuidgenerator.net/dev-corner). Sila jana UUID secara manual |
+|coin |**true** |string |Syiling, huruf besar sahaja |
+|amount |**true** |string |Jumlah |
+|[fromAccountType](../../enum#accounttype) |**true** |string |Jenis akaun asal |
+|[toAccountType](../../enum#accounttype) |**true** |string |Jenis akaun sasaran |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|transferId |string|UUID |
+|status |string|Status pindahan <ul><li>`STATUS_UNKNOWN`</li><li>`SUCCESS`</li><li>`PENDING`</li><li>`FAILED`</li></ul> |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/transfer/inter-transfer HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1670986690556
+X-BAPI-RECV-WINDOW: 50000
+X-BAPI-SIGN: XXXXX
+Content-Type: application/json
+
+{
+    "transferId": "42c0cfb0-6bca-c242-bc76-4e6df6cbcb16",
+    "coin": "BTC",
+    "amount": "0.05",
+    "fromAccountType": "UNIFIED",
+    "toAccountType": "CONTRACT"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "transferId": "42c0cfb0-6bca-c242-bc76-4e6df6cbab16",
+        "status": "SUCCESS"
+    },
+    "retExtInfo": {},
+    "time": 1670986962783
+}
+```

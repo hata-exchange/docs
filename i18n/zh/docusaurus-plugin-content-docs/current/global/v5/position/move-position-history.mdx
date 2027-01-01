@@ -1,0 +1,103 @@
+---
+title: 查询移仓历史
+sidebar_label: 查询移仓历史
+sidebar_position: 13
+---
+您可以通过使用母账户的api key查询过去的移仓历史纪录
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/position/move-history" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |false |string |产品类型 `linear`, `spot`, `option`, `inverse`|
+|symbol |false |string |合约名称/币对名|
+|startTime |false |number |创建订单的开始时间戳 (毫秒), `startTime`和`endTime`的时间范围是7天|
+|endTime |false |number |创建订单的结束时间戳 (毫秒), `startTime`和`endTime`的时间范围是7天|
+|status |false |string |Order status. `Processing`, `Filled`, `Rejected`|
+|blockTradeId |false |string |大宗交易订单ID|
+|limit |false |string |每页数量限制. [`1`, `200`]. 默认: `20`|
+|cursor |false |string |游标，用于翻页. 请使用响应中的`nextPageCursor`的获得下一页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |Object |
+|> blockTradeId |string |大宗交易ID|
+|> [category](../enum#category) |string |产品类型<ul><li>统一账户2.0, 统一账户1.0: `linear`, `spot`, `option`</li></ul>|
+|> orderId |string |Hata侧的订单ID|
+|> userId |integer |用户ID|
+|> symbol |string |合约名称|
+|> side |string |从taker角度看的订单方向. `Buy`, `Sell`|
+|> price |string |订单价格|
+|> qty |string |订单数量|
+|> execFee |string |成交费用|
+|> status |string |大宗交易订单状态. `Processing`, `Filled`, `Rejected`|
+|> execId |string |交易所侧的成交ID|
+|> resultCode |integer |错误码. `0`表示成功|
+|> resultMessage |string |错误信息. 当resultCode=0时, 则返回`""`|
+|> createdAt |number |订单创建时间戳 (毫秒)|
+|> updatedAt |number |订单更新时间戳 (毫秒)|
+|> rejectParty |string |<ul><li>`""`表示初始校验通过, 需要进一步通过[查询移仓历史](move-position-history#)接口来确认最终状态</li><li>`Taker`, `Maker`: 当status=`Rejected`返回</li><li>`hata`表示处理过程中的错误发生在Hata侧</li></ul> |
+|nextPageCursor |string |游标, 用于翻下一页|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/position/move-history?limit=1&status=Filled HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1697523024244
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "blockTradeId": "1a82e5801af74b67b7ad71ba00a7391a",
+                "category": "option",
+                "orderId": "8e09c5b8-f651-4cec-968d-52764cac11ec",
+                "userId": 592324,
+                "symbol": "BTC-14OCT23-27000-C",
+                "side": "Buy",
+                "price": "6",
+                "qty": "0.99",
+                "execFee": "0",
+                "status": "Filled",
+                "execId": "677ad344-6bb4-4ace-baca-128fcffcaca7",
+                "resultCode": 0,
+                "resultMessage": "",
+                "createdAt": 1697186522865,
+                "updatedAt": 1697186523289,
+                "rejectParty": ""
+            }
+        ],
+        "nextPageCursor": "page_token%3D1241742%26"
+    },
+    "retExtInfo": {},
+    "time": 1697523024386
+}
+```

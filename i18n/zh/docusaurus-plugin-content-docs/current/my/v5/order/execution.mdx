@@ -1,0 +1,128 @@
+---
+title: 查询成交纪录
+sidebar_label: 查询成交纪录 (2年)
+sidebar_position: 6.1
+---
+
+获取用户成交纪录，返回结果按`execTime`降序排列
+
+:::tip
+* 当execTime相同时,返回会有排序问题，此问题已在优化中, 目前建议依照`execId+OrderId+leavesQty`进行排序, 如果您想获取实时成交信息建议使用[websocket stream](../websocket/private/execution).
+* 单笔订单可能会有多次成交.
+* 您可以通过指定symbol, baseCoin, orderId 和 orderLinkId字段来查询。如果您使用多字段组合，系统的查询优先级如下: orderId > orderLinkId > symbol > baseCoin. orderId 和 orderLinkId 优先权较高，只要输入参数中有这两个参数，其他输入参数将被忽略。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/execution/list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型 `spot`|
+|symbol |false |string |交易对名称 |
+|orderId |false |string |订单Id |
+|orderLinkId |false |string |用户自定义订单id|
+|baseCoin |false |string |交易币种|
+|startTime |false |integer |开始时间戳 (毫秒) <ul><li>startTime 和 endTime都不传入, 则默认返回最近7天的数据</li><li>startTime 和 endTime都传入的话, 则确保endTime - startTime &le; 7天</li><li>若只传startTime, 则查询startTime和startTime+7天的数据</li><li>若只传endTime, 则查询endTime-7天和endTime的数据</li></ul>|
+|endTime |false |integer |结束时间戳 (毫秒) |
+|[execType](../enum#exectype) |false |string |执行类型|
+|limit |false |integer |每页数量限制. [`1`, `100`]. 默认: `50`|
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+| [category](../enum#category) | string  | 产品类型 |
+| list | array | Object |
+|> symbol |string |交易对名称|
+|> orderId |string |订单Id |
+|> orderLinkId |string |用户自定义订单id|
+|> side |string |订单方向.买： `Buy`,卖：`Sell` |
+|> orderPrice |string |订单价格 |
+|> orderQty |string |订单数量 |
+|> leavesQty |string |剩余委托未成交数量|
+|> [createType](../enum#createtype) |string |订单创建类型<li>现货不返回该字段</li> |
+|> [orderType](../enum#ordertype) |string |订单类型. 市价单：`Market`,限价单：`Limit` |
+|> [stopOrderType](../enum#stopordertype) |string |条件单的订单类型。如果该订单不是条件单，则可能返回`""`或者`UNKNOWN`.  |
+|> execFee |string |交易手续费. 您可以从[这里](../enum#现货交易手续费币种说明)了解现货手续费币种信息|
+|> execId |string |成交Id |
+|> execPrice |string |成交价格 |
+|> execQty |string |成交数量 |
+|> [execType](../enum#exectype) |string |交易类型|
+|> execValue |string |成交价值.  |
+|> execTime |string |成交时间（毫秒） |
+|> feeCurrency |string |手续费币种 |
+|> isMaker |Bool |是否是 Maker 订单,`true` 为 maker 订单，`false` 为 taker 订单 |
+|> feeRate |string |手续费率|
+|> markPrice |string |成交执行时，该 symbol 当时的标记价格|
+|> blockTradeId |string |大宗交易的订单 ID ，使用 paradigm 进行大宗交易时生成的 ID|
+|> closedSize |string |平仓数量 |
+|> seq |long |序列号, 用于关联成交和仓位的更新<ul><li>同一时间有多笔成交, seq相同</li><li>不同的币对会存在相同seq, 可以使用seq + symbol来做唯一性识别</li></ul>|
+|> extraFees |string |交易费率。目前，仅针对kyc=Indian用户或在印尼网站的现货订单或在欧盟站的现货法定货币订单返回此数据。在其他情况下，返回空字符串。字段枚举: [feeType](../enum#extrafeesfeetype), [subFeeType](../enum#extrafeessubfeetype)
+|nextPageCursor |string |游标，用于翻页|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/execution/list?category=spot&limit=1 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672283754132
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "nextPageCursor": "132766%3A2%2C132766%3A2",
+        "category": "spot",
+        "list": [
+            {
+                "symbol": "ETHMYR",
+                "orderType": "Market",
+                "orderLinkId": "",
+                "side": "Buy",
+                "orderId": "8c065341-7b52-4ca9-ac2c-37e31ac55c94",
+                "stopOrderType": "UNKNOWN",
+                "leavesQty": "0",
+                "execTime": "1672282722429",
+                "feeCurrency": "",
+                "isMaker": false,
+                "execFee": "0.071409",
+                "feeRate": "0.0006",
+                "execId": "e0cbe81d-0f18-5866-9415-cf319b5dab3b",
+                "blockTradeId": "",
+                "markPrice": "1183.54",
+                "execPrice": "1190.15",
+                "orderQty": "0.1",
+                "orderPrice": "1236.9",
+                "execValue": "119.015",
+                "execType": "Trade",
+                "execQty": "0.1",
+                "closedSize": "0.1",
+                "seq": 4688002127,
+                "extraFees":""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672283754510
+}
+```

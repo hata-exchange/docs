@@ -1,0 +1,86 @@
+---
+title: 一键还款
+sidebar_label: 一键还款
+sidebar_position: 23
+---
+您可以通过该接口手动还清统一账户中的借款
+> 权限: USDC合约
+
+:::warning
+本接口不支持还款手工借贷负债。如尝试使用本接口还款手工借贷，将返回以下错误：
+```json
+{
+    "retCode": 182120,
+    "retMsg": "Please use the repay and no-convert-repay API."
+}
+```
+请使用 [手工还款](/my/v5/account/repay)（`/v5/account/repay`）或 [无损手工还款](/my/v5/account/no-convert-repay)（`/v5/account/no-convert-repay`）接口进行还款。
+:::
+
+:::info
+1. 自2026年3月17日起开始灰度，2026年3月24日全量发布，BYUSDT 可用于还款
+2. MNT 暂时不会被用于还款, 亦不支持通过货币转换还款(convert-repay)来偿还 MNT 负债. 不过, 您仍可使用 [无损手工还款](/my/v5/account/no-convert-repay)以现有余额偿还 MNT 借款
+3. 自2026年2月10日08:00 UTC起，UTA贷款人工还款机制将进行更新，采用抵押品费率或债务币种费率中较高者计算代币转换还款手续费，并引入单笔代币转换限额30万美元（代币兑换总额必须少于 30 万美元等值金额），以加强稳定性和风险控制。详情请参阅【UTA贷款人工还款更新】(https://hata.io/zh/my/announcements/)
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/account/quick-repayment" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|coin |false |string |有负债的币种<ul><li>指定币种: 则仅还清指定币种的负债</li><li>不指定: 还清所有有负债的币种</li></ul>|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |Object|
+|> coin |string |用于偿还借款的兑出币种<ul><li>用于还款的币种是基于这个接口中的`liquidationOrder`字段 </li></ul>|
+|> repaymentQty |string |兑出币种数量|
+
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/quick-repayment HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1701848610019
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 22
+
+{
+    "coin": "USDT"
+}
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "SUCCESS",
+    "result": {
+        "list": [
+            {
+                "coin": "BTC",
+                "repaymentQty": "0.10549670"
+            },
+            {
+                "coin": "ETH",
+                "repaymentQty": "2.27768114"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1701848610941
+}
+```

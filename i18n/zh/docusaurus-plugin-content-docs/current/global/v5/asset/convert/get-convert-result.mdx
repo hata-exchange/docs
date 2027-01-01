@@ -1,0 +1,84 @@
+---
+title: 查询报价单状态
+sidebar_label: 查询报价单状态
+sidebar_position: 4
+---
+:::info
+* 您可以通过quoteTxId指定查询某笔被确认的报价单
+* 确保传入匹配的钱包类型和报价单号, 否则会查不到
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/exchange/convert-result-query" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|quoteTxId |**true** |string |报价单号|
+|[accountType](/global/v5/enum#convertaccounttype) |**true** |string |钱包类型|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|result |object||
+|> [accountType](/global/v5/enum#convertaccounttype) |string|钱包类型|
+|> exchangeTxId |string |报价单ID, 和quoteTxId保持一致 |
+|> userId |string |用户ID |
+|> fromCoin |string|兑出币种|
+|> fromCoinType |string|兑出币种类型. `crypto`|
+|> toCoin |string|兑入币种|
+|> toCoinType |string|兑入币种类型. `crypto`|
+|> fromAmount |string|兑出币种数量|
+|> toAmount |string|兑入币种数量|
+|> exchangeStatus |string|兑换状态 <ul><li>init</li><li>processing</li><li>success</li><li>failure</li></ul>|
+|> extInfo |object|保留字段, 当前可忽略|
+|> convertRate |string|兑换率|
+|> createdAt |string|报价单创建时间|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/exchange/convert-result-query?quoteTxId=10100108106409343501030232064&accountType=eb_convert_funding HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1720073659847
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "result": {
+            "accountType": "eb_convert_funding",
+            "exchangeTxId": "10100108106409343501030232064",
+            "userId": "XXXXX",
+            "fromCoin": "ETH",
+            "fromCoinType": "crypto",
+            "fromAmount": "0.1",
+            "toCoin": "BTC",
+            "toCoinType": "crypto",
+            "toAmount": "0.00534882723991",
+            "exchangeStatus": "success",
+            "extInfo": {},
+            "convertRate": "0.0534882723991",
+            "createdAt": "1720071899995"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1720073660696
+}
+```

@@ -1,0 +1,126 @@
+---
+title: Dapatkan produk airdrop
+sidebar_label: Dapatkan produk airdrop
+sidebar_position: 1
+---
+
+:::info
+Tidak memerlukan pengesahan. Akses tetamu disokong. Pengguna yang disahkan menerima senarai produk yang ditapis berdasarkan kelayakan akaun.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/earn/hold-to-earn/product" />
+
+### Parameter permintaan {#request-parameters}
+Tiada
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----- |:-----|----- |
+|products|array|Object|
+|> coinName|string|Nama syiling pelaburan, cth. `"USDE"`, `"USDTB"`, `"USD1"`|
+|> yields|array|Objek syiling hasil, cth. `"USDE"`, `"WLFI"`. Mungkin berbeza daripada `coinName` untuk airdrop silang syiling (cth. pegangan USD1 → ganjaran WLFI)|
+|>> coinName|string|Nama syiling hasil|
+|>> apy|string|APR semalam, diformatkan untuk paparan terus, cth. `"10%"`, `"3.5%"`. Mengembalikan `"0%"` apabila tiada hasil diagihkan semalam untuk syiling hasil tersebut|
+|>> personalApy|string|APR peribadi untuk syiling hasil ini, diformatkan untuk paparan terus termasuk akhiran `%`, cth. `"5.285982%"`. Mencerminkan kadar individu pengguna selepas menggunakan pengganda peribadinya|
+|>> multiplier|string|Pekali peribadi yang digunakan pada APR asas. Mengembalikan `"1"` apabila pengguna tiada posisi dalam produk ini|
+|> status|string|Peringkat produk, `NotStarted`, `Online`, `Ended`|
+|> apy|string|Purata APR semalam merentas semua syiling hasil, diformatkan untuk paparan terus, cth. `"10%"`, `"3.5%"`. Mengembalikan `"0%"` apabila tiada hasil diagihkan semalam|
+|> personalApy|string|Jumlah APR peribadi merentas semua syiling hasil, diformatkan untuk paparan terus termasuk akhiran `%`, cth. `"6.52459%"`|
+|> announcementUrl|string|URL pengumuman peraturan aktiviti|
+
+:::info
+* Produk ditapis mengikut peraturan pematuhan, rantau (EEA), status akaun Islamik, keahlian senarai putih dan status produk. Hanya produk yang layak disertai oleh pengguna semasa dikembalikan.
+* Apabila `coinName != yields.coinName`, ia ialah airdrop silang syiling
+* Hasil pertanyaan diisih mengikut masa pembuatan produk, yang terbaharu dahulu.
+:::
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/hold-to-earn/product HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "products": [
+            {
+                "coinName": "USDE",
+                "yields": [
+                    {
+                        "coinName": "USDE",
+                        "apy": "0.210604%",
+                        "personalApy": "0.421208%",
+                        "multiplier": "2"
+                    }
+                ],
+                "status": "Online",
+                "apy": "0.210604%",
+                "personalApy": "0.421208%",
+                "announcementUrl": "https://hata.io"
+            },
+            {
+                "coinName": "USDTB",
+                "yields": [
+                    {
+                        "coinName": "USDTB",
+                        "apy": "0.029978%",
+                        "personalApy": "0.029978%",
+                        "multiplier": "1"
+                    }
+                ],
+                "status": "Online",
+                "apy": "0.029978%",
+                "personalApy": "0.029978%",
+                "announcementUrl": "https://hata.io"
+            },
+            {
+                "coinName": "USD1",
+                "yields": [
+                    {
+                        "coinName": "WLFI",
+                        "apy": "10%",
+                        "personalApy": "10%",
+                        "multiplier": "1"
+                    }
+                ],
+                "status": "Ended",
+                "apy": "10%",
+                "personalApy": "10%",
+                "announcementUrl": "https://hata.io"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1779348459085
+}
+```

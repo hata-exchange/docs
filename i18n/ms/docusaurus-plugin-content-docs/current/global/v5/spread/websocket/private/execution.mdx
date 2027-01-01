@@ -1,0 +1,127 @@
+---
+title: Pelaksanaan
+sidebar_label: Pelaksanaan
+sidebar_position: 2
+---
+**Topik:** `spread.execution`<br/>
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|id |string |ID mesej|
+|topic |string |Nama topik |
+|creationTime |number |Cap masa data dicipta (ms) |
+|data |array&lt;object&gt; | |
+|> category| string  |Kombo atau leg tunggal, `combination`, `spot_leg`, `future_leg`|
+|> symbol |string  |Nama simbol kombo atau leg |
+|> isLeverage |string |Pada peringkat akaun, jika Margin Spot didayakan, medan spot_leg dalam mesej pelaksanaan menunjukkan 1, kombo ialah "", dan future_leg ialah 0.|
+|> orderId |string |ID pesanan, leg ialah ""|
+|> orderLinkId |string |ID pesanan tersuai pengguna, leg ialah ""|
+|> side |string |Sisi. `Buy`,`Sell` |
+|> orderPrice |string |Harga pesanan|
+|> orderQty |string |Kuantiti pesanan|
+|> leavesQty |string |Baki kuantiti yang belum dilaksanakan|
+|> [createType](../../../enum#createtype)|string |Jenis penciptaan pesanan|
+|> orderType |string |Jenis pesanan. `Market`,`Limit`|
+|> execFee |string |Yuran pelaksanaan leg, tidak digunakan lagi untuk leg Spot|
+|> execFeeV2 |string |Yuran pelaksanaan leg, digunakan untuk leg Spot sahaja|
+|> feeCoin |string |Mata wang yuran leg |
+|> parentExecId |string |ID pelaksanaan kombo, peristiwa leg mempunyai nilai ini|
+|> execId |string |ID pelaksanaan |
+|> execPrice |string |Harga pelaksanaan |
+|> execQty |string |Kuantiti pelaksanaan |
+|> execPnl |string |Untung dan rugi bagi setiap pelaksanaan penutupan posisi|
+|> [execType](../../../enum#exectype) |string |Jenis pelaksanaan|
+|> execValue |string |Nilai pesanan yang dilaksanakan|
+|> execTime |string |Cap masa pelaksanaan (ms)  |
+|> isMaker |boolean |Sama ada pesanan maker. `true`: maker, `false`: taker|
+|> feeRate |string |Kadar yuran dagangan|
+|> markPrice |string |Harga tanda simbol semasa pelaksanaan |
+|> closedSize |string |Saiz posisi yang ditutup |
+|> seq |long |Jujukan silang|
+
+### Contoh langganan {#subscribe-example}
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "spread.execution"
+    ]
+}
+```
+
+### Contoh strim {#stream-example}
+
+```json
+// Combo execution
+{
+     "topic": "spread.execution",
+     "id": "cvqes8141ilt347i9l20",
+     "creationTime": 1744104992226,
+     "data": [
+          {
+               "category": "combination",
+               "symbol": "SOLUSDT_SOL/USDT",
+               "closedSize": "",
+               "execFee": "",
+               "execId": "82c82077-0caa-5304-894d-58a50a342bd7",
+               "parentExecId": "",
+               "execPrice": "20.9848",
+               "execQty": "2",
+               "execType": "Trade",
+               "execValue": "",
+               "feeRate": "",
+               "markPrice": "",
+               "leavesQty": "0",
+               "orderId": "5e010c35-2b44-4f03-8081-8fa31fb73376",
+               "orderLinkId": "",
+               "orderPrice": "21",
+               "orderQty": "2",
+               "orderType": "Limit",
+               "side": "Buy",
+               "execTime": "1744104992220",
+               "isLeverage": "",
+               "isMaker": false,
+               "seq": 241321,
+               "createType": "CreateByUser",
+               "execPnl": ""
+          }
+     ]
+}
+
+//Future leg execution
+{
+     "topic": "spread.execution",
+     "id": "1448939_SOLUSDT_28731107101",
+     "creationTime": 1744104992229,
+     "data": [
+          {
+               "category": "future_leg",
+               "symbol": "SOLUSDT",
+               "closedSize": "0",
+               "execFee": "0.039712",
+               "execId": "99a18f80-d3b5-4c6f-a1f1-8c5870e3f3bc",
+               "parentExecId": "82c82077-0caa-5304-894d-58a50a342bd7",
+               "execPrice": "124.1",
+               "execQty": "2",
+               "execType": "FutureSpread",
+               "execValue": "248.2",
+               "feeRate": "0.00016",
+               "markPrice": "119",
+               "leavesQty": "0",
+               "orderId": "",
+               "orderLinkId": "",
+               "orderPrice": "124.1",
+               "orderQty": "2",
+               "orderType": "Limit",
+               "side": "Buy",
+               "execTime": "1744104992224",
+               "isLeverage": "0",
+               "isMaker": false,
+               "seq": 28731107101,
+               "createType": "CreateByFutureSpread",
+               "execPnl": "0"
+          }
+     ]
+}
+```

@@ -1,0 +1,75 @@
+---
+title: 划转 (单账号内)
+sidebar_label: 划转 (单账号内)
+sidebar_position: 2
+---
+
+创建单账号下[账户类型](../../enum#accounttype)间的划转操作
+
+:::tip
+* 每个账户类型有其可接受的币种限制, 详情请参考[可划转币种](transferable-coin#)接口.
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/asset/transfer/inter-transfer" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|transferId |**true** |string |UUID. 请自行手动生成UUID |
+|coin |**true** |string |币种 |
+|amount |**true** |string |划入数量 |
+|[fromAccountType](../../enum#accounttype) |**true** |string |转出账户类型 |
+|[toAccountType](../../enum#accounttype) |**true** |string |转入账户类型 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|transferId |string|UUID |
+|status |string|划转状态 <ul><li>`STATUS_UNKNOWN`</li><li>`SUCCESS`</li><li>`PENDING`</li><li>`FAILED`</li></ul> |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST v5/asset/transfer/inter-transfer HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1670986690556
+X-BAPI-RECV-WINDOW: 50000
+X-BAPI-SIGN: XXXXX
+Content-Type: application/json
+{
+    "transferId": "42c0cfb0-6bca-c242-bc76-4e6df6cbcb16",
+    "coin": "BTC",
+    "amount": "0.05",
+    "fromAccountType": "UNIFIED",
+    "toAccountType": "CONTRACT"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "transferId": "42c0cfb0-6bca-c242-bc76-4e6df6cbab16",
+        "status": "SUCCESS"
+    },
+    "retExtInfo": {},
+    "time": 1670986962783
+}
+```

@@ -1,0 +1,97 @@
+---
+title: 执行 LP 质押
+sidebar_label: 执行 LP 质押
+sidebar_position: 1
+---
+
+向流动性矿池质押代币以提供流动性并赚取收益。
+
+:::info
+- 质押前必须先调用 [查询支付代币列表](../trade/pay-token-list) 确认可用余额
+- 必须向用户展示质押详情（金额、费用、预期 APY）并获得明确确认后，才能调用此接口
+- `200` 响应仅为确认回执 — 请使用 [查询订单列表](../trade/order-list) 确认最终仓位状态
+- 支持新建仓位（`positionId=0`）或向已有仓位追加流动性
+- `rangeLower`/`rangeUpper` 和 `priceLower`/`priceUpper` 二选一，不可同时使用
+- 仓位激活通常需要 10–60 秒的链上确认时间
+- **频率限制：** 1 次/秒（用户），2000 次/秒（全局）
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/lp/stake" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|positionId |**true** |integer |仓位ID。传 `0` 新建仓位，传已有仓位ID则追加流动性|
+|poolAddress |**true** |string |矿池合约地址|
+|payTokenAmount |**true** |string |支付代币数量（正数小数字符串）|
+|payTokenCode |**true** |string |支付代币代码，如 `CEX_1` 代表 USDT|
+|rangeUpper |false |string |范围订单上限。与 `priceUpper` 二选一，不可同时使用|
+|rangeLower |false |string |范围订单下限。与 `priceLower` 二选一，不可同时使用|
+|priceUpper |false |string |价格订单上限（价格优先）。与 `rangeUpper` 二选一，不可同时使用|
+|priceLower |false |string |价格订单下限（价格优先）。与 `rangeLower` 二选一，不可同时使用|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|positionId |integer |仓位ID（新建或已有）|
+|orderNo |string |本次质押操作的订单号|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/lp/stake HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "positionId": 0,
+    "poolAddress": "0x1234567890abcdef",
+    "payTokenAmount": "1000",
+    "payTokenCode": "CEX_1",
+    "rangeUpper": "2000",
+    "rangeLower": "1800"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "positionId": 12345,
+        "orderNo": "LP_ORD_20240101_001"
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

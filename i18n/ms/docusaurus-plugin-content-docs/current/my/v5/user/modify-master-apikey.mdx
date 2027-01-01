@@ -1,0 +1,122 @@
+---
+title: Ubah Suai API Key Induk
+sidebar_label: Ubah Suai API Key Induk
+sidebar_position: 6
+---
+Ubah suai tetapan API key induk. Gunakan API key yang hendak diubah suai untuk memanggil endpoint ini. Gunakan **API key pengguna induk** **sahaja**.
+
+:::tip
+API key mesti mempunyai salah satu kebenaran di bawah untuk memanggil endpoint ini.
+* API key induk: "Account Transfer", "Subaccount Transfer", "Withdrawal"
+:::
+
+:::info
+Hanya API key yang memanggil antara muka ini boleh diubah suai
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/user/update-api" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|readOnly |false |integer |`0` (lalai): Baca dan tulis. `1`: Baca sahaja |
+|permissions |false |Object |Tandakan jenis kebenaran. Jangan hantar parameter ini jika anda tidak mahu mengubah kebenaran|
+|> Spot |false |array |Dagangan Spot. ["SpotTrade"] |
+|> Wallet |false |array |Dompet. ["AccountTransfer","SubMemberTransfer"] |
+|> Exchange |false |array |Penukaran. ["ExchangeHistory"] |
+|> Earn |false |array |Produk Jana. ["Earn"]|
+|> FiatConvertBroker |false |array |Penukaran fiat ["FiatConvertBrokerOrder"] |
+|> Affiliate |false |array |Kebenaran rakan gabungan. ["Affiliate"] <ul><li>Kebenaran ini hanya berguna untuk rakan gabungan</li><li>Jika anda memerlukan kebenaran ini, pastikan anda mengalih keluar semua kebenaran lain</li></ul> |
+|> BlockTrade |false |array |["BlockTrade"] |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|id |string |ID unik. Kegunaan dalaman|
+|note |string |Catatan |
+|apiKey |string |API key |
+|readOnly |integer |`0`: Baca dan tulis. `1`: Baca sahaja |
+|secret |string |Sentiasa `""` |
+|permissions |Object |Jenis kebenaran |
+|> Spot |array |Kebenaran spot |
+|> Wallet |array |Kebenaran dompet |
+|> BlockTrade |array |Kebenaran dagangan blok|
+|> Exchange |array |Kebenaran penukaran |
+|> Earn |array |Kebenaran Jana |
+|> Affiliate |array |Kebenaran rakan gabungan|
+|> FiatConvertBroker |array |Kebenaran penukaran fiat|
+|ips |array |IP yang diikat|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/user/update-api HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676431264739
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+
+{
+    "readOnly": null,
+    "permissions": {
+            "Spot": [
+                "SpotTrade"
+            ],
+            "Wallet": [
+                "AccountTransfer",
+                "SubMemberTransfer"
+            ],
+            "BlockTrade": [],
+            "Exchange": [
+                "ExchangeHistory"
+            ]
+        }
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "id": "13770661",
+        "note": "xxxxx",
+        "apiKey": "xxxxx",
+        "readOnly": 0,
+        "secret": "",
+        "permissions": {
+            "Spot": [
+                "SpotTrade"
+            ],
+            "Wallet": [
+                "AccountTransfer",
+                "SubMemberTransfer"
+            ],
+            "BlockTrade": [],
+            "Exchange": [
+                "ExchangeHistory"
+            ],
+            "Earn": []
+        },
+        "ips": [
+            "*"
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1676431265427
+}
+```

@@ -1,0 +1,68 @@
+---
+title: 深度
+sidebar_label: 深度
+sidebar_position: 1
+---
+
+订阅深度的推送
+
+**Topic:**<br/>
+`orderbook.{depth}.{symbol}` e.g., orderbook.25.SOLUSDT_SOL/USDT
+
+25 档数据, 推送频率: **20ms**
+
+:::info
+* 订阅成功后，会立即得到一个当前快照包的推送消息.
+* websocket将会继续推送这些增量数据. 收到snapshot的报文，就需要重置本地的orderbook.
+* `snapshot`=全量orderbook, `delta`=增量orderbook
+* 如果因为Hata服务原因，会重新发送snapshot报文，该报文已保证是最新且准确的.
+:::
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|topic |string |Topic名 |
+|type |string |数据类型. `snapshot`,`delta` |
+|ts |number |行情服务生成数据的时间戳 (毫秒) |
+|data |map |Object |
+|> s |string |价差产品名称 |
+|> b |array |Bid, 买方. `snapshot`数据，是按照价格从大到小 |
+|>> b[0] |string |买方报价 |
+|>> b[1] |string |买方数量 <ul><li>增量数据的推送当出现size=0时，这意味着该价位的报价单全部成交或者全部撤销</li></ul> |
+|> a |array |Ask, 卖方. `snapshot`数据，是按照价格从小到大 |
+|>> a[0] |string |卖方报价 |
+|>> a[1] |string |卖方数量 <ul><li>增量数据的推送当出现size=0时，这意味着该价位的报价单全部成交或者全部撤销</li></ul> |
+|> u |integer |更新id <ul><li>一般情况下该id是连续的。偶尔会因后台的重启而发送"u"=1的全量数据，接收到后请覆盖本地保存的orderbook</li></ul>|
+|> seq |integer |撮合版本号|
+|cts |number |产生此订单簿数据时来自撮合引擎的时间戳. 可用于与[平台成交](trade#)频道中的`T`进行关联 |
+
+### 订阅示例
+
+```http
+{
+    "op": "subscribe",
+    "args": ["orderbook.25.SOLUSDT_SOL/USDT"]
+}
+```
+
+### 推送示例
+```json
+{
+    "topic": "orderbook.25.SOLUSDT_SOL/USDT",
+    "ts": 1744165512257,
+    "type": "delta",
+    "data": {
+        "s": "SOLUSDT_SOL/USDT",
+        "b": [],
+        "a": [
+            [
+                "22.3755",
+                "4.7"
+            ]
+        ],
+        "u": 64892,
+        "seq": 299084
+    },
+    "cts": 1744165512234
+}
+```

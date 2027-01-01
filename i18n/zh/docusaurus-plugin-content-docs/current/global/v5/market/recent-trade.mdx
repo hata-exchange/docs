@@ -1,0 +1,87 @@
+---
+title: 查询平台最近成交历史
+sidebar_label: 查询平台最近成交历史
+sidebar_position: 8
+---
+
+获取平台最近成交数据
+> **覆盖范围: 现货 / USDT永续 / USDT交割 / USDC永续 / USDC交割 / 反向合约 / 期权**
+
+您可以从这个[地址](https://hata.io) 下载到归档的更多的历史成交数据:
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/market/recent-trade" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型. `spot`,`linear`,`inverse`,`option` |
+|[symbol](../enum#symbol) |false |string |合约名称<ul><li>现货/期货**必传**</li><li>期权选传</li></ul>|
+|baseCoin |false |string |交易币种. 仅`option`, 若不传, 则默认返回BTC数据|
+|optionType |false |string |期权类型. `Call` 或 `Put`. 仅`option`|
+|limit |false |integer |每页数量限制.<ul><li>`spot`: [1,60], 默认: `60`.</li><li>others: [1,1000], 默认: `500`</li></ul>|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|category |string |产品类型 |
+|list |array |Object |
+|> execId |string |成交id |
+|> symbol |string |合约名称 |
+|> price |string |成交价格 |
+|> size |string |成交数量 |
+|> side |string |吃单方向. `Buy`, `Sell` |
+|> time |string |成交时间戳 (毫秒) |
+|> isBlockTrade |boolean |成交类型是否为大宗交易 |
+|> isRPITrade |boolean |成交类型是否为RPI交易 |
+|> mP |string |标记价格, 期权的特有字段|
+|> iP |string |指数价格, 期权的特有字段|
+|> mIv |string |标记iv, 期权的特有字段|
+|> iv |string |iv, 期权的特有字段|
+|> seq |string |撮合版本号|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/recent-trade?category=spot&symbol=BTCUSDT&limit=1 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "spot",
+        "list": [
+            {
+                "execId": "2100000000007764263",
+                "symbol": "BTCUSDT",
+                "price": "16618.49",
+                "size": "0.00012",
+                "side": "Buy",
+                "time": "1672052955758",
+                "isBlockTrade": false,
+                "isRPITrade": true
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672053054358
+}
+```

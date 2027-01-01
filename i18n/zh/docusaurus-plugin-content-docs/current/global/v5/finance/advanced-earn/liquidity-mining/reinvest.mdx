@@ -1,0 +1,65 @@
+---
+title: 复利再投
+sidebar_label: 复利再投
+sidebar_position: 4
+---
+
+:::info
+* 需要身份验证。每个 UID 每秒**最多 5 次请求**。API 密钥需要具备 Earn（理财）权限。
+* 将指定持仓的可领取收益再投入流动性池。
+* 订单为非同步处理。成功响应表示订单已被接受。请使用[查询订单信息](./order)追踪订单状态。
+* `orderLinkId` 用于保证幂等性——重复提交相同的 `orderLinkId` 时，系统将返回订单已存在的错误。
+* 每个持仓同一时间只允许存在一笔待处理订单。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/liquidity-mining/reinvest" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|productId|**true**|string|产品 ID|
+|orderLinkId|**true**|string|用户自定义订单 ID（最多 40 个字符）|
+|positionId|**true**|string|要执行再投资的持仓 ID。可从[查询持仓信息](./position)获取|
+|leverage|false|string|杠杆倍数（仅限整数）；默认为 `"1"`（不使用杠杆）|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|orderId|string|系统生成的订单 ID|
+|orderLinkId|string|用户自定义订单 ID|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/liquidity-mining/reinvest HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "productId": "5",
+    "orderLinkId": "lm-reinvest-01",
+    "positionId": "1498"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "orderId": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+        "orderLinkId": "lm-reinvest-01"
+    },
+    "retExtInfo": {},
+    "time": 1741651200000
+}
+```

@@ -1,0 +1,66 @@
+---
+title: Sahkan had risiko baharu
+sidebar_label: Sahkan had risiko baharu
+sidebar_position: 14
+---
+Ini hanya terpakai apabila pengguna ditandakan sebagai hanya boleh mengurangkan posisi (sila lihat medan isReduceOnly dalam
+antara muka [Dapatkan maklumat posisi](/global/v5/position#)). Selepas pengguna melaraskan tahap risiko secara aktif, antara muka ini
+dipanggil untuk cuba mengira tahap risiko yang dilaraskan, dan jika lulus (retCode=0), sistem akan membuang tanda reduceOnly pada posisi.
+Anda disyorkan untuk memanggil [Dapatkan maklumat posisi](/global/v5/position#) bagi menyemak medan `isReduceOnly`.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/position/confirm-pending-mmr" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk `linear`, `inverse`|
+|symbol |**true** |string |Nama simbol|
+
+### Parameter respons {#response-parameters}
+Tiada
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/position/confirm-pending-mmr HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1698051123673
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 53
+
+{
+    "category": "linear",
+    "symbol": "BTCUSDT"
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1698051124588
+}
+```

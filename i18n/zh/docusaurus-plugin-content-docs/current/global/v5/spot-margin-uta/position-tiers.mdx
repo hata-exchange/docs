@@ -1,0 +1,109 @@
+---
+title: 查询借贷仓位风险消息
+sidebar_label: 查询借贷仓位风险消息
+sidebar_position: 8
+---
+
+:::info
+* 如果输入参数中传入了 `currency`，则按币查询；如果输入参数中没有传入 `currency`，则查询所有已配置的币
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/position-tiers" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency|false|string|币名称，仅限大写 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |Object |
+|> currency |string |币名称，仅限大写|
+|> positionTiersRatioList |string |Object|
+|>> tier |string |等级。从小到大显示|
+|>> borrowLimit |string |等级累积借款限额|
+|>> positionMMR |string |借款占用维持保证金比率。精确到8位小数|
+|>> positionIMR |string |借款占用初始保证金比率。精确到8位小数|
+|>> maxLeverage |string |最大借贷杠杆|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/position-tiers?currency=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1692696840996
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "currency": "BTC",
+                "positionTiersRatioList": [
+                    {
+                        "tier": "1",
+                        "borrowLimit": "390",
+                        "positionMMR": "0.04",
+                        "positionIMR": "0.2",
+                        "maxLeverage": "5"
+                    },
+                    {
+                        "tier": "2",
+                        "borrowLimit": "391",
+                        "positionMMR": "0.04",
+                        "positionIMR": "0.25",
+                        "maxLeverage": "4"
+                    },
+                    {
+                        "tier": "3",
+                        "borrowLimit": "392",
+                        "positionMMR": "0.04",
+                        "positionIMR": "0.33333333",
+                        "maxLeverage": "3"
+                    },
+                    {
+                        "tier": "4",
+                        "borrowLimit": "393",
+                        "positionMMR": "0.04",
+                        "positionIMR": "0.5",
+                        "maxLeverage": "2"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": "{}",
+    "time": 1756272543440
+}
+```

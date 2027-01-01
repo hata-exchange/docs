@@ -1,0 +1,70 @@
+---
+title: 获取持仓列表
+sidebar_label: 获取持仓列表
+sidebar_position: 3
+---
+
+:::info
+* **频率限制：** 10 次/秒（UID）
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/rwa/position" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|list|array|持仓列表|
+|> productId|integer|产品 ID|
+|> coin|string|结算币种|
+|> assetSymbol|string|标的资产代号|
+|> effectiveShare|string|有效（可赎回）份额数量|
+|> processingStakeAmount|string|待结算认购金额（T+N 窗口期内）|
+|> processingRedeemShare|string|待结算赎回份额数量|
+|> bonusEarned|string|累计获得的奖励金额（结算币种）|
+|> nav|string|当前 NAV（单份净值）|
+|> holdAmount|string|持有市值（`effectiveShare × nav`，结算币种）|
+|> duration|integer|锁仓天数；活期产品为 `0`|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/rwa/position HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1710691200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "productId": 1001,
+                "coin": "USDC",
+                "assetSymbol": "IGBF",
+                "effectiveShare": "100",
+                "processingStakeAmount": "50",
+                "processingRedeemShare": "10",
+                "bonusEarned": "1.25",
+                "nav": "1.025",
+                "holdAmount": "102.50",
+                "duration": 0
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1710691200000
+}
+```

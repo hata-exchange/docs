@@ -1,0 +1,123 @@
+---
+title: Dapatkan rekod pengeluaran
+sidebar_label: Dapatkan rekod pengeluaran
+sidebar_position: 14
+---
+
+Dapatkan rekod pengeluaran.
+
+:::tip
+* `endTime` - `startTime` mestilah kurang daripada 30 hari. Rekod 30 hari terakhir didapatkan secara lalai.
+* Boleh didapatkan menggunakan API key UID induk **sahaja**
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/withdraw/query-record" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|withdrawID |false |string |ID pengeluaran |
+|txID |false |string |ID hash transaksi |
+|coin |false |string |Syiling, huruf besar sahaja |
+|withdrawType |false |integer |Jenis pengeluaran. `0`(lalai): on-chain. `1`: off-chain. `2`: semua|
+|startTime |false |integer |Cap masa mula (ms) |
+|endTime |false |integer |Cap masa tamat (ms) |
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `50`]. Lalai: `50`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|rows |array|Object |
+|> txID |string |ID transaksi. Ia mengembalikan `""` apabila pengeluaran gagal atau pengeluaran dibatalkan|
+|> coin |string |Syiling |
+|> chain |string |Rantaian |
+|> amount |string |Jumlah |
+|> withdrawFee |string |Yuran pengeluaran |
+|> [status](../../enum#withdrawstatus) |string |Status pengeluaran |
+|> toAddress |string |Alamat sasaran pengeluaran. Memaparkan UID Hata bagi pindahan dalaman |
+|> tag |string |Tag |
+|> createTime |string |Cap masa pengeluaran dicipta (ms) |
+|> updateTime |string |Cap masa pengeluaran dikemas kini (ms) |
+|> withdrawId |string |ID pengeluaran |
+|> withdrawType |integer |Jenis pengeluaran. `0`: on-chain. `1`: off-chain|
+|> tax |string |Jumlah cukai. Terpakai kepada pengguna tertentu berdasarkan konfigurasi Pusat Cukai. Lalai: `"0"`|
+|> taxRate |string |Kadar cukai. Terpakai kepada pengguna tertentu berdasarkan konfigurasi Pusat Cukai. Lalai: `"0"`|
+|> taxType |string |Jenis cukai. Terpakai kepada pengguna tertentu berdasarkan konfigurasi Pusat Cukai. Lalai: `""`|
+|nextPageCursor |string|Kursor. Digunakan untuk penomboran halaman |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/withdraw/query-record?limit=2 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672194949557
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "rows": [
+            {
+                "coin": "ETH",
+                "chain": "ETH",
+                "amount": "41.43008",
+                "txID": "0x3d7bddb797f0e86420c982c0723653b8b728fd0ec9953b6b354445848d83a185",
+                "status": "success",
+                "toAddress": "0xE3De6d711e0951d34777b5Cd93c827F822ee8514",
+                "tag": "",
+                "withdrawFee": "5",
+                "createTime": "1742738305000",
+                "updateTime": "1742738340000",
+                "withdrawId": "131629076",
+                "withdrawType": 0,
+                "fee": "",
+                "tax": "",
+                "taxRate": "",
+                "taxType": ""
+            },
+            {
+                "coin": "SOL",
+                "chain": "SOL",
+                "amount": "951",
+                "txID": "53j7mUftUboJ2TVb1q3zjwNi9gNGWyQ8xhEpkFovzqaTf8LzuZKzr83XjbG62TZWBkWbn27km7SD6Sc9e1BuWUfJ",
+                "status": "success",
+                "toAddress": "DhTEGye1vq2PPr8DPWit4HTDprnvnDiqpVHnHSY1Y82p",
+                "tag": "",
+                "withdrawFee": "1",
+                "createTime": "1742729329000",
+                "updateTime": "1742729437000",
+                "withdrawId": "131603458",
+                "withdrawType": 0,
+                "fee": "",
+                "tax": "",
+                "taxRate": "",
+                "taxType": ""
+            }
+        ],
+        "nextPageCursor": "eyJtaW5JRCI6MTMxNjAzNDU4LCJtYXhJRCI6MTMxNjI5MDc2fQ=="
+    },
+    "retExtInfo": {},
+    "time": 1750777316807
+}
+```

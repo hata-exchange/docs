@@ -1,0 +1,101 @@
+---
+title: 查询未平仓合约持仓数量
+sidebar_label: 查询未平仓合约持仓数量
+sidebar_position: 9
+---
+
+查询各个合约市场内所有未平仓的数量
+> **覆盖范围: USDT永续 / USDC永续 / USDC交割 / 反向合约**
+
+:::info
+* 最久可以查询到自合约上线开始的数据
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/market/open-interest" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型. `linear`,`inverse` |
+|symbol |**true**|string |合约名称|
+|[intervalTime](../enum#intervaltime) |**true** |string |时间粒度. `5min` `15min` `30min` `1h` `4h` `1d` |
+|startTime |false |integer |开始时间戳 (毫秒) |
+|endTime |false |integer |结束时间戳 (毫秒) |
+|limit |false |integer |每页数量限制. [`1`, `200`]. 默认: `50` |
+|cursor |false |string |游标，用于翻页 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|category |string |产品类型 |
+|symbol |string |合约名称 |
+|list |array |Object |
+|> openInterest |string |未平仓合约数量, 数值为双边的和<br/>这个数值的单位是, 比如, BTCUSDT永续是BTC, BTCUSD反向合约是USD|
+|> singleOpenInterest |string |未平仓合约数量, 数值为单边的值<br/>这个数值的单位是, 比如, BTCUSDT永续是BTC, BTCUSD反向合约是USD|
+|> timestamp |string |数据产生的时间戳（毫秒） |
+|nextPageCursor |string |游标，用于翻页 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/open-interest?limit=5&category=inverse&intervalTime=1d&symbol=BTCUSD HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "symbol": "BTCUSD",
+        "category": "inverse",
+        "list": [
+            {
+                "openInterest": "63910691.00000000",
+                "singleOpenInterest": "31955346",
+                "timestamp": "1780963200000"
+            },
+            {
+                "openInterest": "63910691.00000000",
+                "singleOpenInterest": "31955346",
+                "timestamp": "1780876800000"
+            },
+            {
+                "openInterest": "63910691.00000000",
+                "singleOpenInterest": "31955346",
+                "timestamp": "1780790400000"
+            },
+            {
+                "openInterest": "63942311.00000000",
+                "singleOpenInterest": "31971156",
+                "timestamp": "1780704000000"
+            },
+            {
+                "openInterest": "63942311.00000000",
+                "singleOpenInterest": "31971156",
+                "timestamp": "1780617600000"
+            }
+        ],
+        "nextPageCursor": "lastid%3D19408935%26lasttime%3D1780617600"
+    },
+    "retExtInfo": {},
+    "time": 1780994051392
+}
+```

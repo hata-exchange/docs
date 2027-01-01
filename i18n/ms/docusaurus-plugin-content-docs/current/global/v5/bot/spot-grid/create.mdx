@@ -1,0 +1,99 @@
+---
+title: Cipta bot grid
+sidebar_label: Cipta bot grid spot
+sidebar_position: 2
+---
+
+Cipta bot dagangan grid spot baharu dengan pasangan dagangan, julat harga, bilangan grid dan jumlah pelaburan yang ditentukan.
+
+:::info
+- **Prasyarat:**<br/>
+Panggil [Sahkan input grid spot](./validate-input) sebelum endpoint ini untuk memastikan parameter berada dalam julat yang sah.<br/>
+Pengguna mesti disahkan dan lulus semakan KYC/pematuhan.
+
+- **Mod pelaburan (`invest_mode`):**<br/>
+`0`: Sebut harga sahaja (lalai) — labur dalam token sebut harga (cth. USDT)<br/>
+`1`: Asas sahaja — labur dalam token asas (cth. BTC)<br/>
+`2`: Asas + sebut harga — bahagikan pelaburan antara kedua-dua token
+
+- **Penjejakan grid (`enable_trailing`):**<br/>
+Apabila didayakan, grid beranjak secara automatik mengikut pergerakan harga. Memerlukan `cell_number >= 5`.
+
+- **Respons `grid_id`:**<br/>
+Dipulangkan apabila berjaya. Gunakan ID ini untuk operasi [Dapatkan butiran](./get-detail) dan [Tutup](./close) seterusnya.
+
+- **Had kadar:**<br/>
+3 permintaan sesaat bagi setiap UID.
+
+- **Tertakluk kepada sekatan pematuhan dan pengesahan KYC.**<br/>
+Jika pengguna disekat (status_code=421), `ban_reason_text` memberikan penjelasan dalam bahasa setempat.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/grid/create-grid" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----------|:---------|:-----|---------|
+|symbol |**true** |string |Simbol pasangan dagangan, huruf besar sahaja (cth. `BTCUSDT`)|
+|max_price |**true** |string |Batas atas julat harga grid (rentetan perpuluhan)|
+|min_price |**true** |string |Batas bawah julat harga grid (rentetan perpuluhan)|
+|cell_number |**true** |integer |Bilangan selang grid, minimum 2|
+|invest_mode |false |integer |Mod pelaburan. `0`: Sebut harga sahaja (lalai), `1`: Asas sahaja, `2`: Asas + sebut harga|
+|base_investment |false |string |Pelaburan dalam token asas (rentetan perpuluhan). **Wajib** apabila `invest_mode` ialah `1` atau `2`|
+|quote_investment |false |string |Pelaburan dalam token sebut harga (rentetan perpuluhan). **Wajib** apabila `invest_mode` ialah `0` atau `2`|
+|entry_price |false |string |Harga pencetus masuk (rentetan perpuluhan). Bot diaktifkan apabila harga pasaran mencapai paras ini|
+|stop_loss_price |false |string |Harga pencetus henti rugi (rentetan perpuluhan)|
+|take_profit_price |false |string |Harga pencetus ambil untung (rentetan perpuluhan)|
+|ts_percent |false |string |Nisbah callback henti rugi jejak, julat `[0, 0.99]` (cth. `"0.05"` bermaksud 5%)|
+|enable_trailing |false |boolean |Dayakan penjejakan grid (anjakan automatik). Memerlukan `cell_number >= 5`. Lalai: `false`|
+|limit_up_price |false |string |Harga had atas untuk penjejakan grid (rentetan perpuluhan), digunakan apabila "enable_trailing"=`true`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----------|:-----|---------|
+|status_code |integer |`200` = berjaya, `421` = pengguna disekat|
+|grid_id |integer |ID bot grid yang dicipta. Gunakan untuk pertanyaan dan operasi penutupan seterusnya|
+|ban_reason_text |string |Sebab sekatan dalam bahasa setempat pengguna. Dikembalikan hanya apabila `status_code=421`|
+|debug_msg |string |Mesej nyahpepijat (testnet sahaja)|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/grid/create-grid HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "symbol": "MNTUSDT",
+    "max_price": "1.0968",
+    "min_price": "0.3656",
+    "quote_investment": "200",
+    "base_investment": "",
+    "invest_mode": 0,
+    "cell_number": 50
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "status_code": 200,
+        "debug_msg": "",
+        "grid_id": "612340768081708828",
+        "ban_reason_text": ""
+    },
+    "retExtInfo": {},
+    "time": 1774513139729
+}
+```

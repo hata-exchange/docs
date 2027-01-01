@@ -1,0 +1,91 @@
+---
+title: 查询已结清的借贷历史订单
+sidebar_label: 查询已结清的借贷历史订单
+sidebar_position: 8
+---
+> 权限: "现货交易"
+
+:::info
+支持查询过去6个月的已完结订单纪录
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/crypto-loan/borrow-history" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|orderId|false|string|借贷订单ID|
+|loanCurrency|false|string|借贷币种|
+|collateralCurrency|false|string|质押币种|
+|limit |false |string |每页数量限制. [`1`, `100`]. 默认: `10`|
+|cursor |false |string |游标，用于分页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array|Object|
+|> borrowTime|string |借贷时间|
+|> collateralCurrency|string |质押币种|
+|> expirationTime|string |借贷到期时间, 活期借贷总是 `""`|
+|> hourlyInterestRate|string |按小时计利率 <ul><li>活期借贷: 实时利率</li><li>定期借贷: 定期固定利率</li></ul>|
+|> initialCollateralAmount|string |初始质押金额|
+|> initialLoanAmount|string |初始借贷金额|
+|> loanCurrency|string |借贷币种|
+|> loanTerm|string |借贷期限 `7`, `14`, `30`, `90`, `180`天, 活期总是`""`|
+|> orderId|string |借贷订单ID|
+|> repaidInterest|string |总偿还利息金额|
+|> repaidPenaltyInterest|string |总偿还罚息金额|
+|> status|integer |偿还方式 `1`: 主动还清`2`: 强平还清|
+|nextPageCursor |string |下一页游标|
+
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan/ongoing-orders?orderId=1793683005081680384 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1728630979731
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "request.success",
+    "result": {
+        "list": [
+            {
+                "borrowTime": "1728546174028",
+                "collateralCurrency": "BTC",
+                "expirationTime": "1729148399000",
+                "hourlyInterestRate": "0.0000010241",
+                "initialCollateralAmount": "0.0494727",
+                "initialLoanAmount": "1",
+                "loanCurrency": "ETH",
+                "loanTerm": "7",
+                "orderId": "1793569729874260992",
+                "repaidInterest": "0.00000515",
+                "repaidPenaltyInterest": "0",
+                "status": 1
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1728632014857
+}
+```

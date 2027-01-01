@@ -1,0 +1,65 @@
+---
+title: 查询深度
+sidebar_label: 查询深度
+sidebar_position: 2
+---
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/spread/orderbook" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|symbol |**true** |string |价差产品名称|
+|limit |false |integer |深度限制 [`1`, `25`]. 默认: `1`|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|s |string |价差产品名称|
+|b |array |Bid, 买方. 按照价格从大到小|
+|> b[0] |string |买方报价|
+|> b[1] |string |买方数量|
+|a |array |Ask, 卖方. 按照价格从小到大 |
+|> a[0] |string |卖方报价 |
+|> a[1] |string |卖方数量|
+|ts |integer |行情服务生成数据时间戳（毫秒）|
+|u |integer |表示数据连续性的id, 它和wss推送里的25档的`u`对齐|
+|seq |integer |撮合版本号|
+|cts |integer |产生此订单簿数据时来自撮合引擎的时间戳. 可用于与平台成交频道中的T进行关联|
+
+### 请求示例
+```http
+GET /v5/spread/orderbook?symbol=SOLUSDT_SOL/USDT&limit=1 HTTP/1.1
+Host: api.hata.io
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "s": "SOLUSDT_SOL/USDT",
+        "b": [
+            [
+                "21.0000",
+                "0.1"
+            ]
+        ],
+        "a": [
+            [
+                "23.0107",
+                "4.6"
+            ]
+        ],
+        "u": 46977,
+        "ts": 1744077242177,
+        "seq": 213110,
+        "cts": 1744076329043
+    },
+    "retExtInfo": {},
+    "time": 1744077243583
+}
+```

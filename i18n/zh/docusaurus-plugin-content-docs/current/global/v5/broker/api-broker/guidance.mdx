@@ -1,0 +1,153 @@
+---
+title: OAuth 接入文档
+sidebar_label: OAuth 接入文档
+---
+# 申请流程
+
+## 1. 信息提交
+通过邮箱（broker_program@hata.com）向 Hata 商务提交以下信息：
+
+- **Hata UID**  
+  用于登陆 OAuth 管理后台
+
+- **OpenAPI 白名单 IP**  
+  仅作用于 OpenAPI（OAuth 管理后台没有 IP 限制）
+
+---
+
+## 2. 商户初始化
+
+1. **登陆 Hata**  
+   使用对应的 UID 登陆 Hata 账户
+
+2. **访问管理后台**  
+   打开连结：[https://www.hata.io/app/user/oauth-admin](https://www.hata.io/app/user/oauth-admin)
+   - 设置 Application Name
+   - 设置 Email
+   - 上传 Logo
+   - 其他相关操作  
+  ![](/img/oauth-redirect-url.jpg)
+
+3. **核心参数配置**  
+   **redirect_uri**：
+   - 可设置多个回调地址
+   - 唤起页面传入的 redirect_uri 必须在管理后台配置
+   - 如传入与配置不匹配，默认跳转到第一个地址
+
+4. **获取凭证**  
+   - 申请成功后，会收到 client_id 和 client_secret
+   - **重要**：请务必妥善保存此信息，不要对他人展示
+
+---
+
+## 接口调试
+
+### 1. 拼接授权页面
+```bash
+https://hata.io
+client_id={client_id}&
+response_type=code&
+redirect_uri={redirect_uri}&
+scope=openapi&
+state={state}
+```
+
+| 参数 | 说明 | 备注 |
+|------|------|------|
+| `client_id` | 商户身份标识 | 商户初始化完成后获得 |
+| `response_type` | 响应类型 | 固定值：`code` |
+| `scope` | 权限范围 | 传 `openapi`（其他值需与 Hata 确认） |
+| `state` | 状态参数 | 随机字符串，防 CSRF 攻击 |
+| `redirect_uri` | 回调地址 | 必须在管理后台配置 |
+
+---
+
+### 2. 授权成功回调
+
+用户确认授权后，页面将会 301 重定向至 redirect_uri 并携带参数 code
+
+**示例**：
+```bash
+# 假设 redirect_uri = https://www.example.com/callback
+# 回调后的 URL：
+https://www.example.com/callback/?
+response_type=code&
+code=sSn87036PCFub1g0FGigexSjT&
+scope=openapi&
+state=1234abc
+```
+
+| 参数 | 说明 | 用途 |
+|------|------|------|
+| `code` | 授权码 | 核心参数，用于获取 access_token |
+
+---
+
+### 3. 获取 access_token
+
+**接口信息**：
+- **URL**: https://api.hata.io/oauth/v1/public/access_token
+- **方法**: POST
+
+**请求示例**：
+```bash
+curl -v -X POST {url} \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36' \
+  -d 'client_id={client_id}' \
+  -d 'client_secret={client_secret}' \
+  -d 'code={code}'    # 注意：code 只能使用 1 次
+```
+
+**响应示例**：
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "bearer",
+  "expires_in": 86400,
+  "refresh_token_expires_in": 2592000
+}
+```
+
+---
+
+### 4. 获取 OpenAPI
+
+**接口信息**：
+- **URL**: https://api.hata.io/oauth/v1/resource/restrict/openapi
+- **方法**: GET
+- **认证**: 需要在请求头中携带 Authorization 信息  
+  格式：`Bearer {access_token}`  
+  示例：`Authorization: Bearer 12345`
+
+#### 请求示例
+```bash
+curl {url} \
+  -H "Authorization: Bearer {access_token}"
+```
+
+#### 响应示例
+```json
+{
+  "ret_code": 0,
+  "ret_msg": "success",
+  "result": {
+    "api_key": "xxxxxxx",
+    "api_secret": "xxxxx"
+  }
+}
+```
+
+---
+
+### 注意事项
+
+1. **安全存储**  
+   client_secret 和 api_secret 需安全存储，切勿泄露
+
+2. **Code 使用限制**  
+   授权码（code）为一次性使用，请在有效时间内使用
+
+3. **参数配置验证**  
+   确保所有参数（特别是 redirect_uri）已在管理后台正确配置

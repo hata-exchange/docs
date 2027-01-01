@@ -1,0 +1,97 @@
+---
+title: Batalkan semua pesanan
+sidebar_label: Batalkan semua pesanan
+sidebar_position: 5
+---
+Batalkan semua pesanan terbuka
+
+:::info
+- Menyokong pembatalan pesanan mengikut `symbol`/`baseCoin`/`settleCoin`. Jika anda menghantar lebih daripada satu parameter ini, sistem akan memproses salah satu daripadanya mengikut keutamaan `symbol` > `baseCoin` > `settleCoin`.
+- **NOTA**: category=_option_, anda boleh membatalkan semua pesanan terbuka opsyen tanpa menghantar mana-mana daripada tiga parameter tersebut. Walau bagaimanapun, bagi "linear" dan "inverse", anda mesti menyatakan salah satu daripada tiga parameter tersebut.
+- **NOTA**: category=_spot_, anda boleh membatalkan semua pesanan terbuka spot (pesanan biasa secara lalai) tanpa menghantar parameter lain.
+:::
+
+:::info
+**Spot**: tiada had<br/>
+**Futures**: batalkan sehingga 500 pesanan (Sistem **memilih 500 pesanan secara rawak untuk dibatalkan** apabila anda mempunyai lebih daripada 500 pesanan)<br/>
+**Opsyen**: tiada had
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/order/cancel-all" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk. `linear`, `inverse`, `spot`, `option` |
+|symbol |false|string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja<br/>`linear`&`inverse`: **Wajib** jika baseCoin atau settleCoin tidak dihantar|
+|baseCoin |false|string |Syiling asas, huruf besar sahaja. `linear` & `inverse`: Jika membatalkan semua mengikut baseCoin, ia akan membatalkan semua pesanan bagi kategori yang sepadan. **Wajib** jika symbol atau settleCoin tidak dihantar|
+|settleCoin |false|string |Syiling penyelesaian, huruf besar sahaja <ul><li>`linear` & `inverse`: **Wajib** jika symbol atau baseCoin tidak dihantar</li><li>`option`: USDT atau USDC</li><li>Tidak menyokong `spot`</li></ul>|
+|orderFilter |false |string |<ul><li>category=`spot`, anda boleh menghantar `Order`, `tpslOrder`, `StopOrder`, `OcoOrder`, `BidirectionalTpslOrder`<br/>Jika tidak dihantar, `Order` digunakan secara lalai</li><li>category=`linear` atau `inverse`, anda boleh menghantar `Order`, `StopOrder`,`OpenOrder`<br/>Jika tidak dihantar, semua jenis pesanan akan dibatalkan, seperti pesanan aktif, pesanan bersyarat, pesanan TP/SL dan pesanan henti rugi jejak</li><li>category=`option`, anda boleh menghantar `Order`,`StopOrder`<br/> Jika tidak dihantar, semua jenis pesanan akan dibatalkan, seperti pesanan aktif, pesanan bersyarat, pesanan TP/SL dan pesanan henti rugi jejak</li></ul>|
+|[stopOrderType](../enum#stopordertype) |false |string |Jenis pesanan henti `Stop` <ul><li>Hanya digunakan untuk category=`linear` atau `inverse` dan orderFilter=`StopOrder`; anda boleh membatalkan pesanan bersyarat kecuali pesanan TP/SL dan pesanan henti rugi jejak dengan parameter ini</li></ul> |
+
+:::info
+Perakuan penerimaan permintaan cipta/pinda/batal pesanan menunjukkan bahawa permintaan telah berjaya diterima. Permintaan ini adalah tak segerak, jadi sila gunakan WebSocket untuk mengesahkan status pesanan.
+:::
+
+
+---
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array |Object|
+|> orderId |string |ID pesanan |
+|> orderLinkId |string |ID pesanan tersuai pengguna |
+|success |string |"1": berjaya, "0": gagal. UTA1.0 (inverse) tidak mengembalikan medan ini |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/order/cancel-all HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672219779140
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+  "category": "linear",
+  "symbol": null,
+  "settleCoin": "USDT"
+}
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "orderId": "1616024329462743808",
+                "orderLinkId": "1616024329462743809"
+            },
+            {
+                "orderId": "1616024287544869632",
+                "orderLinkId": "1616024287544869633"
+            }
+        ],
+        "success": "1"
+    },
+    "retExtInfo": {},
+    "time": 1707381118116
+}
+```

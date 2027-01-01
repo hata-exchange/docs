@@ -1,0 +1,65 @@
+---
+title: Tutup bot Martingale
+sidebar_label: Tutup bot Martingale
+sidebar_position: 3
+---
+
+Tutup bot dagangan Martingale futures yang sedang berjalan. Bot akan membatalkan semua pesanan yang belum selesai dan menutup posisi.
+
+:::info
+- **Keperluan keadaan bot:**<br/>
+Hanya bot dalam keadaan berjalan boleh ditutup. `bot_id` boleh diperoleh daripada respons [Cipta bot Martingale futures](./create) atau daripada [Dapatkan butiran bot Martingale futures](./get-detail).
+
+- **Selepas penutupan:**<br/>
+Gunakan [Dapatkan butiran bot Martingale futures](./get-detail) untuk menyemak PnL akhir dan sebab penutupan.
+
+- **Had kadar:**<br/>
+10 permintaan sesaat bagi setiap UID.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/fmartingalebot/close" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----------|:---------|:-----|---------|
+|bot_id |**true** |string |ID bot yang hendak ditutup, diperoleh daripada respons [Cipta bot Martingale futures](./create)|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----------|:-----|---------|
+|status_code |integer |`0` = berjaya, bukan sifar = ralat|
+|debug_msg |string |Mesej nyahpepijat (testnet sahaja)|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/fmartingalebot/close HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "bot_id": "612335280740902531"
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 0,
+        "debug_msg": ""
+    },
+    "retExtInfo": {},
+    "time": 1774510066757
+}
+```

@@ -1,0 +1,116 @@
+---
+title: 查询 Launchpool 项目列表
+sidebar_label: 查询 Launchpool 项目列表
+sidebar_position: 1
+---
+查询 Launchpool 活动（项目）列表。结果按创建时间倒序排列（最新优先），支持游标分页。
+
+:::info
+- 无需鉴权
+- 仅返回主站已上线的公开活动
+- `nextPageCursor` 为空字符串时表示已到最后一页
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-x/launchpool/project/list" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|status |**true** |integer |活动阶段筛选。`0`: 即将开始；`1`: 进行中；`2`: 已结束 |
+|activityCoin |false |string |按奖励币种筛选（大小写不敏感），如 `BTC`、`ETH` |
+|projectId |false |string |精确活动代码，用于查询单个项目 |
+|cursor |false |string |分页游标，传入上一次响应中的 `nextPageCursor`。首页请求无需传入 |
+|limit |false |integer |每页数量，默认 `10`，最大 `10` |
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |Launchpool 活动对象列表 |
+|> projectId |string |唯一活动代码 |
+|> activityCoin |string |活动奖励币种 |
+|> rewardCoin |string |实际发放的奖励币种 |
+|> status |integer |活动状态。`0`: 即将开始；`1`: 进行中；`2`: 已结束 |
+|> totalReward |string |所有矿池奖励总量 |
+|> stakeStartTime |string |质押开始时间，毫秒级 Unix 时间戳 |
+|> stakeEndTime |string |质押结束时间（自动赎回时间），毫秒级 Unix 时间戳 |
+|> totalParticipantCount |string |所有矿池参与人数总计 |
+|> pools |array |该活动下各矿池的质押详情 |
+|>> poolId |string |唯一矿池代码 |
+|>> stakeCoin |string |用户质押的币种 |
+|>> apr |string |该矿池的年化利率 |
+|>> totalStakedAmount |string |该矿池当前质押总量 |
+|>> participantCount |string |该矿池参与人数 |
+|nextPageCursor |string |下一页游标，为空字符串时表示已到最后一页 |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-x/launchpool/project/list?status=1&limit=10 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 返回示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "projectId": "LAUNCHPOOL_BTC_2024Q1",
+                "activityCoin": "BTC",
+                "rewardCoin": "BTC",
+                "status": 1,
+                "totalReward": "10",
+                "stakeStartTime": "1704067200000",
+                "stakeEndTime": "1706745600000",
+                "totalParticipantCount": "5000",
+                "pools": [
+                    {
+                        "poolId": "POOL_BTC_USDT",
+                        "stakeCoin": "USDT",
+                        "apr": "15.50",
+                        "totalStakedAmount": "1000000",
+                        "participantCount": "3000"
+                    },
+                    {
+                        "poolId": "POOL_BTC_MNT",
+                        "stakeCoin": "MNT",
+                        "apr": "20.00",
+                        "totalStakedAmount": "500000",
+                        "participantCount": "2000"
+                    }
+                ]
+            }
+        ],
+        "nextPageCursor": "eyJpZCI6MTIzfQ=="
+    },
+    "retExtInfo": {},
+    "time": 1705000000000
+}
+```

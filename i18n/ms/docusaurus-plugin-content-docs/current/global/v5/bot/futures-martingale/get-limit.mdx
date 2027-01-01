@@ -1,0 +1,148 @@
+---
+title: Dapatkan had parameter bot
+sidebar_label: Dapatkan had parameter bot
+sidebar_position: 1
+---
+
+Sahkan parameter input bot Martingale futures dan pulangkan julat yang dibenarkan. Gunakan sebelum mencipta bot Martingale untuk memastikan parameter berada dalam batas yang sah.
+
+:::info
+- **Bila perlu dipanggil:**<br/>
+Sentiasa panggil endpoint ini sebelum [Cipta bot Martingale futures](./create).
+
+- **`check_code`:**<br/>
+`F_MART_LIMIT_CHECK_CODE_F_MART_CHECK_CODE_SUCCESS_UNSPECIFIED` = semua parameter sah. Sebarang nilai lain mengenal pasti parameter tertentu yang berada di luar julat.
+
+- **Had kadar:**<br/>
+100 permintaan sesaat bagi setiap IP.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/fmartingalebot/getlimit" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----------|:---------|:-----|---------|
+|symbol |**true** |string |Simbol pasangan dagangan, huruf besar sahaja (cth. `BTCUSDT`)|
+|martingale_mode |**true** |integer |Arah strategi: `1` Long, `2` Short|
+|leverage |**true** |string |Pengganda leveraj posisi (cth. `"5"` bermaksud 5x). Mestilah >= 1|
+|price_float_percent |false |string |Pencetus pergerakan harga sebagai peratusan (cth. `"0.015"` bermaksud 1.5%)|
+|add_position_percent |false |string |Penskalaan penambahan posisi sebagai peratusan posisi asas (cth. `"1"` = 1x)|
+|add_position_num |false |integer |Bilangan maksimum penambahan posisi bagi setiap pusingan|
+|init_margin |false |string |Pelaburan permulaan dalam mata wang sebut harga (string perpuluhan)|
+|round_tp_percent |false |string |Ambil untung satu pusingan sebagai peratusan (cth. `"0.03"` bermaksud 3%)|
+|sl_percent |false |string |Henti rugi sebagai peratusan (cth. `"0.2"` bermaksud 20%)|
+|entry_price |false |string |Harga pencetus masuk (rentetan perpuluhan)|
+|need_to_slippage |false |boolean |Sama ada untuk memasukkan pengiraan gelinciran|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----------|:-----|---------|
+|status_code |integer |`0` = berjaya, bukan sifar = ralat|
+|debug_msg |string |Mesej nyahpepijat (testnet sahaja)|
+|check_code |string |Hasil pengesahan. Lihat jadual kod semakan di bawah|
+|price_float_percent |object |Julat peratusan turun naik harga yang boleh diterima (`min` / `max`)|
+|add_position_percent |object |Julat peratusan penambahan posisi yang boleh diterima (`min` / `max`)|
+|add_position_num |object |Julat bilangan penambahan posisi yang boleh diterima (`min` / `max`)|
+|init_margin |object |Julat margin permulaan yang boleh diterima (`min` / `max`, string perpuluhan dalam mata wang sebut harga)|
+|round_tp_percent |object |Julat peratusan ambil untung pusingan yang boleh diterima (`min` / `max`)|
+|sl_percent |object |Julat peratusan henti rugi yang boleh diterima (`min` / `max`)|
+|entry_price |object |Julat harga masuk yang boleh diterima (`min` / `max`)|
+|leverage |object |Julat leveraj yang boleh diterima (`min` / `max`)|
+
+#### Nilai kod semakan {#check-code-values}
+
+| check_code | Penerangan |
+|:-----------|:-----------|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_CHECK_CODE_SUCCESS_UNSPECIFIED` |OK — tiada ralat|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_PRICE_FLOAT_PERCENT_TOO_HIGH` |Peratusan turun naik harga terlalu tinggi|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_PRICE_FLOAT_PERCENT_TOO_LOW` |Peratusan turun naik harga terlalu rendah|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_ADD_POSITION_PERCENT_TOO_HIGH` |Peratusan penambahan posisi terlalu tinggi|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_ADD_POSITION_PERCENT_TOO_LOW` |Peratusan penambahan posisi terlalu rendah|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_ADD_POSITION_NUM_TOO_HIGH` |Bilangan penambahan posisi terlalu tinggi|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_ADD_POSITION_NUM_TOO_LOW` |Bilangan penambahan posisi terlalu rendah|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_INIT_MARGIN_TOO_HIGH` |Margin permulaan terlalu tinggi|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_INIT_MARGIN_TOO_LOW` |Margin permulaan terlalu rendah|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_ROUND_TARGET_TP_PERCENT_TOO_HIGH` |Peratusan TP pusingan terlalu tinggi|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_ROUND_TARGET_TP_PERCENT_TOO_LOW` |Peratusan TP pusingan terlalu rendah|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_SL_PER_TOO_HIGH` |Peratusan henti rugi terlalu tinggi|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_SL_PER_TOO_LOW` |Peratusan henti rugi terlalu rendah|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_ENTRY_PRICE_TOO_HIGH` |Harga masuk terlalu tinggi|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_ENTRY_PRICE_TOO_LOW` |Harga masuk terlalu rendah|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_LEVERAGE_TOO_HIGH` |Leveraj terlalu tinggi|
+|`F_MART_LIMIT_CHECK_CODE_F_MART_LEVERAGE_TOO_LOW` |Leveraj terlalu rendah|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/fmartingalebot/getlimit HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "symbol": "MNTUSDT",
+    "martingale_mode": 1,
+    "leverage": "5",
+    "price_float_percent": "0.16",
+    "add_position_percent": "1.8",
+    "add_position_num": 5,
+    "round_tp_percent": "0.1",
+    "init_margin": "1000",
+    "sl_percent": "0.5",
+    "auto_cycle_toggle": 2
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 0,
+        "debug_msg": "",
+        "check_code": "F_MART_LIMIT_CHECK_CODE_F_MART_CHECK_CODE_SUCCESS_UNSPECIFIED",
+        "price_float_percent": {
+            "max": "0.199",
+            "min": "0.001"
+        },
+        "add_position_percent": {
+            "max": "2",
+            "min": "1"
+        },
+        "add_position_num": {
+            "max": "10",
+            "min": "1"
+        },
+        "init_margin": {
+            "max": "34004.22",
+            "min": "0.7682"
+        },
+        "round_tp_percent": {
+            "max": "4.45",
+            "min": "0.01"
+        },
+        "sl_percent": {
+            "max": "1",
+            "min": "0"
+        },
+        "entry_price": {
+            "max": "0.7086",
+            "min": "0.2105"
+        },
+        "leverage": {
+            "max": "20",
+            "min": "1"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1774510798514
+}
+```

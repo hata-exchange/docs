@@ -1,0 +1,85 @@
+---
+title: Kolam insurans
+sidebar_label: Kolam insurans
+sidebar_position: 4.6
+---
+Langgan untuk mendapatkan kemas kini baki kolam insurans 
+
+Kekerapan tolakan: **1s**
+
+**Topik:**<br/>
+Kontrak USDT: `insurance.USDT`<br/>
+Kontrak USDC: `insurance.USDC` (**nota**: semua Perpetual USDC dan Futures USDC mempunyai kolam insurans dikongsi masing-masing)<br/> 
+Kontrak inverse: `insurance.inverse`
+
+:::info
+* Data kolam insurans dikongsi **tidak** dihantar. Sila rujuk Rest API [Dapatkan insurans](../../market/insurance) untuk mengetahui simbol yang tergolong dalam kolam insurans terasing atau dikongsi.
+* Tiada peristiwa akan diterbitkan jika baki semua kolam insurans kekal tidak berubah.
+:::
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|topic |string |Nama topik |
+|type |string |Jenis data. `snapshot`, `delta` |
+|ts |number |Cap masa (ms) apabila sistem menjana data |
+|data |Object | |
+|> coin |string |Syiling kolam insurans |
+|> symbols |string |Nama simbol |
+|> balance |string |Baki |
+|> updateTime |string |Cap masa data dikemas kini (ms) |
+
+### Contoh langganan {#subscribe-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="json" label="JSON">
+
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "insurance.USDT",
+        "insurance.USDC"
+    ]
+}
+```
+
+</TabItem>
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "topic": "insurance.USDT",
+    "type": "delta",
+    "ts": 1747722930000,
+    "data": [
+        {
+            "coin": "USDT",
+            "symbols": "GRIFFAINUSDT",
+            "balance": "25614.92972633",
+            "updateTime": "1747722930000"
+        },
+        {
+            "coin": "USDT",
+            "symbols": "CGPTUSDT",
+            "balance": "100000.27064825",
+            "updateTime": "1747722930000"
+        },
+        {
+            "coin": "USDT",
+            "symbols": "GOATUSDT",
+            "balance": "20352.32665441",
+            "updateTime": "1747722930000"
+        },
+        {
+            "coin": "USDT",
+            "symbols": "XTERUSDT",
+            "balance": "19998.81533291",
+            "updateTime": "1747722930000"
+        }
+    ]
+}
+```

@@ -1,0 +1,82 @@
+---
+title: Makluman ADL
+sidebar_label: Makluman ADL
+sidebar_position: 11
+---
+
+Langgan makluman ADL dan maklumat kolam insurans.
+> **Meliputi: USDT Perpetual / Penyerahan USDT / USDC Perpetual / Penyerahan USDC / Kontrak Inverse**
+
+Kekerapan tolakan: **1s**
+
+**Topik:**<br/>
+`adlAlert.{coin}`
+
+Penapis yang tersedia:
+- `adlAlert.USDT` untuk Perpetual/Penyerahan USDT
+- `adlAlert.USDC` untuk Perpetual/Penyerahan USDC
+- `adlAlert.inverse` untuk kontrak Inverse.
+
+Untuk maklumat lanjut tentang cara ADL dicetuskan, lihat [endpoint ADL](/global/v5/market/adl-alert).
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis   | Keterangan    |
+|:----------|:------ |-------------|
+|list       | array  | Object |
+|> c        | string | Token kolam insurans |
+|> s        | string | Nama pasangan dagangan |
+|> b        | string | Baki dana insurans. Digunakan untuk menentukan sama ada ADL dicetuskan. Bagi kolam insurans dikongsi, medan "b" mengikut mekanisme penyegaran T+1 dan dikemas kini setiap hari pada 00:00 UTC. |
+|> mb       | string | Tidak digunakan lagi, sentiasa mengembalikan "". Baki maksimum kolam insurans dalam tempoh 8 jam terakhir |
+|> i_pr     | string | Ambang nisbah PnL untuk mencetuskan **ADL susutan PnL kontrak** <ul><li>ADL dicetuskan apabila nisbah susutan PnL simbol dalam tempoh 8 jam terakhir melebihi nilai ini</li></ul> |
+|> pr       | string | Nisbah susutan PnL simbol dalam tempoh 8 jam terakhir. Digunakan untuk menentukan sama ada ADL dicetuskan atau dihentikan |
+|> adl_tt   | string | Ambang pencetus bagi **ADL susutan PnL kontrak** <ul><li>Syarat ini hanya berkuat kuasa apabila baki kolam insurans lebih besar daripada nilai ini; jika ya, susutan 8 jam yang melebihi n% boleh mencetuskan ADL</li></ul> |
+|> adl_sr   | string | Ambang nisbah henti bagi **ADL susutan PnL kontrak** <ul><li>ADL berhenti apabila nisbah susutan 8 jam simbol jatuh di bawah nilai ini</li></ul> |
+
+### Contoh langganan {#subscribe-example}
+
+```python
+{"op": "subscribe", "args": ["adlAlert.USDT"]}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+  "topic": "adlAlert.USDT",
+  "type": "snapshot",
+  "ts": 1757736794000,
+  "data": [
+    {
+      "c": "USDT",
+      "s": "FWOGUSDT",
+      "b": -5421.29889888,
+      "mb": -5421.29889888,
+      "i_pr": -0.3,
+      "pr": 0,
+      "adl_tt": 10000,
+      "adl_sr": -0.25
+    },
+    {
+      "c": "USDT",
+      "s": "ZORAUSDT",
+      "b": 19873.46255153,
+      "mb": 19874.97612833,
+      "i_pr": -0.3,
+      "pr": 0.000174,
+      "adl_tt": 10000,
+      "adl_sr": -0.25
+    },
+    {
+      "c": "USDT",
+      "s": "BERAUSDT",
+      "b": 453.36427074,
+      "mb": 453.36427074,
+      "i_pr": -0.3,
+      "pr": 0.24576,
+      "adl_tt": 10000,
+      "adl_sr": -0.25
+    },
+    ...,
+  ]
+}
+```

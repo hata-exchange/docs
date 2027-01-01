@@ -1,0 +1,66 @@
+---
+title: Padam API Key Sub
+sidebar_label: Padam API Key Sub
+sidebar_position: 9
+---
+
+Padamkan API key subakaun. Gunakan API key sub yang hendak dipadamkan untuk memanggil endpoint ini atau gunakan API key induk
+untuk memadamkan API key subakaun yang berkenaan
+
+:::tip
+API key mesti mempunyai salah satu kebenaran di bawah untuk memanggil endpoint ini.
+* API key sub: "Account Transfer", "Sub Member Transfer"
+* API Key induk: "Account Transfer", "Sub Member Transfer", "Withdrawal"
+:::
+
+:::danger
+BERHATI-HATI! API key subakaun akan menjadi tidak sah serta-merta selepas endpoint ini dipanggil.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/user/delete-sub-api" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|apikey |false |string |API key subakaun <ul><li>Anda mesti menghantar parameter ini apabila menggunakan akaun induk untuk mengurus tetapan API key subakaun</li><li>Jika anda menggunakan API key sub UID yang berkenaan untuk memanggil endpoint ini, parameter `apikey` tidak boleh dihantar, jika tidak ralat akan dikembalikan</li></ul> |
+
+### Parameter respons {#response-parameters}
+Tiada
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/user/delete-sub-api HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676431922953
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+
+{
+
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1676431924719
+}
+```

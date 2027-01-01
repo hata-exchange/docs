@@ -1,0 +1,76 @@
+---
+title: 经纪商专属链路连接
+sidebar_label: 经纪商专属链路连接
+---
+
+Broker Dedicated Connection 是面向已批准经纪商与符合条件的高交易量 API 用户的专属连接解决方案。它适用于对延迟敏感的交易环境，提供更快速且更可靠的 API 接入。
+
+该服务通过专属路由与优化基础设施，提高连接稳定性，降低延迟波动，并支持高流量期间更一致的执行表现。
+
+## 优势
+
+- 相较共享 stream-my.hata.io 路由，延迟更低且更稳定。
+- 提升下单、改单与撤单的执行一致性。
+- 改善私有 WebSocket 推送交付。
+- 在高流量期间改善低延迟行情数据接入。
+- 支持 SBE 下单与 SBE 行情数据流程。
+
+## 支持产品与路径
+
+Broker Dedicated Connection 支持现货、USDT/USDC 合约、币本位合约与期权。
+
+| 版本 | 路径 |
+| --- | --- |
+| V5 | `/v5/private/*` |
+| V5 | `/v5/private-sbe/*` |
+| V5 | `/v5/trade` |
+| V5 | `/v5/trade-sbe`（6月主网） |
+| V5 | `/v5/public/*` |
+| V5 | `/v5/public-sbe/*` |
+
+使用 Hata 提供的专属 hostname，并保持相同的 V5 WebSocket 路径结构:
+
+```text
+wss://{dedicated hostname}/v5/trade
+wss://{dedicated hostname}/v5/private
+wss://{dedicated hostname}/v5/public-sbe/linear
+```
+
+## 申请资格
+
+Broker Dedicated Connection 面向已批准经纪商与符合条件的高交易量 API 用户开放。
+
+申请人必须至少满足以下任一要求:
+
+- 月现货交易量达 10,000,000 USDT 或等值资产。
+- 月衍生品交易量达 500,000,000 USDT 或等值资产。
+- 至少有 60 名邀请用户。
+
+如需谘询经纪商资格，请联系 `broker_program@hata.com`。
+
+## 申请流程
+
+经 Broker Account Manager 批准后，请联系 `api_services@hata.com` 或您的专属经纪商支持群组，并提供以下数据:
+
+- 实体名称
+- 主 UID
+- 预估 API 吞吐量
+- IP 地址或 CIDR 范围，最多 10 个条目
+
+申请通常会在 3 个工作日内完成审核。
+
+## 接入步骤
+
+1. 确认系统将通过专属连接路由的产品与 V5 路径。
+2. 准备生产基础设施使用的源 IP 地址或 CIDR 范围。
+3. 通过您的 Broker Account Manager、`api_services@hata.com` 或专属经纪商支持群组提交申请数据。
+4. 审核通过后，针对支持路径，将公共 hostname 替换为 Hata 提供的专属 hostname。
+5. 保持每个标准 V5 API 路径要求的相同鉴权、签名、重试与重连逻辑。
+6. 迁移后监控延迟波动、重连行为、私有推送交付以及订单流程一致性。
+
+## 运维注意事项
+
+- 对已分配的专属 hostname 保密。
+- 在生产出口 IP 变更前，请先更新 IP 白名单。
+- 将不支持的路径路由至标准 API hostname。
+- 关于经纪商 OAuth 配置，请参考 [OAuth 接入文档](./guidance)。

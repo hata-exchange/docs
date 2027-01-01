@@ -1,0 +1,109 @@
+---
+title: Pengenalan
+sidebar_label: Pengenalan
+sidebar_position: 1
+---
+
+## Peraturan had kadar API untuk PRO {#api-rate-limit-rules-for-pros}
+
+:::info Perubahan akan datang untuk akaun PRO
+Mulai **13 Ogos 2025**, Hata akan melancarkan rangka kerja had kadar API institusi 
+baharu yang direka untuk meningkatkan prestasi bagi klien dagangan frekuensi tinggi. Sistem 
+baharu ini memperkenalkan siling kadar berpusat pada peringkat institusi dengan konfigurasi fleksibel bagi setiap UID, 
+konfigurasi, yang membolehkan kecekapan dan kebolehskalaan yang lebih tinggi. Sila rujuk [pengumuman](https://hata.io/ms/my/announcements/) untuk maklumat lanjut.
+:::
+
+### Had kadar peringkat UID {#uid-level-rate-limit}
+
+Had maksimum untuk satu UID.
+
+<span class="blocky_table">
+<table class="custom_table">
+    <tr>
+        <th></th><th align="center">Akaun Bersepadu</th>
+    </tr>
+    <tr>
+        <td>Tahap\Produk</td><td><b>Spot</b></td>
+    </tr>
+    <tr>
+        <td>Lalai</td><td>20/s</td>
+    </tr>
+    <tr>
+        <td>PRO1</td><td>200/s</td>
+    </tr>
+    <tr>
+        <td>PRO2</td><td>400/s</td>
+    </tr>
+    <tr>
+        <td>PRO3</td><td>600/s</td>
+    </tr>
+    <tr>
+        <td>PRO4</td><td>800/s</td>
+    </tr>
+    <tr>
+        <td>PRO5</td><td>1000/s</td>
+    </tr>
+    <tr>
+        <td>PRO6</td><td>1200/s</td>
+    </tr>
+    <tr>
+        <td>MM1</td><td>600/s</td>
+    </tr>
+    <tr>
+        <td>MM2</td><td>800/s</td>
+    </tr>
+    <tr>
+        <td>MM3</td><td>1000/s</td>
+    </tr>
+</table>
+</span>
+
+
+### Had kadar peringkat institusi {#institutional-level-rate-limit}
+
+Had agregat merentas semua UID induk dan UID subakaun.
+
+<span class="blocky_table">
+<table class="custom_table">
+    <tr>
+        <th></th><th align="center">Akaun Bersepadu</th>
+    </tr>
+    <tr>
+        <td>Tahap\Produk</td><td><b>Spot</b></td>
+    </tr>
+    <tr>
+        <td>PRO1</td><td>10000/s</td>
+    </tr>
+    <tr>
+        <td>PRO2</td><td>20000/s</td>
+    </tr>
+    <tr>
+        <td>PRO3</td><td>30000/s</td>
+    </tr>
+    <tr>
+        <td>PRO4</td><td>40000/s</td>
+    </tr>
+    <tr>
+        <td>PRO5</td><td>50000/s</td>
+    </tr>
+    <tr>
+        <td>PRO6</td><td>60000/s</td>
+    </tr>
+    <tr>
+        <td>MM1</td><td>30000/s</td>
+    </tr>
+    <tr>
+        <td>MM2</td><td>40000/s</td>
+    </tr>
+    <tr>
+        <td>MM3</td><td>50000/s</td>
+    </tr>
+</table>
+</span>
+
+:::tip arahan untuk had kadar API
+- Semua subakaun sedia ada masih mengekalkan had kadar API asalnya.
+- Had kadar API lalai untuk subakaun baharu tidak dikira dalam had kadar API peringkat institusi. 
+- Had kadar API lalai untuk subakaun baharu ialah: 20/s untuk spot.
+- Jika had kadar API agregat peringkat institusi dilebihi, anda mesti mengurangkan had kadar API satu atau beberapa akaun terlebih dahulu. Selepas had kadar API kurang daripada had kadar API agregat institusi, anda boleh menaikkan had kadar API sesebuah akaun.
+:::

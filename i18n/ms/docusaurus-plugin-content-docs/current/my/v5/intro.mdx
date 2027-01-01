@@ -1,0 +1,60 @@
+---
+title: Pengenalan
+sidebar_label: Pengenalan
+---
+
+## Gambaran keseluruhan {#overview}
+API V5 membawa keseragaman dan kecekapan kepada barisan produk Spot Hata dalam satu
+set spesifikasi.
+
+## Liputan API semasa {#current-api-coverage}
+<span class="blocky_table">
+
+<table class="custom_table">
+    <tr>
+        <th align="center">Versi OpenAPI</th><th>Jenis akaun</th><th>Spot</th>
+    </tr>
+    <tr>
+        <td align="center">V5</td><td>Akaun dagangan bersepadu</td><td>&#10003;</td>
+    </tr>
+</table>
+
+</span>
+
+## Naik taraf utama {#key-upgrades}
+### Penyelarasan barisan produk {#product-lines-alignment}
+V5 menyatukan API pelbagai produk dagangan menjadi satu, memberikan pengguna keupayaan untuk mendagangkan Spot
+dengan satu API dengan membezakan transaksi melalui parameter pesanan yang berbeza.
+Oleh itu, anda tidak perlu bertukar antara pelbagai antara muka semasa membina produk yang berbeza – tanpa mengira
+tugas seperti pengurusan pesanan atau pertanyaan data dompet – kerana API yang sama boleh digunakan untuk membuat permintaan dan mengembalikan hasil.
+
+Kamus global dalam V5 ditakrifkan secara unik untuk mengelakkan keadaan apabila istilah berbeza digunakan bagi tujuan yang sama,
+atau apabila satu istilah mempunyai pelbagai rujukan. Ini memudahkan proses penyelesaian masalah bagi pengguna.
+
+Sebagai contoh, semasa membuat pesanan dengan `POST /v5/order/create`, pengguna boleh menetapkan `category=spot`.
+
+### Tingkatkan kecekapan modal {#enhance-capital-efficiency}
+V5 membolehkan pengguna menaik taraf akaun kepada akaun bersepadu, yang membenarkan perkongsian dan penggunaan silang
+dana dalam satu akaun, sekali gus meningkatkan lagi kecekapan modal.
+
+### Pinjaman Akaun Bersepadu {#unified-account-borrowing}
+API V5 menyokong pinjaman merentas mod akaun bersepadu. Pengguna boleh mencagarkan berbilang aset sebagai cagaran untuk memperoleh margin
+untuk dagangan margin spot.
+
+### Piawaian penamaan antara muka API {#api-interface-naming-standard}
+API V5 menawarkan takrifan laluan yang lebih jelas untuk meningkatkan kejelasan dan mengurangkan kekaburan. Versi baharu ini membahagikan laluan
+mengikut laluan kepada data pasaran, pengurusan pesanan, pengurusan akaun, pengurusan aset dan modul lain.
+
+> &#123;host&#125;/&#123;version&#125;/&#123;product&#125;/&#123;module&#125;<br/>
+Contoh: api-my.hata.io/v5/market/recent-trade
+
+|Segmen alamat  | Penerangan |
+|:----- |-------|
+|v5/market/|Carta lilin, orderbook, ticker, data transaksi platform, peraturan kewangan asas, peraturan kawalan risiko|
+|v5/order/|Pengurusan pesanan|
+|v5/account/|Operasi akaun tunggal sahaja – akaun pendanaan bersepadu, kadar dan sebagainya.|
+|v5/asset/|Operasi merentas berbilang akaun – pengurusan aset, pengurusan dana dan sebagainya.|
+
+### Penambahbaikan kebolehbacaan dokumentasi API {#readability-improvements-to-api-documentation}
+Dokumentasi API telah disemak semula dan dibaca pruf untuk meningkatkan kejelasan dan mengurangkan kekeliruan. Mana-mana bahagian
+dokumentasi terdahulu yang tidak jelas telah disemak semula untuk memberikan penjelasan yang lebih baik.

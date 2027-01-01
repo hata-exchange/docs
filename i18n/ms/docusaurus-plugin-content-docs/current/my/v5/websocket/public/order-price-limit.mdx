@@ -1,0 +1,58 @@
+---
+title: Had harga pesanan
+sidebar_label: Had harga pesanan
+sidebar_position: 10
+---
+
+Langgan untuk mendapatkan had harga pesanan.
+
+Untuk had harga pesanan dagangan spot, rujuk <a href="https://hata.io/ms/my/announcements/">pengumuman</a><br/>
+
+
+Kekerapan tolakan: **300ms**
+
+**Topik:**<br/>
+`priceLimit.{symbol}`<br/>
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|topic |string |Nama topik |
+|ts |number |Cap masa (ms) apabila sistem menjana data |
+|data |array |Object. |
+|> symbol |string |Nama simbol |
+|> buyLmt |string |Harga bida tertinggi |
+|> sellLmt |string |Harga tawaran terendah |
+
+### Contoh langganan {#subscribe-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="json" label="JSON">
+
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "priceLimit.BTCMYR"
+    ]
+}
+```
+
+</TabItem>
+
+</Tabs>
+
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "topic": "priceLimit.BTCMYR",
+    "data": {
+        "symbol": "BTCMYR",
+        "buyLmt": "114450.00",
+        "sellLmt": "103550.00"
+    },
+    "ts": 1750059683782
+}
+```

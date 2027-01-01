@@ -1,0 +1,108 @@
+---
+title: 查询 LP 矿池列表
+sidebar_label: 查询 LP 矿池列表
+sidebar_position: 7
+---
+
+查询可用的流动性矿池列表，支持按代币符号过滤。
+
+:::info
+- 可用本接口帮助用户发现和比较可用的 LP 矿池
+- 传入 `tokenSymbol` 可筛选包含指定代币的矿池
+- **频率限制：** 5 次/秒（用户），5000 次/秒（全局）
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/lp/pool-list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|tokenSymbol |false |string |按代币符号搜索包含该代币的矿池，如 `ETH`、`USDC`|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|pools |array |矿池列表|
+|> poolAddress |string |矿池合约地址|
+|> poolName |string |矿池名称|
+|> poolTag |string |矿池分类标签|
+|> apy |string |年化收益率|
+|> tvl |string |总锁仓价值（USD）|
+|> token0Symbol |string |第一个代币符号|
+|> token0IconUrlDay |string |第一个代币图标 URL（亮色模式）|
+|> token0IconUrlNight |string |第一个代币图标 URL（暗色模式）|
+|> token1Symbol |string |第二个代币符号|
+|> token1IconUrlDay |string |第二个代币图标 URL（亮色模式）|
+|> token1IconUrlNight |string |第二个代币图标 URL（暗色模式）|
+|> chainCode |string |区块链标识符|
+|> chainIconUrl |string |区块链图标 URL|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/lp/pool-list HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "tokenSymbol": "ETH"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "pools": [
+            {
+                "poolAddress": "0x1234567890abcdef",
+                "poolName": "ETH-USDC Pool",
+                "poolTag": "Trending",
+                "apy": "12.5",
+                "tvl": "1000000",
+                "token0Symbol": "ETH",
+                "token0IconUrlDay": "",
+                "token0IconUrlNight": "",
+                "token1Symbol": "USDC",
+                "token1IconUrlDay": "",
+                "token1IconUrlNight": "",
+                "chainCode": "",
+                "chainIconUrl": ""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

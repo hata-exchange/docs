@@ -1,0 +1,116 @@
+---
+title: 获取赛事详情
+sidebar_label: 获取赛事详情
+sidebar_position: 3
+---
+
+查询预测市场赛事的完整信息，包括所有可交易市场及其结果代币。在买入前需先调用此接口获取 `tokenId` 并确认市场处于开放状态。
+
+:::info
+- 通过 `eventId` 查询单个赛事
+- 响应中包含该赛事下所有市场及其代币，每个代币代表一种可购买的预测结果
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/prediction/event-detail" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|eventId |**true** |string |赛事 ID|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|eventId |string |赛事 ID|
+|eventName |string |赛事名称|
+|eventType |integer |赛事类型。参考 [predictionEventType](../../enum#predictioneventtype-prediction-market--event-type)|
+|startTime |integer |赛事开始时间戳（UTC 毫秒）|
+|endTime |integer |赛事结束时间戳（UTC 毫秒）|
+|status |integer |赛事状态。`1`=开放，`2`=已关闭，`3`=已结算|
+|markets |array |该赛事下的市场列表|
+|> marketId |string |市场 ID|
+|> marketType |integer |市场类型。参考 [predictionMarketType](../../enum#predictionmarkettype-prediction-market--market-type)|
+|> question |string |市场问题（如「阿根廷能赢得 2026 年世界杯吗？」）|
+|> tokens |array |该市场可交易的结果代币|
+|>> tokenId |string |结果代币 ID，用于委托接口|
+|>> outcome |string |结果标签（如 `YES`、`NO` 或队伍名称）|
+|>> price |string |当前价格（0–1，代表隐含概率）|
+|>> liquidity |string |可用流动性（USDC）|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/prediction/event-detail HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "eventId": "event_123"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "eventId": "event_123",
+        "eventName": "2026 FIFA World Cup",
+        "eventType": 1,
+        "startTime": 1748995200000,
+        "endTime": 1753228800000,
+        "status": 1,
+        "markets": [
+            {
+                "marketId": "market_001",
+                "marketType": 1,
+                "question": "Will Argentina win the 2026 FIFA World Cup?",
+                "tokens": [
+                    {
+                        "tokenId": "token_yes_123",
+                        "outcome": "YES",
+                        "price": "0.65",
+                        "liquidity": "100000"
+                    },
+                    {
+                        "tokenId": "token_no_123",
+                        "outcome": "NO",
+                        "price": "0.35",
+                        "liquidity": "95000"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

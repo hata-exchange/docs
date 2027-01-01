@@ -1,0 +1,61 @@
+---
+title: Padam Sub UID
+sidebar_label: Padam Sub UID
+sidebar_position: 7.5
+---
+Padamkan UID subakaun. Jika baki aset subakaun lebih daripada 0.001 MYR, subakaun tersebut tidak boleh dipadamkan.<br/>
+Gunakan **API key** pengguna induk**.
+
+:::tip
+API key mesti mempunyai salah satu kebenaran di bawah untuk memanggil endpoint ini
+* API key induk: "Account Transfer", "Subaccount Transfer", "Withdrawal"
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/user/del-submember" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|subMemberId |<b>true</b> |string |Sub UID|
+
+### Parameter respons {#response-parameters}
+Tiada
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/user/del-submember HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1698907012755
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+Content-Length: 34
+
+{
+    "subMemberId": "112725187"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1698907012962
+}
+```

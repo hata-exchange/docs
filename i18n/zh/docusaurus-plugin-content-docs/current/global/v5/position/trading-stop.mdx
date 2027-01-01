@@ -1,0 +1,100 @@
+---
+title: 设置止盈止损
+sidebar_label: 设置止盈止损
+sidebar_position: 4
+---
+
+该接口可以设置止盈、止损和追踪止损
+
+:::tip
+在提交请求后，系统内部将会自动创建对应类型的条件单。若仓位被平，系统将会调整相关条件订单数量或者取消这些条件单。
+:::
+
+:::info
+新版止盈止损, 支持既持有全部止盈止损单, 也可以持有部分止盈止损单
+* 全部仓位止盈止损单: 该接口可用于修改该类型的止盈止损单的参数
+* 部分仓位止盈止损单: 该接口仅能新增部分仓位止盈止损单
+:::
+
+:::note
+新版止盈止损下, 调用该接口对持仓上的已有的止盈止损进行单边止盈或者止损修改时, 会导致成对的tp/sl订单失去绑定关系, 这意味着当通过tp/sl订单ID调用
+取消接口时, 只会取消对应订单ID的单边止盈或止损.
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/position/trading-stop" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型 `linear`, `inverse`, `option`|
+|symbol |**true** |string |合约名称|
+|tpslMode |**true** |string |止盈止损模式. `Full`: 全部仓位止盈止损, 期权仅支持`Full` `Partial`: 部分仓位止盈止损|
+|[positionIdx](../enum#positionidx) |true |integer |仓位标识，用户识别仓位. <ul><li>`0`: 单向持仓</li><li>`1`: 买侧双向持仓</li><li>`2`: 卖侧双向持仓</li> </ul>|
+|takeProfit |false |string |止盈价格. 等于0表示取消止盈，若不修改，则不要传递该参数|
+|stopLoss |false |string |止损价格. 等于0表示取消止损，若不修改，则不要传递该参数 |
+|trailingStop |false |string |追踪止损, 仅支持按价差设置. 等于0表示取消追踪止损，若不修改，则不要传递该参数 |
+|[tpTriggerBy](../enum#triggerby) |false |string |止盈价格类型 |
+|[slTriggerBy](../enum#triggerby) |false |string |止损价格类型 |
+|activePrice |false |string |追踪止损激活价格. 追踪止损会在到达该价格时触发 |
+|tpSize |false |string |止盈仓位数量. 仅部分止盈止损时有效. 注意: tpSize和slSize的数值必须相等 |
+|slSize |false |string |止损仓位数量. 仅部分止盈止损时有效. 注意: tpSize和slSize的数值必须相等|
+|tpLimitPrice |false |string |触发止盈后转换为限价单的价格<br/>仅tpslMode=Partial且tpOrderType=Limit时有效|
+|slLimitPrice |false |string |触发止损后转换为限价单的价格<br/>仅tpslMode=Partial且slOrderType=Limit时有效|
+|tpOrderType |false |string |止盈触发后的订单类型. `Market`(默认), `Limit`<br/>对于tpslMode=Full时, 仅支持tpOrderType=Market|
+|slOrderType |false |string |止损触发后的订单类型. `Market`(默认), `Limit`<br/>对于tpslMode=Full时, 仅支持slOrderType=Market|
+
+
+---
+
+### 响应参数
+无
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/position/trading-stop HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672283124270
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category":"linear",
+    "symbol": "XRPUSDT",
+    "takeProfit": "0.6",
+    "stopLoss": "0.2",
+    "tpTriggerBy": "MarkPrice",
+    "slTriggerBy": "IndexPrice",
+    "tpslMode": "Partial",
+    "tpOrderType": "Limit",
+    "slOrderType": "Limit",
+    "tpSize": "50",
+    "tpLimitPrice": "0.57",
+    "slLimitPrice": "0.21",
+    "positionIdx": 0
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1672283125359
+}
+```

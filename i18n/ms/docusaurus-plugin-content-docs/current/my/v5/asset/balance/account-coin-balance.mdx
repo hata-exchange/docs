@@ -1,0 +1,86 @@
+---
+title: Dapatkan baki satu syiling
+sidebar_label: Dapatkan baki satu syiling
+sidebar_position: 1
+---
+
+Soal baki syiling tertentu dalam [jenis akaun](../../enum#accounttype) tertentu. Menyokong pertanyaan baki sub UID.
+
+:::note important
+* Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/transfer/query-account-coin-balance" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|memberId |false |string |UID. **Wajib** apabila menyoal baki sub UID dengan API key induk |
+|toMemberId |false |string |UID. **Wajib** apabila menyoal baki boleh pindah antara UID yang berbeza |
+|[accountType](../../enum#accounttype) |**true** |string |Jenis akaun |
+|[toAccountType](../../enum#accounttype) |false |string |Jenis akaun destinasi. **Wajib** apabila menyoal baki boleh pindah antara jenis akaun yang berbeza|
+|coin |**true** |string |Syiling, huruf besar sahaja |
+|withBonus |false |integer |`0`(lalai): tidak menyoal bonus. `1`: menyoal bonus  |
+|withTransferSafeAmount|false |integer |Sama ada menyoal jumlah selamat bagi pengeluaran/pindahan tertangguh <ul><li>`0`(lalai): false, `1`: true</li><li>Apakah itu [jumlah pengeluaran tertangguh](delay-amount#)?</li></ul> |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|accountType |string |Jenis akaun |
+|bizType |integer |Jenis perniagaan |
+|accountId |string |ID akaun |
+|memberId |string |UID |
+|balance |Object | |
+|> coin |string |Syiling |
+|> walletBalance |string |Baki dompet |
+|> transferBalance |string |Baki boleh pindah |
+|> bonus |string |bonus |
+|> transferSafeAmount |string |Jumlah selamat untuk pindahan. Kekal `""` jika tidak disoal|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/transfer/query-account-coin-balance?accountType=UNIFIED&coin=MYR&toAccountType=FUND HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: xxxxx
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1690254520644
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "accountType": "UNIFIED",
+        "bizType": 1,
+        "accountId": "1631385",
+        "memberId": "1631373",
+        "balance": {
+            "coin": "MYR",
+            "walletBalance": "11999",
+            "transferBalance": "11999",
+            "bonus": "0",
+            "transferSafeAmount": ""
+        }
+    },
+    "retExtInfo": {},
+    "time": 1690254521256
+}
+```

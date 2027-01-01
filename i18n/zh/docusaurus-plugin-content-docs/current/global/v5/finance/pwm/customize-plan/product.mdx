@@ -1,0 +1,94 @@
+---
+title: 查询可申购产品卡片（直客模式）
+sidebar_label: 查询可申购产品卡片
+sidebar_position: 0.5
+---
+
+:::info
+无需身份验证。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/pwm/customize-plan/product" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|products|array|按产品类别分组的卡片列表|
+|> type|string|产品类别：`equityFund` / `multiCoinEarning` / `onchainEarn` / `fixedYield`|
+|> cards|array|该类别下的产品卡片列表|
+|>> category|string|产品类型|
+|>> productId|string|对应的底层产品ID（活期 / 固收 / 链上赚币产品有此字段）|
+|>> fundName|string|基金名称英文（基金产品）|
+|>> coin|string|产品币种|
+|>> apr|string|当前年化收益率（活期 / 固收产品）|
+|>> aprRangeLow|string|年化收益率下界（基金产品）|
+|>> aprRangeHigh|string|年化收益率上界（基金产品）|
+|>> tags|array[string]|产品标签|
+|>> introduction|string|产品简介英文（基金产品）|
+|>> aum|string|基金管理规模（本位币）|
+|>> minInvestmentAmount|string|最小申购金额|
+|>> maxInvestmentAmount|string|最大申购金额|
+|>> duration|int|锁定期天数，`0` 表示活期（固收产品）|
+|>> maxDrawdown|string|历史最大回撤（基金产品）|
+|>> sharpRatio|string|夏普比率（基金产品）|
+|>> estAPR|string|产品预估APR|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/pwm/customize-plan/product HTTP/1.1
+Host: api.hata.io
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "result": {
+        "products": [
+            {
+                "type": "equityFund",
+                "cards": [
+                    {
+                        "category": "equityFund",
+                        "fundName": "Market Neutral Alpha",
+                        "coin": "USDT",
+                        "aprRangeLow": "0.08",
+                        "aprRangeHigh": "0.15",
+                        "tags": ["Delta Neutral"],
+                        "introduction": "A market-neutral strategy fund",
+                        "aum": "5000000",
+                        "minInvestmentAmount": "100000",
+                        "maxInvestmentAmount": "5000000",
+                        "maxDrawdown": "-0.035",
+                        "sharpRatio": "2.3",
+                        "estAPR": "0.06"
+                    }
+                ]
+            },
+            {
+                "type": "multiCoinEarning",
+                "cards": [
+                    {
+                        "category": "flexibleSavings",
+                        "productId": "430",
+                        "coin": "USDT",
+                        "apr": "0.05",
+                        "duration": 0,
+                        "minInvestmentAmount": "10000",
+                        "maxInvestmentAmount": "10000000",
+                        "estAPR": "0.02"
+                    }
+                ]
+            }
+        ]
+    }
+}
+```

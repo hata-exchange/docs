@@ -1,0 +1,135 @@
+---
+title: Dapatkan VASP yang tersedia
+sidebar_label: Dapatkan VASP yang tersedia
+sidebar_position: 15
+---
+
+Endpoint ini digunakan untuk mendapatkan VASP yang tersedia. API ini membezakan zon pematuhan pengguna dan senarai bursa yang sepadan berdasarkan UID pengguna.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/withdraw/vasp/list" />
+
+### Parameter permintaan {#request-parameters}
+Tiada
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|vasp |array|Maklumat entiti bursa |
+|> vaspEntityId |string |ID platform penerima. Apabila memindahkan ke bursa yang tiada dalam senarai, sila gunakan vaspEntityId='others'|
+|> vaspName |string |Nama platform penerima|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/withdraw/vasp/list HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1715067106163
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "vasp": [
+            {
+                "vaspEntityId": "basic-finance",
+                "vaspName": "Basic-finance"
+            },
+            {
+                "vaspEntityId": "beeblock",
+                "vaspName": "Beeblock"
+            },
+            {
+                "vaspEntityId": "bithumb",
+                "vaspName": "bithumb"
+            },
+            {
+                "vaspEntityId": "cardo",
+                "vaspName": "cardo"
+            },
+            {
+                "vaspEntityId": "codevasp",
+                "vaspName": "codevasp"
+            },
+            {
+                "vaspEntityId": "codexchange-kor",
+                "vaspName": "CODExchange-kor"
+            },
+            {
+                "vaspEntityId": "coinone",
+                "vaspName": "coinone"
+            },
+            {
+                "vaspEntityId": "dummy",
+                "vaspName": "Dummy"
+            },
+            {
+                "vaspEntityId": "flata-exchange",
+                "vaspName": "flataexchange"
+            },
+            {
+                "vaspEntityId": "fobl",
+                "vaspName": "Foblgate"
+            },
+            {
+                "vaspEntityId": "hanbitco",
+                "vaspName": "hanbitco"
+            },
+            {
+                "vaspEntityId": "hexlant",
+                "vaspName": "hexlant"
+            },
+            {
+                "vaspEntityId": "inex",
+                "vaspName": "INEX"
+            },
+            {
+                "vaspEntityId": "infiniteblock-corp",
+                "vaspName": "InfiniteBlock Corp"
+            },
+            {
+                "vaspEntityId": "kdac",
+                "vaspName": "kdac"
+            },
+            {
+                "vaspEntityId": "korbit",
+                "vaspName": "korbit"
+            },
+            {
+                "vaspEntityId": "paycoin",
+                "vaspName": "Paycoin"
+            },
+            {
+                "vaspEntityId": "qbit",
+                "vaspName": "Qbit"
+            },
+            {
+                "vaspEntityId": "tennten",
+                "vaspName": "TENNTEN"
+            },
+            {
+                "vaspEntityId": "others",
+                "vaspName": "Others (including Upbit)"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1715067106537
+}
+```

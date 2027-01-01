@@ -1,0 +1,74 @@
+---
+title: 查询收益记录
+sidebar_label: 查询收益记录
+sidebar_position: 9
+---
+
+:::info
+* 需要身份验证。每个 UID 每秒**最多 10 次请求**。API 密钥需要具备 Earn（理财）权限。
+* 返回收益领取历史记录，包括手动领取及移除流动性时结算的收益。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/liquidity-mining/yield-records" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|baseCoin|false|string|按基础币种筛选，例如：`BTC`, `ETH`|
+|quoteCoin|false|string|按计价币种筛选，例如：`USDT`|
+|startTime|false|string|开始时间，毫秒级 Unix 时间戳|
+|endTime|false|string|结束时间，毫秒级 Unix 时间戳|
+|limit|false|integer|每页返回数量。默认：`20`，最大：`50`|
+|cursor|false|string|分页游标。使用上次响应中的 `nextPageCursor`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|records|array|收益记录列表|
+|> coin|string|收到的收益币种|
+|> amount|string|收到的金额|
+|> baseCoin|string|流动性池的基础币种，例如：`BTC`|
+|> quoteCoin|string|流动性池的计价币种，例如：`USDT`|
+|> type|string|领取类型：`Manual`（手动领取），`RemoveLiquidity`（移除流动性时结算）|
+|> status|string|记录状态：`Complete`（已完成）、`Processing`（处理中）|
+|> createdTime|string|记录建立时间，毫秒级 Unix 时间戳|
+|nextPageCursor|string|下一页游标，为空表示无更多数据|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/liquidity-mining/yield-records?baseCoin=ETH HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "records": [
+            {
+                "coin": "USDT",
+                "amount": "0.0098",
+                "baseCoin": "ETH",
+                "quoteCoin": "USDT",
+                "type": "Manual",
+                "status": "Complete",
+                "createdTime": "1775125850000"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1775126002035
+}
+```

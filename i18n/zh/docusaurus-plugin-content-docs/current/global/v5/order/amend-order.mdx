@@ -1,0 +1,92 @@
+---
+title: 修改委托单
+sidebar_label: 修改委托单
+sidebar_position: 2
+---
+:::info important
+您只能修改那些**未成交**或者**部分成交**的订单。
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/order/amend" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型 `linear`, `inverse`, `spot`, `option`|
+|symbol |**true** |string |合约名称|
+|orderId |false |string |订单Id. `orderId`和`orderLinkId`必传其中一个|
+|orderLinkId |false |string |用户自定义订单Id. `orderId`和`orderLinkId`必传其中一个 |
+|orderIv |false |string |隐含波动率. 仅`option`有效. 按照实际值传入, e.g., 对于10%, 则传入0.1 |
+|triggerPrice |false |string |<ul><li>对于期货, 是条件单触发价格参数. 若您希望市场价是要上升后触发, 确保:<br/> _triggerPrice > 市场价格_<br/>否则, _triggerPrice < 市场价格_</li><li>对于现货, 这是下止盈止损单或者条件单的触发价格参数</li></ul>|
+|qty |false |string |修改后的订单数量. 若不修改，请不要传该字段|
+|price |false |string |修改后的订单价格. 若不修改，请不要传该字段|
+|tpslMode |false |string |止盈止损模式 <ul><li>`Full`: 全部仓位止盈止损.  此时, tpOrderType或者slOrderType必须传`Market`</li><li>`Partial`: 部分仓位止盈止损. 支持创建限价止盈止损. 注意: 创建限价止盈止损时, tpslMode**必传**且为Partial</li></ul>仅对`linear`和`inverse`有效|
+|takeProfit |false |string |修改后的止盈价格. 当传"0"时, 表示取消当前订单上设置的止盈. 若不修改，请不要传该字段<br/>|
+|stopLoss |false |string |修改后的止损价格. 当传"0"时, 表示取消当前订单上设置的止损. 若不修改，请不要传该字段<br/>|
+|[tpTriggerBy](../enum#triggerby) |false |string |止盈价格触发类型. 若下单时未设置该值，则调用该接口修改止盈价格时，该字段**必传**|
+|[slTriggerBy](../enum#triggerby) |false |string |止损价格触发类型. 若下单时未设置该值，则调用该接口修改止损价格时，该字段**必传**|
+|[triggerBy](../enum#triggerby) |false |string |触发价格的触发类型|
+|tpLimitPrice |false |string |触发止盈后转换为限价单的价格<br/>当且仅当原始订单下单时创建的是部分止盈止损限价单, 本字段才有效<br/>|
+|slLimitPrice |false |string |触发止损后转换为限价单的价格<br/>当且仅当原始订单下单时创建的是部分止盈止损限价单, 本字段才有效<br/>|
+
+:::info
+ack仅表示请求被成功接受. 请使用websocket-order推送来确认订单状态
+:::
+
+
+---
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|orderId |string |订单Id |
+|orderLinkId |string |用户自定义订单Id |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/order/amend HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672217108106
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "linear",
+    "symbol": "ETHPERP",
+    "orderLinkId": "linear-004",
+    "triggerPrice": "1145",
+    "qty": "0.15",
+    "price": "1050",
+    "takeProfit": "0",
+    "stopLoss": "0"
+}
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderId": "c6f055d9-7f21-4079-913d-e6523a9cfffa",
+        "orderLinkId": "linear-004"
+    },
+    "retExtInfo": {},
+    "time": 1672217093461
+}
+```

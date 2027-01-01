@@ -1,0 +1,78 @@
+---
+title: 一键还款
+sidebar_label: 一键还款
+sidebar_position: 23
+---
+您可以通过该接口手动还清统一账户中的借款
+> 权限: USDC合约
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/account/quick-repayment" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|coin |false |string |有负债的币种<ul><li>指定币种: 则仅还清指定币种的负债</li><li>不指定: 还清所有有负债的币种</li></ul>|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |Object|
+|> coin |string |用于偿还借款的兑出币种<ul><li>用于还款的币种是基于这个[接口](../spot-margin-uta/vip-margin)中的`liquidationOrder`字段 </li></ul>|
+|> repaymentQty |string |兑出币种数量|
+
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/quick-repayment HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1701848610019
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 22
+
+{
+    "coin": "USDT"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "SUCCESS",
+    "result": {
+        "list": [
+            {
+                "coin": "BTC",
+                "repaymentQty": "0.10549670"
+            },
+            {
+                "coin": "ETH",
+                "repaymentQty": "2.27768114"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1701848610941
+}
+```

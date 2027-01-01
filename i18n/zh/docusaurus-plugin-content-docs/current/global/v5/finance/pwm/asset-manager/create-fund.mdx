@@ -1,0 +1,76 @@
+---
+title: 机构创建待申购基金
+sidebar_label: 机构创建待申购基金
+sidebar_position: 2
+---
+
+:::info
+1. 每个机构最多创建 **10 个基金**。
+2. 基金创建后状态为 **`PendingSubscribe`**（待申购）。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/pwm/asset-manager/create-fund" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|fundName|**true**|string|基金名称，长度1-50字符|
+|coin|**true**|string|本位币，支持：`BTC`、`ETH`、`USDT`、`USDC`、`SOL`、`MNT`、`XRP`|
+|profitShareRate|**true**|string|高水位利润分成比例（%），范围0-100|
+|managementFeeRate|**true**|string|管理费率（年化%），范围0-100|
+|fundIntroduction|false|string|基金简介ID（需在机构允许列表中）|
+|reqLinkId|**true**|string|用户自定义请求ID，最长36字符，用于幂等|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|fundId|string|新创建的基金唯一标识|
+|fundName|string|基金名称|
+|coin|string|基金计价币种|
+|status|string|基金状态，创建后固定为 `PendingSubscription`（待申购）。枚举值：`PendingSubscribe`（待申购）/ `Active`（运行中）/ `Closing`（关闭中）/ `Closed`（已关闭）|
+|profitShareRate|string|利润分成比例（%）|
+|managementFeeRate|string|管理费率（年化%）|
+|accountUid|string|系统自动创建的基金主子账户UID|
+|createdTime|string|创建时间戳（毫秒）|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/pwm/asset-manager/create-fund HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "fundName": "BTC Alpha Fund",
+    "coin": "BTC",
+    "profitShareRate": "20.00",
+    "managementFeeRate": "2.00",
+    "reqLinkId": "create-fund-001"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "fundId": "12345",
+        "fundName": "BTC Alpha Fund",
+        "coin": "BTC",
+        "status": "pending_subscribe",
+        "profitShareRate": "20.00",
+        "managementFeeRate": "2.00",
+        "accountUid": "0",
+        "createdTime": "1640000000000"
+    }
+}
+```

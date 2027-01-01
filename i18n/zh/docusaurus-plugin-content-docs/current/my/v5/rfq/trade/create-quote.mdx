@@ -1,0 +1,94 @@
+---
+title: 报价
+sidebar_label: 报价
+sidebar_position: 5
+---
+建立报价。**每秒最多 50 次请求**
+:::info
+- 仅支持 UTA2.0 账户
+- 无法对自己提出的询价进行报价
+- 一个请求报价包含两个方向
+- 至少需传递 quoteBuyList 或 quoteSellList
+- 若需进行现货报价，请先通过 [设置抵押品币种](/my/v5/account/set-collateral#) 或 [批量设置抵押品币种](/my/v5/account/batch-set-collateral#) 启用相应的抵押币种
+- 可以选择是否对 hedge 腿进行报价。如需对 hedge 腿报价，请将其加入 `quoteBuyList` 或 `quoteSellList`；若询价单已携带 hedge 腿的 `price`，报价时不传价格则自动使用询价中的 `price`
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/rfq/create-quote" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|rfqId |**true** |string |询价单 ID|
+|quoteLinkId |false |string |报价自定义 ID： <ul><li>长度应介于 1-32 位 </li> <li>字母（区分大小写）与数字的组合，可以是纯字母或纯数字 </li> <li>指定 quoteLinkId 仅检查最近 3 个月的数据 </li><li>非终端状态仅能保证在 24 小时内的唯一性，而终端状态不保证唯一性 </li></ul>|
+|anonymous |false |boolean |是否为匿名报价，`true` 表示匿名报价，`false` 表示公开报价，默认值为 `false` ，当为 `true` 时，即使交易执行后，身份也不会透露给询价方。|
+|expireIn |false |integer |报价的有效持续时间（以秒为单位）. [`10`, `120`]. 默认: `60`|
+|quoteBuyList |false |array of objects |买入方向，报价方向为 `Buy`，对于 maker（报价方），执行方向与 legs 中的方向一致，对于 taker（询价方）则相反|
+|> category |true |string |产品类型：统一账户：`spot`, `linear`, `option` |
+|> symbol |true |string |交易交易对名称 |
+|> price |true |string |报价价格 |
+|quoteSellList |false |array of objects |卖出方向，报价方向为 `Sell`，对于 maker（报价方），执行方向与 legs 中的方向相反，对于 taker（询价方）则一致|
+|> category |true |string |产品类型：统一账户：`spot`, `linear`, `option` |
+|> symbol |true |string |交易交易对名称 |
+|> price |true |string |报价价格 |
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|result |object ||
+|> rfqId |string |询价单 ID |
+|> quoteId |string |报价单 ID |
+|> quoteLinkId |string |报价自定义 ID |
+|> expiresAt |string |报价单的到期时间，为 Unix 时间戳的毫秒格式 |
+|> deskCode |string |报价方唯一识别码 |
+|> status |string |报价单状态：`Active` `Canceled` `Filled` `Expired` `Failed` |
+
+### 请求示例
+
+```http
+POST /v5/rfq/create-quote HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1744083949347
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 115
+
+{
+  "rfqId":"1754364447601610516653123084412812", 
+  "quoteBuyList": [
+        {
+            "category": "linear",
+            "symbol": "BTCUSDT",
+            "price": "106000"
+        }
+    ],
+    "quoteSellList":[
+        {
+            "category": "linear",
+            "symbol": "BTCUSDT",
+            "price": "126500"
+        }
+    ]
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "rfqId": "175740578143743543930777169307022",
+        "quoteId": "1757405933130044334361923221559805",
+        "quoteLinkId": "",
+        "expiresAt": "1757405993126",
+        "deskCode": "test0904",
+        "status": "Active"
+    },
+    "retExtInfo": {},
+    "time": 1757405933132
+}
+```

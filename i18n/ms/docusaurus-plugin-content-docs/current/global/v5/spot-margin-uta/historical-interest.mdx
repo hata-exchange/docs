@@ -1,0 +1,89 @@
+---
+title: Dapatkan Kadar Faedah Sejarah
+sidebar_label: Dapatkan Kadar Faedah Sejarah
+sidebar_position: 3
+---
+Anda boleh menyemak kadar faedah pinjaman dagangan Margin sehingga enam bulan lalu.
+
+:::info
+* Memerlukan pengesahan; API key memerlukan kebenaran "Spot"
+* Hanya menyokong Akaun Bersepadu 
+* Ini ialah data awam, iaitu pengguna yang berbeza mendapat kadar faedah sejarah yang sama bagi VIP/Pro yang sama
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/interest-rate-history" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|currency|**true**|string|Nama syiling, huruf besar sahaja |
+|[vipLevel](../enum#viplevel)|false|string|Tahap VIP <ul><li>Sila ambil perhatian bahawa "No VIP" perlu dihantar sebagai "No%20VIP" dalam rentetan pertanyaan</li><li>Jika tidak dihantar, data tahap VIP akaun anda akan dipulangkan</li></ul>|
+|startTime|false|integer|Cap masa mula (ms) <ul><li>Hantar kedua-dua parameter masa atau jangan hantar kedua-duanya.</li><li>Memulangkan data 7 hari apabila kedua-duanya tidak dihantar</li><li>Menyokong selang sehingga 30 hari apabila kedua-duanya dihantar</li></ul>|
+|endTime|false|integer|Cap masa tamat (ms)|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list|array&lt;object&gt;||
+|> timestamp|long|timestamp|
+|> currency|string|nama syiling|
+|> hourlyBorrowRate|string|Kadar pinjaman setiap jam|
+|> vipLevel|string|Tahap VIP/Pro|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/interest-rate-history?currency=USDC&vipLevel=No%20VIP&startTime=1721458800000&endTime=1721469600000 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1721891663064
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "timestamp": 1721469600000,
+                "currency": "USDC",
+                "hourlyBorrowRate": "0.000014621596",
+                "vipLevel": "No VIP"
+            },
+            {
+                "timestamp": 1721466000000,
+                "currency": "USDC",
+                "hourlyBorrowRate": "0.000014621596",
+                "vipLevel": "No VIP"
+            },
+            {
+                "timestamp": 1721462400000,
+                "currency": "USDC",
+                "hourlyBorrowRate": "0.000014621596",
+                "vipLevel": "No VIP"
+            },
+            {
+                "timestamp": 1721458800000,
+                "currency": "USDC",
+                "hourlyBorrowRate": "0.000014621596",
+                "vipLevel": "No VIP"
+            }
+        ]
+    },
+    "retExtInfo": "{}",
+    "time": 1721899048991
+}
+```

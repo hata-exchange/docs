@@ -1,0 +1,86 @@
+---
+title: 借款
+sidebar_label: 借款
+sidebar_position: 1
+---
+> 权限: "现货"<br/>
+> 频率: 1次/秒
+
+:::info
+* 借款发放到资金账户
+* 质押金将从资金账户扣减, 因此确保资金账户有足额质押币种
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/crypto-loan-flexible/borrow" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|loanCurrency |**true** |string |借款币种名称|
+|loanAmount |**true** |string |借款金额|
+|collateralList |false |array&lt;object&gt; |抵押币种清单，最多支持放入 100 种币种|
+|> currency |false |string |用于抵押的币种|
+|> amount |false |string |抵押金额|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|orderId |string |借款单ID|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/crypto-loan-flexible/borrow HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1752569210041
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 244
+
+{
+    "loanCurrency": "BTC",
+    "loanAmount": "0.1",
+    "collateralList": [
+        {
+            "currency": "USDT",
+            "amount": "1000"
+        },
+        {
+            "currency": "ETH",
+            "amount": "1"
+        }
+    ]
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "orderId": "1363"
+    },
+    "retExtInfo": {},
+    "time": 1752569209682
+}
+```

@@ -1,0 +1,67 @@
+---
+title: Sahkan sebut harga 
+sidebar_label: Sahkan sebut harga
+sidebar_position: 4
+---
+:::info
+1. Pertukaran ini adalah tak segerak; sila semak status akhir dengan memanggil API sejarah penukaran.
+2. Pastikan anda mengesahkan sebut harga sebelum ia tamat tempoh.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/fiat/trade-execute" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|quoteTxId |**true** |string |ID transaksi sebut harga daripada [Minta sebut harga](quote-apply#response-parameters)|
+|subUserId |**true** |string|ID subpengguna bagi pengguna di Hata|
+|webhookUrl |false |string|URL API untuk dipanggil apabila pesanan berjaya atau gagal (maksimum 256 aksara)|
+|MerchantRequestId | false |string|ID permintaan tersuai (panjang maksimum 36)<ul><li>Secara amnya ia tidak diperlukan, tetapi mengisi medan ini memudahkan anda menjejak permintaan sebut harga secara dalaman</li></ul>|
+
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|tradeNo |string|No. pesanan dagangan|
+|merchantRequestId |string|ID permintaan tersuai|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/fiat/trade-execute HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1720071899789
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 52
+
+{
+    "quoteTxId": "QuoteTaxId123456",
+    "subUserId":"43456"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "tradeNo": "TradeNo123456",
+        "merchantRequestId": ""
+    }
+}
+```

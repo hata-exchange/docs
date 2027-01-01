@@ -1,0 +1,137 @@
+---
+title: Soalan lazim
+slug: /my/faq
+---
+
+### Di manakah pelayan Hata terletak? {#where-are-hatas-servers-located}
+AWS Singapura, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html#concepts-availability-zones">Zon Ketersediaan</a> ID apse1-az2 & az3.
+
+### Apakah yang patut saya gunakan – WebSocket atau REST API? {#what-should-i-be-using--websocket-or-rest-api}
+Jika anda tidak pasti perbezaan antara kedua-duanya atau mendapati WebSocket mengelirukan, sila baca: [REST API vs WebSocket vs WebSocket API](https://github.com/tiagosiebler/awesome-crypto-examples/wiki/REST-API-vs-WebSockets-vs-WebSocket-API)
+
+### Mengapakah saya menerima ralat 10003 API key tidak sah? {#why-i-get-10003-api-key-is-invalid}
+Pastikan API key dicipta di laman web [mainnet Malaysia](https://www.hata.io/ms/) atau [testnet](https://testnet.hata.io/ms/) yang sepadan dan digunakan dengan hos `api-my.hata.io` / `stream-my.hata.io` atau `api-my-testnet.hata.io` / `stream-my-testnet.hata.io` yang berkaitan.
+
+### Mengapakah tidak semua pesanan saya dipaparkan di laman web? {#why-arent-all-my-orders-showing-on-the-website}
+* Pengguna yang mempunyai bot yang membuat sejumlah besar pesanan bertingkat akan dihadkan oleh antara muka hadapan, yang hanya memaparkan maksimum 50 pesanan pada skrin.
+* Jangan bimbang, pesanan anda masih ada dalam sistem dan boleh disoal melalui API, tetapi antara muka hadapan tidak dapat memaparkan lebih daripada 50.
+
+### Bagaimanakah saya boleh memastikan saya menggunakan data terkini? {#how-can-i-ensure-i-am-using-up-to-date-data}
+* Ada kemungkinan, walaupun kecil, bahawa REST API atau (lebih kecil lagi kemungkinannya) websocket mengembalikan/menghantar data lama.
+* Untuk daya tahan data yang paling tinggi, kami mengesyorkan agar klien:
+    * pertama, bergantung pada websocket, yang bukan sahaja memastikan anda mendapat data terkini secepat mungkin, tetapi juga memastikan anda mendapat data yang lengkap
+    * kedua, membuat pertanyaan kepada REST API untuk mengisi sebarang percanggahan data – atau antara pemutusan sambungan websocket.
+* Amalan terbaik ialah menyimpan semua data ini secara setempat dalam pangkalan data atau cache anda sendiri.
+* Ini membebaskan had kadar anda untuk permintaan lain dan juga memastikan tahap lewahan terhadap bursa sekiranya berlaku kelewatan data.
+
+### Apakah perbezaan antara nilai dagangan dan volum? {#what-is-the-difference-between-turnover-and-volume}
+* `Turnover`: dalam mata wang yang bertentangan dengan mata wang kuantiti (seperti USDT dalam BTCUSDT)
+* `Volume`: dalam mata wang yang sama dengan mata wang kuantiti (seperti BTC dalam BTCUSDT)
+
+### Mengapakah harga yang dikembalikan dalam respons buat pesanan pasaran salah? {#why-is-the-price-returned-in-the-place-market-order-response-wrong}
+Pesanan pasaran (di bahagian belakang) sebenarnya hanyalah pesanan had yang dihantar pada harga yang lebih buruk. Ini bertujuan mengurangkan kemungkinan kejatuhan mendadak atau kejadian serupa, apabila pedagang mungkin menghantar pesanan pasaran yang dilaksanakan pada harga yang jauh lebih buruk daripada jangkaan mereka. Harga yang dikembalikan di sini ialah harga pesanan had dalaman tersebut. Harga yang "tidak tepat" ini dikembalikan kerana endpoint buat pesanan adalah tak segerak, bermakna respons dikembalikan kepada anda sebelum pesanan benar-benar dilaksanakan.
+
+Jika anda mahukan harga pelaksanaan sebenar (`execPrice`), anda perlu melanggan [websocket pelaksanaan](./v5/websocket/private/execution).
+
+### Bagaimanakah saya boleh memproses mesej WebSocket `snapshot` dan `delta`? {#how-can-i-process-websocket-snapshot-and-delta-messages}
+Sila rujuk [dokumentasi](./v5/websocket/public/orderbook) topik orderbook.
+
+### Mengapakah baki saya mencukupi tetapi permintaan pengeluaran atau pindahan melaporkan baki tidak mencukupi? {#why-is-my-balance-sufficient-but-withdrawal-or-transfer-requests-report-insufficient-balance}
+**Penghasilan semula senario:** apabila akaun induk menemui kod ralat 131001 ("Withdrawal amount is greater than your available balance (XXXX USDT)") semasa pengeluaran, atau menemui 131228 ("Your balance is not enough") semasa memindahkan dana daripada subakaun kepada akaun induk, tetapi panggilan [Dapatkan baki semua syiling](/my/v5/asset/balance/all-balance) menunjukkan bahawa `transferBalance` mencukupi.
+```http
+/v5/asset/transfer/query-account-coins-balance?accountType=FUND
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "memberId": "247200692",
+        "accountType": "FUND",
+        "balance": [
+            {
+                "coin": "BTC",
+                "transferBalance": "0.06",
+                "walletBalance": "0.06",
+                "bonus": ""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1735189176388
+}
+```
+**Sebab:**
+
+Ini berlaku disebabkan deposit terkini ke akaun induk atau subakaun, yang mengunci nilai USD yang sepadan. 
+Sebagai contoh, 1 ETH didepositkan ke akaun induk 5 minit lalu dan terus didagangkan kepada 0.05 BTC. Walau bagaimanapun, 
+oleh sebab risiko deposit belum dilepaskan sepenuhnya, 0.05 BTC ini tidak boleh dikeluarkan. Begitu juga, 
+jika deposit dibuat ke subakaun, jumlah yang sepadan tidak boleh dipindahkan ke akaun induk.
+
+**Cadangan:**
+
+1. Jika anda perlu mengesahkan baki yang tersedia untuk pengeluaran atau pindahan satu mata wang, sentiasa gunakan 
+[Dapatkan baki syiling tunggal](/my/v5/asset/balance/account-coin-balance). Selain itu, **akaun pinjaman institusi** yang memindahkan dana keluar dari unit risiko
+mungkin terjejas oleh LTV dan boleh menggunakan API ini untuk menyoal baki boleh pindah yang tepat. Lihat contoh 4 dan 5 di bawah.
+```json
+//Example 1: Query the withdrawal balance or transferable balance of a specific coin in a specific wallet of the current account.
+GET /v5/asset/transfer/query-account-coin-balance?accountType=XXX&coin=XXX&withTransferSafeAmount=1
+see field `transferSafeAmount`
+
+//Example 2: Query the transferable balance of a specific coin to subaccounts or other wallets within the account.
+GET /v5/asset/transfer/query-account-coin-balance?accountType=XXX&coin=XXX&withTransferSafeAmount=1
+see field `transferBalance`
+
+//Example 3: Use the master account to query the transferable balance of a specific coin in a specific wallet of a subaccount.
+GET /v5/asset/transfer/query-account-coin-balance?memberId=XXX&accountType=XXX&coin=XXX&withTransferSafeAmount=1
+-> transfer to other subaccounts or other wallets within the accounts: see field `transferBalance`
+-> transfer to master account: see field `transferSafeAmount`
+
+//Example 4: When transferring out of an institutional loan risk unit, the transferable balance under the LTV safety line (transfers within the account to funding wallets).
+GET /v5/asset/transfer/query-account-coin-balance?withLtvTransferSafeAmount=1&accountType=UNIFIED&toAccountType=FUND&coin=XXX
+see field `ltvTransferSafeAmount`
+
+//Example 5: When transferring out of an institutional loan risk unit, the transferable balance under the LTV safety line (transfers to non-institutional loan accounts).
+GET /v5/asset/transfer/query-account-coin-balance?withLtvTransferSafeAmount=1&toMemberId=XXX&accountType=UNIFIED&toAccountType=FUND&coin=XXX&
+see field `ltvTransferSafeAmount`
+```
+2. Jika anda perlu menyemak baki boleh dipindahkan bagi berbilang syiling serentak, gunakan [Dapatkan baki semua syiling](/my/v5/asset/balance/all-balance). Walau bagaimanapun, 
+jika terdapat deposit terkini, medan `transferBalance` yang dikembalikan akan kurang daripada atau sama dengan baki sebenar yang boleh dikeluarkan atau dipindahkan 
+ke akaun induk. Selain itu, bagi akaun pinjaman institusi yang memindahkan dana keluar daripada unit risiko, hasilnya juga mungkin 
+tidak tepat. Dalam kes sedemikian, rujuk contoh 4 dan 5 dalam Cadangan 1.
+```json
+//Example 1: Query the balance of all coins in the funding wallet of the current account (after January 9, 2025, querying all coins will no longer be supported, and the coin parameter must be provided).
+GET /v5/asset/transfer/query-account-coins-balance?accountType=FUND
+
+//Example 2: Query the balance of specific coins in the unified wallet of the current account (after January 9, 2025, up to 10 coins can be queried).
+GET /v5/asset/transfer/query-account-coins-balance?accountType=UNIFIED&coin=USDT,ETH,BTC,USDC
+
+//Example 3: Query the balance of specific coins in the unified wallet of a specified subaccount.
+GET /v5/asset/transfer/query-account-coins-balance?memberId=XXX&accountType=UNIFIED&coin=USDT,ETH,BTC,USDC
+```
+3. Jika anda perlu mengetahui sama ada akaun induk mempunyai sebarang risiko deposit yang belum diselesaikan, gunakan [Dapatkan jumlah boleh dikeluarkan](/my/v5/asset/balance/delay-amount). Semak medan `limitAmountUsd`:
+```json
+GET /v5/asset/withdraw/withdrawable-amount?coin=XXX
+-> If it equals 0, it indicates that all deposit risks have been released.
+-> If it is not 0, it indicates that some assets, equivalent to the displayed USD value, still have unresolved risks.
+```
+## Mengapakah saya tidak boleh membeli token/dll. di Testnet? Mengapakah saya menemui ralat `buy/sell: [1900000000000,44543000000] invalid` (atau yang serupa)? Mengapakah pesanan pasaran saya gagal? {#why-can-i-not-buy-tokensetc-on-testnet-why-do-i-encounter-buysell-190000000000044543000000-invalid-or-similar-errors-why-are-my-market-orders-failing}
+
+Di bursa kripto, kecairan diperlukan untuk dagangan berlaku. Bagi setiap pembelian yang ingin anda laksanakan, mesti ada penjual yang sepadan, dan sebaliknya.
+Secara dalaman, pesanan pasaran ialah pesanan had IOC yang dihantar pada harga yang jauh lebih buruk. Harga dalaman tersebut dikira berdasarkan had gelinciran kami.
+
+Oleh itu, jika tiada pesanan di sisi bertentangan dalam julat `[currentPrice; slippageLimitPrice]` untuk memenuhi permintaan anda, pembuatan pesanan anda akan gagal dengan mesej ralat yang disebutkan di atas.
+Selain itu, jika kecairan dalam julat tersebut tidak mencukupi, pesanan pasaran anda mungkin dipenuhi sebahagiannya dan kemudian dibatalkan.
+
+Tiada penyelesaian sementara yang terjamin. Anda boleh menggunakan pesanan **had** GTC (Good Till Cancelled) untuk mengurangkan risiko pesanan anda dibatalkan.
+
+## Bagaimanakah saya boleh melanjutkan API key tanpa perlu mencipta yang baharu? {#how-can-extend-my-api-key-without-having-to-create-a-new-one}
+
+API key yang dicipta tanpa mengikat alamat IP akan tamat tempoh selepas 90 hari. Untuk mengelakkan keperluan menggantikan API key dan secret anda setiap kali ini berlaku:
+
+1. Buka [laman web Hata Malaysia](https://www.hata.io/ms/) dan pergi ke pengurusan API key.
+![extend-key-1](/img/api-management-extend-key-1.jpg)
+2. Klik butang edit di bawah lajur "IP Address Added". Satu tetingkap akan muncul
+3. Pilih "No IP restriction" dan klik butang "Submit"
+<img src="img/api-management-extend-key-2.jpg" width="500"/>
+
+4. Masukkan kod pengesahan e-mel dan 2FA anda
+5. Tempoh tamat API key anda telah dilanjutkan kepada 90 hari dari sekarang sambil mengekalkan API key dan secret yang sama.

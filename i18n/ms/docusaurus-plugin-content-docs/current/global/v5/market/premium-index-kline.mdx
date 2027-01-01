@@ -1,0 +1,84 @@
+---
+title: Dapatkan kline harga indeks premium
+sidebar_label: Dapatkan kline harga indeks premium
+sidebar_position: 4
+---
+
+Tanya kline <a href="https://hata.io">indeks premium</a> lampau. Carta dikembalikan dalam kumpulan berdasarkan selang yang diminta.
+> **Meliputi: USDT dan USDC perpetual**
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/premium-index-price-kline" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------|
+|[category](../enum#category) |false |string |Jenis produk. `linear`|
+|symbol |<b>true</b> |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja|
+|[interval](../enum#interval) |<b>true</b> |string |Selang kline. `1`,`3`,`5`,`15`,`30`,`60`,`120`,`240`,`360`,`720`,`D`,`W`,`M`|
+|start |false |integer |Cap masa mula (ms)|
+|end |false |integer |Cap masa tamat (ms)|
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `1000`]. Lalai: `200`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|[category](../enum#category) |string |Jenis produk |
+|symbol |string |Nama simbol |
+|list |array |<ul><li>Tatasusunan rentetan bagi setiap lilin</li><li>Diisih secara terbalik mengikut `start`</li></ul>|
+|> list[0] |string |Masa mula lilin (ms) |
+|> list[1] |string |Harga buka |
+|> list[2] |string |Harga tertinggi |
+|> list[3] |string |Harga terendah |
+|> list[4] |string |Harga tutup. _Ialah harga dagangan terakhir apabila lilin belum ditutup_|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/premium-index-price-kline?category=linear&symbol=BTCUSDT&interval=D&start=1652112000000&end=1652544000000 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "symbol": "BTCUSDT",
+        "category": "linear",
+        "list": [
+            [
+                "1652486400000",
+                "-0.000587",
+                "-0.000344",
+                "-0.000480",
+                "-0.000344"
+            ],
+            [
+                "1652400000000",
+                "-0.000989",
+                "-0.000561",
+                "-0.000587",
+                "-0.000587"
+            ]
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672765216291
+}
+```

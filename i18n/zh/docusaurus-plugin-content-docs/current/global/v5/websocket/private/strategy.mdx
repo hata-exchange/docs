@@ -1,0 +1,121 @@
+---
+title: 策略
+sidebar_label: 策略
+sidebar_position: 7
+---
+
+订阅策略推送，以获取策略（TWAP / Iceberg / ChaseOrder）的实时数据更新。
+
+**Topic:** `strategy`<br/>
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|id |string |消息id|
+|topic |string |Topic名 |
+|creationTime |number |消息数据创建时间 |
+|data |array |对象 |
+|> strategyId |string |策略 ID |
+|> strategyType |string |策略类型。`twap`、`chaseOrder`、`iceberg`、`pov` |
+|> category |string |产品类型。`UTA_USDT`、`UTA_USDC`、`UTA_USDC_FUTURE`、`UTA_SPOT`、`UTA_INVERSE`、`UTA_INVERSE_FUTURE`、`UTA_USDT_FUTURE` |
+|> symbol |string |交易对名称 |
+|> size |string |总下单数量 |
+|> side |string |`Buy`、`Sell` |
+|> duration |integer |计划总执行时间（秒）。_仅 TWAP_ |
+|> status |integer |策略状态。`2`：执行中，`3`：已终止，`4`：已终止但订单还未成交，`5`：已暂停，`6`：待触发 |
+|> terminateType |integer |终止原因代码。`0`：未知，`1`：用户停止，`2`：正常完成，`3`：余额不足。详见 terminateType 枚举 |
+|> terminateRemark |string |终止原因说明 |
+|> executedDuration |integer |实际已执行时间（秒） |
+|> executedSize |string |已成交数量 |
+|> executedAvgPrice |string |平均成交价格 |
+|> executedStartTimeE3 |integer |执行开始时间（毫秒） |
+|> executedEndTimeE3 |integer |执行结束时间（毫秒）。`0` 表示尚未结束 |
+|> createdTimeE3 |integer |策略创建时间（毫秒） |
+|> updatedTimeE3 |integer |策略最后更新时间（毫秒） |
+|> isRandom |boolean |是否启用子订单数量随机化。_仅 TWAP_ |
+|> reduceOnly |boolean |是否为只减仓订单 |
+|> limitPrice |string |固定限价。订单不会在此价格以外挂出 |
+|> triggerCount |integer |触发尝试次数 |
+|> tradingCount |integer |实际下单笔数 |
+|> chaseDistance |string |追踪价格距离（绝对值）。_Chase / Iceberg_ |
+|> ChasePercentE4 |integer |追踪价格偏移（基点，1/10000）。例如 `100` = 1%。_Chase / Iceberg_ |
+|> maxChasePrice |string |最大追踪价格保护。_Chase / Iceberg_ |
+|> chaseOrderPrice |string |当前追踪委托价格（实时）。_仅 Chase_ |
+|> strategyPrefer |string |执行偏好。`limit`：固定价格，`priceSpeedBalance`：均衡，`fastestExecution`：最快成交，`quickExecution`：快速成交 |
+|> interval |integer |子订单挂出间隔（秒）。_仅 TWAP_ |
+|> leverageType |integer |杠杆类型。`0`：普通，`1`：借贷（仅现货） |
+|> postOnly |integer |挂单模式。`0`：允许吃单，`1`：仅挂单。_仅 Iceberg_ |
+|> triggerPrice |string |触发价格。达到此价格后策略开始执行 |
+|> isTriggered |boolean |策略是否已被触发 |
+|> strategyTp |string |策略止盈价格 |
+|> strategySl |string |策略止损价格 |
+|> orderType |string |订单类型。`1`：市价单，`2`：限价单 |
+|> orderPriceOffset |string |限价单价格偏移百分比 |
+|> positionValue |string |策略总价值。按价值下单时返回，否则为空字符串 |
+|> filledPositionValue |string |已成交持仓价值 |
+
+### 订阅示例
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "strategy"
+    ]
+}
+```
+
+```python
+
+```
+
+### 推送示例
+
+```json
+{
+    "id": "62f79ebea4794f767cad0bd937f7ad01",
+    "topic": "strategy",
+    "creationTime": 1776734985598,
+    "data": [
+        {
+            "strategyId": "cf7303ae-29c0-480a-8f3d-eaa9330054bc",
+            "strategyType": "iceberg",
+            "category": "UTA_USDT",
+            "symbol": "BTCUSDT",
+            "size": "0.36",
+            "side": "Buy",
+            "duration": 0,
+            "status": 3,
+            "terminateType": 2,
+            "terminateRemark": "RunningStop",
+            "executedDuration": 268,
+            "executedSize": "0.36",
+            "executedAvgPrice": "134301.53",
+            "executedStartTimeE3": 1776734716717,
+            "executedEndTimeE3": 1776734985592,
+            "createdTimeE3": 1776734716717,
+            "updatedTimeE3": 1776734985592,
+            "isRandom": false,
+            "reduceOnly": false,
+            "limitPrice": "",
+            "triggerCount": 0,
+            "tradingCount": 0,
+            "chaseDistance": "0",
+            "ChasePercentE4": 0,
+            "maxChasePrice": "198000",
+            "chaseOrderPrice": "135682.4",
+            "strategyPrefer": "quickExecution",
+            "interval": 30,
+            "leverageType": 0,
+            "postOnly": 0,
+            "triggerPrice": "",
+            "isTriggered": false,
+            "strategyTp": "",
+            "strategySl": "",
+            "orderType": "UNKNOWN",
+            "orderPriceOffset": "",
+            "positionValue": "",
+            "filledPositionValue": ""
+        }
+    ]
+}
+```

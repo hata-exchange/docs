@@ -1,0 +1,66 @@
+---
+title: 设置充值账户
+sidebar_label: 设置充值账户
+sidebar_position: 11.5
+---
+设置充值后的自动转入账户类型。该功能与<a href="https://hata.io">网页端</a>-设置-充值保持一致。
+
+:::info
+* 资金会默认充值至资金账户, 通过该接口设置自动划转账户后，系统将会自动划转至目标账户。
+* 仅支持**主账号**调用。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/asset/deposit/deposit-to-account" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[accountType](../../enum#accounttype)|**true** | string |账户类型 <ul><li><code>UNIFIED（统一账户）</code></li><li><code>FUND（资金账户）</code></li><li><code>EARN（理财账户）</code></li></ul>|
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|status|integer |请求状态: <ul><li>`1`: 修改成功</li><li>`0`: 修改失败</li></ul>|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/deposit/deposit-to-account HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676887913670
+X-BAPI-RECV-WINDOW: 50000
+Content-Type: application/json
+
+{
+    "accountType": "CONTRACT"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status": 1
+    },
+    "retExtInfo": {},
+    "time": 1676887914363
+}
+```

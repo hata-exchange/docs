@@ -1,0 +1,87 @@
+---
+title: 获取产品列表
+sidebar_label: 获取产品列表
+sidebar_position: 1
+---
+
+:::info
+* 无需身份验证。`userQuota` 字段仅在已验证请求时返回。
+* **频率限制：** 20 次/秒（IP）
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/rwa/product" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|coin|false|string|结算币种筛选（大写），例如 `USDC`。不填则返回所有|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|list|array|产品列表|
+|> productId|integer|产品 ID|
+|> coin|string|结算币种（如 `USDC`）|
+|> assetSymbol|string|标的资产代号（如 `IGBF`），同时作为资产名称|
+|> manager|string|资产管理方名称|
+|> baseApr|string|基础年化利率，十进制字符串（如 `"0.055"` = 5.5%）|
+|> bonusApr|string|额外奖励年化利率（所有生效奖励项之和）；无奖励时为空字符串|
+|> savingType|string|产品类型：`Flexible`（活期）、`Fixed`（定期）|
+|> duration|integer|锁仓天数；活期产品为 `0`|
+|> nav|string|最新 NAV（单份净值），精度截断至 `sharePrecision`|
+|> minStakeAmount|string|最低认购金额（结算币种）|
+|> maxStakeAmount|string|单笔最高认购金额；空字符串 = 无限制|
+|> userMaxAmount|string|用户最大持有金额；空字符串 = 无限制|
+|> userQuota|string|用户剩余可认购额度；空字符串 = 无限制或未验证请求|
+|> minRedeemShare|string|最低赎回份额|
+|> redeemFeeRate|string|赎回费率，十进制字符串（如 `"0.001"` = 0.1%）|
+|> subscriptionFee|string|认购费率，十进制字符串（如 `"0.001"` = 0.1%）|
+|> extLink|string|资产详情页外部链接|
+|> amountPrecision|integer|结算币种金额精度（小数位数）|
+|> sharePrecision|integer|资产份额精度（小数位数）|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/rwa/product?coin=USDC HTTP/1.1
+Host: api.hata.io
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "productId": 1001,
+                "coin": "USDC",
+                "assetSymbol": "IGBF",
+                "manager": "BlackRock",
+                "baseApr": "0.055",
+                "bonusApr": "0.02",
+                "savingType": "Flexible",
+                "duration": 0,
+                "nav": "1.025",
+                "minStakeAmount": "10",
+                "maxStakeAmount": "100000",
+                "userMaxAmount": "50000",
+                "userQuota": "49500",
+                "minRedeemShare": "1",
+                "redeemFeeRate": "0.001",
+                "subscriptionFee": "0",
+                "extLink": "https://example.com/igbf",
+                "amountPrecision": 2,
+                "sharePrecision": 6
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1710691200000
+}
+```

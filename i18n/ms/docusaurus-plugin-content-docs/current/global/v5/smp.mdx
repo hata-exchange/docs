@@ -1,0 +1,70 @@
+---
+title: Pencegahan padanan sendiri
+sidebar_label: Pencegahan padanan sendiri
+---
+
+## Apakah SMP? {#what-is-smp}
+Dengan fungsi pencegahan padanan sendiri, pengguna boleh memilih kaedah pelaksanaan semasa membuat pesanan. Apabila pihak lawan
+ialah UID yang sama atau tergolong dalam kumpulan SMP tertentu yang sama, pelaksanaan boleh dilakukan dengan sewajarnya:
+1. Batalkan maker: Batalkan pesanan maker semasa dilaksanakan; pesanan taker kekal.
+2. Batalkan taker: Batalkan pesanan taker semasa dilaksanakan; pesanan maker kekal.
+3. Batalkan kedua-duanya: Batalkan kedua-dua pesanan taker dan maker semasa dilaksanakan.
+
+Sebaik sahaja pesanan ditempatkan dalam orderbook, smpType pesanan itu menjadi tidak sah. Ini bermaksud, contohnya, jika anda membuat pesanan taker tanpa smpType (`smpType=None`) yang dipadankan dengan pesanan maker sedia ada anda yang ditetapkan dengan `smpType=CancelMaker`, pesanan taker akan dilaksanakan. Ini kerana `smpType=CancelMaker` bagi pesanan maker tersebut menjadi tidak sah sebaik sahaja ia ditempatkan dalam orderbook.
+
+## Bagaimanakah cara menetapkan SMP? {#how-to-set-smp}
+Semak parameter permintaan [Buat pesanan](/global/v5/order/create-order). Tetapkan parameter `smpType` semasa membuat pesanan
+
+## Apakah kumpulan dagangan SMP? {#what-is-smp-trade-group}
+* SMP tersedia untuk mana-mana pengguna pada peringkat UID.
+* Pengurusan kumpulan dagangan SMP hanya tersedia untuk institusi pada masa ini.
+
+**Kumpulan dagangan SMP**: merujuk kepada sekumpulan UID. Apabila mana-mana UID dalam kumpulan ini membuat pesanan dan pelaksanaan SMP
+dipilih, dasar itu akan dicetuskan apabila pesanan maker di bawah mana-mana UID dalam kumpulan ini dipadankan.
+
+**Butiran lanjut**:
+1. Setiap UID hanya boleh menyertai satu kumpulan dagangan SMP.
+
+2. Kumpulan dagangan SMP ialah kumpulan pengurusan pada peringkat UID, jadi apabila akaun induk menyertai kumpulan dagangan SMP, semua subakaun
+di bawah akaun induk ini akan turut menyertai kumpulan dagangan tersebut secara automatik.
+
+<ul>
+    <li>
+        Jika akaun induk telah menyertai kumpulan dagangan SMP dan subakaun dicipta selepas itu, subakaun
+    baharu ini akan menyertai kumpulan dagangan SMP yang sama secara automatik mengikut tetapan lalai.
+    </li>
+    <li>
+        Subakaun tidak semestinya terikat dengan kumpulan dagangan SMP yang sama seperti akaun induk. Ini hanyalah tingkah laku
+    lalai. Subakaun boleh ditetapkan semula ke kumpulan lain secara manual jika perlu.
+    </li>
+</ul>
+
+3. Hubungan antara kumpulan dagangan SMP dan UID boleh berubah: apabila UID menyertai kumpulan dagangan SMP baharu atau
+dikeluarkan daripada kumpulan dagangan SMP. Operasi ini tidak menjejaskan pesanan sedia ada; ia hanya menjejaskan pesanan baharu yang dibuat selepas
+hubungan tersebut berubah.
+
+**Nota**:
+Berdasarkan perkara ini, kami amat mengesyorkan supaya apabila kumpulan dagangan SMP akan berubah, anda membatalkan semua
+pesanan sedia ada bagi mengelakkan pelaksanaan yang tidak dijangka.
+
+4. Kumpulan dagangan SMP mempunyai keutamaan lebih tinggi dalam pelaksanaan SMP, jadi UID individu hanya diambil kira apabila tiada kumpulan dagangan SMP di mana-mana pihak.
+
+5. Sebaik sahaja pesanan berada dalam orderbook, penanda SMP pesanan itu tidak lagi penting. Sistem sentiasa mengikut penanda pada pesanan yang lebih lewat.
+
+**Contoh**:<br/>
+1 Jan: UID1 menyertai kumpulan dagangan SMP A, dan membuat Order1;<br/>
+2 Jan: UID1 dikeluarkan daripada kumpulan dagangan SMP A, tetapi Order1 masih aktif dan berstatus "New"
+  - kes1: Jika UID1 menyertai kumpulan dagangan SMP B dan membuat Order2, apabila Order2 bertemu Order1, pesanan akan dilaksanakan kerana kedua-duanya tergolong dalam dua kumpulan yang berbeza.
+  - kes2: Jika UID1 tidak menyertai mana-mana kumpulan lain selepas dikeluarkan daripada kumpulan dagangan SMP A dan membuat Order2, apabila Order2 bertemu Order1, SMP akan dicetuskan kerana UID1 tidak mempunyai kumpulan semasa membuat Order2, maka SMP dicetuskan pada peringkat UID (UID1 yang sama).
+
+## Bagaimanakah cara mengurus UID dan kumpulan dagangan SMP saya? {#how-to-manage-my-uids--smp-trade-group}
+Anda boleh menghubungi pengurus perniagaan institusi anda atau menghantar e-mel kepada Hata melalui: institutional_services@hata.io
+
+## Tingkah laku lalai SMP {#smp-default-behaviour}
+
+SMP **didayakan secara lalai untuk semua pengguna**.
+
+| Produk | Tingkah laku |
+|:--------|:---------|
+| Spot | Jika `smpType` ialah `None`, nilai tidak sah atau tidak diberikan, nilainya ditetapkan secara automatik kepada `CancelMaker`. |
+| Derivatives | SMP adalah **mandatori**. SMP didayakan secara paksa untuk semua pesanan derivatif. |

@@ -1,0 +1,111 @@
+---
+title: 查询代理用户信息
+sidebar_label: 查询代理用户信息
+sidebar_position: 2
+---
+
+要使用此接口，您应该有一个代理商账户，并且在创建 API 密钥时仅勾选“代理商”权限。<br/>
+代理商网站: https://hata.io
+
+:::tip
+* 仅支持使用母账户uid
+* 若要查询该接口, api key仅能拥有代理商权限, 若拥有任何其他权限项, 请移除
+* 交易量和入金金额为用户在Hata上的总量，与结佣无关，任何结佣相关的交易量数据，以Affiliate Portal为准。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/user/aff-customer-info" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|uid |**true** |string |被代理用户的母账户uid|
+|coin |false |string |币种筛选，如 `MYR`|
+|business |false |string |业务线筛选。`2`: 现货，`3`: 理财|
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|uid |string |账户uid|
+|vipLevel |string |VIP等级。常见值：`0`（无VIP）、`1`、`2`、`3`、`4`、`99`（VVIP）|
+|takerVol30Day |string |过去30天的吃单交易量（MYR）。以下所有交易量字段均包含现货交易量|
+|makerVol30Day |string |过去30天的挂单交易量（MYR）|
+|tradeVol30Day |string |过去30天的总交易量（MYR）|
+|depositAmount30Day |string |过去30天的入金金额（MYR），5分钟内更新|
+|takerVol365Day |string |成为代理直客以来的累计吃单交易量（MYR）|
+|makerVol365Day |string |成为代理直客以来的累计挂单交易量（MYR）|
+|tradeVol365Day |string |成为代理直客以来的累计总交易量（MYR）|
+|depositAmount365Day |string |成为代理直客以来的累计入金总额（MYR），包含所有账户及业务类型的入金|
+|totalWalletBalance |string |资产余额区间<ul><li>`1`: 少于100 MYR</li><li>`2`: 100(含) ~ 250 MYR</li><li>`3`: 250(含) ~ 500 MYR</li><li>`4`: >= 500 MYR</li></ul>|
+|depositUpdateTime |string |入金数据最新更新时间（UTC毫秒时间戳）|
+|volUpdateTime |string |交易量数据最新更新时间（UTC毫秒时间戳）|
+|KycLevel |integer |KYC等级。`0`: 未认证，`1`: KYC Level 1，`2`: KYC Level 2|
+|commissions30Day |object |过去30天按币种划分的佣金明细（如BTC、ETH、MYR等）|
+|commissions365Day |object |过去365天按币种划分的佣金明细（如BTC、ETH、MYR等）|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/user/aff-customer-info?uid=1513500 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1685596324209
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: xxxxxx
+Content-Type: application/json
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "uid": "1087997",
+        "takerVol30Day": "17061.64983",
+        "makerVol30Day": "10756.454142",
+        "tradeVol30Day": "27818.103972",
+        "depositAmount30Day": "0",
+        "takerVol365Day": "1183752.53919162",
+        "makerVol365Day": "44349.42819772",
+        "tradeVol365Day": "1228101.96738934",
+        "depositAmount365Day": "0",
+        "totalWalletBalance": "4",
+        "depositUpdateTime": "2026-02-04 00:00:00",
+        "vipLevel": "5",
+        "volUpdateTime": "2026-02-04 00:00:00",
+        "KycLevel": 0,
+        "commissions30Day": {
+            "BTC": "",
+            "ETH": "",
+            "MNT": "2.14012088"
+        },
+        "commissions365Day": {
+            "BTC": "0.00012928",
+            "ETH": "0.00099384",
+            "MNT": "95.72886531"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1770197061282
+}
+```

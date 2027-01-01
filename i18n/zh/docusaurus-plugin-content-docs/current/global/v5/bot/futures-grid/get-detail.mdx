@@ -1,0 +1,216 @@
+---
+title: 查询网格机器人详情
+sidebar_label: 查询网格机器人详情
+sidebar_position: 4
+---
+
+查询指定合约网格机器人的完整详情，包括配置、状态、盈亏指标、仓位信息、保证金余额及时间戳。
+
+:::info
+- **`bot_id`：**<br/>
+从[创建合约网格机器人](./create)响应或机器人列表端点中获取。
+
+- **盈亏字段：**<br/>
+`pnl` 为累计总盈亏。`grid_profit` 仅涵盖网格交易利润。`realised_pnl` 和 `unrealised_pnl` 进一步细分总盈亏。
+
+- **频率限制：**<br/>
+每个 UID 每秒最多 10 次请求。
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/fgridbot/detail" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----------|:---------|:-----|------|
+|bot_id |**true** |string |要查询的机器人 ID|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----------|:-----|------|
+|status_code |integer |`0` = 成功，非零 = 错误|
+|debug_msg |string |调试信息（仅测试网）|
+|detail |object |网格机器人详情对象（详见下方）|
+|> bot_id |string |唯一网格机器人 ID|
+|> symbol |string |交易对名称（例如 `BTCUSDT`）|
+|> base_token |string |基础币种（例如 `BTC`）|
+|> quote_token |string |报价币种（例如 `USDT`）|
+|> status |string |机器人生命周期状态：`Unspecified`、`Rejected`、`New`、`Initializing`、`Running`、`Cancelling`、`Completed`、`Await activation`|
+|> grid_mode |string |策略方向：`Unspecified`、`Neutral`、`Long`、`Short`|
+|> grid_type |string |网格间距类型：`Unspecified`、`Arithmetic`、`Geometric`|
+|> min_price |string |网格价格下限（小数字符串）|
+|> max_price |string |网格价格上限（小数字符串）|
+|> cell_number |integer |网格层数|
+|> leverage |string |初始杠杆倍数（例如 `"5"` 表示 5 倍）|
+|> real_leverage |string |实际有效杠杆（例如 `"4.8"` 表示 4.8 倍）|
+|> total_investment |string |总投资金额，含追加投入（小数字符串）|
+|> total_value |string |总仓位价值，以报价币种计（小数字符串）|
+|> current_position |string |当前持仓合约数量（小数字符串）|
+|> pnl |string |累计总盈亏，以报价币种计（小数字符串）|
+|> pnl_per |string |盈亏占总投资的百分比（例如 `"0.0505"` 表示 5.05%）|
+|> grid_profit |string |仅网格交易利润（小数字符串）|
+|> grid_apr |string |网格利润年化收益率百分比（例如 `"0.365"` 表示 36.5% APR）|
+|> total_apr |string |总年化收益率百分比（例如 `"0.42"` 表示 42% APR）|
+|> realised_pnl |string |累计已实现盈亏（小数字符串）|
+|> unrealised_pnl |string |基于标记价格的未实现盈亏（小数字符串）|
+|> funding_fee |string |累计资金费（小数字符串，正值 = 收入，负值 = 支出）|
+|> position_balance |string |仓位保证金余额（小数字符串）|
+|> available_balance |string |可用（空闲）保证金余额（小数字符串）|
+|> total_order_balance |string |挂单锁定保证金（小数字符串）|
+|> equity |string |当前净值（小数字符串）|
+|> last_price |string |当前最新成交价格|
+|> mark_price |string |当前标记价格|
+|> liquidation_price |string |预估强平价格|
+|> stop_loss_per |string |止损百分比（例如 `"0.1"` 表示 10%）|
+|> take_profit_per |string |止盈百分比（例如 `"0.2"` 表示 20%）|
+|> stop_loss_price |string |止损价格|
+|> take_profit_price |string |止盈价格|
+|> tp_sl_type |string |止盈止损触发模式：`Unspecified`、`Both %`、`Both price`、`TP price+SL %`、`TP %+SL price`|
+|> entry_price |string |入场触发价格|
+|> real_close_price |string |机器人停止时的实际价格|
+|> min_price_precision |string |该交易对的最小价格精度|
+|> tick_size |string |最小价格增量|
+|> trailing_stop_per |string |移动止损回拨百分比（例如 `"0.05"` 表示 5%）|
+|> trailing_stop_exit_equity |string |移动止损退出时的净值（小数字符串）|
+|> close_reason |string |`Unspecified`、`Init failure`、`User stopped`、`Take-profit triggered`、`Insufficient order balance`、`Liquidation`、`Contract delisted`、`FBU trigger failed`、`Asset transfer failed`、`Stop-loss triggered`、`Reduce-only`、`Risk limit`、`System anomaly — fallback stop`、`Close price worse than bankruptcy price`、`User banned`、`Neutral grid hit top price`、`Neutral grid hit bottom price`、`CopyTrade master stopped`、`CopyTrade follower insufficient balance`、`CopyTrade bad entry timing`、`Negative arbitrage`、`Trailing stop`、`Compliance clearance`、`ADL (Auto-Deleveraging)`|
+|> bot_close_code |string |`Unspecified`、`Failed initiation`、`Canceled manually by user`、`Canceled automatically (other)`、`Canceled by take-profit trigger`、`Canceled by stop-loss trigger`、`Canceled by liquidation`、`DCA reached max investment`、`User account banned`、`Neutral grid hit top price`、`Neutral grid hit bottom price`、`Martingale round take-profit triggered`、`Symbol delisted`、`Negative arbitrage`、`Trailing stop exit`、`Compliance clearance`、`ADL (Auto-Deleveraging)`|
+|> futures_pos_side |string |`Unspecified`、`Short position`、`Long position`|
+|> arbitrage_num |integer |总套利（网格成交）次数|
+|> arbitrage_num_24 |integer |过去 24 小时套利次数|
+|> min_profit |string |最低每格利润率百分比|
+|> max_profit |string |最高每格利润率百分比|
+|> move_up_price |string |网格移动的最高上限价格|
+|> move_down_price |string |网格移动的最低下限价格|
+|> curr_min_price |string |当前有效网格最低价格|
+|> curr_max_price |string |当前有效网格最高价格|
+|> i_m_rate |string |初始保证金率（小数比例，例如 `"0.1"` = 10%）|
+|> m_m_rate |string |维持保证金率（小数比例，例如 `"0.005"` = 0.5%）|
+|> account_type |string |`Unspecified`、`Derivative account`、`Unified margin account`、`Account upgrading`、`Spot account`、`UTA (Unified Trading Account)`、`Fund account`|
+|> allow_follow |integer |是否允许跟单：`1` 是，`0` 否|
+|> follow_num |integer |跟单此机器人的用户数量|
+|> copy_trade_is_master |boolean |此机器人是否为跟单主策略|
+|> copy_trade_follower_num |string |跟单跟随者数量|
+|> used_reward_amount |string |已使用的凭证/奖励总金额|
+|> used_reward_id |string |首个使用的保险凭证 ID|
+|> init_bonus |string |初始奖励金额|
+|> used_bonus_amount |string |已消耗的奖励金额|
+|> settlement_assets |string |结算资产信息|
+|> cum_withdrew_amount |string |累计提取保证金金额|
+|> current_profit |string |当前运行盈亏（小数字符串）|
+|> current_per |string |当前运行盈亏百分比（例如 `"0.032"` 表示 3.2%）|
+|> taker_fee_rate |string |吃单手续费率（小数比例，例如 `"0.0006"` = 0.06%）|
+|> maker_fee_rate |string |挂单手续费率（小数比例，例如 `"0.0001"` = 0.01%）|
+|> operation_time |string |自机器人创建以来的毫秒数|
+|> create_time |string |机器人创建时间戳（Unix 毫秒）|
+|> modify_time |string |最后更新时间戳（Unix 毫秒）|
+|> end_time |string |机器人结束时间戳（Unix 毫秒），运行中返回 `0`|
+|> adl_rank_indicator |integer |ADL（自动减仓）排名指标|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/fgridbot/detail HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "bot_id": "612330315406398322"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 0,
+        "detail": {
+            "bot_id": "612330315406398322",
+            "symbol": "BTCUSDT",
+            "status": "FUTURE_GRID_STATUS_COMPLETED",
+            "base_token": "BTC",
+            "quote_token": "USDT",
+            "min_price": "230000",
+            "max_price": "800000",
+            "cell_number": 88,
+            "grid_type": "FUTURE_GRID_TYPE_GEOMETRIC",
+            "grid_mode": "FUTURE_GRID_MODE_LONG",
+            "stop_loss_per": "",
+            "take_profit_per": "0.28",
+            "real_leverage": "6",
+            "total_investment": "950",
+            "total_value": "",
+            "current_position": "",
+            "arbitrage_num": 0,
+            "arbitrage_num_24": 0,
+            "pnl": "0",
+            "pnl_per": "0.0000",
+            "grid_profit": "0",
+            "grid_apr": "0",
+            "total_apr": "0",
+            "last_price": "",
+            "liquidation_price": "",
+            "realised_pnl": "",
+            "unrealised_pnl": "",
+            "funding_fee": "",
+            "position_balance": "",
+            "available_balance": "",
+            "total_order_balance": "",
+            "close_reason": "F_GRID_BOT_STOP_TYPE_TRIGGER_FBU_FAIL",
+            "allow_follow": 1,
+            "operation_time": "1110",
+            "create_time": "1774506909414",
+            "modify_time": "1774506910524",
+            "end_time": "1774506910522",
+            "min_profit": "8.1959",
+            "max_profit": "8.1959",
+            "leverage": "6",
+            "mark_price": "",
+            "bot_close_code": "BOT_CLOSE_CODE_FAILED_INITIATION",
+            "futures_pos_side": "FUTURES_POSITION_SIDE_UNSPECIFIED",
+            "follow_num": 0,
+            "entry_price": "370000",
+            "stop_loss_price": "200000",
+            "take_profit_price": "",
+            "tp_sl_type": "TP_SL_TYPE_TP_PERCENT_SL_PRICE",
+            "real_close_price": "",
+            "min_price_precision": "0.01",
+            "tick_size": "0.10",
+            "used_reward_amount": "",
+            "settlement_assets": "950 USDT",
+            "account_type": "BOT_ACCOUNT_TYPE_FUND",
+            "cum_withdrew_amount": "0",
+            "current_profit": "",
+            "current_per": "",
+            "copy_trade_is_master": false,
+            "copy_trade_follower_num": "0",
+            "init_bonus": "0",
+            "used_bonus_amount": "",
+            "used_reward_id": "",
+            "taker_fee_rate": "0.00028",
+            "maker_fee_rate": "0.0001",
+            "equity": "0",
+            "trailing_stop_exit_equity": "0",
+            "trailing_stop_per": "0.18",
+            "i_m_rate": "",
+            "m_m_rate": "",
+            "move_up_price": "",
+            "move_down_price": "",
+            "curr_min_price": "",
+            "curr_max_price": "",
+            "adl_rank_indicator": 0
+        },
+        "debug_msg": ""
+    },
+    "retExtInfo": {},
+    "time": 1774508203378
+}
+```

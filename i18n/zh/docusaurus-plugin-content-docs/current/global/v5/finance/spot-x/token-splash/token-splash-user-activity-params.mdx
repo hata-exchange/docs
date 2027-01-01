@@ -1,0 +1,98 @@
+---
+title: 查询 Token Splash 用户活动参数
+sidebar_label: 查询 Token Splash 用户活动参数
+sidebar_position: 2
+---
+查询当前用户在 Token Splash 活动中的参与详情及交易任务进度。
+
+:::info
+- 需要鉴权
+- 仅返回用户已报名的活动
+- 仅返回交易任务类活动（不含纯入金任务类型）
+- 仅返回尚未到达公告时间的活动（奖励尚未发放）
+- 预估奖励计算公式：`min(tradedAmount / tradeRequiredAmount, 1) × maxRewardAmount`，截断至 4 位小数
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-x/token-splash/user/activity-params" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|projectId |false |string |精确活动代码，传入时仅返回该项目数据 |
+|activityCoin |false |string |按活动币种筛选（大小写不敏感），如 `BTC`、`ETH` |
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |用户活动列表。若用户未报名任何匹配活动则返回空数组 |
+|> projectId |string |唯一活动代码 |
+|> activityCoin |string |活动对应的币种 |
+|> tradeTask |object |交易任务详情及用户当前进度 |
+|>> tradeRequiredAmount |string |达到全额奖励所需的交易量 |
+|>> tradeUnit |string |交易任务的币种单位 |
+|>> tradedAmount |string |用户目前已累计的交易量 |
+|>> maxRewardAmount |string |完成全部所需交易量可获得的最大奖励 |
+|>> estimatedRewardAmount |string |基于当前进度的预估奖励，截断至 4 位小数。计算公式：`min(tradedAmount / tradeRequiredAmount, 1) × maxRewardAmount` |
+|>> rewardCoin |string |交易任务奖励的发放币种 |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-x/token-splash/user/activity-params HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1705000000000
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 返回示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "projectId": "TOKENSPLASH_BTC_2024Q1",
+                "activityCoin": "BTC",
+                "tradeTask": {
+                    "tradeRequiredAmount": "0.5",
+                    "tradeUnit": "BTC",
+                    "tradedAmount": "0.3",
+                    "maxRewardAmount": "200",
+                    "estimatedRewardAmount": "120.0000",
+                    "rewardCoin": "USDT"
+                }
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1705000000000
+}
+```

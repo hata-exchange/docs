@@ -1,0 +1,62 @@
+---
+title: 平台成交
+sidebar_label: 平台成交
+sidebar_position: 2
+---
+
+订阅Hata平台上最近成交的推送.<br/>
+从用户订阅开始, 实时推送增量交易历史, 有成交数据就推送.
+
+推送频率: **实时**
+
+**Topic:**<br/>
+`publicTrade.{symbol}`
+
+:::note
+- 对于现货, 单条消息至多含有1024个成交, 一个撮合包如果超过1024个成交, 则会拆成多条消息下发
+:::
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|id |string |消息 id |
+|topic |string |Topic名 |
+|type |string |数据类型. `snapshot`|
+|ts |number |行情服务生成数据的时间戳 (毫秒) |
+|data |array |Object. 如有多条, 则数组中的元素按照匹配时间升序排序 |
+|> T |number |成交时间戳 (毫秒) |
+|> s |array |交易对名称  |
+|> S |string |吃单方向. `Buy`,`Sell` |
+|> v |string |成交数量 |
+|> p |string |成交价格 |
+|> i |string |成交Id |
+|> BT |boolean |成交类型是否为大宗交易|
+|> RPI |boolean |成交类型是否为RPI交易|
+|> seq |integer |撮合序列号|
+
+### 订阅示例
+
+
+
+### 响应示例
+
+```json
+{
+    "topic": "publicTrade.BTCMYR",
+    "type": "snapshot",
+    "ts": 1672304486868,
+    "data": [
+        {
+            "T": 1672304486865,
+            "s": "BTCMYR",
+            "S": "Buy",
+            "v": "0.001",
+            "p": "16578.50",
+            "L": "PlusTick",
+            "i": "20f43950-d8dd-5b31-9112-a178eb6023af",
+            "BT": false,
+            "seq": 1783284617
+        }
+    ]
+}
+```

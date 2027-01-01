@@ -1,0 +1,173 @@
+---
+title: 接入指南
+sidebar_label: 接入指南
+---
+
+:::tip
+欲详细了解 V5 API 内容，还请仔细阅读[概览](intro#)
+:::
+
+:::caution
+位于美国或中国大陆的 IP 地址受到限制，向 Hata API 发出请求将返回 403 Forbidden 错误。
+:::
+
+## API相关资源和频道
+* 📌 [帮助中心](https://support.hata.io)
+
+## 鉴权/认证 {#authentication}
+:::info
+请前往 [Hata Global 主网](https://www.hata.io/zh/)或[测试网](https://testnet.hata.io/zh/)网站，于对应环境建立 API KEY。可在网站切换 Global 与马来西亚站，两站共用 API 域名。
+:::
+
+REST 接口根 URL：
+
+| 环境 | URL |
+|:---|:---|
+| 主网 | `https://api.hata.io` |
+| 测试网 | `https://api-testnet.hata.io` |
+
+WebSocket 根 URL：
+
+| 环境 | URL |
+|:---|:---|
+| 主网 | `wss://stream.hata.io` |
+| 测试网 | `wss://stream-testnet.hata.io` |
+
+### 选择用于鉴权的API密钥类型
+**系统生产的API密钥**: Hata 系统生成的 API 密钥基于 HMAC 对称加密算法运作。您将获得一对公钥和私钥。请将这对密钥视为密码一样妥善保管。
+
+> 跟随HMAC签名示例来完成加密过程。
+
+**自动生成的API密钥**: 自动生成的 API 密钥基于 RSA 非对称加密算法运作。您必须通过软件自行创建公钥和私钥，然后仅向 Hata 提供公钥。Hata 不会替您保管私钥。
+
+> 1. 使用开源的RSA密钥对创建器来创建出一组RSA密钥对
+> 2. 跟随RSA签名示例来完成加密过程。
+
+### 公共参数
+需要签名的接口必须包含以下http头参数:
+
+* `X-BAPI-API-KEY` - API密钥
+* `X-BAPI-TIMESTAMP` - UTC毫秒时间戳
+* `X-BAPI-SIGN` - 请求参数签名
+* `X-Referer` or `Referer` - 经纪商用户专用的头参数<br/>
+
+另外我们提供可选的`X-BAPI-RECV-WINDOW`参数（单位是毫秒，默认值为`5000`），来指定请求在多长时间内有效，同时用来防止重放攻击。
+
+:::caution
+注意，timestamp参数必须符合如下规则:<br/>
+_server_time - recv_window &lt;= timestamp &lt; server_time + 1000_<br/>
+其中server_time是Hata服务器时间，您可以通过[Hata服务器时间](/global/v5/market/time#)接口获取.
+:::
+
+### 构建请求
+
+:::tip
+为了帮助诊断高级网络问题，您可以考虑将`cdn-request-id`添加到您的请求头中。对于每个请求，它的值应该是唯一的。.
+:::
+
+**基本步骤:**
+1. 时间戳 + API key + [recv_window]+ [queryString(无需排序) | jsonBodyString]<br/>
+2. 使用**HMAC_SHA256**或者**RSA_SHA256**算法对第1步中拼接的string签名，并转换为16进制字符串(HMAC_SHA256) / Base64编码 (RSA_SHA256)，得出sign参数。<br/>
+3. 添加生成的签名到HTTP头当中
+**注意:** **GET**和**POST**请求的加密明文是不相同，请参考以下示例.
+
+:::info
+签名计算示例
+:::
+
+> 对明文加密的示例
+
+<Tabs>
+<TabItem value="GET" label="GET">
+
+```shell
+# 拼接规则:
+timestamp+api_key+recv_window+queryString
+
+# 明文
+"1658384314791XXXXXXXXXX5000category=option&symbol=BTC-29JUL22-25000-C"
+
+# 解析
+timestamp = "1658384314791"
+api_key = "XXXXXXXXXX"
+recv_window = "5000"
+queryString = "category=option&symbol=BTC-29JUL22-25000-C"
+```
+
+</TabItem>
+
+<TabItem value="POST" label="POST">
+
+```shell
+# 拼接规则:
+timestamp+api_key+recv_window+raw_request_body
+
+# 明文
+1658385579423XXXXXXXXXX5000{
+"category": "option"
+}
+
+# 解析
+timestamp = 1658385579423
+api_key = XXXXXXXXXX
+recv_window = 5000
+raw_request_body = {"category": "option"}
+```
+
+</TabItem>
+</Tabs>
+
+> http请求示例
+
+<Tabs>
+<TabItem value="http-get" label="http-get">
+
+```http
+GET /v5/order/realtime?category=option&symbol=BTC-29JUL22-25000-C HTTP/1.1
+Host: api.hata.io
+-H 'X-BAPI-SIGN: XXXXXXXXXX' \
+-H 'X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx' \
+-H 'X-BAPI-TIMESTAMP: 1658384431891' \
+-H 'X-BAPI-RECV-WINDOW: 5000'
+```
+
+</TabItem>
+
+<TabItem value="http-post" label="http-post">
+
+```http
+POST /v5/order/create HTTP/1.1
+Host: api.hata.io
+-H 'X-Referer: XXXXXXXXXX' \ [经纪商用户专用的头参数]
+-H 'X-BAPI-SIGN: XXXXXXXXXX' \
+-H 'X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx' \
+-H 'X-BAPI-TIMESTAMP: 1658385589135' \
+-H 'X-BAPI-RECV-WINDOW: 5000' \
+-H 'Content-Type: application/json' \
+-d '{
+"category": "option"
+}'
+```
+
+</TabItem>
+</Tabs>
+
+## 外层通用数据结构
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|retCode |number |成功/错误码 |
+|retMsg |string |成功/错误消息. 成功消息可以是`OK`,`success`,`SUCCESS`|
+|result |Object |业务数据体|
+|retExtInfo |Object |额外信息. 大部分场景下都是`{}`|
+|time |number |当前时间戳 (毫秒)|
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+    },
+    "retExtInfo": {},
+    "time": 1671017382656
+}
+```

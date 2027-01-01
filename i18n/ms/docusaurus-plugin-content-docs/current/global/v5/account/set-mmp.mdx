@@ -1,0 +1,88 @@
+---
+title: Tetapkan MMP
+sidebar_label: Tetapkan MMP
+sidebar_position: 17
+---
+:::info
+## Apakah itu MMP? {#what-is-mmp}
+*Market Maker Protection* (MMP) ialah mekanisme automatik yang direka untuk melindungi pembuat pasaran (MM) daripada risiko kecairan
+dan pendedahan berlebihan di pasaran. Ia menghalang pelaksanaan dagangan serentak pada sebut harga yang disediakan oleh MM dalam jangka masa yang singkat.
+MM boleh menarik balik sebut harga mereka secara automatik jika bilangan kontrak yang didagangkan bagi sesuatu aset pendasar melebihi
+ambang yang dikonfigurasikan dalam tempoh masa tertentu. Setelah MMP dicetuskan, sebarang pesanan MMP sedia ada akan **dibatalkan secara automatik**,
+dan pesanan baharu yang ditanda sebagai MMP akan **ditolak** untuk tempoh tertentu — dikenali sebagai tempoh pembekuan — supaya MM boleh
+menilai semula pasaran dan mengubah suai sebut harga.
+
+## Cara mendayakan MMP {#how-to-enable-mmp}
+Hantar e-mel kepada Hata (financial.inst@hata.com) atau hubungi pengurus pembangunan perniagaan (BD) anda untuk memohon MMP.
+Selepas diproses, tetapan lalai adalah seperti dalam jadual di bawah:
+
+| Parameter | Jenis | Keterangan|Nilai lalai |
+|:----- |:-------|:-----|------ |
+|baseCoin |string |Syiling asas | BTC |
+|window |string |Tetingkap masa (milisaat)| 5000 |
+|frozenPeriod |string |Tempoh pembekuan (milisaat)| 100 |
+|qtyLimit |string |Had kuantiti| 100 |
+|deltaLimit |string |Had delta| 100 |
+|vegaLimit |string |Had vega| 500000 |
+
+## Skop penggunaan {#applicable}
+Berkuat kuasa untuk **opsyen** sahaja. Apabila anda membuat pesanan `option`, tetapkan `mmp`=true, yang bermaksud anda menandakan pesanan ini sebagai pesanan mmp.
+
+## Beberapa perkara yang perlu diambil perhatian {#some-points-to-note}
+1. Hanya kuantiti dan delta pesanan maker akan dikira dalam `qtyLimit` dan `deltaLimit`.
+2. `qtyLimit` ialah jumlah kuantiti mutlak pelaksanaan dagangan. `deltaLimit` ialah jumlah mutlak kuantiti didarab dengan delta. Mencapai mana-mana satu had akan mencetuskan perlindungan pembuat pasaran.
+:::
+
+
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/account/mmp-modify" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|baseCoin |**true** |string |Syiling asas, huruf besar sahaja|
+|window |**true** |string |Tetingkap masa (ms)|
+|frozenPeriod |**true** |string |Tempoh pembekuan (ms). "0" bermaksud dagangan akan kekal dibekukan sehingga ditetapkan semula secara manual|
+|qtyLimit |**true** |string |Had kuantiti dagangan (positif dan sehingga 2 tempat perpuluhan)|
+|deltaLimit |**true** |string |Had delta (positif dan sehingga 2 tempat perpuluhan)|
+|vegaLimit |false |string |Had vega (positif dan sehingga 2 tempat perpuluhan). Lalai: `500000`|
+
+### Parameter respons {#response-parameters}
+Tiada
+
+### Contoh permintaan {#request-example}
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/mmp-modify HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675833524616
+X-BAPI-RECV-WINDOW: 50000
+Content-Type: application/json
+
+{
+    "baseCoin": "ETH",
+    "window": "5000",
+    "frozenPeriod": "100000",
+    "qtyLimit": "50",
+    "deltaLimit": "20"
+}
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success"
+}
+```

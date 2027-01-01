@@ -1,0 +1,149 @@
+---
+title: Dapatkan sejarah penukaran
+sidebar_label: Dapatkan sejarah penukaran
+sidebar_position: 4
+---
+
+:::info
+* Kebenaran API key: `Convert`
+* Had kadar API: `10 req /s`
+* Anda boleh menyoal semua rekod penukaran baki kecil yang dibuat melalui API atau web/aplikasi daripada kedua-dua dompet Bersepadu dan Pendanaan.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/covert/small-balance-history" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|accountType|false |string |`eb_convert_uta`, `eb_convert_funding`|
+|quoteId |false |string |ID sebut harga, keutamaan tertinggi semasa pertanyaan|
+|startTime |false |string |Cap masa mula (ms)|
+|endTime |false |string |Cap masa tamat (ms)|
+|cursor |false |string |Nombor halaman|
+|size |false |string |Saiz halaman, lalai ialah 50, maksimum ialah 100|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|cursor |string|Nombor halaman semasa|
+|size |string|Saiz halaman semasa|
+|lastPage |string|Nombor halaman terakhir|
+|totalCount |string|Jumlah bilangan rekod|
+|records |array&lt;object&gt;||
+|> accountType |string|`eb_convert_uta`: dompet bersepadu, `eb_convert_funding`: dompet pendanaan|
+|> exchangeTxId |string |ID transaksi penukaran|
+|> toCoin |string |Mata wang sasaran |
+|> toAmount |string|Jumlah keseluruhan sebenar yang diterima|
+|> subRecords |array&lt;object&gt;|details|
+|>> fromCoin |string|Mata wang sumber|
+|>> fromAmount |string|Jumlah mata wang sumber|
+|>> toCoin |string|Mata wang sasaran|
+|>> toAmount |string|Jumlah sebenar yang diterima|
+|>> feeCoin |string|Mata wang yuran penukaran|
+|>> feeAmount |string|Yuran penukaran|
+|>> status |string|`init`, `processing`, `success`, `failure`, `partial_fulfillment`|
+|>> taxFeeInfo |object||
+|>>> totalAmount |string|Jumlah yuran cukai|
+|>>> feeCoin |string|Mata wang yuran cukai|
+|>>> taxFeeItems |array|Item yuran cukai|
+|> status |string|`init`, `processing`, `success`, `failure`, `partial_fulfillment`|
+|> createdAt |string|Cap masa penciptaan sebut harga|
+|> exchangeSource |string|Sumber penukaran `small_asset_uta`, `small_asset_funding`|
+|> feeCoin |string|Mata wang yuran penukaran|
+|> totalFeeAmount |string|Jumlah keseluruhan yuran penukaran|
+|> totalTaxFeeInfo |object||
+|>> totalAmount |string|Jumlah keseluruhan yuran cukai|
+|>> feeCoin |string|Mata wang yuran cukai|
+|>> taxFeeItems |array|Item yuran cukai|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/covert/small-balance-history?quoteId=1010075157602517596339322880&accountType=eb_convert_uta HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1766134218672
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "cursor": "1",
+        "size": "50",
+        "lastPage": "1",
+        "totalCount": "1",
+        "records": [
+            {
+                "accountType": "eb_convert_uta",
+                "exchangeTxId": "1010075157602517596339322880",
+                "toCoin": "USDC",
+                "toAmount": "0.000728325793503221",
+                "subRecords": [
+                    {
+                        "fromCoin": "SOL",
+                        "fromAmount": "0.000003",
+                        "toCoin": "USDC",
+                        "toAmount": "0.000363439538230885",
+                        "feeCoin": "USDC",
+                        "feeAmount": "0.000007417133433283",
+                        "status": "success",
+                        "taxFeeInfo": {
+                            "totalAmount": "0",
+                            "feeCoin": "",
+                            "taxFeeItems": []
+                        }
+                    },
+                    {
+                        "fromCoin": "XRP",
+                        "fromAmount": "0.0002",
+                        "toCoin": "USDC",
+                        "toAmount": "0.000364886255272336",
+                        "feeCoin": "USDC",
+                        "feeAmount": "0.000007446658270864",
+                        "status": "success",
+                        "taxFeeInfo": {
+                            "totalAmount": "0",
+                            "feeCoin": "",
+                            "taxFeeItems": []
+                        }
+                    }
+                ],
+                "status": "success",
+                "createdAt": "1766128195000",
+                "exchangeSource": "small_asset_uta",
+                "feeCoin": "USDC",
+                "totalFeeAmount": "0.000014863791704147",
+                "totalTaxFeeInfo": {
+                    "totalAmount": "0",
+                    "feeCoin": "",
+                    "taxFeeItems": []
+                }
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1766129394948
+}
+```

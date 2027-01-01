@@ -1,0 +1,62 @@
+---
+title: Dapatkan Jumlah Maksimum yang Boleh Dipinjam
+sidebar_label: Dapatkan Jumlah Maksimum yang Boleh Dipinjam
+sidebar_position: 7
+---
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/max-borrowable" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|currency|**true**|string|Nama syiling, huruf besar sahaja |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|currency |string |Nama syiling, huruf besar sahaja |
+|maxLoan |string |Jumlah maksimum yang boleh dipinjam|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/max-borrowable?currency=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1692696840996
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "maxLoan": "17.54689892",
+        "currency": "BTC"
+    },
+    "retExtInfo": {},
+    "time": 1756261353733
+}
+```

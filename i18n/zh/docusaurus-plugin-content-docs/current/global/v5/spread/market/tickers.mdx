@@ -1,0 +1,66 @@
+---
+title: 查询最新行情信息
+sidebar_label: 查询最新行情信息
+sidebar_position: 3
+---
+
+可获取到快照的最新市场价格，最佳买卖价格，以及过去时间内的交易量等.
+
+:::caution
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/spread/tickers" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|symbol |**true** |string |价差产品名称|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array&lt;object&gt; |行情信息|
+|> symbol|string |价差产品名称|
+|> bidPrice|string |买1价 |
+|> bidSize|string |买1价的数量 |
+|> askPrice|string |卖1价 |
+|> askSize|string |卖1价的数量 |
+|> lastPrice|string |最新市场成交价|
+|> highPrice24h|string |最近24小时的最高价|
+|> lowPrice24h|string |最近24小时的最低价|
+|> prevPrice24h|string |24小时前的整点市价 |
+|> volume24h|string |最近24小时成交量|
+
+### 请求示例
+```http
+GET /v5/spread/tickers?symbol=SOLUSDT_SOL/USDT HTTP/1.1
+Host: api.hata.io
+```
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "list": [
+            {
+                "symbol": "SOLUSDT_SOL/USDT",
+                "bidPrice": "",
+                "bidSize": "",
+                "askPrice": "",
+                "askSize": "",
+                "lastPrice": "19.444",
+                "highPrice24h": "23.8353",
+                "lowPrice24h": "0",
+                "prevPrice24h": "20",
+                "volume24h": "24694.9"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1744079413254
+}
+```

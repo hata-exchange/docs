@@ -1,0 +1,114 @@
+---
+title: Cipta bot
+sidebar_label: Cipta bot
+sidebar_position: 2
+---
+
+Cipta bot dagangan kombo futures baharu yang mengurus portfolio berbilang simbol futures dengan pengimbangan semula posisi secara automatik.
+
+:::info
+- **Prasyarat:**<br/>
+Panggil [Dapatkan had bot kombo futures](./get-limit) sebelum endpoint ini untuk mengesahkan julat parameter. Pengguna mesti lulus semakan KYC/pematuhan dan GEO IP.
+
+- **Konfigurasi portfolio:**<br/>
+Array `symbol_settings` mentakrifkan portfolio bagi setiap simbol. Jumlah semua nilai `target_position_percent` merentas simbol mestilah **100**.
+
+- **Mod pengimbangan semula (`adjust_position_mode`):**<br/>
+`1`: Berasaskan masa — imbangkan semula pada selang masa tetap<br/>
+`2`: Berasaskan peratusan — imbangkan semula apabila peruntukan menyimpang sebanyak satu ambang<br/>
+`3`: Masa atau peratusan — yang mana dicetuskan dahulu<br/>
+`4`: Manual — dicetuskan oleh pengguna sahaja<br/>
+`5`: Apabila tetapan diubah suai<br/>
+`6`: Apabila pindahan dibuat
+
+- **Arah (`side` dalam `symbol_settings`):**<br/>
+`1`: Long, `2`: Short
+
+- **Respons `bot_id`:**<br/>
+Dikembalikan apabila berjaya. Gunakan untuk [Dapatkan butiran](./get-detail) dan [Tutup](./close).
+
+- **Had kadar:**<br/>
+10 permintaan sesaat bagi setiap UID.
+
+- **Tertakluk kepada sekatan pematuhan, semakan GEO IP dan pengesahan KYC.**
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/fcombobot/create" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----------|:---------|:-----|---------|
+|leverage |**true** |string |Pengganda leveraj posisi (cth. `"5"` bermaksud 5x). Mestilah >= 1|
+|init_margin |**true** |string |Pelaburan permulaan dalam mata wang sebut harga (string perpuluhan, cth. `"1000"` untuk 1000 USDT)|
+|adjust_position_mode |**true** |integer |Mod pencetus pengimbangan semula: `1` Masa, `2` Peratusan, `3` Masa atau peratusan, `4` Manual, `5` Apabila tetapan diubah, `6` Apabila pindahan dibuat|
+|symbol_settings |**true** |array&lt;object&gt; |Konfigurasi portfolio bagi setiap simbol. Sekurang-kurangnya satu entri diperlukan. Jumlah semua `target_position_percent` mestilah 1|
+|> symbol |**true** |string |Simbol pasangan dagangan (cth. `BTCUSDT`)|
+|> target_position_percent |**true** |string |Pemberat portfolio sasaran sebagai peratusan nombor bulat (cth. `"0.5"` bermaksud 50%)|
+|> side |**true** |integer |Arah posisi: `1` Long, `2` Short|
+|adjust_position_percent |false |string |Ambang penyimpangan pengimbangan semula sebagai peratusan, julat: [0.01, 0.5] (cth. `"0.05"` bermaksud imbangkan semula apabila peruntukan menyimpang 5%). **Wajib** apabila mod merangkumi peratusan|
+|adjust_position_time_interval |false |integer |Selang masa pengimbangan semula **dalam saat**. **Wajib** apabila mod merangkumi masa. `30M`, `1H`, `4H`, `8H`, `12H`, `1D`, `3D`, `7D`, `14D`, `28D` ditukar kepada saat|
+|sl_percent |false |string |Henti rugi sebagai peratusan jumlah margin (cth. `"0.2"` bermaksud tutup apabila kerugian mencapai 20%)|
+|tp_percent |false |string |Ambil untung sebagai peratusan jumlah margin (cth. `"0.5"` bermaksud tutup apabila keuntungan mencapai 50%)|
+|trailing_stop_percent |false |string |Panggil balik henti rugi jejak sebagai peratusan (cth. `"0.05"` bermaksud 5%)|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----------|:-----|---------|
+|status_code |integer |`0` = berjaya, `421` = pengguna disekat|
+|bot_id |integer |ID bot unik. Gunakan untuk [Dapatkan butiran](./get-detail) dan [Tutup](./close)|
+|ban_reason_text |string |Sebab sekatan dalam bahasa setempat. Dikembalikan hanya apabila `status_code=421`|
+|debug_msg |string |Mesej nyahpepijat (testnet sahaja)|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/fcombobot/create HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "leverage": "5",
+    "init_margin": "500",
+    "adjust_position_mode": 3,
+    "adjust_position_percent": "0.05",
+    "adjust_position_time_interval": 3600,
+    "symbol_settings": [
+        {
+            "symbol": "BTCUSDT",
+            "target_position_percent": "0.5",
+            "side": 1
+        },
+        {
+            "symbol": "ETHUSDT",
+            "target_position_percent": "0.5",
+            "side": 2
+        }
+    ],
+    "sl_percent": "0.2",
+    "tp_percent": "0.5"
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 0,
+        "debug_msg": "",
+        "bot_id": "612323083000239723",
+        "ban_reason_text": ""
+    },
+    "retExtInfo": {},
+    "time": 1774502598542
+}
+```

@@ -1,0 +1,63 @@
+---
+title: 查询DCP配置
+sidebar_label: 查询DCP配置
+sidebar_position: 10
+---
+
+查询账户的现货dcp配置. 在调用接口前, 请确保已经和客户经理申请了账户DCP开通
+
+* 只有配置了的母子账户能够从该接口查询到信息, 没有配置的母账户或者子账户调用该接口总是返回空
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/account/query-dcp-info" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|dcpInfos |array&lt;object&gt; |
+|> product |string |`SPOT`|
+|> dcpStatus |string |[设置断线保护时间](../order/dcp) 开关状态: `ON`|
+|> timeWindow |string |设置的DCP触发时间窗口. 范围为[3, 300] 秒, 默认: 10 秒|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/query-dcp-info HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1717065530867
+X-BAPI-RECV-WINDOW: 5000
+```
+</TabItem>
+
+
+</Tabs>
+
+
+### 响应示例
+
+```json
+// 下面这个实例意味着账户配置了现货的dcp功能
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "dcpInfos": [
+            {
+                "product": "SPOT",
+                "dcpStatus": "ON",
+                "timeWindow": "10"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1717065531697
+}
+```

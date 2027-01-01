@@ -1,0 +1,128 @@
+---
+title: 常见问题
+slug: /global/faq
+---
+
+### Hata的服务器在哪里?
+AWS 新加坡, <a href="https://docs.aws.amazon.com/zh_cn/AWSEC2/latest/UserGuide/using-regions-availability-zones.html#concepts-availability-zones">可用区域</a> ID apse1-az2 & az3.
+
+### `reduceOnly`和`closeOnTrigger` - 区别是什么?
+* 要平仓，请提交订单并将 `reduceOnly` 指定为 true。 `closeOnTrigger` 在这里并不严格适用，但如果需要，您也可以将其设置为 true。
+* `reduceOnly` 是平仓时真正重要的一个，我们会在未来改进接口。
+* 将 `closeOnTrigger` 指定为 true 时要小心，因为当 `reduceOnly` 为 false 时可能会导致冲突。
+
+### 为什么我会拿到10003 API key is invalid错误?
+a. 请确认 API KEY 是在对应的 [Hata Global 主网](https://www.hata.io/zh/)或[测试网](https://testnet.hata.io/zh/)网站建立，并用于相应的 `api.hata.io` / `stream.hata.io` 或 `api-testnet.hata.io` / `stream-testnet.hata.io` 域名。
+
+b. 当请求到 `api-demo-global.hata.io` 或 `stream-demo-global.hata.io` 时, 请确保 API KEY 创建自[生产环境](https://www.hata.io/zh/)的「模拟交易」服务。
+
+### 为什么网站上没有显示我的所有订单?
+* 拥有下大量阶梯订单的机器人的用户将受到前端界面的限制，该界面仅在屏幕上显示最多 50 个订单。
+* 不用担心，您的订单还在系统中，可以通过API查询，但是前端显示不会超过50个。
+
+### 根据可用钱包余额计算订单大小
+* `price * availableBalance * leverage * perc * (1 - (0.0006 * 2))`
+* 不幸的是，这不是一个完全准确的公式。实际计算很复杂，可能会在以后发布在文档中。
+    * `price` - 最新价格 (或您的入场价) - 可以从[最新行情信息](/global/v5/market/tickers#)接口中获取。
+    * `availableBalance` - 可以从[查询持仓(实时)](/global/v5/position#)接口中获取。
+    * `leverage` - 最高为市场各自的最大杠杆和您的风险限额（例如 2、10、50）。
+    * `perc` - 0.1 表示 10%，0.25 表示 25%，等等。
+    * `1 - (0.0006 * 2)` - 用于计算最大订单成本（始终假设进入和退出订单使用吃单费用，而不考虑实际费用）。
+
+### 我可以用 API 兑换资产吗?
+[闪兑接口](/global/v5/asset/convert/guideline), 但目前没有小额资产兑换MNT的接口
+
+### 我可以用 API 质押借贷吗?
+Hata Global 不提供加密货币贷款 API。
+
+### 为什么我的平仓盈亏价格不准确?
+* Closed PNL接口返回的`entryPrice`和`exitPrice`不是订单的实际执行价格。
+* 它基于订单的总成本
+(头寸是否仅由以一个价格执行的一个订单开仓/平仓 - 如果多个订单开仓/平仓则更加复杂。)
+* 例如，此接口报告的 entryPrice 和 exitPrice 受订单支付/收到的费用的影响。
+
+### 如何确保我使用的是最新数据?
+* REST API 或（甚至不太可能）websocket 有可能（尽管不太可能）返回/推送旧数据。
+* 为了获得最大程度的数据弹性，我们建议客户:
+    * 首先，依赖于websocket，它不仅能保证你以最快的速度得到最新的数据，还能保证你得到完整的数据
+    * 其次，查询 REST API 以填充数据中的任何差异 - 或者 websocket 断开连接时之间的差异。
+* 最佳做法是将所有这些数据本地保存在您自己的数据库或缓存中。
+* 这释放了您对其他请求的速率限制，并且还确保了在数据延迟的情况下针对交易所的冗余级别。
+
+### 交易额和成交量有什么区别?
+* `Turnover`：与数量的货币相反的货币
+* `Volume`：与数量的货币使用相同的货币
+
+### 为什么下市价单响应中返回的价格是错误的？
+市场订单（在后端）只是以更差的价格提交的限价订单。这是为了减少闪电崩盘或类似事件发生的可能性，在这种情况下，交易者可能会提交以比他们预期的价格低得多
+的价格执行的市价单。这里返回的价格是内部限价单价格。返回此“不准确”的价格是因为下单接口是异步的，这意味着在实际执行订单之前将响应返回给您。
+
+如果你想要真正的执行价格 (`execPrice`)，你应该订阅 [execution websocket](/global/v5/websocket/private/execution)。
+
+### 为什么余额是够的, 但是提币或者划转时报余额不足?
+**场景重现:** 母账户提币时遇到131001, Withdrawal amount is greater than your available balance (XXXX USDT), 或者从子账户划转到母账户时遇到131228, your balance is not enough，
+但是调用[查询账户所有币种余额](/global/v5/asset/balance/all-balance)看到响应`transferBalance`是足够的。
+```http
+/v5/asset/transfer/query-account-coins-balance?accountType=FUND
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "memberId": "247200692",
+        "accountType": "FUND",
+        "balance": [
+            {
+                "coin": "BTC",
+                "transferBalance": "0.06",
+                "walletBalance": "0.06",
+                "bonus": ""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1735189176388
+}
+```
+**原因:** 是由于最近母或子账户有新的入金, 导致锁住对应的USD价值。例如, 5分钟前母账户上账了1个ETH, 立马交易成了0.05个BTC, 但由于入金风险未完全释放, 导致这0.05个BTC不能提出; 如果是充值到子账户, 
+则这部分金额不能划转到母账户。<br/>
+**建议:** 1. 如果只需要确认单个币种的可提/划余额, 可以总是使用[查询账户单个币种余额](/global/v5/asset/balance/account-coin-balance)。另外, 机构借贷账户划出到风险单元外时会受到ltv影响, 也可以使用该
+接口查询到准确划转余额, 见例4, 例5。
+```json
+//例1, 查询本账户的某个钱包的某个币种可提现余额或者可划出至母账户的余额
+GET /v5/asset/transfer/query-account-coin-balance?accountType=XXX&coin=XXX&withTransferSafeAmount=1
+查看字段`transferSafeAmount`
+
+//例2, 查询本账户可划出到子账户或者账户内其他钱包的某个币种余额
+GET /v5/asset/transfer/query-account-coin-balance?accountType=XXX&coin=XXX&withTransferSafeAmount=1
+查看字段`transferBalance`
+
+//例3, 用母账户查询指定子账户的某个钱包的某个币种可划转余额
+GET /v5/asset/transfer/query-account-coin-balance?memberId=XXX&accountType=XXX&coin=XXX&withTransferSafeAmount=1
+-> 划出到其余子账户或者账户内其他钱包: 看字段`transferBalance`
+-> 划出到母账户: 看字段`transferSafeAmount`
+
+//例4: 机构借贷风险单元往外划转时, 在ltv安全线下允许划转的余额(账户内划转, 划转到资金钱包)
+GET /v5/asset/transfer/query-account-coin-balance?withLtvTransferSafeAmount=1&accountType=UNIFIED&toAccountType=FUND&coin=XXX
+查看字段`ltvTransferSafeAmount`
+
+//例5: 机构借贷风险单元往外划转时, 在ltv安全线下允许划转的余额(划转到非机构借贷账户)
+GET /v5/asset/transfer/query-account-coin-balance?withLtvTransferSafeAmount=1&toMemberId=XXX&accountType=UNIFIED&toAccountType=FUND&coin=XXX&
+查看字段`ltvTransferSafeAmount`
+```
+2. 如果需要一次查询多个币种的可划转余额, 可以使用[查询账户所有币种余额](/global/v5/asset/balance/all-balance)。但是, 在最近有入金的情况下, 会使得返回字段`transferBalance`小于等于真正可提现或可划入到母账户
+的余额。另外, 当机构借贷账户需要划到风险单元外时, 也会不准。此时, 应当参考建议1中的例4、例5。
+```json
+//例1, 查询本账户的资金钱包里的全币种余额 (2025年1月9日后, 不再支持查询全量币种, coin需要必传)
+GET /v5/asset/transfer/query-account-coins-balance?accountType=FUND
+
+//例2, 查询本账户的统一钱包里的部分币种余额 (2025年1月9日后, 支持查询最多10个币种)
+GET /v5/asset/transfer/query-account-coins-balance?accountType=UNIFIED&coin=USDT,ETH,BTC,USDC
+
+//例3, 查询指定子账户的统一钱包里的部分币种余额
+GET /v5/asset/transfer/query-account-coins-balance?memberId=XXX&accountType=UNIFIED&coin=USDT,ETH,BTC,USDC
+```
+3. 如果是要知道当前母账户是否还有入金未完全释放风险, 可以使用[查询延迟提币冻结金额](/global/v5/asset/balance/delay-amount)
+```json
+GET /v5/asset/withdraw/withdrawable-amount?coin=XXX
+查看字段`limitAmountUsd`, 等于0则表示当前所有入金已经释放风险; 不等于0则表示还有对应折合成USD的币没有完全释放风险
+```

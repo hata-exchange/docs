@@ -1,0 +1,63 @@
+---
+title: 创建价差委托单
+sidebar_label: 创建价差委托单
+sidebar_position: 1
+---
+每个账户最多支持50个活动单
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/spread/order/create" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|symbol |**true** |string |价差产品名称|
+|side |**true** |string |订单方向, `Buy`, `Sell`|
+|orderType |**true** |string |订单类型 `Limit`, `Market`|
+|qty |**true** |string |订单数量|
+|price |**true** |string |订单价格|
+|orderLinkId |**true** |string |用户自定义订单ID, 最多 45 个字符。支持数字、字母（大写和小写）、破折号和底线的组合|
+|timeInForce |**true** |string |[订单执行策略](https://support.hata.io) `IOC`, `FOK`, `GTC`, `PostOnly`|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|orderId |string |价差订单ID|
+|orderLinkId |string |用户自定义订单ID|
+
+### 请求示例
+
+```http
+POST /v5/spread/order/create HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1744079410023
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 191
+
+{
+    "symbol": "SOLUSDT_SOL/USDT",
+    "side": "Buy",
+    "orderType": "Limit",
+    "qty": "0.1",
+    "price": "21",
+    "orderLinkId": "1744072052193428479",
+    "timeInForce": "PostOnly"
+}
+```
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderId": "1b00b997-d825-465e-ad1d-80b0eb1955af",
+        "orderLinkId": "1744072052193428479"
+    },
+    "retExtInfo": {},
+    "time": 1744075839332
+}
+```

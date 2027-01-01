@@ -1,0 +1,460 @@
+---
+title: Dapatkan ticker
+sidebar_label: Dapatkan ticker
+sidebar_position: 6
+---
+
+Tanya syot kilat harga terkini, harga bida/tawaran terbaik dan volum dagangan dalam 24 jam terakhir.
+> **Meliputi: Spot / Kontrak USDT / Kontrak USDC / Kontrak Inverse / Opsyen**
+
+:::info
+Jika category=_option_, `symbol` atau `baseCoin` mesti dihantar.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/tickers" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk. `spot`,`linear`,`inverse`,`option` |
+|[symbol](../enum#symbol) |false |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja |
+|baseCoin |false |string |Syiling asas, huruf besar sahaja. Terpakai kepada `option` **sahaja**|
+|expDate |false |string |Tarikh luput. cth., 25DEC22. Terpakai kepada `option` **sahaja**|
+
+### Parameter respons {#response-parameters}
+<Tabs groupId="market-category">
+<TabItem value="linear" label="Linear/Inverse" default>
+    <table border="0.8">
+        <tr>
+            <th>Parameter</th><th>Jenis</th><th>Keterangan</th>
+        </tr>
+        <tr>
+            <td>category</td><td>string</td><td>Jenis produk</td>
+        </tr>
+        <tr>
+            <td>list</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>Nama simbol </td>
+        </tr>
+        <tr>
+            <td>> lastPrice</td><td>string</td><td>Harga terakhir </td>
+        </tr>
+        <tr>
+            <td>> indexPrice</td><td>string</td><td>Harga indeks </td>
+        </tr>
+        <tr>
+            <td>> markPrice</td><td>string</td><td>Harga tanda </td>
+        </tr>
+        <tr>
+            <td>> prevPrice24h</td><td>string</td><td>Harga pasaran 24 jam yang lalu </td>
+        </tr>
+        <tr>
+            <td>> price24hPcnt</td><td>string</td><td>Peratusan perubahan harga pasaran berbanding 24h </td>
+        </tr>
+        <tr>
+            <td>> highPrice24h</td><td>string</td><td>Harga tertinggi dalam 24 jam terakhir </td>
+        </tr>
+        <tr>
+            <td>> lowPrice24h</td><td>string</td><td>Harga terendah dalam 24 jam terakhir </td>
+        </tr>
+        <tr>
+            <td>> prevPrice1h</td><td>string</td><td>Harga pasaran sejam yang lalu </td>
+        </tr>
+        <tr>
+            <td>> openInterest</td><td>string</td><td>Saiz minat terbuka (kedua-dua sisi) </td>
+        </tr>
+        <tr>
+            <td>> openInterestValue</td><td>string</td><td>Nilai minat terbuka (kedua-dua sisi)</td>
+        </tr>
+        <tr>
+            <td>> singleOpenInterest</td><td>string</td><td>Saiz minat terbuka (satu sisi)</td>
+        </tr>
+        <tr>
+            <td>> singleOpenInterestValue</td><td>string</td><td>Nilai minat terbuka (satu sisi)</td>
+        </tr>
+        <tr>
+            <td>> turnover24h</td><td>string</td><td>Nilai dagangan bagi 24h </td>
+        </tr>
+        <tr>
+            <td>> volume24h</td><td>string</td><td>Volum bagi 24h </td>
+        </tr>
+        <tr>
+            <td>> fundingRate</td><td>string</td><td>Kadar pendanaan </td>
+        </tr>
+        <tr>
+            <td>> nextFundingTime</td><td>string</td><td>Masa pendanaan seterusnya (ms) </td>
+        </tr>
+        <tr>
+            <td>> predictedDeliveryPrice</td><td>string</td><td>Harga penyerahan yang diramalkan. Ia mempunyai nilai 30 minit sebelum penyerahan </td>
+        </tr>
+        <tr>
+            <td>> basisRate</td><td>string</td><td>Kadar basis </td>
+        </tr>
+        <tr>
+            <td>> basis</td><td>string</td><td>Basis </td>
+        </tr>
+        <tr>
+            <td>> deliveryFeeRate</td><td>string</td><td>Kadar yuran penyerahan </td>
+        </tr>
+        <tr>
+            <td>> deliveryTime</td><td>string</td><td>Cap masa penyerahan (ms), terpakai kepada futures bertarikh luput sahaja</td>
+        </tr>
+        <tr>
+            <td>> ask1Size</td><td>string</td><td>Saiz tawaran terbaik </td>
+        </tr>
+        <tr>
+            <td>> bid1Price</td><td>string</td><td>Harga bida terbaik </td>
+        </tr>
+        <tr>
+            <td>> ask1Price</td><td>string</td><td>Harga tawaran terbaik </td>
+        </tr>
+        <tr>
+            <td>> bid1Size</td><td>string</td><td>Saiz bida terbaik </td>
+        </tr>
+        <tr>
+            <td>> fundingIntervalHour</td><td>string</td><td>Selang pendanaan dalam jam<ul><li>Nilai ini pada masa ini hanya menyokong jam penuh</li></ul></td>
+        </tr>
+        <tr>
+            <td>> fundingCap</td><td>string</td><td>Had atas dan had bawah kadar pendanaan</td>
+        </tr>
+        <tr>
+            <td>> basisRateYear</td><td>string</td><td>Kadar basis tahunan<ul><li>Hanya untuk Futures; bagi Perpetual, ia akan mengembalikan ""</li></ul></td>
+        </tr>
+    </table>
+</TabItem>
+
+<TabItem value="option" label="Option">
+    <table border="0.8">
+        <tr>
+            <th>Parameter</th><th>Jenis</th><th>Keterangan</th>
+        </tr>
+        <tr>
+            <td>category</td><td>string</td><td>Jenis produk</td>
+        </tr>
+        <tr>
+            <td>list</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>Nama simbol </td>
+        </tr>
+        <tr>
+            <td>> bid1Price</td><td>string</td><td>Harga bida terbaik </td>
+        </tr>
+        <tr>
+            <td>> bid1Size</td><td>string</td><td>Saiz bida terbaik </td>
+        </tr>
+        <tr>
+            <td>> bid1Iv</td><td>string</td><td>IV bida terbaik </td>
+        </tr>
+        <tr>
+            <td>> ask1Price</td><td>string</td><td>Harga tawaran terbaik </td>
+        </tr>
+        <tr>
+            <td>> ask1Size</td><td>string</td><td>Saiz tawaran terbaik </td>
+        </tr>
+        <tr>
+            <td>> ask1Iv</td><td>string</td><td>IV tawaran terbaik </td>
+        </tr>
+        <tr>
+            <td>> lastPrice</td><td>string</td><td>Harga terakhir </td>
+        </tr>
+        <tr>
+            <td>> highPrice24h</td><td>string</td><td>Harga tertinggi dalam 24 jam terakhir </td>
+        </tr>
+        <tr>
+            <td>> lowPrice24h</td><td>string</td><td>Harga terendah dalam 24 jam terakhir </td>
+        </tr>
+        <tr>
+            <td>> markPrice</td><td>string</td><td>Harga tanda </td>
+        </tr>
+        <tr>
+            <td>> indexPrice</td><td>string</td><td>Harga indeks </td>
+        </tr>
+        <tr>
+            <td>> markIv</td><td>string</td><td>IV harga tanda </td>
+        </tr>
+        <tr>
+            <td>> underlyingPrice</td><td>string</td><td>Harga aset pendasar </td>
+        </tr>
+        <tr>
+            <td>> openInterest</td><td>string</td><td>Saiz minat terbuka </td>
+        </tr>
+        <tr>
+            <td>> turnover24h</td><td>string</td><td>Nilai dagangan bagi 24h </td>
+        </tr>
+        <tr>
+            <td>> volume24h</td><td>string</td><td>Volum bagi 24h </td>
+        </tr>
+        <tr>
+            <td>> totalVolume</td><td>string</td><td>Jumlah volum </td>
+        </tr>
+        <tr>
+            <td>> totalTurnover</td><td>string</td><td>Jumlah nilai dagangan </td>
+        </tr>
+        <tr>
+            <td>> delta</td><td>string</td><td>Delta </td>
+        </tr>
+        <tr>
+            <td>> gamma</td><td>string</td><td>Gamma </td>
+        </tr>
+        <tr>
+            <td>> vega</td><td>string</td><td>Vega </td>
+        </tr>
+        <tr>
+            <td>> theta</td><td>string</td><td>Theta </td>
+        </tr>
+        <tr>
+            <td>> predictedDeliveryPrice</td><td>string</td><td>Harga penyerahan yang diramalkan. Ia mempunyai nilai 30 minit sebelum penyerahan </td>
+        </tr>
+        <tr>
+            <td>> change24h</td><td>string</td><td>Perubahan dalam 24 jam terakhir </td>
+        </tr>
+    </table>
+</TabItem>
+
+<TabItem value="spot" label="Spot">
+    <table border="0.8">
+        <tr>
+            <th>Parameter</th><th>Jenis</th><th>Keterangan</th>
+        </tr>
+        <tr>
+            <td>category</td><td>string</td><td>Jenis produk</td>
+        </tr>
+        <tr>
+            <td>list</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>Nama simbol </td>
+        </tr>
+        <tr>
+            <td>> bid1Price</td><td>string</td><td>Harga bida terbaik </td>
+        </tr>
+        <tr>
+            <td>> bid1Size</td><td>string</td><td>Saiz bida terbaik </td>
+        </tr>
+        <tr>
+            <td>> ask1Price</td><td>string</td><td>Harga tawaran terbaik </td>
+        </tr>
+        <tr>
+            <td>> ask1Size</td><td>string</td><td>Saiz tawaran terbaik </td>
+        </tr>
+        <tr>
+            <td>> lastPrice</td><td>string</td><td>Harga terakhir </td>
+        </tr>
+        <tr>
+            <td>> prevPrice24h</td><td>string</td><td>Harga pasaran 24 jam yang lalu </td>
+        </tr>
+        <tr>
+            <td>> price24hPcnt</td><td>string</td><td>Peratusan perubahan harga pasaran berbanding 24h </td>
+        </tr>
+        <tr>
+            <td>> highPrice24h</td><td>string</td><td>Harga tertinggi dalam 24 jam terakhir </td>
+        </tr>
+        <tr>
+            <td>> lowPrice24h</td><td>string</td><td>Harga terendah dalam 24 jam terakhir </td>
+        </tr>
+        <tr>
+            <td>> turnover24h</td><td>string</td><td>Nilai dagangan bagi 24h </td>
+        </tr>
+        <tr>
+            <td>> volume24h</td><td>string</td><td>Volum bagi 24h </td>
+        </tr>
+        <tr>
+            <td>> usdIndexPrice</td><td>string</td><td>Harga indeks USD <ul><li>digunakan untuk mengira nilai USD bagi aset dalam Akaun Bersepadu</li><li>syiling margin bukan cagaran mengembalikan ""</li><li>Hanya pasangan dagangan seperti "XXX/USDT" atau "XXX/USDC" mempunyai nilai ini</li></ul></td>
+        </tr>
+    </table>
+</TabItem>
+</Tabs>
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="market-category">
+<TabItem value="inverse" label="Inverse">
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/tickers?category=inverse&symbol=BTCUSD HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+</TabItem>
+
+<TabItem value="option" label="Option">
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/tickers?category=option&symbol=BTC-30DEC22-18000-C HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+</TabItem>
+
+<TabItem value="spot" label="Spot">
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/tickers?category=spot&symbol=BTCUSDT HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+
+</Tabs>
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+<Tabs groupId="market-category">
+<TabItem value="inverse" label="Inverse">
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "inverse",
+        "list": [
+            {
+                "symbol": "BTCUSD",
+                "lastPrice": "120635.50",
+                "indexPrice": "114890.92",
+                "markPrice": "114898.43",
+                "prevPrice24h": "105595.90",
+                "price24hPcnt": "0.142425",
+                "highPrice24h": "131309.30",
+                "lowPrice24h": "102007.60",
+                "prevPrice1h": "119806.10",
+                "openInterest": "240113967",
+                "openInterestValue": "2089.79",
+                "turnover24h": "115.6907",
+                "volume24h": "13713832.0000",
+                "fundingRate": "0.0001",
+                "nextFundingTime": "1760371200000",
+                "predictedDeliveryPrice": "",
+                "basisRate": "",
+                "deliveryFeeRate": "",
+                "deliveryTime": "0",
+                "ask1Size": "9854",
+                "bid1Price": "103401.00",
+                "ask1Price": "109152.80",
+                "bid1Size": "1063",
+                "basis": "",
+                "fundingIntervalHour": "8",
+                "basisRateYear": "",
+                "fundingCap": "0.005"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1760352369814
+}
+```
+</TabItem>
+
+<TabItem value="option" label="Option">
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "option",
+        "list": [
+            {
+                "symbol": "BTC-30DEC22-18000-C",
+                "bid1Price": "0",
+                "bid1Size": "0",
+                "bid1Iv": "0",
+                "ask1Price": "435",
+                "ask1Size": "0.66",
+                "ask1Iv": "5",
+                "lastPrice": "435",
+                "highPrice24h": "435",
+                "lowPrice24h": "165",
+                "markPrice": "0.00000009",
+                "indexPrice": "16600.55",
+                "markIv": "0.7567",
+                "underlyingPrice": "16590.42",
+                "openInterest": "6.3",
+                "turnover24h": "2482.73",
+                "volume24h": "0.15",
+                "totalVolume": "99",
+                "totalTurnover": "1967653",
+                "delta": "0.00000001",
+                "gamma": "0.00000001",
+                "vega": "0.00000004",
+                "theta": "-0.00000152",
+                "predictedDeliveryPrice": "0",
+                "change24h": "86"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672376592395
+}
+```
+</TabItem>
+
+<TabItem value="spot" label="Spot">
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "spot",
+        "list": [
+            {
+                "symbol": "BTCUSDT",
+                "bid1Price": "20517.96",
+                "bid1Size": "2",
+                "ask1Price": "20527.77",
+                "ask1Size": "1.862172",
+                "lastPrice": "20533.13",
+                "prevPrice24h": "20393.48",
+                "price24hPcnt": "0.0068",
+                "highPrice24h": "21128.12",
+                "lowPrice24h": "20318.89",
+                "turnover24h": "243765620.65899866",
+                "volume24h": "11801.27771",
+                "usdIndexPrice": "20784.12009279"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1673859087947
+}
+```
+</TabItem>
+</Tabs>

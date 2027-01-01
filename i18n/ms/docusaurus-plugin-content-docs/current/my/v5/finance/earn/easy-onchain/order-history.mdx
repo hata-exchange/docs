@@ -1,0 +1,99 @@
+---
+title: Dapatkan sejarah pesanan stake/penebusan
+sidebar_label: Dapatkan sejarah pesanan stake/penebusan
+sidebar_position: 3
+---
+:::info
+API key memerlukan kebenaran "Earn"
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/earn/order" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|category|**true**|string|`OnChain`|
+|orderId|false|string|ID pesanan.  <ul><li>Untuk category = `OnChain`, sama ada orderId atau orderLinkId adalah **wajib**</li><li>jika kedua-duanya dihantar, pastikan kedua-duanya sepadan, jika tidak hasil kosong akan dikembalikan</li></ul>|
+|orderLinkId|false|string|ID pautan pesanan<br/>**Catatan**: Sentiasa mengembalikan pesanan yang terkini jika ID pautan pesanan pernah digunakan semula apabila pertanyaan dibuat dengan orderLinkId sahaja|
+| productId   | false    | string    | ID produk                                                                                                                      |
+| startTime   | false    | integer  | Cap masa mula (ms).<ul><li> 1. Jika kedua-duanya tidak diberikan, secara lalai data 7 hari terakhir dikembalikan.</li><li>2. Jika kedua-duanya diberikan, perbezaan antara endTime dengan startTime mestilah kurang daripada atau sama dengan 7 hari. </li></ul>                                                                                          |
+| endTime     | false    | integer  | Cap masa endTime (ms)                                                                                                              |
+| limit       | false    | integer  | Had saiz data setiap halaman. Julat: [1, 100]. Lalai: 50                                                                            |
+| cursor      | false    | string  | Kursor, gunakan `nextPageCursor` yang dikembalikan untuk membuat pertanyaan data halaman seterusnya.                                                       |
+
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+|list|array|Object|
+|> coin|string |Nama syiling |
+|> orderValue|string |amount|
+|> orderType|string |`Redeem`, `Stake`|
+|> orderId|string |ID pesanan|
+|> orderLinkId|string |ID pautan pesanan|
+|> status|string |Status pesanan `Success`, `Fail`, `Pending`|
+|> createdAt|string |Masa pesanan dibuat, dalam milisaat|
+|> productId|string |ID produk|
+|> updatedAt|string |Masa pesanan dikemas kini, dalam milisaat|
+|> swapOrderValue|string |Nilai pesanan swap. Hanya untuk LST Onchain.|
+|> estimateRedeemTime|string |Anggaran masa penebusan, dalam milisaat. Hanya untuk Onchain|
+|> estimateStakeTime|string |Anggaran masa stake, dalam milisaat. Hanya untuk Onchain|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/order?orderId=9640dc23-df1a-448a-ad24-e1a48028a51f&category=OnChain HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739937044221
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "coin": "BTC",
+                "orderValue": "1000",
+                "orderType": "Stake",
+                "orderId": "ad98d473-4e17-46da-ab30-5563f62a97fa",
+                "orderLinkId": "",
+                "status": "Success",
+                "createdAt": "1759983689000",
+                "productId": "428",
+                "updatedAt": "1759983689000",
+                "swapOrderValue": "",
+                "estimateRedeemTime": "",
+                "estimateStakeTime": ""
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1759983699446
+}
+```

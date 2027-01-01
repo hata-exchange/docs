@@ -1,0 +1,94 @@
+---
+title: Dapatkan senarai projek Puzzle
+sidebar_label: Dapatkan senarai projek Puzzle
+sidebar_position: 1
+---
+Buat pertanyaan senarai aktiviti (projek) Spot-X Puzzle. Hasil pertanyaan diisih mengikut masa pembuatan secara menurun (yang terbaharu dahulu) dan menyokong penomboran halaman berasaskan kursor.
+
+:::info
+- Pengesahan **tidak** diperlukan
+- Hanya aktiviti awam tapak utama dikembalikan
+- `nextPageCursor` yang berupa string kosong menunjukkan halaman terakhir
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spot-x/puzzle/project/list" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|status |**true** |integer |Penapis fasa aktiviti. `0`: Akan datang; `1`: Sedang berlangsung; `2`: Tamat |
+|projectId |false |string |Kod aktiviti yang tepat. Gunakan untuk membuat pertanyaan satu projek |
+|activityCoin |false |string |Tapis mengikut simbol syiling aktiviti (tidak peka huruf besar/kecil), cth. `BTC`, `ETH` |
+|cursor |false |string |Kursor penomboran halaman yang dikembalikan sebagai `nextPageCursor` dalam respons sebelumnya. Tinggalkan untuk halaman pertama |
+|limit |false |integer |Bilangan item setiap halaman. Lalai: `10`. Maks: `10` |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array |Item aktiviti untuk halaman semasa |
+|> projectId |string |Kod aktiviti unik |
+|> activityCoin |string |Syiling yang menjadi tumpuan aktiviti |
+|> rewardCoin |string |Syiling yang diagihkan sebagai ganjaran |
+|> status |integer |Status aktiviti. `0`: Akan datang; `1`: Sedang berlangsung; `2`: Tamat |
+|> startTime |string |Masa mula aktiviti, cap masa Unix dalam milisaat |
+|> endTime |string |Masa tamat aktiviti, cap masa Unix dalam milisaat |
+|> totalReward |string |Jumlah saiz kumpulan ganjaran |
+|> participantCount |string |Jumlah bilangan peserta berdaftar |
+|nextPageCursor |string |Kursor untuk halaman seterusnya. String kosong bermaksud halaman terakhir |
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-x/puzzle/project/list?status=1&limit=10 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "projectId": "PUZZLE_BTC_2024Q1",
+                "activityCoin": "BTC",
+                "rewardCoin": "USDT",
+                "status": 1,
+                "startTime": "1704067200000",
+                "endTime": "1706745600000",
+                "totalReward": "50000",
+                "participantCount": "1234"
+            }
+        ],
+        "nextPageCursor": "eyJpZCI6MTIzfQ=="
+    },
+    "retExtInfo": {},
+    "time": 1705000000000
+}
+```

@@ -1,0 +1,88 @@
+---
+title: 查询可提现金额
+sidebar_label: 查询可提现金额
+sidebar_position: 15
+---
+:::info
+**如何会导致部分资金被要求延迟提币？**
+* **链上充值**: 链上区块确认数未达到该币种风险高度数时，部分资金将被冻结一段时间，直至解冻；具体风险高度数可查看 [查询币种信息](../coin-info#) 的返回值 `safeConfirmNumber`
+* **买币**: 若存在风险, 则一定时间内被冻结, 无法提币
+
+**在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况**
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/withdraw/withdrawable-amount" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|coin |**true** |string |币种名称|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|limitAmountUsd|string |延迟提币冻结金额 (USD) |
+|withdrawableAmount|Object | |
+|> SPOT|Object|现货钱包, 若该钱包被移除, 则不会返回该对象 |
+|>> coin|string |币种名称 |
+|>> withdrawableAmount|string|可提现金额 |
+|>> availableBalance|string|可用余额 |
+|> FUND|Object|资金钱包 |
+|>> coin|string |币种名称 |
+|>> withdrawableAmount|string|可提现金额|
+|>> availableBalance|string|可用余额|
+|> UTA|Object|Unified钱包 |
+|>> coin|string |币种名称 |
+|>> withdrawableAmount|string|可提现金额|
+|>> availableBalance|string|可用余额|
+|> EARN|Object|理财账户, 如果币种不支持从理财账户出金, 则不返回|
+|>> coin|string |币种 |
+|>> withdrawableAmount|string|可提现金额|
+|>> availableBalance|string|可用余额|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/withdraw/withdrawable-amount?coin=USDT HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1677565621998
+X-BAPI-RECV-WINDOW: 50000
+X-BAPI-SIGN: XXXXXX
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "limitAmountUsd": "595051.7",
+        "withdrawableAmount": {
+            "FUND": {
+                "coin": "USDT",
+                "withdrawableAmount": "155805.847",
+                "availableBalance": "155805.847"
+            },
+            "UTA": {
+                "coin": "USDT",
+                "withdrawableAmount": "498751.0882",
+                "availableBalance": "498751.0882"
+            }
+        }
+    },
+    "retExtInfo": {},
+    "time": 1754009688289
+}
+```

@@ -1,0 +1,72 @@
+---
+title: 关闭定投机器人
+sidebar_label: 关闭定投机器人
+sidebar_position: 2
+---
+
+以指定的结算模式关闭一个正在运行的定投（DCA）机器人。
+
+:::info
+- **机器人状态要求：**<br/>
+机器人必须处于可关闭状态。当前处于投资周期中的机器人可能无法关闭（返回 status_code=503）。
+
+- **结算模式（`close_mode`）：**<br/>
+`2`：基础币模式 — 将所有资产转换为基础币<br/>
+`3`：报价币模式 — 将所有资产转换为报价币（例如 MYR）
+
+- **频率限制：**<br/>
+每个 UID 每秒最多 3 次请求。
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/dca/close-bot" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----------|:---------|:-----|------|
+|bot_id |**true** |string |要关闭的定投机器人 ID，从[创建现货定投机器人](./create)响应中获取|
+|close_mode |**true** |string |资产结算模式：`2` 基础币，`3` 报价币（例如 MYR）|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----------|:-----|------|
+|status_code |integer |`200` = 成功，非零 = 错误|
+|bot_id |string |已关闭的定投机器人 ID|
+|close_mode |string |所使用的结算模式：`DCA_BASE_MODE`、`DCA_QUOTE_MODE`|
+|debug_msg |string |调试信息（仅测试网）|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/dca/close-bot HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "bot_id": "612349292702654770",
+    "close_mode": 2
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "status_code": 200,
+        "bot_id": "612349292702654770",
+        "close_mode": "DCA_BASE_MODE",
+        "debug_msg": ""
+    },
+    "retExtInfo": {},
+    "time": 1774518356929
+}
+```

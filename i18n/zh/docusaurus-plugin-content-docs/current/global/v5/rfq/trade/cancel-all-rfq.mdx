@@ -1,0 +1,56 @@
+---
+title: 取消所有询价单
+sidebar_label: 取消所有询价单
+sidebar_position: 4
+---
+取消所有您的询价单。**每秒最多 50 次请求**
+:::info
+<ul><li>询价方取消订单：取消询价单，所有报价均失效。</li><li>报价方取消订单：询价单不受影响，报价单失效。</li></ul>
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/rfq/cancel-all-rfq" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|result|array of objects |询价单数据 |
+|> rfqId |string |询价单 ID |
+|> rfqLinkId |string |询价单自定义 ID |
+|> code |string |取消成功或失败，0 表示取消成功 |
+|> msg |string |取消失败原因 |
+
+### 请求示例
+
+```http
+POST /v5/rfq/cancel-all-rfq HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1744083949347
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 115
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": [
+        {
+            "rfqId": "175766967076315412093641573648082",
+            "rfqLinkId": "",
+            "code": 0,
+            "msg": ""
+        }
+    ],
+    "retExtInfo": {},
+    "time": 1757669676581
+}
+```

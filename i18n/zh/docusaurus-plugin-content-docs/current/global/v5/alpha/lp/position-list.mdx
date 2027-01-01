@@ -1,0 +1,118 @@
+---
+title: 查询 LP 仓位列表
+sidebar_label: 查询 LP 仓位列表
+sidebar_position: 8
+---
+
+查询用户的 LP 仓位，包含实时估值、已获收益和 APY。
+
+:::info
+- 可用本接口展示用户的 LP 持仓，或在执行 [执行 LP 质押](./stake) / [执行 LP 赎回](./redeem) 后确认仓位变更
+- 查询矿池详情请使用 [查询 LP 矿池详情](./pool-info)
+- **频率限制：** 3 次/秒（用户），2000 次/秒（全局）
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/lp/position-list" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|positions |array |仓位列表|
+|> positionId |integer |仓位标识符|
+|> poolAddress |string |矿池合约地址|
+|> poolName |string |矿池名称|
+|> stakedAmount |string |支付代币的总质押数量|
+|> stakedTokenCode |string |质押代币代码|
+|> stakedTokenSymbol |string |质押代币符号|
+|> currentValueUsd |string |仓位当前 USD 价值|
+|> earnedRewardsUsd |string |已获总收益（USD）|
+|> unrealizedPnl |string |未实现盈亏|
+|> realizedPnl |string |已实现盈亏|
+|> apy |string |当前仓位 APY|
+|> token0Amount |string |仓位中 token0 的数量|
+|> token0Symbol |string |token0 符号|
+|> token1Amount |string |仓位中 token1 的数量|
+|> token1Symbol |string |token1 符号|
+|> rangeUpper |string |仓位价格/范围上限|
+|> rangeLower |string |仓位价格/范围下限|
+|> createTime |integer |仓位创建时间（Unix 秒）|
+|> updateTime |integer |最近更新时间（Unix 秒）|
+|> status |integer |仓位状态。`1`: 活跃，`2`: 已关闭，`3`: 处理中|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/lp/position-list HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "positions": [
+            {
+                "positionId": 12345,
+                "poolAddress": "0x1234567890abcdef",
+                "poolName": "ETH-USDC Pool",
+                "stakedAmount": "1000",
+                "stakedTokenCode": "CEX_1",
+                "stakedTokenSymbol": "USDT",
+                "currentValueUsd": "1050.25",
+                "earnedRewardsUsd": "50.25",
+                "unrealizedPnl": "30.00",
+                "realizedPnl": "20.25",
+                "apy": "12.5",
+                "token0Amount": "0.3",
+                "token0Symbol": "ETH",
+                "token1Amount": "600",
+                "token1Symbol": "USDC",
+                "rangeUpper": "2000",
+                "rangeLower": "1800",
+                "createTime": 1704067200,
+                "updateTime": 1704067260,
+                "status": 1
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1704067300000
+}
+```

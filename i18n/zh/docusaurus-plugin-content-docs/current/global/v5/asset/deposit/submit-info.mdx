@@ -1,0 +1,67 @@
+---
+title: 提交入金发起人信息
+sidebar_label: 提交入金发起人信息
+sidebar_position: 18
+---
+
+当入金记录触发 Travel Rule 审核时，由用户提交发起人（Originator）合规信息，供应商完成审核后返回结果状态。
+
+:::info
+当入金记录命中合规策略且当前 `travelRuleStatus` 为 `1`（待提交对手方信息）时调用本接口。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/asset/travel-rule/deposit/submit" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|depositId |**true** |integer |入金记录 ID，从入金查询接口获得，必须大于 `0` |
+|subAccountId |false |integer |Broker 场景：目标子账号 UID。传 `0` 或不传表示当前账号本人 |
+|questionnaire |**true** |string |Travel Rule 问卷信息，JSON 字符串，最大 16384 字节。详见[问卷说明](../withdraw/questionnaire) |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|travelRuleStatus |integer|Travel Rule 审核状态 <ul><li>`0`: Approved — 已通过，可继续后续流程</li><li>`1`: CollectInfo — 需补充对手方信息，请重新提交问卷</li><li>`2`: Pending — 审核中，请轮询入金查询接口</li><li>`3`: Rejected — 已拒绝或失败（含取消）</li></ul> |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/travel-rule/deposit/submit HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672197227732
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+Content-Type: application/json
+
+{
+    "depositId": 1234567890,
+    "subAccountId": 0,
+    "questionnaire": "{\"walletType\":0,\"vaspCode\":\"others\",\"legalType\":\"individual\",\"firstName\":\"Alex\",\"lastName\":\"Tan\",\"poiType\":\"PASSPORT\",\"poiNumber\":\"A12345678\",\"addressStreet\":\"10 Example Street\",\"addressPostalCode\":\"50000\",\"transactionPurpose\":\"Transfer from a personal trading account\"}"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "travelRuleStatus": 2
+    },
+    "retExtInfo": {},
+    "time": 1672197228408
+}
+```

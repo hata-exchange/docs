@@ -1,0 +1,63 @@
+---
+title: 提交 DRB 申报
+sidebar_label: 提交 DRB 申报
+---
+
+为当前鉴权账户提交当月的 DRB（Domestic Ringgit Borrowing，境内令吉借款）申报。申报月份由服务端按 UTC+8 的当前自然月计算，无需传入申报月份或交易信息。
+
+:::info
+* API key 需要写权限。
+* 同一账户每个自然月（UTC+8）只记录一次申报。当月已申报时再次提交不会覆盖原记录，响应返回该月已生效的值，可能与本次提交的值不同。
+* 请勿仅凭 `retCode=0` 判定已完成申报，还需确认 `result` 中有 `declaredMonth` 和有效的 `declarationValue`。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/asset/travel-rule/fep-declaration/submit" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|declarationValue |**true** |integer |DRB 申报类别 <ul><li>`1`: 有 DRB 借款</li><li>`2`: 无 DRB 借款</li></ul>其他值不通过校验 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|declaredMonth |string |申报归属月份，按 UTC+8 计算，格式为 `YYYYMM`，例如 `202612` |
+|declarationValue |integer |该月实际生效的 DRB 申报类别 <ul><li>`1`: 有 DRB 借款</li><li>`2`: 无 DRB 借款</li></ul> |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/travel-rule/fep-declaration/submit HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1796083199000
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+Content-Type: application/json
+
+{
+    "declarationValue": 2
+}
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "declaredMonth": "202612",
+        "declarationValue": 2
+    },
+    "retExtInfo": {},
+    "time": 1796083200000
+}
+```

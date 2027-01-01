@@ -1,0 +1,123 @@
+---
+title: Dapatkan sejarah dagangan
+sidebar_label: Dapatkan sejarah dagangan
+sidebar_position: 7
+---
+:::info
+* Dalam kes dagangan sendiri, dagangan leg tunggal maker dan taker kedua-duanya akan dipulangkan dalam permintaan yang sama.
+* Pelaksanaan leg tunggal juga boleh didapati dengan "execType"=`FutureSpread` melalui [Dapatkan Sejarah Dagangan](../../order/execution)
+:::
+
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spread/execution/list" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|symbol |false |string |Nama simbol kombinasi spread|
+|orderId |false |string |ID pesanan kombinasi spread |
+|orderLinkId |false |string |ID pesanan tersuai pengguna |
+|startTime |false |long |Cap masa mula (ms)<ul><li>Jika startTime dan endTime tidak dihantar, 7 hari dikembalikan secara lalai</li><li>Jika hanya startTime dihantar, julat antara startTime dan startTime+7 hari dikembalikan</li><li>Jika hanya endTime dihantar, julat antara endTime-7 hari dan endTime dikembalikan</li><li>Jika kedua-duanya dihantar, peraturannya ialah endTime - startTime &lt;= 7 hari</li></ul>|
+|endTime |false |long |Cap masa tamat (ms)|
+|limit |false |integer |Had saiz data pesanan induk setiap halaman. [`1`, `50`]. Lalai: `20`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list|array&lt;object&gt; |Maklumat dagangan |
+|> symbol|string |Nama simbol kombinasi spread |
+|> orderLinkId|string |ID pesanan tersuai pengguna |
+|> side|string |Sisi, `Buy`, `Sell` |
+|> orderId|string |ID pesanan kombinasi spread |
+|> execPrice|string |Harga pelaksanaan kombo |
+|> execTime|string |Cap masa pelaksanaan kombo (ms)|
+|> execType|string |Jenis pelaksanaan kombo, `Trade` |
+|> execQty|string |Kuantiti pelaksanaan kombo |
+|> execId|string |ID pelaksanaan kombo |
+|> legs|array&lt;object&gt; |Maklumat pelaksanaan leg |
+|>> symbol|string |Nama simbol leg |
+|>> side|string |Sisi pesanan leg, `Buy`, `Sell` |
+|>> execPrice|string |Harga pelaksanaan leg |
+|>> execTime|string |Cap masa pelaksanaan leg (ms) |
+|>> execValue|string |Nilai pelaksanaan leg |
+|>> [execType](../../enum#exectype)|string |Jenis pelaksanaan leg |
+|>> category|string |Kategori leg, `linear`, `spot` |
+|>> execQty|string |Kuantiti pelaksanaan leg |
+|>> execFee|string |Yuran pelaksanaan leg, tidak digunakan lagi untuk leg Spot |
+|>> execFeeV2|string |Yuran pelaksanaan leg, digunakan untuk leg Spot sahaja |
+|>> feeCurrency|string |Mata wang yuran leg |
+|>> execId|string |ID pelaksanaan leg |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spread/execution/list?orderId=5e010c35-2b44-4f03-8081-8fa31fb73376 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: XXXXX
+X-BAPI-TIMESTAMP: 1744105738529
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+````
+
+</TabItem>
+
+</Tabs>
+
+### Contoh respons {#response-example}
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "nextPageCursor": "82c82077-0caa-5304-894d-58a50a342bd7%3A1744104992219%2C82c82077-0caa-5304-894d-58a50a342bd7%3A1744104992219",
+        "list": [
+            {
+                "symbol": "SOLUSDT_SOL/USDT",
+                "orderLinkId": "",
+                "side": "Buy",
+                "orderId": "5e010c35-2b44-4f03-8081-8fa31fb73376",
+                "execPrice": "21",
+                "legs": [
+                    {
+                        "symbol": "SOLUSDT",
+                        "side": "Buy",
+                        "execPrice": "124.1",
+                        "execTime": "1744104992224",
+                        "execValue": "248.2",
+                        "execType": "FutureSpread",
+                        "category": "linear",
+                        "execQty": "2",
+                        "execFee": "0.039712",
+                        "execId": "99a18f80-d3b5-4c6f-a1f1-8c5870e3f3bc"
+                    },
+                    {
+                        "symbol": "SOLUSDT",
+                        "side": "Sell",
+                        "execPrice": "103.1152",
+                        "execTime": "1744104992224",
+                        "execValue": "206.2304",
+                        "execType": "FutureSpread",
+                        "category": "spot",
+                        "execQty": "2",
+                        "execFee": "0.06186912",
+                        "execId": "2110000000061481958"
+                    }
+                ],
+                "execTime": "1744104992220",
+                "execType": "Trade",
+                "execQty": "2",
+                "execId": "82c82077-0caa-5304-894d-58a50a342bd7"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1744105105169
+}
+```

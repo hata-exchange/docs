@@ -1,0 +1,107 @@
+---
+title: 查询仓位信息
+sidebar_label: 查询仓位信息
+sidebar_position: 4
+---
+:::info
+* 需要身份验证。每秒**最多 10 次请求**。
+* 查询您当前生效的双币投资仓位。API 密钥需要具备 Earn (理财) 权限。
+:::
+
+### HTTP 请求
+GET `/v5/earn/advance/position`
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|[category](../../../enum#advanced-earn-category) |**true**|string|产品类型，例如 `DualAssets`|
+|productId|false|string|产品 ID|
+|coin |false |string |币种|
+|limit |false |int |每页数量。默认值：20，最大值：20|
+|cursor |false |string |分页游标。请使用上一次请求返回的 `nextPageCursor`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+| [category](../../../enum#advanced-earn-category)|string |`DualAssets`|
+| nextPageCursor | string | 下一页的游标。如果没有更多数据则为空字符串 |
+| list|array |列表 |
+| > positionId | string | 仓位 ID |
+| > productId | string | 产品 ID |
+| > [category](../../../enum#advanced-earn-category)  | string | 产品类别，`DualAssets` |
+| > baseCoin | string | 基础币种 (Base Coin) |
+| > quoteCoin | string | 计价币种 (Quote Coin) |
+| > investCoin | string |投资币种。`BuyLow` (低买)：与计价币种相同；`SellHigh` (高卖)：与基础币种相同|
+| > amount | string | 仓位数量，单位为 `investCoin` (投资币种) |
+| > apyE8 | string | 已确认的年化收益率（e8 精度） |
+| > direction | string | 方向：`BuyLow` (低买), `SellHigh` (高卖) |
+| > targetPrice | string | 目标价格（挂钩价），单位为 USDT |
+| > settlementTime | string | 结算时间，毫秒级 Unix 时间戳 |
+| > [status](../../../enum#advanced-earn-position-status) | string | `Active`: 申购中 (生效中), `Redeeming`: 赎回中 |
+| > orderId | string | 申购订单 ID |
+| > duration | string | 产品期限，例如 8h, 1d, 2d, 3d |
+| > expectReturnCoin | string | 预计结算币种 |
+| > expectReturnAmount | string | 预计结算数量 |
+| > accountType | string | 申购账户：`FUND` (资金账户), `UNIFIED` (统一账户) |
+| > toAccountType | string | 结算账户：`FUND`，目前仅支持结算至资金账户 (Fund) |
+| > yieldStartAt | int64 | 计息开始时间，毫秒级 Unix 时间戳 |
+| > yieldEndAt | int64 | 计息结束时间，毫秒级 Unix 时间戳 |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/advance/position?category=DualAssets HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672280218882
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "category": "DualAssets",
+        "list": [
+            {
+                "positionId": "19035",
+                "productId": "36320",
+                "category": "DualAssets",
+                "baseCoin": "ETH",
+                "quoteCoin": "USDT",
+                "investCoin": "USDT",
+                "amount": "20",
+                "apyE8": "902700000",
+                "direction": "BuyLow",
+                "targetPrice": "2325",
+                "settlementTime": "1774079999000",
+                "status": "Active",
+                "orderId": "ef9644c2-0c98-40e5-ae33-8aa5b6d85058",
+                "duration": "3d",
+                "expectReturnCoin": "USDT",
+                "expectReturnAmount": "21.4838",
+                "accountType": "UNIFIED",
+                "toAccountType": "FUND",
+                "yieldStartAt": "1773820799000",
+                "yieldEndAt": "1774079999000"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1773815399307
+}
+```

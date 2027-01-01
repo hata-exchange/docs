@@ -1,0 +1,56 @@
+---
+title: Dapatkan masa pelayan Hata
+sidebar_label: Dapatkan masa pelayan Hata
+sidebar_position: 0.5
+---
+
+:::info
+* Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/time" />
+
+### Parameter permintaan {#request-parameters}
+Tiada
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+| timeSecond | string | Cap masa pelayan Hata (saat)  |
+| timeNano | string | Cap masa pelayan Hata (nano)  |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/time HTTP/1.1
+Host: api-my.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "timeSecond": "1688639403",
+        "timeNano": "1688639403423213947"
+    },
+    "retExtInfo": {},
+    "time": 1688639403423
+}
+```

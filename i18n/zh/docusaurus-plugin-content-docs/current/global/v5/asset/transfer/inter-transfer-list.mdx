@@ -1,0 +1,89 @@
+---
+title: 查询划转纪录 (单账号内)
+sidebar_label: 查询划转纪录 (单账号内)
+sidebar_position: 0.03
+---
+
+获取单账号内的划转纪录
+
+:::info
+* 如果startTime 和 endTime都没有传, API仅返回过去7天的数据.
+* 如果仅传startTime, API按照 startTime 到 startTime + 7天 来返回数据.
+* 如果仅传endTime, API按照 endTime - 7天 到 endTime 来返回数据.
+* 如果都传, 最大间隔允许7天(endTime - startTime ≤ 7 天).
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/transfer/query-inter-transfer-list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|transferId |false |string |UUID. 使用创建划转时用的UUID |
+|coin |false |string |币种 |
+|[status](../../enum#transferstatus) |false |string |划转状态 |
+|startTime |false |integer |开始时间戳 (毫秒) _注意: 实际查询时是秒级维度生效_ |
+|endTime |false |integer |结束时间戳 (毫秒) _注意: 实际查询时是秒级维度生效_|
+|limit |false |integer |每页数量限制. [`1`, `50`]. 默认: `20`|
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array|Object |
+|> transferId |string |划转Id |
+|> coin |string |划转币种 |
+|> amount |string |划转金额 |
+|> [fromAccountType](../../enum#accounttype) |string |划出账户类型 |
+|> [toAccountType](../../enum#accounttype) |string |划入账户类型 |
+|> timestamp |string |划转创建时间戳 (毫秒) |
+|> [status](../../enum#transferstatus) |string |划转状态 |
+|nextPageCursor |string|游标，用于翻页 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/transfer/inter-transfer-list-query?coin=USDT&limit=1 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1670988271299
+X-BAPI-RECV-WINDOW: 50000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+    "list": [
+        {
+            "transferId": "selfTransfer_a1091cc7-9364-4b74-8de1-18f02c6f2d5c",
+            "coin": "USDT",
+            "amount": "5000",
+            "fromAccountType": "SPOT",
+            "toAccountType": "UNIFIED",
+            "timestamp": "1667283263000",
+            "status": "SUCCESS"
+        }
+    ],
+    "nextPageCursor": "eyJtaW5JRCI6MTM1ODQ2OCwibWF4SUQiOjEzNTg0Njh9"
+},
+    "retExtInfo": {},
+    "time": 1670988271677
+}
+```

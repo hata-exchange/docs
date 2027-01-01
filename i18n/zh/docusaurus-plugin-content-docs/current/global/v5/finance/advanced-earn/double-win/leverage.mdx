@@ -1,0 +1,71 @@
+---
+title: 查询自选区间产品报价
+sidebar_label: 查询自选区间产品报价
+sidebar_position: 3
+---
+
+:::info
+* API 密钥需要具备 Earn（理财）权限。
+* 此接口**仅适用于 RFQ 产品**（`isRfqProduct=true`）。固定区间产品请使用[查询固定产品报价](./product-quote)，或订阅 WebSocket 频道 [`earn.doublewin.offers`](../websocket/double-win-offer)。
+:::
+
+:::tip
+**RFQ 自选区间使用流程：**
+1. 通过[查询产品信息](./product-info)获取 `priceTickSize`、`minDeviationRatio` 和 `maxDeviationRatio`。
+2. 在允许的偏离范围内选择 `lowerPrice` 和 `upperPrice`，两者均须为 `priceTickSize` 的整数倍。
+3. 携带所选价格调用本接口，获取 `leverage` 报价及其 `expireTime`。
+4. 在 `expireTime` 前使用返回的 `leverage` 完成下单。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/advance/double-win-leverage" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|productId|**true**|string|产品 ID|
+|initialPrice|**true**|string|标的资产当前指数价格|
+|lowerPrice|**true**|string|自选价格区间下限，须为 `priceTickSize` 的整数倍，且小于 `initialPrice`|
+|upperPrice|**true**|string|自选价格区间上限，须为 `priceTickSize` 的整数倍，且大于 `initialPrice`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|productId|string|产品 ID|
+|initialPrice|string|请求中传入的 `initialPrice`（原值返回）|
+|lowerPrice|string|请求中传入的 `lowerPrice`（原值返回）|
+|upperPrice|string|请求中传入的 `upperPrice`（原值返回）|
+|leverage|string|对应所选价格区间的杠杆倍数，例如：`"241.15"`|
+|expireTime|string|报价到期时间，毫秒级 Unix 时间戳，须在此时间前完成下单|
+|maxInvestmentAmount|string|本次报价下的最大单笔下单金额|
+
+### 请求示例
+
+```http
+GET /v5/earn/advance/double-win-leverage?productId=14092&initialPrice=66333.94&lowerPrice=63000&upperPrice=70000 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672280218882
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "productId": "14092",
+        "initialPrice": "66333.94",
+        "lowerPrice": "63000",
+        "upperPrice": "70000",
+        "leverage": "241.15",
+        "expireTime": "1775106748000",
+        "maxInvestmentAmount": "10000"
+    },
+    "retExtInfo": {},
+    "time": 1775106718961
+}
+```

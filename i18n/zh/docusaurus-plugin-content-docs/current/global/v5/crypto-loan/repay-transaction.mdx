@@ -1,0 +1,87 @@
+---
+title: 查询还款纪录
+sidebar_label: 查询还款纪录
+sidebar_position: 7
+---
+> 权限: "现货交易"
+
+:::info
+* 支持查询过去6个月的还款纪录
+* 仅返还交易成功的还款纪录
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/crypto-loan/repayment-history" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|orderId|false|string|借贷订单ID|
+|repayId|false|string|还款交易ID|
+|loanCurrency|false|string|借贷币种|
+|limit |false |string |每页数量限制. [`1`, `100`]. 默认: `10`|
+|cursor |false |string |游标，用于分页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array|Object|
+|> collateralCurrency|string |质押币种|
+|> collateralReturn|string |因次还款而返还的质押金额. 如果本次还款操作没有全部还清借贷, 那么系统不会主动返还质押金|
+|> loanCurrency|string |借贷币种|
+|> loanTerm|string |借贷期限, `7`, `14`, `30`, `90`, `180`天, 活期总是`""`|
+|> orderId|string |借贷订单ID|
+|> repayAmount|string |本次还款金额|
+|> repayId|string |还款交易ID|
+|> repayStatus|integer |还款状态, `1`: 成功; `2`: 进行中|
+|> repayTime|string |还款时间|
+|> repayType|string |还款类型, `1`: 用户主动还款; `2`: 强平导致的还款|
+|nextPageCursor |string |下一页游标|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan/repayment-history?repayId=1794271131730737664 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1728633716794
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "request.success",
+    "result": {
+        "list": [
+            {
+                "collateralCurrency": "BTC",
+                "collateralReturn": "0",
+                "loanCurrency": "USDT",
+                "loanTerm": "",
+                "orderId": "1794267532472646144",
+                "repayAmount": "100",
+                "repayId": "1794271131730737664",
+                "repayStatus": 1,
+                "repayTime": "1728629786875",
+                "repayType": "1"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1728633717935
+}
+```

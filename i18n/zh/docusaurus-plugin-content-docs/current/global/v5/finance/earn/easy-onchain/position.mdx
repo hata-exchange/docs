@@ -1,0 +1,109 @@
+---
+title: 查询理财持仓
+sidebar_label: 查询理财持仓
+sidebar_position: 4
+---
+:::info
+API key需要"理财""权限
+:::
+
+:::note
+对于活期储蓄，返回消息里也返回完全赎回的部分
+对于链上赚币，返回消息中仅返回当前的部分
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/position" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|category|**true**|string|产品类别：`FlexibleSaving`,`OnChain`|
+|productId|false|string|持仓对应的产品 ID|
+|coin|false|string|币种名称|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array|Object|
+|> coin|string |币种名称 |
+|> productId|string |持仓对应的产品 ID|
+|> amount|string |持仓金额|
+|> totalPnl|string |持仓总收益。仅在 OnChain 非 LST 模式下有价值|
+|> claimableYield|string |收益按小时累计，并于每天 UTC 时间 00:30 分发。如果您在收益分配之前取消质押资产，任何未分配的收益将与您的本金一起记入您的账户。|
+|> id|string |持仓ID. 仅适用于 OnChain|
+|> status|string |`Processing`,`Active`. 仅适用于 OnChain|
+|> orderId|string |订单编号. 仅适用于 OnChain|
+|> estimateRedeemTime|string |预计赎回时间。以毫秒为单位.仅适用于 OnChain|
+|> estimateStakeTime|string |预计质押时间。以毫秒为单位.仅适用于 OnChain|
+|> estimateInterestCalculationTime|string |预计计息时间。以毫秒为单位.仅适用于 OnChain |
+|> settlementTime|string |结算时间。以毫秒为单位.仅对 OnChain `Fixed`产品有价值|
+|> autoReinvest|string |自动复投状态。`Enable`：已开启，`Disable`：已关闭。参考 [修改持仓设置](modify-position.mdx)|
+|> availableAmount|string |可赎回金额|
+|> freezeDetails|array |冻结明细列表|
+|>> amount|string |冻结金额|
+|>> description|string |冻结原因|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/position?category=FlexibleSaving&coin=USDT HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739944576277
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "coin": "BTC",
+                "productId": "8",
+                "amount": "0.1",
+                "totalPnl": "0.000027397260273973",
+                "claimableYield": "0",
+                "id": "326",
+                "status": "Active",
+                "orderId": "1a5a8945-e042-4dd5-a93f-c0f0577377ad",
+                "estimateRedeemTime": "",
+                "estimateStakeTime": "",
+                "estimateInterestCalculationTime": "1744243200000",
+                "settlementTime": "1744675200000",
+                "autoReinvest": "Enable",
+                "availableAmount": "4900",
+                "freezeDetails": [
+                    {
+                        "amount": "100",
+                        "description": "Locked in Fixed-Rate Loan"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1739944577575
+}
+```

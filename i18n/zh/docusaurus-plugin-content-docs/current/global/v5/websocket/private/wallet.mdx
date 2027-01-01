@@ -1,0 +1,122 @@
+---
+title: 钱包
+sidebar_label: 钱包
+sidebar_position: 4
+---
+
+订阅钱包数据推送
+
+**Topic:** `wallet`
+
+:::info
+* 在订阅成功后不会立马推送快照数据, 只有当余额发生变化时, 才会触发推送
+* 浮动盈亏的变化不会触发推送
+:::
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|id |string |消息id|
+|topic |string |Topic名 |
+|creationTime |number |消息数据创建时间 |
+|data |array |Object |
+|> accountType |string |账户类型 `UNIFIED`|
+|> accountIMRate |string |账户初始保证金率 <ul><li>您可以参考该[链结](https://support.hata.io)了解统一账户下字段含义和计算方式</li><li>下面所有账户维度的字段都不适用于逐仓模式</li></ul>|
+|> accountMMRate |string |账户维持保证金率|
+|> totalEquity |string |总净值为账户中每个币种资产净值的法币估值之和 (USD): ∑Asset Equity By USD value of each asset|
+|> totalWalletBalance |string |账户维度换算成usd的钱包余额: ∑Asset Wallet Balance By USD value of each asset|
+|> totalMarginBalance |string |账户维度换算成usd的保证金余额: totalWalletBalance + totalPerpUPL|
+|> totalAvailableBalance |string |账户维度换算成usd的可用余额: <ul><li>全仓保证金: totalMarginBalance - Haircut - totalInitialMargin.</li><li>组合保证金: total Equity - Haircut - totalInitialMargin </li></ul>|
+|> totalPerpUPL |string |账户维度换算成usd的永续和USDC交割合约的浮动盈亏: ∑Each perp and USDC Futures upl by base coin|
+|> totalInitialMargin |string |账户维度换算成usd的总初始保证金: ∑Asset Total Initial Margin Base Coin|
+|> totalMaintenanceMargin |string |账户维度换算成usd的总维持保证金: ∑Asset Total Maintenance Margin Base Coin|
+|> accountIMRateByMp |string |可**忽略**, 可以使用`accountIMRate`, 算法和值保持一致|
+|> accountMMRateByMp |string |可**忽略**, 可以使用`accountMMRate`, 算法和值保持一致|
+|> totalInitialMarginByMp |string |可**忽略**, 可以使用`totalInitialMargin`, 算法和值保持一致|
+|> totalMaintenanceMarginByMp |string |可**忽略**, 可以使用`totalMaintenanceMargin`, 算法和值保持一致|
+|> accountLTV |string |**废弃**字段|
+|> coin |array |Object. 币种列表|
+|>> coin |string |币种名称，例如 BTC, ETH, USDT, USDC|
+|>> equity |string |当前币种的资产净值: Asset Equity = Asset Wallet Balance + Asset Perp UPL + Asset Future UPL + Asset Option Value = `walletBalance` - `spotBorrow` + `unrealisedPnl` + Asset Option Value|
+|>> usdValue |string |当前币种折算成 usd 的价值, 如果该币种不能作为保证金的抵押品, 则该数值为0|
+|>> walletBalance |string |当前币种的钱包余额 = 现货负债 + 合约浮亏导致借币产生的借币负债|
+|>> locked |string |现货挂单冻结金额 |
+|>> spotHedgingQty |string |用于组合保证金(PM)现货对冲的数量, 截断至8为小数, 默认为0|
+|>> borrowAmount |string |当前币种的已用借贷额度 |
+|>> accruedInterest	|string	|当前币种的预计要在下一个利息周期收取的利息金额|
+|>> totalOrderIM |string |以当前币种结算的订单委托预占用保证金. 组合保证金模式下，该字段返回空字符串|
+|>> totalPositionIM	|string	|以当前币种结算的所有仓位起始保证金求和 + 所有仓位的预占用平仓手续费. 组合保证金模式下，该字段返回空字符串|
+|>> totalPositionMM	|string |以当前币种结算的所有仓位维持保证金求和. 组合保证金模式下，该字段返回空字符串|
+|>> unrealisedPnl |string |以当前币种结算的所有仓位的未结盈亏之和|
+|>> cumRealisedPnl |string |以当前币种结算的所有仓位的累计已结盈亏之和|
+|>> bonus |string |体验金|
+|>> marginCollateral |boolean |是否可作为保证金抵押币种(平台维度), `true`: 是. `false`: 否 <ul><li>当marginCollateral=false时, 则collateralSwitch无意义</li></ul>|
+|>> collateralSwitch |boolean |用户是否开启保证金币种抵押(用户维度), `true`: 是. `false`: 否 <ul><li>仅当marginCollateral=true时, 才能主动选择开关抵押</li></ul>|
+|>> colRes |string |平台层面的抵押品限制状态。`-1`: 未知。`0`: 未启用限制。`1`: 未启用限制，但该币种已接近平台抵押上限。`2`: 已启用限制，增加抵押品、开启抵押开关及切换保证金模式的操作均将被拒绝。详见[公告](https://hata.io/zh/gb/announcements/)。|
+|>> spotBorrow |string |现货杠杆交易借入金额以及手工借贷金额（不包含现货杠杆活跃订单借入金额）。现货负债对应的`spotBorrow`, 请详见<a href="https://hata.io/zh/gb/announcements/">公告</a>. |
+|>> free |string |**废弃**, 不再有现货钱包|
+|>> availableToWithdraw |string |该字段从2025年1月9日起已经**废弃** <ul><li>可划转余额: 可以使用[查询可划转余额(统一账户)](/global/v5/account/unified-trans-amnt#) 或 [查询账户所有币种余额](/global/v5/asset/balance/all-balance#)</li><li>合约可用余额: <br/><b>逐仓</b>: walletBalance - totalPositionIM - totalOrderIM - locked - bonus<br/><b>全仓/组合保证金</b>: 使用字段`totalAvailableBalance`(USD), 但需要通过index price来转换成对应币种的可用余额</li><li>现货(杠杆)可用余额: 可以使用[查询用户可用额度 (现货)](/global/v5/order/spot-borrow-quota#)</li></ul>|
+|>> availableToBorrow |string |**废弃**, 由于母子共享借贷限额, 总是返回`""`. 请通过[查询抵押品信息](/global/v5/account/collateral-info)接口查询`availableToBorrow` |
+
+### 订阅示例
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "wallet"
+    ]
+}
+```
+
+
+
+### 推送示例
+
+```json
+{
+    "id": "592324d2bce751-ad38-48eb-8f42-4671d1fb4d4e",
+    "topic": "wallet",
+    "creationTime": 1700034722104,
+    "data": [
+        {
+            "accountIMRate": "0",
+            "accountIMRateByMp": "0",
+            "accountMMRate": "0",
+            "accountMMRateByMp": "0",
+            "totalEquity": "10262.91335023",
+            "totalWalletBalance": "9684.46297164",
+            "totalMarginBalance": "9684.46297164",
+            "totalAvailableBalance": "9556.6056555",
+            "totalPerpUPL": "0",
+            "totalInitialMargin": "0",
+            "totalInitialMarginByMp": "0",
+            "totalMaintenanceMargin": "0",
+            "totalMaintenanceMarginByMp": "0",
+            "coin": [
+                {
+                    "coin": "BTC",
+                    "equity": "0.00102964",
+                    "usdValue": "36.70759517",
+                    "walletBalance": "0.00102964",
+                    "availableToWithdraw": "0.00102964",
+                    "availableToBorrow": "",
+                    "borrowAmount": "0",
+                    "accruedInterest": "0",
+                    "totalOrderIM": "",
+                    "totalPositionIM": "",
+                    "totalPositionMM": "",
+                    "unrealisedPnl": "0",
+                    "cumRealisedPnl": "-0.00000973",
+                    "bonus": "0",
+                    "collateralSwitch": true,
+                    "marginCollateral": true,
+                    "locked": "0",
+                    "spotHedgingQty": "0.01592413"
+                }
+            ],
+            "accountLTV": "0",
+            "accountType": "UNIFIED"
+        }
+    ]
+}
+```

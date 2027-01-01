@@ -1,0 +1,59 @@
+---
+title: 查询 API 限频
+sidebar_label: 查询 API 限频
+sidebar_position: 3
+---
+### 查询 API 限频
+> API 限频：每秒 50 个请求
+
+:::info
+* 母账户能查询自己和子账户的限频
+* 子账户只能查询自己的限频
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/apilimit/query" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|uids |true|string|uid列表，多个以逗号隔开 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |Object|
+|> uids |string|uid列表，多个以逗号隔开 |
+|> [bizType](/my/v5/enum#biztype) |string|业务类型 |
+|> rate |integer|api rate limit 每秒限频 |
+
+### 响应参数
+```http
+GET /v5/apilimit/query?uids=290118 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1728460942776
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 2
+```
+
+### 响应示例
+```http
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "uids": "290118",
+                "bizType": "SPOT",
+                "rate": 600
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1754894341984
+}
+```

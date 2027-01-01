@@ -1,0 +1,95 @@
+---
+title: 执行赎回
+sidebar_label: 执行赎回
+sidebar_position: 2
+---
+
+执行卖出交易，将链上代币赎回为支付代币（如 USDT/USDC）。
+
+:::info
+- 必须先调用 [获取交易报价](trade-quote) 以获取有效报价
+- 必须向用户展示报价详情并获得明确确认后，才能调用此接口
+- `quoteData`、`correctingCode` 和 `gas` 必须原样传入来自报价接口的返回值
+- `200` 响应仅为确认回执 — 请使用 [查询订单列表](order-list) 确认最终订单状态
+- 基于 `quoteDataId` 的幂等性 — 重复提交将返回相同订单号
+- 链上确认通常需要 10–60 秒
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/trade/redeem" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|fromTokenCode |**true** |string |要卖出的链上代币（`DEX_<id>`），须与报价请求一致，如 `DEX_123`|
+|fromTokenAmount |**true** |string |卖出数量（正数小数字符串），须与报价请求一致|
+|toTokenCode |**true** |string |要接收的支付代币（`CEX_<id>`），如 USDT 对应 `CEX_1`，须与报价请求一致|
+|slippage |**true** |string |滑点容忍度（小数形式）。`0.005` = 0.5%，`0.01` = 1%，`0.05` = 5%|
+|quoteData |**true** |string |Base64 编码的报价数据。必须原样传入来自 `/quote` 的返回值|
+|gas |**true** |string |预估 Gas 费用。必须原样传入来自 `/quote` 的返回值|
+|quoteMode |**true** |integer |报价模式，须与 `/quote` 请求一致。`0`: 自动，`1`: 价格优先，`2`: 成功率优先|
+|correctingCode |**true** |string |数据完整性 MD5 校验码。必须原样传入来自 `/quote` 的返回值|
+|tenant |false |string |可选的租户标识符|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|orderNo |string |系统生成的订单号，可通过 [查询订单列表](order-list) 查询订单状态|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/trade/redeem HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "fromTokenCode": "DEX_123",
+    "fromTokenAmount": "10000000",
+    "toTokenCode": "CEX_1",
+    "slippage": "0.01",
+    "quoteData": "eyJhbGciOiJIUzI1NiJ9...",
+    "gas": "0.0003",
+    "quoteMode": 0,
+    "correctingCode": "a1b2c3d4e5f6"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderNo": "ORD_20240101_002"
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

@@ -1,0 +1,105 @@
+---
+title: Prasemak pesanan
+sidebar_label: Prasemak pesanan
+sidebar_position: 12
+---
+Endpoint ini digunakan untuk mengira perubahan IMR dan MMR akaun UTA sebelum dan selepas membuat pesanan.
+
+:::info
+1. Endpoint ini menyokong pesanan dengan category = `inverse`,`linear`,`option`. <br/>
+2. Hanya mod margin silang dan mod margin portfolio disokong, mod margin terasing tidak disokong.<br/>
+3. category = `inverse` tidak disokong dalam mod margin silang.<br/>
+4. Pesanan bersyarat tidak disokong.<br/>
+5. Jika `retCode` bukan 0 dan bukan 110007, `result` akan mengembalikan JSON kosong. `future_order_id`, `future_order_link_id` akan dipaparkan dalam JSON `retExtInfo`.
+6. Jika `retCode` ialah 110007, `result` akan mengembalikan JSON kosong. `future_order_id`, `future_order_link_id`, `post_imr_e4` dan `post_mmr_e4` akan dipaparkan dalam JSON `retExtInfo`.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/order/pre-check" />
+
+### Parameter permintaan {#request-parameters}
+rujuk [permintaan buat pesanan](../order/create-order#request-parameters)
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|orderId |string |ID pesanan |
+|orderLinkId |string |ID pesanan tersuai pengguna |
+|preImrE4 |int |Kadar margin permulaan sebelum semakan, dikekalkan pada empat tempat perpuluhan. Contohnya, 30 bermaksud IMR = 30/1e4 = 0.30%|
+|preMmrE4 |int |Kadar margin penyelenggaraan sebelum semakan, dikekalkan pada empat tempat perpuluhan. Contohnya, 30 bermaksud MMR = 30/1e4 = 0.30%|
+|postImrE4 |int |Kadar margin permulaan yang dikira selepas semakan, dikekalkan pada empat tempat perpuluhan. Contohnya, 30 bermaksud IMR = 30/1e4 = 0.30%|
+|postMmrE4 |int |Kadar margin penyelenggaraan yang dikira selepas semakan, dikekalkan pada empat tempat perpuluhan. Contohnya, 30 bermaksud MMR = 30/1e4 = 0.30%|
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/order/pre-check HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+// Spot Limit order with market tp sl
+{"category": "spot","symbol": "BTCUSDT","side": "Buy","orderType": "Limit","qty": "0.01","price": "28000","timeInForce": "PostOnly","takeProfit": "35000","stopLoss": "27000","tpOrderType": "Market","slOrderType": "Market"}
+
+// Spot Limit order with limit tp sl
+{"category": "spot","symbol": "BTCUSDT","side": "Buy","orderType": "Limit","qty": "0.01","price": "28000","timeInForce": "PostOnly","takeProfit": "35000","stopLoss": "27000","tpLimitPrice": "36000","slLimitPrice": "27500","tpOrderType": "Limit","slOrderType": "Limit"}
+
+// Spot PostOnly normal order
+{"category":"spot","symbol":"BTCUSDT","side":"Buy","orderType":"Limit","qty":"0.1","price":"15600","timeInForce":"PostOnly","orderLinkId":"spot-test-01","isLeverage":0,"orderFilter":"Order"}
+
+// Spot TP/SL order
+{"category":"spot","symbol":"BTCUSDT","side":"Buy","orderType":"Limit","qty":"0.1","price":"15600","triggerPrice": "15000", "timeInForce":"Limit","orderLinkId":"spot-test-02","isLeverage":0,"orderFilter":"tpslOrder"}
+
+// Spot margin normal order (UTA)
+{"category":"spot","symbol":"BTCUSDT","side":"Buy","orderType":"Limit","qty":"0.1","price":"15600","timeInForce":"GTC","orderLinkId":"spot-test-limit","isLeverage":1,"orderFilter":"Order"}
+
+// Spot Market Buy order, qty is quote currency
+{"category":"spot","symbol":"BTCUSDT","side":"Buy","orderType":"Market","qty":"200","timeInForce":"IOC","orderLinkId":"spot-test-04","isLeverage":0,"orderFilter":"Order"}
+
+
+// USDT Perp open long position (one-way mode)
+{"category":"linear","symbol":"BTCUSDT","side":"Buy","orderType":"Limit","qty":"1","price":"25000","timeInForce":"GTC","positionIdx":0,"orderLinkId":"usdt-test-01","reduceOnly":false,"takeProfit":"28000","stopLoss":"20000","tpslMode":"Partial","tpOrderType":"Limit","slOrderType":"Limit","tpLimitPrice":"27500","slLimitPrice":"20500"}
+
+// USDT Perp close long position (one-way mode)
+{"category": "linear", "symbol": "BTCUSDT", "side": "Sell", "orderType": "Limit", "qty": "1", "price": "30000", "timeInForce": "GTC", "positionIdx": 0, "orderLinkId": "usdt-test-02", "reduceOnly": true}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderId": "24920bdb-4019-4e37-ad1c-876e3a855ac3",
+        "orderLinkId": "test129",
+        "preImrE4": 30,
+        "preMmrE4": 21,
+        "postImrE4": 357,
+        "postMmrE4": 294
+    },
+    "retExtInfo": {},
+    "time": 1749541599589
+}
+```

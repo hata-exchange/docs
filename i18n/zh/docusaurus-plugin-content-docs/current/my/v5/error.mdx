@@ -1,0 +1,764 @@
+---
+title: 错误码
+sidebar_label: 错误码
+---
+## HTTP 响应码
+|响应码 |描述 |
+|:----:|:-------------------------------|
+|400|Bad request. 请检查您的请求方式是否为**GET** / **POST** (必需大写)|
+|401|无效请求. 1. 请检查是否为正确的API密钥; 2. 请检查是否将鉴权参数放在了请求头里 |
+|403|Forbidden request. 可能原因: 1. 违反了IP请求速率; 2. 您的GET请求里带了空的json体; 3. 您的请求发送自美国IP|
+|404|无法找到路由. 可能原因: 1. 请检查您的路由; 2. 账户模式不支持请求的category值|
+|429|触发系统层面的频率保护, 请尝试重试|
+
+## WS下单通用错误码
+|响应码 |描述 |
+|:----:|:-------------------------------|
+|10404|1. op类型未找到; 2. `category`不支持/未找到|
+|10429|触发系统级别的频率保护|
+|10003|同一个uid上构建了过多会话|
+|10016|1.内部错误; 2. 服务重启|
+|10019|ws下单服务正在重启, 拒绝新的请求, 正在处理中的请求不受影响. 您可以重新/新建连接, 会分配到正常的服务上|
+|20003|Too frequent requests under the same session|
+|20006|`reqId`重复|
+
+## 统一账户
+|错误码 |描述 |
+|:----:|:-------------------------------|
+| 0 |OK |
+| 429 |交易服务负载过高, 遇到后可以发起重试|
+| -2015 |(现货) Your api key has expired API key已经过期 |
+| 33004 |(衍生品) Your api key has expired API key已经过期 |
+| 10000 |服务超时|
+| 10001 |请求参数错误。 |
+| 10002 |请求时间超出了时间窗口范围。 |
+| 10003 |API密钥无效。检查使用的key是否与域名匹配, 共有4类环境: 主网mainnet, 测试网testnet, 主网模拟盘, 测试网模拟盘 |
+| 10004 |错误签名，请检查签名生成算法。 |
+| 10005 |权限被拒绝，请检查您的API密钥权限。 |
+| 10006 |访问次数太多。 超过API速率限制。 |
+| 10007 |用户身份验证失败。 |
+| 10008 |当前账户模式无法访问，请检查您的账户模式 |
+| 10009 |Service Restricted: Access is currently unavailable for your region. Please contact our support team for further assistance 您的IP属于限制地区|
+| 10010 |IP不匹配，请检查API密钥的绑定IP地址。 |
+| 10014 |无效的重复请求。 |
+| 10016 |系统错误。 |
+| 10017 |未找到路由。 |
+| ~~10018~~ |~~超过IP速率限制。~~ |
+| 10024 |合规墙拦截。 |
+| 10027 |禁止交易。 |
+| 10028 |API只能由统一账户用户访问。 |
+| 10029 |交易对白名单限制，请求的交易对无效。 |
+| 100028 |统一账户用户无法访问API。 |
+| 30035 |Options: Too fast to cancel, Try it later |
+| 30133 |OTC loan: The symbol you select for USDT Perpetual is not allowed by Institutional Lending 下单交易对不在机构借贷白名单内 |
+| 30134 |OTC loan: The symbol you select for USDC Contract is not allowed by Institutional Lending 下单交易对不在机构借贷白名单内|
+| 30135 |The leverage you select for USDT Perpetual trading cannot exceed the maximum leverage allowed by Institutional Lending. 可设置的杠杆倍数不能超过机构借贷的上限 |
+| 30136 |The leverage you select for USDC Perpetual or Futures trading cannot exceed the maximum leverage allowed by Institutional Lending. 可设置的杠杆倍数不能超过机构借贷的上限|
+| 30208 |Failed to submit order(s). The order price is higher than the maximum buying price 提交订单失败，订单价格高于最高买入价|
+| 30209 |Failed to submit order(s). The order price is lower than the minimum selling price.提交订单失败，订单价格高于最高卖出价|
+| 30228 |No new positions during delisting 下架期间不能开仓|
+| 30256 | Margin limit exceeded. The maintenance margin required for this order exceeds the available risk margin under current LTV constraints (现货)|
+| 40004 |the order is modified during the process of replacing 订单已经到达终态, 无法修改 |
+| 110001 |订单不存在 |
+| 110003 |订单价格超出<a href="https://support.hata.io">允许范围</a>。 |
+| 110004 |钱包余额不足 |
+| 110005 |仓位状态 |
+| 110006 |估计资产无法弥补头寸差额 |
+| 110007 |可用余额不足 |
+| 110008 |订单已完成或取消。 |
+| 110009 |停止订单的数量超过了允许的最大限制。 您可以从我们的OpenAPI文件中找到参考。 |
+| 110010 |订单已取消 |
+| 110011 |此调整将立即触发清算 |
+| 110012 |可用余额不足。 |
+| 110013 |由于风险限制级别，无法设置杠杆。 |
+| 110014 |可用余额不足，无法添加额外保证金。 |
+| 110015 |该仓位处于全仓保证金模式。 |
+| ~~110016~~ |~~请求的合约数量超过了风险限额，请在重试之前调整风险限额级别~~ |
+| 110017 |不满足ReduceOnly规则。 |
+| 110018 |用户id非法。 |
+| 110019 |订单id非法。 |
+| 110020 |不允许有超过500个活动订单。 |
+| 110021 |由于未平仓，不允许超过持仓限额。 |
+| 110022 |数量已受到限制，无法修改订单以新增数量。 |
+| 110023 |现时你只能减少你在这份合约上的头寸。 请查看我们的公告或联系客服了解详情。 |
+| 110024 |您有一个持仓，因此无法切换位置模式。 |
+| 110025 |仓位模式尚未修改。 |
+| 110026 |全仓/逐仓模式尚未修改。 |
+| 110027 |保证金尚未修改。 |
+| 110028 |您已有未结订单，因此无法切换仓位模式。 |
+| 110029 |此符号不支持对冲模式。 |
+| ~~110030~~ |~~订单ID重复~~ |
+| 110031 |不存在风险限额信息，请检查风险限额规则。 |
+| 110032 |订单不合法 |
+| 110033 |没有未平仓头寸，您无法设置保证金 |
+| 110034 |没有净头寸 |
+| 110035 |清算前未完成订单取消 |
+| 110036 |由于交叉保证金模式，您不允许更改杠杆。 |
+| 110037 |用户设置清单没有此交易对 |
+| 110038 |由于投资组合保证金模式，您不允许更改杠杆率。 |
+| 110039 |维护保证金率过高。 这可能引发清算。 |
+| 110040 |订单将触发强制清算，请重新提交订单。 |
+| 110041 |当存在仓位或maker订单时，不允许跳过清算 |
+| 110042 |现时，由于预交割状态，您只能减少您在本合约中的头寸。 |
+| 110043 |设置杠杆尚未修改。 |
+| 110044 |可用保证金不足。 |
+| 110045 |钱包余额不足。 |
+| 110046 |此调整将立即触发清算。 |
+| 110047 |由于可用保证金不足，无法调整风险限额。 |
+| 110048 |由于当前/预期头寸值超过修订后的风险限额，因此无法调整风险限额。 |
+| 110049 |tick note只能是数位 |
+| 110050 |无效的币种 |
+| 110051 |用户的可用余额不能覆盖当前市场的最低价格 |
+| 110052 |您的可用余额不足以设置价格 |
+| 110053 |用户可用余额不能覆盖当前市场价格和上限价格 |
+| 110054 |此仓位至少有一个获利连结订单，因此无法切换获利和止损模式 |
+| 110055 |此仓位至少有一个止损连结订单，因此无法切换获利和止损模式 |
+| 110056 |此仓位至少有一个尾随止损连结订单，因此无法切换获利和止损模式 |
+| 110057 |条件订单或限制订单包含TP/SL相关参数 |
+| 110058 |由于剩余仓位大小不足，您无法设置获利和止损。 |
+| 110059 |不允许修改部分填写的未结订单的TP/SL |
+| 110060 |在完全TP/SL模式下，不允许修改TP/SL |
+| 110061 |部分tpSlMode下不允许有超过20个TP/SL |
+| 110062 |未找到该机构的MMP信息。 |
+| 110063 |结算正在进行中！ ｛｛key0｝｝不可用于交易。 |
+| 110064 |修改后的契约数量不能小于或等于成交的数量。 |
+| 110065 |尚未为您的账户启用MMP。 请联系您的BD经理。 |
+| 110066 |现时不允许交易。 |
+| 110067 |不支持统一账户。 |
+| 110068 |不允许杠杆交易。 |
+| 110069 |机构借贷客户不得交易。 |
+| 110070 |ETP合约不能交易。 |
+| 110071 |抱歉，我们正在修改统一保证金账户！ 现时，不支持新的升级。 如果您有任何问题，请联系我们的24/7客户支持。 |
+| 110072 |OrderLinkedID 不能重复|
+| 110073 |设置保证金模式失败. 请检查响应里的具体原因内容|
+| 110074 |This contract is not live 合约已经下架|
+| ~~110075~~ |~~RiskId没有修改~~|
+| 110076 |仅逐仓保证金下支持自动添加保证金|
+| 110077 |组合保证金模式不支持此操作|
+| 110078 |无法减少过多的保证金|
+| 110079 |订单正在处理中, 请稍后再试|
+| 110080 |Operations Restriction: The current LTV ratio of your Institutional Lending has hit the liquidation threshold. Assets in your account are being liquidated. 目前机构借贷账户的LTV达到强平阈值 (交易/杠杆/风险限额等操作)|
+| 110082 |You cannot lift Reduce-Only restrictions, as no Reduce-Only restrictions are applied to your position 您的仓位没有受到Reduce-Only限制, 无需解禁|
+| 110083 |Reduce-Only restrictions must be lifted for both Long and Short positions at the same time 对于多空仓位, Reduce-Only 限制需要同时解除|
+| 110085 |The risk limit and margin ratio for this contract has been updated, please select a supported risk limit and place your order again 该合约的风险限额和保证金率已经更新, 请使用支持的风险限额并重新下单|
+| 110086 |Current order leverage exceeds the maximum available for your current Risk Limit tier. Please lower leverage before placing an order 当前杠杆超过您当前风险限额等级的最大杠杆. 请降低杠杆后再重新下单|
+| 110087 |Leverage for Perpetual or Futures contracts cannot exceed the maximum allowed for your Institutional loan 期货的杠杆不能超过场外借贷产品规定的最大杠杆倍数|
+| 110088 |Please Upgrade to UTA to trade 请升级到UTA后再进行交易|
+| 110089 |Exceeds the maximum risk limit level 超过了最大风险限额等级|
+| 110090 |Order placement failed as your position may exceed the max limit. Please adjust your leverage to &#123;&#123;leverage&#125;&#125; or below to increase the max. position limit 超过了当前风险限额等级支持的最大杠杆|
+| 110092 |expect Rising, but trigger_price[XXXXX] &lt;= current[XXXXX]??laste 期望趋势上行触发, 但是触发价格小于当前的市场价格|
+| 110093 |expect Falling, but trigger_price[XXXXX] >= current[XXXXX]??last 期望趋势下行触发, 但是触发价格大于当前的市场价格|
+| 110094 |Order notional value below the lower limit 订单最小下单金额小于名义价值金额|
+| 110095 |You cannot create, modify or cancel Pre-Market Perpetual orders during the Call Auction. 集合竞价每个阶段都有不同订单操作要求|
+| 110096 |Pre-Market Perpetual Trading does not support Portfolio Margin mode. 组合保证金模式不支持盘前交易|
+| 110097 |Non-UTA users cannot access Pre-Market Perpetual Trading. To place, modify or cancel Pre-Market Perpetual orders, please upgrade your Standard Account to UTA. 经典账户不支持盘前交易|
+| 110098 |Only Good-Till-Canceled (GTC) orders are supported during Call Auction. 集合竞价阶段仅支持GTC订单|
+| 110099 |You cannot create TP/SL orders during the Call Auction for Pre-Market Perpetuals. 集合竞价阶段不支持止盈止损、条件单|
+| 110100 |You cannot place, modify, or cancel Pre-Market Perpetual orders when you are in Demo Trading. 模拟交易不支持盘前交易|
+| 110101 |Trading inverse contracts under Cross and Portfolio modes requires enabling the settlement asset as collateral. 统一账户2.0的全仓/组合保证金模式, 交易反向合约需要预先打开对应币种的抵押开关|
+| 110102 |The user does not support trading Inverse contracts - 带单交易pro, 机构借贷账户暂不支持uta2.0的反向合约交易|
+| 110103 |Only Post-Only orders are available at this stage|
+| 110104 |The LTV for ins Loan has exceeded the limit, and opening inverse contracts is prohibited 不允许开仓|
+| 110105 |The LTV for ins Loan has exceeded the limit, and trading inverse contracts is prohibited 不允许交易|
+| 110106 |Restrictions on Ins Loan; inverse contracts are not on the whitelist and are not allowed for trading 合约不在名单内, 无法交易|
+| 110107 |Restrictions on ins Loan; leverage exceeding the limit for inverse contracts is not allowed 杠杆超过限定|
+| 110108 |Allowable range: 1 to 10000 tick size|
+| 110109 |Allowable range: 0.01% to 10%|
+| 110110 |Spread trading is not available in isolated margin trading mode 价差交易不支持逐仓模式|
+| 110111 |To access spread trading, upgrade to the latest version of UTA 价差交易仅支持UTA2.0|
+| 110112 |Spread trading is not available for Copy Trading 带单不支持价差交易|
+| 110113 |Spread trading is not available in hedge mode 价差交易不支持双向持仓模式|
+| 110114 |You have a Spread trading order in progress. Please try again later 不能操作在途状态的组合订单|
+| 110115 |The cancellation of a combo single-leg order can only be done by canceling the combo order 组合单腿订单只能被组合订单撤销|
+| 110116 |The entry price of a single leg, derived from the combo order price, exceeds the limit price 组合单腿订单价格超过单腿业务订单价格区间|
+| 110117 |The modification of a combo single-leg order can only be done by modifying the combo order 组合单腿订单只能组合订单修改|
+| 110118 |Unable to retrieve a pruce of the market order due to low liquidity 组合合约没有盘口，无法定市价|
+| 110119 |Order failed. RPI orders are restricted to approved market makers only|
+| 110120 |Order price cannot be smaller than xxxx, the price limitation|
+| 110121 |Order price cannot be higher than xxxx, the price limitation|
+| 110123 |You must agree to the Trading Terms|
+| 110124 |Trading is temporarily restricted due to an active cooling-off period. 冷静期不能开仓|
+| 110125 |You must agree to the Trading Terms before trading this contract|
+| 110131 | Margin limit exceeded. The maintenance margin required for this order exceeds the available risk margin under current LTV constraints (合约)|
+| 110132 | Product not available in your region 韩国kyc/kyb无法交易韩股合约, 英国kyb账户仅能交易合规合约|
+| 110135 | You currently hold a position in an Event Futures contract. Order placement and modification are not supported under Portfolio Margin (PM) mode. Please close the relevant positions before proceeding.|
+| 110136 | Event Futures are currently available for trading via OpenAPI to whitelisted accounts only. Your account does not have the required access at this time.|
+| 110137 | This Event Futures contract has entered the reduce-only window before settlement. New orders and order modifications are temporarily suspended.|
+| 170346 |Settle coin is not a collateral coin, cannot trade settleCoin不是抵押品, 无法交易|
+| 170360 |symbol[XXXX] cannot trade 价差交易需要币种打开抵押品|
+| 3100181 |uid can not be null  uid 不能为空|
+| 3100197 |由于升级UTA中, 用户暂时被封禁|
+| 3200316 |USDC Options Trading Restriction: The current LTV ratio for your Institutional Lending has reached the maximum allowable amount for USDC Options trading. 目前机构借贷风险水平无法进行期权交易|
+| 3200317 |USDC Options Open Position Restriction: The current LTV ratio for your Institutional Lending has reached the maximum allowable amount for opening USDC Options positions.目前机构借贷风险水平无法进行期权买入|
+| 3100326 |BaseCoin is required  baseCoin必须传|
+| 3200403 |逐仓保证金模式下无法进行此产品交易|
+| 3200419 |Unable to switch to Portfolio margin due to active pre-market Perpetual orders and positions 在有盘前永续订单和仓位的情况下, 无法切换到PM模式|
+| 3200425 |You currently hold a position in an Event Futures contract. Switching to Portfolio Margin (PM) mode is not allowed. Please close the relevant positions before switching. 您目前持有事件合约仓位，无法切换至组合保证金（PM）模式，请先平仓后再切换。|
+| 3200320 |Operations Restriction: The current LTV ratio of your Institutional Lending has hit the liquidation threshold. Assets in your account are being liquidated. 目前机构借贷账户的LTV达到强平阈值 (修改保证金模式或者现货杠杆时) |
+| 3200641 |&#123;&#123;coin&#125;&#125; collateral has reached the platform limit. Disable &#123;&#123;coin&#125;&#125; collateral before switching margin mode. &#123;&#123;coin&#125;&#125; 抵押品已达到平台上限。请先关闭 &#123;&#123;coin&#125;&#125; 的抵押开关，再切换保证金模式。|
+| 3400208 | 您有未关闭的双向持仓或逐仓模式下的USDT永续仓位|
+| 3400209 | 有USDT永续仓位时，小时整点的前后10分钟禁止升级 |
+| 3400210 | 您合约账户当前风险率过高|
+| 3400211 | 升级后，账户风险率过高 |
+| 3400212 | 有USDC永续仓位或者期权仓位时，小时整点的前后10分钟禁止升级|
+| 3400213 | 您USDC合约账户当前风险率过高 |
+| 3400052 | 您有未取消的USDC永续挂单|
+| 3400053 | 您有未取消的期权挂单|
+| 3400054 | 您有未取消的USDT永续挂单|
+| 3400214 | 系统处理异常，请稍候再试|
+| 3400071 | 您未达到账户升级的资产要求，无法完成升级|
+| 3401010 | Cannot switch to PM mode 无法切换到PM模式(带单账户尝试切换到PM模式)|
+| 3400139 | The total value of your positions and orders has exceeded the risk limit for a Perpetual or Futures contract 当前PM模式下的仓位超过了全仓或者逐仓的最大允许风险限额|
+| 181017 |OrderStatus must be final status 仅支持查询终态 |
+| 182100 |Compulsory closing of positions, no repayment allowed 强平清算中, 不支持还款 |
+| 182101 |Failed repayment, insufficient collateral balance 试算抵押品余额不足, 还款失败 |
+| 182102 |Failed repayment, there are no liabilities in the current currency 该币种不存在任何负债 |
+| 182103 |Institutional lending users are not supported 机构借贷用户不支持一键还款 |
+| 182108 |Switching failed, margin verification failed, please re-adjust the currency status 保证金校验失败, 请检查对应币种的状态|
+| 182110 |Failed to switch 无法切换 |
+| 182111 |The requested currency has a non guaranteed gold currency or does not support switching status currencies 请求的币种是非保证金币种|
+| 182112 |Duplicate currency, please re-adjust 重复的币种, 请调整后重试 |
+| 182011 |The &#123;&#123;coin&#125;&#125; collateral amount has reached the platform limit. Enable collateral for another asset, or transfer another supported asset to your account as collateral. &#123;&#123;coin&#125;&#125; 的抵押品金额已达到平台上限。请为其他资产开启抵押，或将其他支持的资产转入账户作为抵押品。|
+
+## 现货交易
+|错误码 |描述 |
+|:----:|:-------------------------------|
+| 170001 |openapi内部异常、及调用下游异常会抛出次异常 |
+| 170005 |限频报错 |
+| 170007 |调用下游超时 |
+| 170010 |杠杆代币申购：超出持仓限额 |
+| 170011 |下单失败，当前下单金额已超过该币种可用额度 |
+| 170019 |黑名单用户 |
+| 170031 |该功能已暂停 |
+| 170032 |下游熔断错误码 |
+| 170033 |保证金可用额度不足 |
+| 170034 |超出限额 |
+| 170035 |已提交系统处理（服务超时） |
+| 170036 |未开通全仓杠杆 |
+| 170037 |所选币种未开启借贷 |
+| 170105 |参数为空 |
+| 170115 |无效的timeInForce |
+| 170116 |无效的订单类型 |
+| 170117 |无效的买卖方向 |
+| 170121 |下游返回的无效币对 |
+| 170124 |订单金额太大 |
+| 170130 |无效入参 |
+| 170131 |余额不足 |
+| 170132 |下单价格太高 |
+| 170133 |下单价格太小 |
+| 170134 |订单价格精度太大 |
+| 170371 |Order price cannot be lower than {}, the price limitation 买单价格低于最低价格限制|
+| 170372 |Order price cannot be higher than 0, the price limitation 卖单价格高于最高价格限制 |
+| 170381 |下单数量太大 |
+| 170382 |下单数量太大 |
+| 170136 |下单数量太小 |
+| 170137 |下单数量精度太大 |
+| 170139 |订单已经成交 |
+| 170140 |订单金额太小 |
+| 170141 |重复的clientOrderId |
+| 170142 |订单已经取消 |
+| 170143 |订单取消时撮合不存在 |
+| 170144 |订单被锁定 |
+| 170145 |订单类型不能取消 |
+| 170146 |下单超时 |
+| 170147 |取消订单超时 |
+| 170148 |下单金额精度太大 |
+| 170149 |创建订单失败（下游发生未知异常） |
+| 170150 |取消订单失败（下游发生未知异常） |
+| 170151 |币对未开放交易 |
+| 170157 |币对不允许openapi交易 |
+| 170159 |开盘前五分钟不允许下普通市价单 |
+| 170190 |取消订单时订单已经完成 |
+| 170191 |取消订单时订单状态 |
+| 170192 |盘面风控（开盘后30分钟） |
+| 170193 |盘面风控限价单买入风控（开盘后前30分钟） |
+| 170194 |盘面风控片价单卖出风控（开盘后前X分钟） |
+| 170195 |ETP限价单买入偏离值风控 |
+| 170196 |ETP限价单卖出偏离值风控 |
+| 170197 |市价单买入偏离值风控 |
+| 170198 |市价单卖出偏离值风控 |
+| 170199 |ETP市价单买入偏离值风控 |
+| 170200 |ETP市价单卖出偏离值风控 |
+| 170201 |订单种类错误 |
+| 170202 |请输入触发价格 |
+| 170203 |触发价格大于110% |
+| 170204 |触发价格小于90% |
+| 170206 |开仓前5分钟不允许下条件单 |
+| 170207 |平台借贷池额度不足 |
+| 170209 |This trading pair is only available to the xxx, yyyy,etc region. 该交易对仅对限制区域开放|
+| 170210 |下单被拒绝 |
+| 170212 |Cancel order request processing 正在处理撤单请求|
+| 170213 |订单不存在 |
+| 170215 |Spot Trading (Buy) Restriction: The current LTV ratio of your institutional lending has reached the maximum allowable amount for buy orders 限制现货买入交易, 因您当前机构借贷的LTV已触发限制现货买入风控线 |
+| 170216 |The leverage you select for Spot Trading cannot exceed the maximum leverage allowed by Institutional Lending OTC现货切换杠杆超过机构借贷允许的杠杆上线 |
+| 170217 |openapi禁止成交 |
+| 170218 |limit-maker订单被拒 |
+| 170219 |UID &#123;&#123;xxx&#125;&#125; is not available to this feature |
+| 170220 |Spot Trading Restriction: The current LTV ratio of your institutional lending has reached the maximum allowable amount for Spot trading 限制现货交易, 因您当前机构借贷的LTV已触发限制现货交易风控线 |
+| 170221 |币种不存在 |
+| 170222 |请求过快 |
+| 170223 |场外借贷账户触发告警或爆仓 |
+| 170224 |非创新区用户 |
+| 170226 |全仓用户账户爆仓中 |
+| 170227 |功能未开放 |
+| 170228 |买入额度超过预估最大买入额 |
+| 170229 |卖出数量超过预估最大卖出量 |
+| 170230 |Operations Restriction: Due to the deactivation of Margin Trading for institutional loan 机构借贷产品不支持现货杠杆交易, 因此无法调用开关接口|
+| 170234 |系统错误 |
+| 170241 |To proceed with trading, users must read through and confirm that they fully understand the project's risk disclosure document. For App users, please update your Hata App to version 4.16.0 to process. 请先去前端页面完成协议签署|
+| 170310 |Order modification timeout 改单超时|
+| 170311 |Order modification failed 改单失败|
+| 170312 |The current order does not support modification 该订单类型不支持修改|
+| 170313 |The modified contract quantity cannot be less than to the filled quantity 修改后订单数量小于当前已成交数量|
+| 170341 |Request order quantity exceeds maximum limit 单次请求的订单数量超过上限|
+| 170344 |Symbol is not supported on Margin Trading 该交易对不支持杠杆交易|
+| 170355 |RPI orders are restricted to approved market makers only RPI订单仅适用于指定做市商|
+| 170358 |The current site does not support ETP|
+| 170359 |TThe current site does not support leveraged trading|
+| 170709 |OTC loan: The select trading pair is not in the whitelist pair 该交易对不在机构借贷现货交易白名单内 |
+| 170810 |Cannot exceed maximum of 500 conditional, TP/SL and active orders. 现货交易,单账户单交易对支持最多500个活动单|
+
+## 杠杆交易
+|错误码 |描述 |
+|:----:|:-------------------------------|
+| 176002 |获取用户账户信息失败, 检查是否已经在web端完成quiz|
+| 176003 |获取用户借款纪录失败 |
+| 176004 |获取历史纪录的startTime大于endTime |
+| 176005 |借款失败 |
+| 176006 |还款失败 |
+| 176007 |未找到借贷账户 |
+| 176008 |借贷账户未开通全仓杠杆,请先在web端完成练习 |
+| 176009 |借贷账户未打开全仓杠杆, 请先开启全仓杠杆 |
+| 176010 |未找到借贷币种 |
+| 176011 |币种未开启借贷 |
+| 176012 |未找到交易币对 |
+| 176013 |交易比对未开启借贷 |
+| 176014 |还款请求重复 |
+| 176015 |还款账户余额不足 |
+| 176016 |无欠款,无需还款 |
+| 176017 |还款金额超过欠款金额 |
+| 176018 |用户币种已在还款中 |
+| 176019 |用户还款计息强平冲突 |
+| 176020 |查询不到还款纪录 |
+| 176021 |借贷请求重复 |
+| 176022 |借贷币种全量未开放 |
+| 176023 |交易对全量未开放 |
+| 176024 |借贷用户状态非正常 |
+| 176025 |借贷数量不能小于单词最小借贷量 |
+| 176026 |借贷数量不能大于单次最大借贷量 |
+| 176027 |借贷数量不能大于平台允许的单用户最大借贷量 |
+| 176028 |借贷申请数量超过平台最大借贷量 |
+| 176029 |借款申请数量超过用户预估最大可借贷量 |
+| 176030 |获取用户借贷信息失败 |
+| 176031 |借贷精度超过设置精度 |
+| 176034 |杠杆倍数超出范围 |
+| 176035 |清算中，关闭杠杆开关失败 |
+| 176036 |强平中，调整杠杆开关失败 |
+| 176037 |非统一交易用户，操作失败 |
+| 176038 |现货杠杆为关闭状态，不允许当前操作 |
+| 176039 |借贷中，不允许当前操作 |
+| 176040 |存在现货杠杆订单，调整杠杆开关失败！ |
+| 176132 |还款精度过高 |
+| 176133 |可能触发爆仓！ 请调整您的交易金额后重试 |
+| 176134 |账户已经升级（upgrading）到UTA |
+| 176135 |获取保证金币种失败，请稍后重试 |
+| 176136 |获取借贷币种失败，请稍后重试 |
+| 176137 |切换全仓状态失败，请稍后重试 |
+| 176138 |在关闭禁用的全仓保证金账户之前，您需要偿还所有债务 |
+| 176139 |抱歉，您没有资格启用全仓保证金，因为您已经启用了场外借贷 |
+| 176201 |Account exception. 确认是否是绑定了机构借贷的账户 |
+| 182021 |逐仓保证金模式下无法启用杠杆交易. 请切换至全仓保证金或者组合保证金后再使用|
+| 182104 |This action could not be completed as your Unified Margin Account's IM/MM utilization rate has exceeded the threshold|
+| 182105 |Adjustment failed, user is upgrading|
+| 182106 |Adjustment failed, user forced liquidation in progress.|
+| 182107 |Adjustment failed, Maintenance Margin Rate too high|
+
+## 资产服务
+|错误码 |描述 |
+|:----:|:-------------------------------|
+| 131001 |openapi svc error 内部服务错误 |
+| 131002 |参数错误 |
+| 131002 |Withdraw address chain or destination tag are not equal 需要检查提币地址是否添加到网页端的地址簿中, 以及是否存在tag |
+| 131003 |内部错误 |
+| 131004 |需要KYC认证 |
+| 131065 |Your KYC information is incomplete, please go to the KYC information page of the web or app to complete the information. kyc=India client may encounter this|
+| 131066 |This address does not support withdrawals for the time being. Please switch to another address for withdrawing 目标地址被列入黑名单, 请使用其他地址|
+| 131067 |Travel rule verification failed, please contact the target exchange. Travel rule for KR user |
+| 131068 |Travel rule information is insufficient, please provide additional details. Travel rule for KR user |
+| 131069 |Unable to withdraw to the receipt, please contact the target the exchange. Travel rule for KR user |
+| 131070 |The recipient's name is mismatched with the targeted exchange. Travel rule for KR user |
+| 131071 |The recipient has not undergone KYC verification. Travel rule for KR user |
+| 131072 |Your withdrawal currency is not supported by the target exchange. Travel rule for KR user |
+| 131073 |Your withdrawal address has not been included in the target exchange. Travel rule for KR user |
+| 131074 |Beneficiary info is required, please refer to the latest api document. Travel rule for KR user |
+| 131075 |Internal address cannot be yourself 内部提现时目标UID不能是自身 |
+| 131076 |internal transfer not support sub-accounts  内部提现不支持提币到子账户|
+| 131077 |receive user not exist 接收方UID不再村 |
+| 131078 |receive user deposit has been banned 接收方被禁止入金  |
+| 131079 |receive user need kyc 接收方需要做KYC |
+| 131080 |User left retry times is zero 所剩的重试次数为0 |
+| 131081 |Do not input memo/tag,please. 不要输入memo/tag  |
+| 131082 |Do not repeat the request 不要重复发送请求  |
+| 131083 |Withdraw only allowed from address book 仅能提币到地址簿中的地址|
+| 131084 |uta upgrading, and withdraw is prohibited UTA升级中, 无法提现 |
+| 131085 |提币金额大于可用余额，触发延迟提币 |
+| 131086 |提币金额超过风控限制，触发全仓杠杆限制 |
+| 131087 |your current account spot risk level is too high, withdrawal is prohibited, please adjust and try again|
+| 131088 |提币金额超过当前KYC限额，您目前的可提限额是: %s |
+| 131089 |用户24小时内进行过铭感操作，提现被禁 |
+| 131090 |用户提现封禁 |
+| 131091 |用户登陆封禁，无法提币 |
+| 131092 |用户状态异常 |
+| 131093 |提币地址不在白名单内 |
+| 131094 |用户ID不在白名单内 |
+| 131095 |提币金额超过平台24小时限额 |
+| 131096 |检查提币金额是否满足最小最大可提金额 |
+| 131097 |系统暂停提币 |
+| 131098 |当前时间禁止从新地址提币 |
+| 131099 |当前状态不支持取消提币请求 |
+| 131200 |服务不可用 |
+| 131201 |业务异常 |
+| 131202 |用户ID无效 |
+| 131203 |请求参数错误 |
+| 131204 |账户异常 |
+| 131205 |查询划转失败 |
+| 131206 |划转失败 |
+| 131207 |账户不存在 |
+| 131208 |划转封禁 |
+| 131209 |查询子账户关系失败 |
+| 131210 |金额精度错误 |
+| 131211 |转入账户类型不能作为转出账户类型 |
+| 131212 |可用余额不足 |
+| 131213 |当前划转能力受到LTV风险率限制 |
+| 131214 |划转ID已存在 |
+| 131215 |金额错误 |
+| 131216 |查询余额错误 |
+| 131217 |风险检查失败 |
+| 131226 |Due to security reasons, we are unable to proceed with the current action. Should you have any enquiries, please reach out to our Customer Support 账户有封禁项|
+| 131227 |子账户未配置万能划转能力 |
+| 131228 |可划转余额不足. 请确认延迟提币安全限额 |
+| 131229 |Due to compliance requirements, the current currency is not allowed to transfer 根据合规要求, 该资产不允许划转 |
+| 131230 |The system is busy, please try again later 系统繁忙, 请重试|
+| 131231 |Transfers into this account are not supported 限制划入这个账户|
+| 131232 |Transfers out this account are not supported 限制划出这个账户|
+| 131233 |can not transfer the coin that not supported for islamic account 伊斯兰账户有限制的可划币种|
+| 131239 |The collateral amount has exceeded the platform limit. Please disable the collateral for this asset, or transfer in another supported asset as collateral. 抵押品金额已超出平台上限。请关闭该资产的抵押，或转入其他支持的资产作为抵押品。|
+| 140001 |Switching the PM spot hedging switch is not allowed in non PM mode 仅支持在组合保证金模式下开启现货对冲|
+| ~~140002~~ |~~Institutional lending users do not support PM spot hedging 机构借贷账户不支持现货对冲~~|
+| 140003 |You have position(s) being liquidated, please try again later. 您的仓位正在被清算, 请稍候再试|
+| 140004 |Operations Restriction: The current LTV ratio of your Institutional Loan has hit the liquidation threshold. Assets in your account are being liquidated.|
+| 140005 |Risk level after switching modes exceeds threshold 在启用或关闭现货对冲后, 风险水位超出警戒线|
+| 141004 |sub member is not normal 可能是账户的母子关系不正确|
+| 141019 | To add or update the IP whitelist, go to API management and select Edit |
+| 141020 | To change read and write permissions for sensitive actions, go to API management and select Edit |
+| 141025 |This sub-account has assets and cannot be deleted 该子账户存在资产, 无法删除|
+| 141027 |Sub account cannot accept agreement|
+| 181000 |category不能为空 |
+| 181001 |类别仅支持正向合约，期权或现货 |
+| 181002 |symbol不能为空. |
+| 181003 |side不能为空. |
+| 181004 |side仅支持Buy或者Sell |
+| 181005 |orderStatus所填的枚举值不正确|
+| 181006 |startTime所传入的不是一个数字类型 |
+| 181007 |endTime所传入的不是一个数字类型 |
+| 181008 |入参startTime和endTime都需要 |
+| 181009 |入参startTime应当小于结束时间 |
+| 181010 |startTime和endTime的间隔不能超过7天 |
+| 181011 |limit所传入的不是一个数字类型 |
+| 181012 |该交易对名不存在 |
+| 181013 |结算币种仅支持USDC |
+| 181014 |Classic account is not supported 经典账户不支持|
+| 181018 | Invalid expDate. 参数expDate输入值无效|
+| 181019 |Parameter expDate can't be earlier than 2 years 参数expDate不能早于2年|
+| 182000 |交易品种相关报价不能为空 |
+| 182200 |Please upgrade UTA first 请升级到统一账户|
+| 182201 |You must enter 2 time parameters 时间入参必须成对出现|
+| 182202 |The start time must be less than the end time 开始时间必须小于结束时间|
+| 182203 |Please enter valid characters|
+| 182204 |Coin does not exist|
+| 182205 |User level does not exist vip等级不存在|
+
+## 质押借贷 (新版)
+|错误码 |描述 |
+|:----:|:-------------------------------|
+|148001|This currency is not supported for flexible savings. 此币种不支持弹性储蓄。|
+|148002|The entered amount is below the minimum borrowable amount. 输入金额低于最低可借金额。|
+|148003|Exceeds the allowed decimal precision for this currency. 超出该币种允许的小数精度。|
+|148004|This currency cannot be used as collateral. 该币种无法用作抵押品。|
+|148005|Exceeds the allowed decimal precision for this collateral currency. 超出该抵押币种允许的小数精度。|
+|148006|The amount of collateral exceeds the upper limit of the platform. 抵押金额超过平台上限。|
+|148007|Borrow amount cannot be negative. 借款金额不能为负数。|
+|148008|Collateral amount cannot be negative. 抵押金额不能为负数。|
+|148009|LTV exceeds the risk threshold. 质押率（LTV）超过风险阈值。|
+|148010|Insufficient available quota. 可用额度不足。|
+|148011|Insufficient balance in the funding pool . 资金池余额不足。|
+|148012|Insufficient collateral amount. 抵押金额不足。|
+|148013|Non-borrowing users cannot adjust collateral. 非借款用户无法调整抵押品。|
+|148014|This currency is not supported. 该币种不被支持。|
+|148015|Loan term exceeds the allowed range. 借款期限超出允许范围。|
+|148016|The specified lending rate is not supported. 指定的出借利率不被支持。|
+|148017|The interest rate exceeds the allowed decimal precision. 利率超出允许的小数精度。|
+|148018|Exceeded the maximum number of open orders. 超出最大未完成订单数量。|
+|148019|The system is busy, please try again later. 系统忙碌，请稍后重试。|
+|148020|Insufficient platform lending quota. 平台出借额度不足。|
+|148021|Operation conflict detected. Please try again later. 操作冲突，请稍后重试。|
+|148022|Insufficient assets for lending. 出借资产不足。|
+|148023|Loan order not found. 找不到借款订单。|
+|148024|Loan cancellation failed: the order may have been completed or has an invalid amount. 借款订单取消失败：订单可能已完成或金额无效。|
+|148025|Lending order cancellation failed: the order may have been completed or has an invalid amount. 出借订单取消失败：订单可能已完成或金额无效。|
+|148026|Failed to create repayment. Please try again later. 创建还款失败，请稍后重试。|
+|148027|No active loan found for this account. Operation not allowed. 该账户无有效借款，操作不允许。|
+|148028|Repayment amount exceeds the supported precision for the currency. 还款金额超出该币种支持的精度。|
+|148029|Insufficient balance in the repayment account. 还款账户余额不足。|
+|148030|Deposit order not found. 找不到存款订单。|
+|148031|Operation not allowed during liquidation. 清算期间不允许操作。|
+|148032|No outstanding debt. Repayment is not allowed. 无未偿还债务，不允许还款。|
+|148033|This loan order cannot be repaid. 该借款订单无法还款。|
+|148034|Please wait and try again later. 请稍候并重试。|
+|148035|Please wait and try again later. 请稍候并重试。|
+|148036|Failed to adjust collateral amount. Please try again later. 调整抵押金额失败，请稍后重试。|
+|148037|Insufficient assets or adjustment amount exceeds the maximum allowed. 资产不足或调整金额超过最大允许值。|
+|148038|Repayment amount cannot exceed the debt amount of the position. 还款金额不可超过该持仓的债务金额。|
+|148039|Duplicate collateral assets detected. Please review and resubmit. 发现重复的抵押资产，请检查后重新提交。|
+|148040|Pledge token is error.质押权杖错误。|
+|148041|Repay order is exist.还款单已存在。|
+|148042|Exceeds the allowed decimal precision for this currency.超出该币种允许的小数精度。|
+|148047|The request collateral amount exceeds the maximum allowed. upper limit (初始限额: 每笔还款额度为 30 万美元等值金额) |
+|148048|The collateral amount has exceeded the platform limit. Please transfer in other supported assets as collateral. 抵押品金额已超出平台上限，请转入其他支持的资产作为抵押品。|
+
+## 质押借贷 (旧版)
+|Code |Description |
+|:----:|:-------------------------------|
+| 177002 |Server is busy, please wait and try again|
+| 177003|Illegal characters found in a parameter|
+| 177004|Precision is over the maximum defined for this asset|
+| 177005|Order does not exist|
+| 177006|We don't have this asset|
+| 177007 |Your borrow amount has exceed maximum borrow amount|
+| 177008 |Borrow is banned for this asset|
+| 177009 |Borrow amount is less than minimum borrow amount|
+| 177010 |Repay amount exceeds borrow amount|
+| 177011|Balance is not enough|
+| 177012 |The system doesn't have enough asset now|
+| 177013 |adjustment amount exceeds minimum collateral amount|
+| 177014 |Individual loan quota reached|
+| 177015 |Collateral amount has reached the limit. Please reduce your collateral amount or try with other collaterals|
+| 177016 |Minimum collateral amount is not enough|
+| 177017 |This coin cannot be used as collateral|
+| 177018|duplicate request|
+| 177019|Your input param is invalid|
+| 177020|The account does not support the asset|
+| 177021 |Repayment failed|
+
+## 机构借贷
+|错误码 |描述 |
+|:----:|:-------------------------------|
+| 3777002 |UID cannot be bound repeatedly. UID不能重复绑定|
+| 3777003 |UID cannot be unbound because the UID has not been bound to a risk unit. 无法解绑, 因为UID还没有在风险单元内|
+| 3777004 |The main UID of the risk unit cannot be unbound. 风险单元主UID不允许解绑|
+| 3777006 |UID cannot be bound, please try again with a different UID." 导致的原因: 1. 请求接口的UID不是风险单元内的UID; 2. 请求接口的UID与被操作的UID不存在母子或子子关系|
+| 3777005 |You have unsettled lending or borrowing orders. Please try again later.存在未结算的借出或借入订单，请稍后重试|
+| 3777007 |UID cannot be bound, please upgrade to UTA Pro." UID无法绑定, 请先将该UID升级到统一账户|
+| 3777012 |Your request is currently being processed. Please wait and try again later 已经提交请求请稍后重试|
+| 3777027 |UID cannot be bound, leveraged trading closure failed. UID无法绑定, 因为无法自动关闭杠杆交易|
+| 3777029 |You currently have orders for pre-market trading that can’t be bind UIDs 由于当前存在盘前交易订单，所以无法绑定UID|
+| 3777030 |This account has activated copyPro and cannot bind uid 该账户已经激活了copy pro, 无法绑定到机构借贷|
+| 3777039 |The repayment amount exceeds the outstanding debt, or there is no outstanding liability. 还款金额大于负债或没有负债|
+| 3777040 |Insufficient balance. 余额不足|
+| 3777042 |The uid is invalid 使用的UID非法|
+| 3777043 |There is a repayment order currently being processed. Please try again later. 有在途还款单, 请稍候重试|
+
+## 经纪商
+|错误码 |描述 |
+|:----:|:-------------------------------|
+| 3500402 |`limit`值校验失败. 请检查是否在支持范围内 |
+| 3500403 |仅适用于经纪商的主账户|
+| 3500404 |无效的cursor|
+| ~~3500405~~ |`startTime`和`endTime`必须同时传入|
+| 3500406 |Out of query time range. 超过了支持的时间范围|
+| 3500407 |Parameter begin and end need to be input in pairs.|
+| 3500415 |Sub-accounts are not permitted to perform this action.|
+
+### 卡券
+|错误码 |描述 |
+|:----:|:-------------------------------|
+| 400001 |invalid parameter 无效入参|
+| 400101 |The voucher was recycled 卡券已经被回收|
+| 400102 |The voucher has exceeded the redemption date (expired) 卡券已经过期|
+| 400103 |The voucher is not available for redemption 卡券还未开始|
+| 400105 |Budget exceeded 超出预算|
+| 403001 |Account rejected, check if the input accountId valid, account banned, or kyc issue 输入账户无效/被禁/kyc问题|
+| 404001 |resource not found|
+| 404011 |Insufficient inventory 库存不足|
+| 409011 |VIP level limit VIP等级限制|
+| 500001 |Internal server error 系统错误|
+
+## 理财
+|Code |Description |
+|:----:|:-------------------------------|
+| 180001 |Invalid parameter 参数错误|
+| 180002 |Invalid coin 币种不存在|
+| 180003 |User banned 用户被封禁|
+| 180004 |Site not allowed 本地站用户不允许购买|
+| 180005 |Compliance wallet not reach 用户不合规|
+| 180006 |Validation failed 验证失败|
+| 180007 |Product not available 产品已下线|
+| 180008 |Invalid Product 产品不存在|
+| 180009 |product is forbidden 产品被封禁|
+| 180010 |User not allowed 用户验证失败|
+| 180011 |User not VIP 非VIP用户不允许购买VIP标签产品|
+| 180012 |Purchase share is invalid 购买份额不符合要求|
+| 180013 |Stake over maximum share 购买份额超过最大允许数量|
+| 180014 |Redeem share invalid 赎回份额大于持仓数量|
+| 180015 |Products share not enough 产品可质押库存不足|
+| 180016 |Balance not enough 余额不足|
+| 180017 |Invalid risk user 非法用户操作(风控)|
+| 180018 |internal error 内部错误|
+| 180019 |empty order link id  orderLinkID不能为空|
+| 180020 |Position not found 持仓不存在|
+| 180021 |Invalid select price 报价已过期或不在有效报价列表中|
+| 180022 |Kyc level not reached KYC等级不满足产品要求|
+| 180023 |Service maintenance 系统维护中|
+| 180024 |Child member forbidden 子账户禁止操作|
+| 180025 |Order already exists 订单ID已存在|
+| 180026 |Apr lowered APR已被调低，低于用户预期|
+| 180027 |Tax forbidden 税务身份封禁|
+| 180028 |Reinvest validation failed 复投失败|
+| 180029 |Redeem not allowed 不允许赎回|
+| 180030 |Slippage fail 滑点失败|
+| 180031 |Duplicate order 重复订单|
+
+## 用户
+|Code |Description |
+|:----:|:-------------------------------|
+| 81007 |Hata Europe is not supported create API Key  Hata欧洲站不支持创建API Key|
+| 20096 |need KYC authentication 创建apikey前需要完成KYC或KYB|
+
+## 设置API频率
+|Code |Description |
+|:----:|:-------------------------------|
+| 3500002 |Current user is not an institutional user 当前用户不是机构用户|
+| 3500153 |No permission to operate these UIDs 无权操作这些UID|
+| 3500153 |You do not have permission to query other UIDs 您无权查询其他UID|
+
+## RFQ
+| 错误码  | 错误信息                                      |
+|:--------|:---------------------------------------------|
+| 110300  | 该询价单不存在                               |
+| 110301  | 该报价单不存在                               |
+| 110302  | 禁止使用模拟账户                             |
+| 110303  | 询价金额低于最低限制                         |
+| 110304  | 无法自我成交                                 |
+| 110305  | 报价 UID 不在交易对手列表中                  |
+| 110306  | 报价明细不匹配                               |
+| 110307  | 该询价单已存在相应的报价                     |
+| 110308  | 询价策略的明细数量不正确                     |
+| 110309  | 询价策略的方向不正确                         |
+| 110310  | 询价策略的数量不正确                         |
+| 110311  | 询价策略的交易对不正确                       |
+| 110312  | 无权执行报价                                 |
+| 110313  | 询价仅支持单向持仓模式                       |
+| 110314  | 订单金额低于最低交易金额                     |
+| 110315  | 订单数量超过上限                             |
+| 110316  | 询价不支持跟单交易                           |
+| 110317  | 交易对手不能为自己                          |
+| 110318  | 可选的交易对手过多                           |
+| 110319  | 订单金额超过最大交易金额                     |
+| 110320  | 未启用手动借贷功能的交易对不支持             |
+| 110321  | 该交易对不支持                               |
+| 110323  | 非 Hata 注册机构不得进行报价                               |
+| 111008  | 该现货未设置为抵押资产                         |
+
+## 手动借贷
+| 错误码  | 错误信息                                       |
+|:--------|:---------------------------------------------|
+| 34022001  | System error. Please try again later. 系统异常  |
+| 34022003  | System error. Please try again later. 系统异常  |
+| 34022027  | Invalid request parameters. 请求参数不合法     |
+| 34022030  | Borrowing demand is high, and the fund pool is currently low. Please wait a moment. 资金池可用余额不足     |
+| 34022031  | Risk rate limit exceeded. Please reduce your borrow amount in the Unified Trading Account. 交易校验不通过     |
+| 34022033  | Borrowing precision must be an integer multiple. 下单数量精度必须是整数倍     |
+| 34022034  | The minimum repayment amount must be an integer multiple. 还款数量必须是整数倍     |
+| 34022035  | You cannot repay while interest is being calculated. 计息中不允许还款     |
+| 34022036  | Please enable Margin Trading to continue. 现货杠杆未开启     |
+| 34022038  | Repayment is in progress. Please do not repeat the operation.  借还款处理中订单    |
+| 34022010  | The borrowed asset does not exist. 不支持的币种    |
+| 34022041  | Currently, your account has no borrowed coins. No repayments are needed. 用户无负债无需还款     |
+| 34022044  | Repayment unsuccessful.  还款失败    |
+| 34022045  | Borrowing unsuccessful.  借款失败    |
+| 34022011  | Amount must be at least. 借款数量不能小于最小下单数量     |
+| 34022014  | Decimal precision cannot exceed 18 digits. 小数精度不能超过18位     |
+| 34022047  | CopyTrade not supported. copyTrade用户不允许申请借币     |
+| 34022048  | Borrowing is not allowed during liquidation.  强平中    |
+| 34022049  | Insufficient collateral balance. 试算抵押品余额不足：还款失败，抵押品余额不足     |
+| 34022050  | Repayment failed. You currently have spot hedging liabilities. Please close your derivatives positions before repayment. 输入币种错误：“当前币种不存在负债”     |
+| 34022051  | Institutional loan in progress. 机构借贷处理中     |
+| 34022052  | Institutional loan transactions banned.  机构借贷交易封锁    |
+| 35000011  | You have existing pending loan orders. Please try again later. 存在撮合中的借款订单     |
+| 34022053  | Please contact the sales to enable the manual borrowing feature.  黑名单拦截    |
+| 34022094  | This coin does not support repayment through coin exchange.    这币种不支持还有其他coin负债  |
+| 34022107  | To use this feature, your net liability value must be below %s USD. Otherwise, please repay through spot trading or deposit funds first.  全部还款需兑币负债超过门槛，无法使用全部还款|
+| 34022108  | To use this feature, your net liability value must be below %s USD. Otherwise, please repay through spot trading or deposit funds first.  单币种还款需兑币负债超过门槛，无法使用单币种还款|
+
+## 策略下单
+|错误码 |描述 |
+|:----:|:-------------------------------|
+| 60061 |Strategy creation failed / webhook strategy name is empty |
+| 60062 |Strategy has been terminated / Can't stop sub strategy |
+| 60063 |user running symbol strategy count limited |
+| 60064 |user running strategy count limited |
+| 60065 |Strategy not found |
+| 60066 |size should more than &#123;minSize&#125; / sub size should more than &#123;minSize&#125; |
+| 60067 |too large size / size should less than &#123;maxSize&#125; / sub size should less than &#123;maxSize&#125; |
+| 60068 |Order cancelled |
+| 60069 |hit blacklist rule |
+| 60070 |Blocked by unified margin limit |
+| 60071 |Get conn err / Trading service unavailable |
+| 60072 |Strategy status modify failed |
+| 60073 |Webhook order creation failed |
+| 60074 |strategy has been stopped |
+| 60075 |Webhook positionidx is not supported |
+| 60076 |Signal latency too high |
+| 60077 |strategy userId invalid / strategy json invalid / strategy StrategyID invalid |
+| 60078 |strategy symbol not supported |
+| 60079 |User position limit exceeded |
+| 60080 |Order retry failed |
+| 60081 |can't create same sides order |
+| 60082 |iceberg not support usdc / chase order not support usdc |
+| 60083 |strategy symbol not supported |
+| 60084 |Invalid post only parameter |
+| 60085 |Quantity is less than minimum order quantity |
+| 60086 |Position percentage does not match side |
+| 60087 |Quantity exceeds allowed range |
+| 60088 |POV invalid mode|
+| 60089 |POV participation rate over the range or over 1 decimal|
+| 60090 |POV lack of required param at the different modes|
+| 60091 |POV lack of size and duration when interval > 0|
+| 60092 |POV pre-checked failed due to calculated sub size over [minQty, maxQty] |
+| 60093 |POV max duration over the range|
+| 60094 |POV pre-checked sub order size over the one order size |
+| 60095 |POV interval over the max duration|
+| 61000 |Signal symbol not tradable |
+| 61001 |Signal name exceeds limit |
+| 61002 |Signal leverage exceeds maximum risk limit |
+| 61003 |Signal entry price invalid |
+| 61004 |Signal TP should be better than worst price |
+| 61005 |Signal SL should be worse than best price |
+| 61006 |Signal expiration time invalid |
+| 61007 |Signal description exceeds limit |
+| 61008 |SL is worse than liquidation price |
+| 61009 |Signal not found |
+| 61010 |User does not have permission to create signal |
+| 60200 |the qty of twap inverse step position value is less than minOrderQty / the qty of iceberg inverse sub position value is less than minOrderQty / the qty of chase inverse position value is less than minOrderQty / strategy stepPositionValue less than minNationValue / iceberg sub position value is less than minNationValue / chase position value is less than minNationValue |
+| 60201 |the qty of twap inverse step position value exceeds maxOrderQty / the qty of iceberg inverse sub position value exceeds maxOrderQty / the qty of chase inverse position value exceeds maxOrderQty / the qty of iceberg inverse total position value exceeds maxTotalQty / iceberg sub position value exceeds max value / iceberg total position value exceeds maxTotalValue / twap step position value exceeds max value / chase position value exceeds max value |
+
+## Alpha - 预测市场
+|Code |Description |
+|:----:|:-------------------------------|
+| 180000 |Internal server error|
+| 180001 |Invalid request parameter|
+| 700001 |Prediction market not found or closed|
+| 700002 |Insufficient liquidity for FOK order|
+| 700003 |Prediction engine unavailable|
+| 700010 |Insufficient USDC balance|
+| 700011 |Insufficient token position|

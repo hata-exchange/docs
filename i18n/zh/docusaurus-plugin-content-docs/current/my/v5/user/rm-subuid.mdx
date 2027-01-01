@@ -1,0 +1,59 @@
+---
+title: 删除子账户
+sidebar_label: 删除子账户
+sidebar_position: 7.5
+---
+删除子账户. 如果子账号资产余额大于 0.001U, 禁止删除
+<br/>
+仅可使用**母**账户api key调用.
+
+:::tip
+在调用接口时，使用的API key至少需要拥有以下其中一种权限
+* 母API key: "Account Transfer（资产账户划转）", "Subaccount Transfer（母子账户划转）", "Withdrawal（提币）"
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/user/del-submember" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|subMemberId |<b>true</b> |string |Sub UID|
+
+### 返回参数
+无
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/user/del-submember HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1698907012755
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+Content-Length: 34
+
+{
+    "subMemberId": "112725187"
+}
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1698907012962
+}
+```

@@ -1,0 +1,73 @@
+---
+title: Dapatkan ticker
+sidebar_label: Dapatkan ticker
+sidebar_position: 3
+---
+
+Semak syot kilat harga terkini, harga bida/tawaran terbaik dan volum dagangan bagi kombinasi spread yang berbeza dalam tempoh 24 jam yang lalu.
+
+:::info
+* Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spread/tickers" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|symbol |**true** |string |Nama simbol kombinasi spread|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list|array&lt;object&gt; |Maklumat ticker|
+|> symbol|string |Nama simbol kombinasi spread |
+|> bidPrice|string |Harga bida 1 |
+|> bidSize|string |Saiz bida 1 |
+|> askPrice|string |Harga tawaran 1 |
+|> askSize|string |Saiz tawaran 1 |
+|> lastPrice|string |Harga dagangan terakhir |
+|> highPrice24h|string |Harga tertinggi dalam tempoh 24 jam yang lalu |
+|> lowPrice24h|string |Harga terendah dalam tempoh 24 jam yang lalu|
+|> prevPrice24h|string |Harga 24 jam yang lalu |
+|> volume24h|string |Volum untuk 24 jam |
+
+### Contoh permintaan {#request-example}
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spread/tickers?symbol=SOLUSDT_SOL/USDT HTTP/1.1
+Host: api.hata.io
+````
+
+</TabItem>
+
+</Tabs>
+
+### Contoh respons {#response-example}
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "list": [
+            {
+                "symbol": "SOLUSDT_SOL/USDT",
+                "bidPrice": "",
+                "bidSize": "",
+                "askPrice": "",
+                "askSize": "",
+                "lastPrice": "19.444",
+                "highPrice24h": "23.8353",
+                "lowPrice24h": "0",
+                "prevPrice24h": "20",
+                "volume24h": "24694.9"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1744079413254
+}
+```

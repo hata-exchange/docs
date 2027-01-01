@@ -1,0 +1,65 @@
+---
+title: 执行报价
+sidebar_label: 执行报价
+sidebar_position: 5
+---
+执行报价，仅限询价单的创建者使用。**每秒最多 50 次请求**
+:::info
+<ul><li>执行成功，只是已经发送撮合，并不能说明订单已经成交，用户需要通过查询接口/v5/rfq/trade-list或监听toipic:rfq.open.trades来获取执行结果</li></ul>
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/rfq/execute-quote" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|rfqId |**true** |string |询价单 ID|
+|quoteId |**true** |string |报价单 ID|
+|quoteSide |**true** |string |报价方向，`Buy` 或 `Sell` 。当报价方向为 `Buy` 时，对于 maker，执行方向与 legs 中的方向一致，对于 taker 则相反；反之亦然|
+|isHedge |false |boolean |是否同时执行询价单中的 hedge 腿，执行方向取决于 `quoteSide`；默认为 `false`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|result |object ||
+|> rfqId |string |询价单 ID |
+|> rfqLinkId |string |自定义询价单 ID |
+|> quoteId |string |报价单 ID |
+|> status |string |订单状态： <ul><li>`PendingFill`：已经发送撮合，待执行，执行结果需要通过查询/v5/rfq/trade-list获取或者监听rfq.open.trades获取</li><li>`Failed`：验证失败</li></ul> |
+
+### 请求示例
+
+```http
+POST /v5/rfq/execute-quote HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1744083949347
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 115
+
+ {
+  "rfqId":"1754364447601610516653123084412812",
+  "quoteId": "111",
+  "quoteSide":"Buy"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "rfqId": "175740700350925204128457980089654",
+        "rfqLinkId": "",
+        "quoteId": "1757407015586174663206671159484665",
+        "status": "PendingFill"
+    },
+    "retExtInfo": {},
+    "time": 1757407058177
+}
+```

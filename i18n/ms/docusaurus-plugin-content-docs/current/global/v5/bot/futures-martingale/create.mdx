@@ -1,0 +1,99 @@
+---
+title: Cipta bot Martingale
+sidebar_label: Cipta bot Martingale
+sidebar_position: 2
+---
+
+Cipta bot dagangan Martingale futures baharu. Bot membuka posisi awal dan menambah posisi tersebut apabila harga bergerak bertentangan dengan posisi, kemudian mengambil untung apabila harga berbalik arah.
+
+:::info
+- **Cara ia berfungsi:**<br/>
+Bot membuka posisi awal dan menambah posisi secara berperingkat apabila harga bergerak ke arah yang tidak menguntungkan sebanyak `price_float_percent`. Setiap penambahan mendarabkan saiz posisi asas dengan `add_position_percent`. Apabila posisi terkumpul mencapai ambil untung pusingan (`round_tp_percent`), bot menutup posisi dan boleh dimulakan semula secara pilihan.
+
+- **Mod (`martingale_mode`):**<br/>
+`1`: Long — membeli ketika harga jatuh, mengaut untung apabila harga berbalik naik<br/>
+`2`: Short — menjual ketika harga melonjak, mengaut untung apabila harga berbalik turun
+
+- **Kitaran automatik (`auto_cycle_toggle`):**<br/>
+`1`: Dayakan — mula semula selepas setiap ambil untung pusingan<br/>
+`2`: Nyahdayakan — berhenti selepas satu ambil untung pusingan
+
+- **Prasyarat:**<br/>
+Panggil [Dapatkan had Martingale futures](./get-limit) sebelum endpoint ini untuk mengesahkan julat parameter.
+
+- **Had kadar:**<br/>
+10 permintaan sesaat bagi setiap UID.
+
+- **Tertakluk kepada sekatan pematuhan, semakan GEO IP dan pengesahan KYC.**
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/fmartingalebot/create" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----------|:---------|:-----|---------|
+|symbol |**true** |string |Simbol pasangan dagangan, huruf besar sahaja (cth. `BTCUSDT`)|
+|martingale_mode |**true** |integer |Arah strategi: `1` Long (beli ketika harga jatuh), `2` Short (jual ketika harga melonjak)|
+|leverage |**true** |string |Pengganda leveraj posisi (cth. `"5"` bermaksud 5x). Mestilah >= 1|
+|price_float_percent |**true** |string |Peratusan pergerakan harga untuk mencetuskan penambahan posisi (cth. `"0.015"` bermaksud tambah apabila harga bergerak 1.5% bertentangan dengan posisi)|
+|add_position_percent |**true** |string |Penskalaan penambahan posisi sebagai peratusan saiz posisi asas (cth. `"1.1"` = 1.1x asas; `"2"` = 2x asas)|
+|add_position_num |**true** |integer |Bilangan maksimum penambahan posisi bagi setiap pusingan|
+|init_margin |**true** |string |Pelaburan permulaan dalam mata wang sebut harga (string perpuluhan, cth. `"1000"` untuk 1000 USDT)|
+|round_tp_percent |**true** |string |Ambil untung satu pusingan sebagai peratusan (cth. `"0.03"` bermaksud tutup apabila keuntungan mencapai 3%)|
+|auto_cycle_toggle |false |integer |Mod kitaran automatik: `1` Dayakan (mula semula selepas TP), `2` Nyahdayakan (berhenti selepas satu TP)|
+|sl_percent |false |string |Henti rugi sebagai peratusan jumlah margin (cth. `"0.2"` bermaksud tutup apabila kerugian mencapai 20%). Biarkan kosong jika tidak ditetapkan|
+|entry_price |false |string |Harga pencetus masuk sebagai harga mutlak (rentetan perpuluhan). Biarkan kosong jika tidak ditetapkan|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----------|:-----|---------|
+|status_code |integer |`0` = berjaya, `421` = pengguna disekat|
+|bot_id |integer |ID bot unik. Gunakan untuk [Dapatkan butiran](./get-detail) dan [Tutup](./close)|
+|ban_reason_text |string |Sebab sekatan dalam bahasa setempat pengguna. Dikembalikan hanya apabila `status_code=421`|
+|debug_msg |string |Mesej nyahpepijat (testnet sahaja)|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/fmartingalebot/create HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "symbol": "MNTUSDT",
+    "martingale_mode": 1,
+    "leverage": "5",
+    "price_float_percent": "0.16",
+    "add_position_percent": "1.8",
+    "add_position_num": 5,
+    "round_tp_percent": "0.1",
+    "init_margin": "650",
+    "sl_percent": "0.5",
+    "entry_price": "0.56",
+    "auto_cycle_toggle": 2
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 0,
+        "debug_msg": "",
+        "ban_reason_text": "",
+        "bot_id": "612335280740902531"
+    },
+    "retExtInfo": {},
+    "time": 1774509868961
+}
+```

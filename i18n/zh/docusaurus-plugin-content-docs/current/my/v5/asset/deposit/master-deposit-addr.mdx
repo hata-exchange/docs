@@ -1,0 +1,77 @@
+---
+title: 查询主账号充值地址
+sidebar_label: 查询主账号充值地址
+sidebar_position: 13.1
+---
+
+:::caution
+仅支持母账号API key
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/deposit/query-address" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|coin |**true** |string |币种 |
+|chainType |false |string |请使用[查询币种信息](../coin-info#)响应字段`>> chain`作为这个字段的输入|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|coin |string |币种 |
+|chains |array |Object |
+|> chainType |string |链类型 |
+|> addressDeposit |string |充值地址 |
+|> tagDeposit |string |地址的tag |
+|> chain |string |链名 |
+|> batchReleaseLimit|string|当前币链每日充值限额. `"-1"`表示无限制|
+|> contractAddress|string|合约地址, 仅展示后6位. 如果没有合约地址, 则为空字符串`""`|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/deposit/query-address?coin=ETH&chainType=ETH HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672192792371
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "coin": "ETH",
+        "chains": [
+            {
+                "chainType": "Ethereum (ERC20)",
+                "addressDeposit": "XXXXXX",
+                "tagDeposit": "",
+                "chain": "ETH",
+                "batchReleaseLimit": "-1",
+                "contractAddress": "831ec7"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1736394811459
+}
+```

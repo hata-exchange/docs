@@ -1,0 +1,90 @@
+---
+title: Ticker
+sidebar_label: Ticker
+sidebar_position: 3
+---
+
+Langgan strim ticker.
+
+:::note
+* Topik ini menggunakan medan syot kilat dan medan delta. Jika sesuatu parameter respons tidak ditemui dalam mesej, nilainya tidak berubah.
+* Mesej ticker Spot ialah `snapshot` **sahaja**
+:::
+Kekerapan tolakan: **50ms**
+
+**Topik:**<br/>
+`tickers.{symbol}`
+
+### Parameter respons {#response-parameters}
+<table border="0.8">
+    <tr>
+        <th>Parameter</th><th>Jenis</th><th>Keterangan</th>
+    </tr>
+    <tr>
+        <td>topic</td><td>string</td><td>Nama topik</td>
+    </tr>
+    <tr>
+        <td>ts</td><td>number</td><td>Cap masa (ms) apabila sistem menjana data</td>
+    </tr>
+    <tr>
+        <td>type</td><td>string</td><td>Jenis data. <code>snapshot</code></td>
+    </tr>
+    <tr>
+        <td>cs</td><td>integer</td><td>Jujukan silang</td>
+    </tr>
+    <tr>
+        <td>data</td><td>array</td><td>Object</td>
+    </tr>
+    <tr>
+        <td>> symbol</td><td>string</td><td>Nama simbol </td>
+    </tr>
+    <tr>
+        <td>> lastPrice</td><td>string</td><td>Harga terakhir </td>
+    </tr>
+    <tr>
+        <td>> highPrice24h</td><td>string</td><td>Harga tertinggi dalam 24 jam terakhir </td>
+    </tr>
+    <tr>
+        <td>> lowPrice24h</td><td>string</td><td>Harga terendah dalam 24 jam terakhir </td>
+    </tr>
+    <tr>
+        <td>> prevPrice24h</td><td>string</td><td>Peratusan perubahan harga pasaran berbanding 24h </td>
+    </tr>
+    <tr>
+        <td>> volume24h</td><td>string</td><td>Volum bagi 24h </td>
+    </tr>
+    <tr>
+        <td>> turnover24h</td><td>string</td><td>Nilai dagangan bagi 24h </td>
+    </tr>
+    <tr>
+        <td>> price24hPcnt</td><td>string</td><td>Peratusan perubahan harga pasaran berbanding 24h </td>
+    </tr>
+</table>
+
+
+
+
+
+
+
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "topic": "tickers.BTCMYR",
+    "ts": 1673853746003,
+    "type": "snapshot",
+    "cs": 2588407389,
+    "data": {
+        "symbol": "BTCMYR",
+        "lastPrice": "21109.77",
+        "highPrice24h": "21426.99",
+        "lowPrice24h": "20575",
+        "prevPrice24h": "20704.93",
+        "volume24h": "6780.866843",
+        "turnover24h": "141946527.22907118",
+        "price24hPcnt": "0.0196"
+    }
+}
+```

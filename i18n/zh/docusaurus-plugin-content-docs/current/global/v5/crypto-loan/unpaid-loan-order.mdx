@@ -1,0 +1,86 @@
+---
+title: 查询进行中的借贷订单
+sidebar_label: 查询进行中的借贷订单
+sidebar_position: 6
+---
+> 权限: "现货交易"
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/crypto-loan/ongoing-orders" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|orderId|false|string|借贷订单ID|
+|loanCurrency|false|string|借贷币种|
+|collateralCurrency|false|string|质押币种|
+|loanTermType|false|string|<ul><li>`1`: 定期, 当查询定期时, `loanTerm`字段必传</li><li>`2`: 活期</li></ul>默认查询所有期限类型|
+|loanTerm|false|string|`7`, `14`, `30`, `90`, `180`天, 当`loanTermType`=1时有效|
+|limit |false |string |每页数量限制. [`1`, `100`]. 默认: `10`|
+|cursor |false |string |游标，用于分页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array|Object|
+|> collateralAmount|string|质押金额|
+|> collateralCurrency|string |质押币种|
+|> currentLTV|string |当前的LTV|
+|> expirationTime|string |借贷到期时间, 活期总是`""`|
+|> hourlyInterestRate|string |按小时计利率 <ul><li>活期借贷: 实时利率</li><li>定期借贷: 定期固定利率</li></ul>|
+|> loanCurrency|string |借贷币种|
+|> loanTerm|string |借贷期限, `7`, `14`, `30`, `90`, `180`天, 活期总是`""`|
+|> orderId|string |借贷订单ID|
+|> residualInterest|string |未偿还利息|
+|> residualPenaltyInterest|string |未偿还罚息|
+|> totalDebt|string |未偿还本金|
+|nextPageCursor |string |下一页游标|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan/ongoing-orders?orderId=1793683005081680384 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1728630979731
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "request.success",
+    "result": {
+        "list": [
+            {
+                "collateralAmount": "0.0964687",
+                "collateralCurrency": "BTC",
+                "currentLTV": "0.4161",
+                "expirationTime": "1731149999000",
+                "hourlyInterestRate": "0.0000010633",
+                "loanCurrency": "USDT",
+                "loanTerm": "30",
+                "orderId": "1793683005081680384",
+                "residualInterest": "0.04016",
+                "residualPenaltyInterest": "0",
+                "totalDebt": "1888.005198"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1728630980861
+}
+```

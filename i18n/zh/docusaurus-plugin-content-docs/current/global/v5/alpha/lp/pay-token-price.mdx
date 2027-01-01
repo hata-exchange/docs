@@ -1,0 +1,100 @@
+---
+title: 查询 LP 支付代币价格
+sidebar_label: 查询 LP 支付代币价格
+sidebar_position: 5
+---
+
+查询一种或多种支付代币的当前 USD 价格，支持批量查询。
+
+:::info
+- 每次请求最多支持 50 个代币代码
+- 可在用户确认质押前调用本接口计算质押金额的 USD 价值
+- **频率限制：** 5 次/秒（用户），5000 次/秒（全局）
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/lp/pay-token-price" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|tokenCode |**true** |array |待查询的代币代码数组，如 `["CEX_1", "CEX_2"]`，最多 50 个|
+|chainCode |false |string |按区块链标识符过滤|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|prices |array |代币价格列表|
+|> tokenCode |string |代币标识符|
+|> tokenSymbol |string |代币符号|
+|> priceUsd |string |当前 USD 价格|
+|> chainCode |string |区块链标识符|
+|> updateTime |integer |价格更新时间（Unix 秒）|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/lp/pay-token-price HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "tokenCode": ["CEX_1", "CEX_2"]
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "prices": [
+            {
+                "tokenCode": "CEX_1",
+                "tokenSymbol": "USDT",
+                "priceUsd": "1.00",
+                "chainCode": "ETH",
+                "updateTime": 1704067200
+            },
+            {
+                "tokenCode": "CEX_2",
+                "tokenSymbol": "USDC",
+                "priceUsd": "0.9998",
+                "chainCode": "ETH",
+                "updateTime": 1704067200
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

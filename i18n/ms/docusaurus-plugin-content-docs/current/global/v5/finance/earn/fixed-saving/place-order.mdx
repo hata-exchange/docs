@@ -1,0 +1,72 @@
+---
+title: Buat pesanan
+sidebar_label: Buat pesanan
+sidebar_position: 1
+---
+Kebenaran API key: `Earn`<br/>
+Had kadar API: 5 permintaan / saat
+
+:::info
+* Pesanan diproses secara tak segerak. Respons yang berjaya bermaksud pesanan telah diterima, bukan telah diselesaikan. Gunakan [Dapatkan senarai pesanan](./order) untuk menjejaki status pesanan.
+* `orderLinkId` digunakan untuk keidempotenan — menghantar semula `orderLinkId` yang sama akan mengembalikan ralat yang menunjukkan bahawa pesanan telah wujud.
+* `auto_invest` hanya terpakai apabila `category` ialah `FundPool`; parameter ini diabaikan untuk jenis produk lain.
+* Jenis akaun yang disokong: `FUND`, `UNIFIED`.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/earn/fixed-term/place-order" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----- |:-------|:-----|------ |
+|productId|**true**|string|ID produk|
+|category|**true**|string|Subjenis produk: `FixedTermSaving`, `FundPool`, `FundPoolPremium`|
+|coin|**true**|string|Nama syiling, cth. `BTC`, `ETH`|
+|amount|**true**|string|Amaun langganan (mestilah > 0)|
+|accountType|**true**|string|Jenis akaun: `FUND` atau `UNIFIED`|
+|orderLinkId|**true**|string|ID idempoten tersuai pengguna (maks 36 aksara)|
+|autoInvest|false|boolean|Dayakan pelaburan semula automatik. Hanya berkesan apabila `category` ialah `FundPool`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----- |:-----|:---------|
+|orderId|string|ID pesanan yang dijana sistem|
+|orderLinkId|string|ID idempoten tersuai pengguna|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/earn/fixed-term/place-order HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "FixedTermSaving",
+    "accountType": "FUND",
+    "amount": "201",
+    "coin": "USDT",
+    "productId": "724",
+    "orderLinkId": "usdt-fixdearn-001"
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "orderId": "86468516-5497-4a2b-8c4c-f9c58e01e12c",
+        "orderLinkId": "usdt-fixdearn-001"
+    },
+    "retExtInfo": {},
+    "time": 1776068177658
+}
+```

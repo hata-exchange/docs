@@ -1,0 +1,109 @@
+---
+title: 查询平仓盈亏
+sidebar_label: 查询平仓盈亏
+sidebar_position: 11
+---
+
+获取当前用户的所有平仓盈亏数据，返回结果按照`createdTime`降序排列.
+
+:::info
+* 支持查询过去730天的平仓盈亏纪录
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/position/closed-pnl" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型 `linear`, `inverse`|
+|symbol |false |string |合约名称|
+|startTime |false |integer |开始时间戳 (毫秒) <ul><li>startTime 和 endTime都不传入, 则默认返回最近7天的数据</li><li>startTime 和 endTime都传入的话, 则确保endTime - startTime &lt;= 7天</li><li>若只传startTime，则查询startTime和startTime+7天的数据</li><li>若只传endTime，则查询endTime-7天和endTime的数据</li></ul>|
+|endTime |false |integer |结束时间戳 (毫秒) |
+|limit |false |integer |每页数量限制. [`1`, `100`]. 默认: `50`|
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+| [category](../enum#category) | string  | 产品类型 |
+|list |array |Object |
+|> symbol |string |合约名称 |
+|> orderId |string |订单Id |
+|> side |string |买卖方向 `Buy`, `Side` |
+|> qty |string |订单数量 |
+|> orderPrice |string |订单价格 |
+|> [orderType](../enum#ordertype) |string |订单类型. `Market`,`Limit` |
+|> execType |string |执行类型. `Trade`, `BustTrade`, `SessionSettlePnL`, `Settle`, `MovePosition`, `ForwardSplitSettle`, `ReverseSplitSettle` |
+|> closedSize |string |平仓数量 |
+|> cumEntryValue |string |被平仓位的累计入场价值 |
+|> avgEntryPrice |string |平均入场价格 |
+|> cumExitValue |string |被平仓位的累计出场价值 |
+|> avgExitPrice |string |平均出场价格 |
+|> closedPnl |string |被平仓位的盈亏 |
+|> fillCount |string |成交笔数 |
+|> leverage |string |持仓杠杆 |
+|> openFee |string |开仓手续费(平摊) |
+|> closeFee |string |平仓手续费(平摊)|
+|> createdTime |string |创建时间 (毫秒) |
+|> updatedTime |string |更新时间 (毫秒) |
+|nextPageCursor |string |游标，用于翻页 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/position/closed-pnl?category=linear&limit=1 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672284128523
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "nextPageCursor": "5a373bfe-188d-4913-9c81-d57ab5be8068%3A1672214887231423699%2C5a373bfe-188d-4913-9c81-d57ab5be8068%3A1672214887231423699",
+        "category": "linear",
+        "list": [
+            {
+                "symbol": "ETHPERP",
+                "orderType": "Market",
+                "leverage": "3",
+                "updatedTime": "1672214887236",
+                "side": "Sell",
+                "orderId": "5a373bfe-188d-4913-9c81-d57ab5be8068",
+                "closedPnl": "-47.4065323",
+                "avgEntryPrice": "1194.97516667",
+                "qty": "3",
+                "cumEntryValue": "3584.9255",
+                "createdTime": "1672214887231",
+                "orderPrice": "1122.95",
+                "closedSize": "3",
+                "avgExitPrice": "1180.59833333",
+                "execType": "Trade",
+                "fillCount": "4",
+                "cumExitValue": "3541.795"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672284129153
+}
+```

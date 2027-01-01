@@ -1,0 +1,96 @@
+---
+title: 查询订单列表
+sidebar_label: 查询订单列表
+sidebar_position: 2
+---
+
+:::info
+* 单独传入 `orderLinkId` 或 `orderId` 可查询单笔订单。两者均不传入时，可搭配可选筛选条件查询订单列表。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/token/order" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|coin|**true**|string|代币币种。目前仅支持 `BYUSDT`|
+|orderLinkId|false|string|用户自定义订单 ID。传入可查询单笔订单|
+|orderId|false|string|系统订单 ID。传入可查询单笔订单|
+|orderType|false|string|按订单类型筛选：`Mint`、`Redeem`。不传入时返回所有类型|
+|startTime|false|integer|开始时间，秒级时间戳。默认：1 年前|
+|endTime|false|integer|结束时间，秒级时间戳。默认：当前时间|
+|cursor|false|string|分页游标。使用上次响应中的 `nextPageCursor`|
+|limit|false|integer|每页返回数量。默认：`20`，最大：`100`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|list|array|订单列表|
+|> orderId|string|系统订单 ID|
+|> orderLinkId|string|用户自定义订单 ID|
+|> orderType|string|订单类型：`Mint`、`Redeem`。注意：TradFi 产生的余额变动（如平仓盈亏、佣金、分红等）也会以 `Redeem` 呈现，可通过 `externalEventType` 区分 TradFi 触发的赎回与用户主动赎回|
+|> fromCoin|string|来源币种|
+|> toCoin|string|目标币种|
+|> fromAmount|string|来源金额|
+|> toAmount|string|到账金额（扣除手续费后）|
+|> serviceFee|string|服务费|
+|> fromAccount|string|资金来源账户类型。`Mint`：`FlexibleSaving`；`Redeem`：`UNIFIED`；`Redeem`（TradFi 触发）：`TRADFI`|
+|> toAccount|string|资金目标账户类型。`Mint`：`UNIFIED`；`Redeem`：`FlexibleSaving`；`Redeem`（TradFi 触发）：`TRADFI`|
+|> externalEventType|string|触发订单的外部事件类型。用户主动操作时为空。仅在 TradFi（MT5）账户事件触发时填入：`RPL_CLOSE`（平仓实现盈亏，含隔夜/掉期费）、`COMMISSION`（开仓佣金）、`DIVIDEND`（指数分红）、`ROLLOVER`（合约换仓）、`RISK_ADJUSTMENT`（风控调整）|
+|> status|string|订单状态：`Success`（成功）、`Processing`（处理中）、`Fail`（失败）|
+|> createdTime|string|订单建立时间，秒级 Unix 时间戳|
+|nextPageCursor|string|下一页游标，为空表示无更多数据|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/token/order?coin=BYUSDT HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "orderId": "9985caf3-7b24-452e-bb28-afbc5b52805f",
+                "orderLinkId": "byusdt-order-001",
+                "orderType": "Mint",
+                "fromCoin": "USDT",
+                "toCoin": "BYUSDT",
+                "fromAmount": "108",
+                "toAmount": "108",
+                "serviceFee": "0",
+                "status": "Success",
+                "createdTime": "1775179628"
+            },
+            {
+                "orderId": "63581995-4e3b-4ffa-9a20-c8415e7ed558",
+                "orderLinkId": "",
+                "orderType": "Mint",
+                "fromCoin": "USDT",
+                "toCoin": "BYUSDT",
+                "fromAmount": "588",
+                "toAmount": "588",
+                "serviceFee": "0",
+                "status": "Success",
+                "createdTime": "1775177332"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1775179790446
+}
+```

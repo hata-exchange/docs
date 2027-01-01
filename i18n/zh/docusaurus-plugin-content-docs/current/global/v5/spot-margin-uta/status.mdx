@@ -1,0 +1,62 @@
+---
+title: 查询开关状态和倍数
+sidebar_label: 查询开关状态和倍数
+sidebar_position: 6
+---
+查询统一账户下杠杆交易的开关状态和杠杆倍数
+> **覆盖范围: 全仓杠杆 (统一账户)**
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/state" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|spotLeverage |string |杠杆倍数. 如果处于关闭状态的话, 则返回 `""` |
+|spotMarginMode |string |开关状态. `1`: 开启, `0`: 关闭|
+|effectiveLeverage |string |实际借贷杠杆倍数。 精度保留2位小数，向下截取|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/state HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1692696840996
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "spotLeverage": "10",
+        "spotMarginMode": "1",
+        "effectiveLeverage": "1"
+    },
+    "retExtInfo": {},
+    "time": 1692696841231
+}
+```

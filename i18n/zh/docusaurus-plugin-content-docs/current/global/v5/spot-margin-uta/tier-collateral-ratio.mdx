@@ -1,0 +1,80 @@
+---
+title: 查询阶梯价值率
+sidebar_label: 查询阶梯价值率
+sidebar_position: 2
+---
+查询统一账户借贷的阶梯价值率
+
+:::info
+不需要鉴权
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/collateral" />
+
+### 请求参数
+| 参数 |是否必需| 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency|false|string|币种名称 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array|Object|
+|> currency|string |币种名称 |
+|> collateralRatioList|array |Object |
+|>> maxQty|string |梯度区间上限, 单位是币种, 如"BTC", `""`表示正无穷|
+|>> minQty|string |梯度区间下限, 单位是币种, 如"BTC", 最小值是0|
+|>> collateralRatio|string |抵押率|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/collateral?currency=BTC HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "currency": "BTC",
+                "collateralRatioList": [
+                    {
+                        "minQty": "0",
+                        "maxQty": "1000000",
+                        "collateralRatio": "0.85"
+                    },
+                    {
+                        "minQty": "1000000",
+                        "maxQty": "",
+                        "collateralRatio": "0"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": "{}",
+    "time": 1739848984945
+}
+```

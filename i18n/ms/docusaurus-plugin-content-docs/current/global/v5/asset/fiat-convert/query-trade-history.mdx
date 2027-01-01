@@ -1,0 +1,79 @@
+---
+title: Dapatkan sejarah penukaran
+sidebar_label: Dapatkan sejarah penukaran
+sidebar_position: 5
+---
+Mengembalikan semua sejarah penukaran
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/fiat/query-trade-history" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|index |false |integer |Nombor halaman, bermula dari 1, lalai 1|
+|limit |false |integer |Saiz halaman [20-100] 20 rekod secara lalai, sehingga 100 rekod, mengembalikan 100 apabila melebihi 100|
+|startTime |false |string |Masa mula pertanyaan (cap masa milisaat)|
+|endTime |false |string |Masa tamat pertanyaan (cap masa milisaat)|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|result |array|Array sebut harga|
+|> tradeNo |string|No. pesanan dagangan|
+|> status |string|Status dagangan:<ul><li>processing</li><li>success</li><li>failed</li></ul>|
+|> quoteTxId |string|ID transaksi sebut harga. ID ini dijana oleh sistem, dan digunakan untuk mengesahkan sebut harga|
+|> exchangeRate |string|Kadar pertukaran|
+|> fromCoin |string|Tukar daripada syiling (syiling untuk dijual)|
+|> fromCoinType |string|Jenis syiling asal. `fiat` atau `crypto`|
+|> toCoin |string|Tukar kepada syiling (syiling untuk dibeli)|
+|> toCoinType |string|Jenis syiling sasaran. `fiat` atau `crypto`|
+|> fromAmount |string|Jumlah syiling asal (jumlah untuk dijual)|
+|> toAmount |string|Jumlah syiling sasaran (jumlah untuk dibeli mengikut kadar pertukaran)|
+|> createdAt |string|Masa dagangan dicipta (cap masa milisaat)|
+|> subUserId |string|ID subpengguna bagi pengguna di Hata|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/fiat/trade-query-history HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1720074159814
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": [
+        {
+            "tradeNo": "TradeNo123456",
+            "status": "success",
+            "quoteTaxId": "QuoteTaxId123456",
+            "exchangeRate": "1.0",
+            "fromCoin": "GEL",
+            "fromCoinType": "fiat",
+            "toCoin": "USDT",
+            "toCoinType": "crypto",
+            "fromAmount": "100",
+            "toAmount": "100",
+            "createdAt": "1764560093588",
+            "subUserId": "123456"
+        }
+    ]
+}
+```

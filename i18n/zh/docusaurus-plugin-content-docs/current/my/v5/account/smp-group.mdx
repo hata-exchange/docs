@@ -1,0 +1,48 @@
+---
+title: 查询SMP组ID
+sidebar_label: 查询SMP组ID
+sidebar_position: 20
+---
+查询自成交拦截的SMP交易群组ID
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/account/smp-group" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|smpGroup |integer |所属Smp组ID. 如果uid不属于任何组, 则默认为`0` |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/smp-group HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1702363848192
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "smpGroup": 0
+    },
+    "retExtInfo": {},
+    "time": 1702363848539
+}
+```

@@ -1,0 +1,73 @@
+---
+title: 查询质押币种
+sidebar_label: 查询质押币种
+sidebar_position: 1
+---
+:::info
+不需要鉴权
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/crypto-loan/collateral-data" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|vipLevel|false|string|Vip等级 <ul><li>`VIP0`, `VIP1`, `VIP2`, `VIP3`, `VIP4`, `VIP5`, `VIP99`(至尊VIP)</li><li>`PRO1`, `PRO2`, `PRO3`, `PRO4`, `PRO5`, `PRO6`</li></ul>|
+|currency|false|string|币种名称 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|vipCoinList|array|Object|
+|> list|array |Object |
+|>> collateralAccuracy|integer |质押币种精度|
+|>> initialLTV|string |初始质押率, 初始 LTV 决定了最初可借入的资产金额，因质押资产而异|
+|>> marginCallLTV|string |追加保证金率, 如果 LTV (待还本息/质押金额) 达到此阈值，系统会提醒您追加质押资产|
+|>> liquidationLTV|string |强平质押率, 如果 LTV (待还本息/质押金额) 达到此阈值，系统会对您的质押资产进行强制平仓，以全额偿还本金和利息。|
+|>> maxLimit|string |抵押限额|
+|> vipLevel|string |Vip等级 |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan/collateral-data?currency=ETH&vipLevel=PRO1 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "request.success",
+    "result": {
+        "vipCoinList": [
+            {
+                "list": [
+                    {
+                        "collateralAccuracy": 8,
+                        "currency": "ETH",
+                        "initialLTV": "0.8",
+                        "liquidationLTV": "0.95",
+                        "marginCallLTV": "0.87",
+                        "maxLimit": "32000"
+                    }
+                ],
+                "vipLevel": "PRO1"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1728618590498
+}
+```

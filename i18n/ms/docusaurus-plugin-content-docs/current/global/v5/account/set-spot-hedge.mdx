@@ -1,0 +1,58 @@
+---
+title: Tetapkan lindung nilai spot
+sidebar_label: Tetapkan lindung nilai spot
+sidebar_position: 10.1
+---
+Anda boleh menghidupkan/mematikan ciri lindung nilai Spot dalam margin portfolio
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/account/set-hedging-mode" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|setHedgingMode |**true** |string |`ON`, `OFF`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|retCode |integer |Kod hasil |
+|retMsg |string |Mesej hasil |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/set-hedging-mode HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1700117968580
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 31
+
+{
+    "setHedgingMode": "OFF"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "SUCCESS"
+}
+```

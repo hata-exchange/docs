@@ -1,0 +1,77 @@
+---
+title: Dapatkan kline harga tanda
+sidebar_label: Dapatkan kline harga tanda
+sidebar_position: 2
+---
+
+Tanya kline <a href="https://support.hata.io">harga tanda</a> lampau. Carta dikembalikan dalam kumpulan berdasarkan selang yang diminta.
+> **Meliputi: Kontrak USDT / Kontrak USDC / Kontrak Inverse / Opsyen**
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/mark-price-kline" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------|
+|[category](../enum#category) |false |string |Jenis produk. `linear`,`inverse`, `option` <ul><li>Apabila `category` tidak dihantar, `linear` digunakan secara lalai</li></ul>|
+|symbol |<b>true</b> |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja|
+|[interval](../enum#interval) |<b>true</b> |string |Selang kline. `1`,`3`,`5`,`15`,`30`,`60`,`120`,`240`,`360`,`720`,`D`,`M`,`W`|
+|start |false |integer |Cap masa mula (ms)|
+|end |false |integer |Cap masa tamat (ms)|
+|limit |false |integer |Had saiz data setiap halaman. futures: [`1`, `1000`], opsyen: [`1`, `500`]. Lalai: `200`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|category |string |Jenis produk |
+|symbol |string |Nama simbol |
+|list |array |<ul><li>Tatasusunan rentetan bagi setiap lilin</li><li>Diisih secara terbalik mengikut `startTime`</li></ul>|
+|> list[0]: startTime |string |Masa mula lilin (ms) |
+|> list[1]: openPrice |string |Harga buka |
+|> list[2]: highPrice |string |Harga tertinggi |
+|> list[3]: lowPrice |string |Harga terendah |
+|> list[4]: closePrice |string |Harga tutup. _Ialah harga dagangan terakhir apabila lilin belum ditutup_|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/mark-price-kline?category=linear&symbol=BTCUSDT&interval=15&start=1670601600000&end=1670608800000&limit=1 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "symbol": "BTCUSDT",
+        "category": "linear",
+        "list": [
+            [
+            "1670608800000",
+            "17164.16",
+            "17164.16",
+            "17121.5",
+            "17131.64"
+            ]
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672026361839
+}
+```

@@ -1,0 +1,99 @@
+---
+title: Dapatkan kline
+sidebar_label: Dapatkan kline
+sidebar_position: 1
+---
+
+Tanya kline lampau (juga dikenali sebagai lilin/carta lilin). Carta dikembalikan dalam kumpulan berdasarkan selang yang diminta.
+> **Meliputi: Spot**
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/kline" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------|
+|[category](../enum#category) |false |string |Jenis produk. `spot` <ul><li>Apabila `category` tidak dihantar, `spot` digunakan secara lalai</li></ul>|
+|[symbol](../enum#symbol) |<b>true</b> |string |Nama simbol, seperti `BTCMYR`, huruf besar sahaja|
+|[interval](../enum#interval) |<b>true</b> |string |Selang kline. `1`,`3`,`5`,`15`,`30`,`60`,`120`,`240`,`360`,`720`,`D`,`W`,`M`|
+|start |false |integer |Cap masa mula (ms)|
+|end |false |integer |Cap masa tamat (ms)|
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `1000`]. Lalai: `200`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|category |string |Jenis produk |
+|symbol |string |Nama simbol |
+|list |array |<ul><li>Tatasusunan rentetan bagi setiap lilin</li><li>Diisih secara terbalik mengikut `startTime`</li></ul>|
+|> list[0]: startTime |string |Masa mula lilin (ms) |
+|> list[1]: openPrice |string |Harga buka |
+|> list[2]: highPrice |string |Harga tertinggi |
+|> list[3]: lowPrice |string |Harga terendah |
+|> list[4]: closePrice |string |Harga tutup. _Ialah harga dagangan terakhir apabila lilin belum ditutup_|
+|> list[5]: volum |string |Volum dagangan. Unitnya ialah syiling asas (cth., BTC)|
+|> list[6]: nilai dagangan |string |Nilai dagangan. Unitnya ialah syiling sebut harga (cth., MYR)|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/kline?category=spot&symbol=BTCMYR&interval=60&start=1670601600000&end=1670608800000 HTTP/1.1
+Host: api-my.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "symbol": "BTCMYR",
+        "category": "spot",
+        "list": [
+            [
+                "1670608800000",
+                "17071",
+                "17073",
+                "17027",
+                "17055.5",
+                "15.74462667",
+                "268611"
+            ],
+            [
+                "1670605200000",
+                "17071.5",
+                "17071.5",
+                "17061",
+                "17071",
+                "0.24469757",
+                "4177"
+            ],
+            [
+                "1670601600000",
+                "17086.5",
+                "17088",
+                "16978",
+                "17071.5",
+                "0.37288112",
+                "6356"
+            ]
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672025956592
+}
+```

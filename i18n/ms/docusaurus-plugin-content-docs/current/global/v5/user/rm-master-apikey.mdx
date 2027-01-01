@@ -1,0 +1,62 @@
+---
+title: Padam API Key Induk
+sidebar_label: Padam API Key Induk
+sidebar_position: 8
+---
+
+Padamkan API key akaun induk. Gunakan API key yang hendak dipadamkan untuk memanggil endpoint ini. Gunakan **API key pengguna induk** **sahaja**.
+
+:::tip
+API key mesti mempunyai salah satu kebenaran di bawah untuk memanggil endpoint ini.
+* API key induk: "Account Transfer", "Subaccount Transfer", "Withdrawal"
+:::
+
+:::danger
+BERHATI-HATI! API key yang digunakan untuk memanggil antara muka ini akan menjadi tidak sah serta-merta.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/user/delete-api" />
+
+### Parameter permintaan {#request-parameters}
+Tiada
+
+### Parameter respons {#response-parameters}
+Tiada
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/user/delete-api HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676431576621
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+
+{
+
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1676431577675
+}
+```

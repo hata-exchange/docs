@@ -1,0 +1,154 @@
+---
+title: 查询网格机器人详情
+sidebar_label: 查询网格机器人详情
+sidebar_position: 4
+---
+
+查询指定现货网格机器人的完整详情，包括配置、状态、利润指标、套利次数、止盈止损设置及关闭原因。
+
+:::info
+- **`grid_id`：**<br/>
+从[创建现货网格机器人](./create)响应或网格列表查询中获取。
+
+- **APR 字段：**<br/>
+`grid_apr` 和 `total_apr` 以小数比例返回（例如 `"0.15"` 表示 15% APR）。乘以 100 可转换为百分比。
+
+- **`current_profit` / `current_per`：**<br/>
+仅在机器人为 `RUNNING` 状态时返回。
+
+- **频率限制：**<br/>
+每个 UID 每秒最多 10 次请求。
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/grid/query-grid-detail" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----------|:---------|:-----|------|
+|grid_id |**true** |string |要查询的网格机器人 ID|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----------|:-----|------|
+|status_code |integer |业务状态码|
+|debug_msg |string |调试信息（仅测试网）|
+|detail |object |网格机器人详情对象（详见下方）|
+|> grid_id |integer |网格机器人 ID|
+|> symbol |string |交易对名称（例如 `BTCUSDT`）|
+|> base_token |string |基础币种（例如 `BTC`）|
+|> quote_token |string |报价币种（例如 `USDT`）|
+|> status |string |机器人生命周期状态：`RAW`、`REJECTED`、`NEW`、`INITIALIZING`、`RUNNING`、`CANCELLING`、`COMPLETED`|
+|> max_price |string |网格价格上限（小数字符串）|
+|> min_price |string |网格价格下限（小数字符串）|
+|> cell_number |integer |活跃网格间隔数量|
+|> total_investment |string |报价币种总投资金额（小数字符串）|
+|> total_profit |string |报价币种总利润（小数字符串）|
+|> grid_profit |string |网格套利利润，以报价币种计（小数字符串）|
+|> grid_apr |string |网格 APR，小数比例（例如 `"0.15"` = 15%）|
+|> total_apr |string |总 APR，小数比例（例如 `"0.2"` = 20%）|
+|> arbitrage_num |integer |已完成套利交易总次数|
+|> arbitrage_num_24 |integer |过去 24 小时套利交易次数|
+|> current_price |string |当前市场价格（小数字符串）|
+|> current_profit |string |运行中机器人的当前未实现盈亏（小数字符串）|
+|> current_per |string |当前盈亏小数比例（例如 `"0.05"` = 5%）|
+|> equity |string |报价币种当前净值（小数字符串）|
+|> entry_price |string |设置的入场触发价格（小数字符串）|
+|> stop_loss_price |string |设置的止损价格（小数字符串）|
+|> take_profit_price |string |设置的止盈价格（小数字符串）|
+|> close_reason |string |关闭原因：`UNKNOWN`、`CLOSED_MANUALLY`、`CLOSED_FAILED_INITIATION`、`CLOSED_SYMBOL_DELISTED`、`CLOSED_STOP_LOSS`、`CLOSED_TAKE_PROFIT`、`CLOSED_USER_BAN`、`CLOSED_TRAILING_STOP`、`CLOSE_STANDARD_CLEARANCE`、`CLOSE_TAX_TAG_CHANGE`|
+|> bot_close_code |string |关闭代码：`Unknown`、`Failed initiation`、`Canceled manually`、`Auto canceled (other)`、`Auto canceled (take-profit)`、`Auto canceled (stop-loss)`、`Trailing stop`|
+|> ts_percent |string |移动止损回拨小数比例（例如 `"0.05"` = 5%）|
+|> is_support_ts |boolean |该交易对是否支持移动止损|
+|> enable_trailing |boolean |是否启用网格追踪|
+|> limit_up_price |string |网格追踪上限价格（小数字符串）|
+|> ori_max_price |string |追踪移动前的原始最高价格|
+|> ori_min_price |string |追踪移动前的原始最低价格|
+|> ori_cell_number |integer |追踪移动前的原始网格数量|
+|> allow_follow |integer |是否允许跟单：`1` 是，`0` 否|
+|> follow_num |integer |跟单跟随者数量|
+|> operation_time |integer |自机器人创建以来的毫秒数|
+|> create_time |integer |创建时间戳（Unix 毫秒）|
+|> end_time |integer |结束时间戳（Unix 毫秒），运行中返回 `0`|
+|> used_reward_amount |string |已使用的凭证金额，以报价币种计（小数字符串）|
+|> settlement_assets |string |关闭时的资产结算信息|
+|> account_type |string |账户类型：`Unspecified`、`Derivatives account`、`Unified account`、`Account upgrading`、`Spot account`、`UTA account`、`Fund account`|
+|> cum_withdrew_amount |string |累计提取利润，以报价币种计（小数字符串）|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/grid/query-grid-detail HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{"grid_id":1234567890}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "status_code": 200,
+        "detail": {
+            "grid_id": "612340768081708828",
+            "symbol": "MNTUSDT",
+            "base_token": "MNT",
+            "quote_token": "USDT",
+            "total_investment": "200",
+            "total_profit": "40.4186",
+            "max_price": "1.0968",
+            "min_price": "0.3656",
+            "cell_number": 50,
+            "grid_profit": "61.3113",
+            "grid_apr": "111.893143923675",
+            "total_apr": "73.763945",
+            "arbitrage_num": 291,
+            "arbitrage_num_24": 0,
+            "allow_follow": 1,
+            "operation_time": "986587",
+            "status": "RUNNING",
+            "entry_price": "",
+            "stop_loss_price": "",
+            "take_profit_price": "",
+            "current_price": "0.7279",
+            "close_reason": "UNKNOWN_GridCloseReason",
+            "bot_close_code": "BOT_CLOSE_CODE_UNKNOWN",
+            "follow_num": 0,
+            "create_time": "1774513139000",
+            "end_time": "0",
+            "used_reward_amount": "",
+            "settlement_assets": "",
+            "account_type": "BOT_ACCOUNT_TYPE_FUND",
+            "cum_withdrew_amount": "0",
+            "current_profit": "40.4186",
+            "current_per": "0.202093",
+            "spot_symbol_status": "ONLINE",
+            "used_reward_id": "",
+            "taker_fee_rate": "0.0006",
+            "maker_fee_rate": "0.0004",
+            "equity": "237.412782",
+            "ts_exit_equity": "0",
+            "ts_percent": "0",
+            "is_support_ts": true,
+            "enable_trailing": false,
+            "limit_up_price": "",
+            "ori_max_price": "",
+            "ori_min_price": "",
+            "ori_cell_number": 0
+        },
+        "debug_msg": ""
+    },
+    "retExtInfo": {},
+    "time": 1774514125596
+}
+```

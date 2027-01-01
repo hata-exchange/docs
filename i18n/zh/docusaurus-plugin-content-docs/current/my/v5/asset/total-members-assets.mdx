@@ -1,0 +1,110 @@
+---
+title: 查询全部成员资产
+sidebar_label: 查询全部成员资产
+sidebar_position: 15
+---
+
+查询所有成员账户（母账户及子账户）的总资产，支持指定币种计价。
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/total-members-assets" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|coin |false |string |币种，如 `BTC`、`MYR`。不传时默认为 `BTC`。指定后总资产以该币种计价|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|total |string |总资产价值 |
+|quoteTotal |string |计价后总资产价值 |
+|stat |integer |请求下游接口是否存在异常。`0`: 正常，非零: 存在异常 |
+|list |array&lt;object&gt; |账户资产列表 |
+|> uid |long |用户ID |
+|> isM |boolean |是否为母账户。仅当账户为**母账户**时返回 |
+|> type |integer |子账户类型。仅当账户为**子账户**时返回。`1`: 普通子账户，`2`: MT4 子账户，`3`: 交易机器人子账户，`4`: 跟单交易员子账户，`5`: 跟单用户子账户，`6`: 托管子账户，`7`: 资金托管子账户，`8`: 模拟盘子账户，`9`: Copy Pro 子账户，`10`: MT5 跟单子账户，`11`: 理财 Vendor 子账户，`12`: 理财基金子账户 |
+|> stat |integer |请求下游接口是否存在异常。`0`: 正常，非零: 存在异常 |
+|> origb |string |MYR 计价的原始余额 |
+|> quoteb |string |请求入参指定币种计价的余额 |
+|> items |array&lt;object&gt; |子账户类型明细 |
+|>> type |string |账户类型，如 `ACCOUNT_TYPE_FUND`、`ACCOUNT_TYPE_UNIFIED` |
+|>> origb |string |MYR 计价的原始余额 |
+|>> quoteb |string |请求入参指定币种计价的余额 |
+|>> stat |integer |请求下游接口是否存在异常。`0`: 正常，非零: 存在异常 |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/total-members-assets?coin=BTC HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773230920000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "total": "7369376.9136310276027477088095516543224115696",
+        "stat": 0,
+        "quoteTotal": "126.18796084984636306",
+        "list": [
+            {
+                "origb": "7252396.5385745423203887154762334543224115696",
+                "uid": 1001796602,
+                "isM": true,
+                "stat": 0,
+                "items": [
+                    {
+                        "origb": "7180203.788461284230524983",
+                        "stat": 0,
+                        "type": "ACCOUNT_TYPE_FUND",
+                        "quoteb": "122.948695007898702577"
+                    },
+                    {
+                        "origb": "17.467024256661260423",
+                        "stat": 0,
+                        "type": "ACCOUNT_TYPE_UNIFIED",
+                        "quoteb": "0.000299092881107213"
+                    },
+                    {
+                        "origb": "17920.161",
+                        "stat": 0,
+                        "type": "ACCOUNT_TYPE_CONTRACT",
+                        "quoteb": "0.306782556651556862"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1773230927614
+}
+```

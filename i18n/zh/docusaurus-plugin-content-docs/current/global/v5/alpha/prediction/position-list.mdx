@@ -1,0 +1,108 @@
+---
+title: 获取持仓列表
+sidebar_label: 获取持仓列表
+sidebar_position: 11
+---
+
+查询已登录用户的预测市场当前持仓。在下卖出委托前，可先调用此接口确认持仓是否存在。
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/prediction/position-list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|tokenId |false |string |按结果代币 ID 筛选|
+|eventId |false |string |按赛事 ID 筛选|
+|limit |false |integer |每页记录数|
+|pageIndex |false |integer |页码，从 `1` 开始|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|positions |array |当前持仓记录|
+|> positionId |string |持仓 ID|
+|> tokenId |string |结果代币 ID|
+|> eventId |string |赛事 ID|
+|> outcomeName |string |结果标签（如 `YES`、`NO` 或队伍名称）|
+|> shares |string |持有的总份额|
+|> cost |string |本仓位的总 USDC 成本|
+|> avgPrice |string |每份额的平均成本价|
+|> currentPrice |string |代币当前市场价格（0–1）|
+|> value |string |仓位当前市值（USDC）|
+|> unrealizedPnl |string |未实现盈亏（USDC）|
+|> unrealizedPnlRate |string |未实现盈亏比率（如 `0.107` = 10.7%）|
+|> createdAt |integer |开仓时间戳（UTC 毫秒）|
+|> finished |boolean |对应赛事是否已结束|
+|total |integer |符合条件的总记录数|
+|totalAssetUsd |string |所有仓位的总资产价值（USD）|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/prediction/position-list HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "limit": 20,
+    "pageIndex": 1
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "positions": [
+            {
+                "positionId": "pos_001",
+                "tokenId": "token_yes_123",
+                "eventId": "event_123",
+                "outcomeName": "YES",
+                "shares": "153.84",
+                "cost": "100.00",
+                "avgPrice": "0.65",
+                "currentPrice": "0.72",
+                "value": "110.77",
+                "unrealizedPnl": "10.77",
+                "unrealizedPnlRate": "0.107",
+                "createdAt": 1704067200000,
+                "finished": false
+            }
+        ],
+        "total": 1,
+        "totalAssetUsd": "110.77"
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

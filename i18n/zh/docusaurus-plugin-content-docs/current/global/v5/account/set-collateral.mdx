@@ -1,0 +1,60 @@
+---
+title: 设置抵押品币种
+sidebar_label: 设置抵押品币种
+sidebar_position: 11
+---
+用户可以自行决定是否开启统一账户中币种是否进行抵押，默认都是**关闭**的
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/account/set-collateral-switch" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型| 说明 |
+|:----- |:-------|:-----|------ |
+|coin |**true** |string |币种名称 <ul><li>您可以从[这里](collateral-info)获取抵押品币种</li><li>USDT, USDC不支持设置</li></ul>|
+|collateralSwitch |**true** |string |`ON`: 开启抵押, `OFF`: 关闭抵押|
+
+### 响应参数
+无
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/set-collateral-switch HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1690513916181
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 55
+
+{
+    "coin": "BTC",
+    "collateralSwitch": "ON"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "SUCCESS",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1690515818656
+}
+```

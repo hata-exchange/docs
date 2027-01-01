@@ -1,0 +1,82 @@
+---
+title: Dapatkan pengumuman
+sidebar_label: Dapatkan pengumuman
+---
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/announcements/index" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[locale](enum#locale) |**true** |string |Simbol bahasa|
+|[type](enum#announcementtype) |false |string |Jenis pengumuman|
+|[tag](enum#announcementtag) |false |string |Tag pengumuman|
+|page |false |integer |Nombor halaman. Lalai: `1`|
+|limit |false |integer |Had saiz data setiap halaman. Lalai: `20`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|total |integer |Jumlah rekod |
+|list |array |Object |
+|> title |string |Tajuk pengumuman |
+|> description |string |Penerangan pengumuman |
+|> type |Object | |
+|>> title |string |Tajuk jenis pengumuman |
+|>> [key](enum#announcementtype) |string |Kunci jenis pengumuman |
+|> [tags](enum#announcementtag) |array&lt;string&gt; |Tag bagi pengumuman |
+|> url |string |URL pengumuman |
+|> dateTimestamp |number |Cap masa yang diisi oleh pengarang |
+|> startDataTimestamp |number |Cap masa mula (ms) acara, hanya sah apabila `list.type.key == "latest_activities"` |
+|> endDataTimestamp |number |Cap masa tamat (ms) acara, hanya sah apabila `list.type.key == "latest_activities"` |
+|> publishTime |number |Cap masa penerbitan pengumuman|
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/announcements/index?locale=en-US&limit=1 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "total": 735,
+        "list": [
+            {
+                "title": "New Listing: Arbitrum (ARB) — Deposit, Trade and Stake ARB to Share a 400,000 USDT Prize Pool!",
+                "description": "Hata is excited to announce the listing of ARB on our trading platform!",
+                "type": {
+                    "title": "New Listings",
+                    "key": "new_crypto"
+                },
+                "tags": [
+                    "Spot",
+                    "Spot Listings"
+                ],
+                "url": "https://hata.io/ms/gb/announcements",
+                "dateTimestamp": 1679045608000,
+                "startDateTimestamp": 1679045608000,
+                "endDateTimestamp": 1679045608000
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1679415136117
+}
+```

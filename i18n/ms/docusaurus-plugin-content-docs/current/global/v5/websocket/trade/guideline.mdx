@@ -1,0 +1,309 @@
+---
+title: Panduan dagangan WebSocket
+sidebar_label: Panduan dagangan WebSocket
+sidebar_position: 1
+---
+
+## URL {#url}
+`wss://stream.hata.io/v5/trade`
+
+## Skop {#scope}
+* **Disokong**: Kontrak USDT, Kontrak USDC, Spot, Opsyen, Kontrak inverse
+* **Tidak disokong**: dagangan demo, dagangan spread
+
+## Pengesahan {#authentication}
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|reqId|false |string |Medan pilihan, digunakan untuk memadankan respons <ul><li>Jika tidak dihantar, medan ini tidak akan dikembalikan dalam respons</li></ul>|
+|op |**true** |string |Jenis op. `auth`|
+|args |**true** |string |["api key", cap masa tamat tempoh, "signature"]. Sila klik [di sini](/global/v5/ws/connect#authentication) untuk menjana tandatangan |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|reqId |string |<ul><li>Jika dihantar dalam permintaan, ia dikembalikan dalam respons</li><li>Jika tidak dihantar, ia tidak dikembalikan dalam respons</li></ul>|
+|retCode |integer |<ul><li>`0`: pengesahan berjaya</li><li>`20001`: pengesahan berulang</li><li>`10004`: tandatangan tidak sah</li><li>`10001`: ralat parameter</li></ul>|
+|retMsg |string |<ul><li>`OK`</li><li>Mesej ralat</li></ul> |
+|op |string |Jenis op |
+|connId |string |ID sambungan, iaitu ID unik bagi sambungan |
+
+### Contoh permintaan {#request-example}
+```json
+{
+    "op": "auth",
+    "args": [
+        "XXXXXX",
+        1711010121452,
+        "ec71040eff72b163a36153d770b69d6637bcb29348fbfbb16c269a76595ececf"
+    ]
+}
+```
+
+### Contoh respons {#response-example}
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "op": "auth",
+    "connId": "cnt5leec0hvan15eukcg-2t"
+}
+```
+
+## Buat/Pinda/Batalkan pesanan {#createamendcancel-order}
+### Parameter permintaan {#request-parameters-1}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|reqId|false |string |Digunakan untuk mengenal pasti keunikan permintaan; respons akan mengembalikannya apabila dihantar. Panjangnya tidak boleh melebihi 36 aksara. <ul><li>Jika dihantar, nilainya tidak boleh berulang; jika tidak, anda akan menerima "20006"</li></ul>|
+|header|**true** |object |Pengepala permintaan|
+|> X-BAPI-TIMESTAMP|**true** |string |Cap masa semasa|
+|> X-BAPI-RECV-WINDOW|false |string |5000(ms) secara lalai. Permintaan akan ditolak apabila peraturan ini tidak dipenuhi: <i>Hata_server_time - X-BAPI-RECV-WINDOW &lt;= X-BAPI-TIMESTAMP &lt; Hata_server_time + 1000</i>|
+|> Referer|false |string |Pengecam perujuk untuk pengguna broker API|
+|op |**true** |string |Jenis op <ul><li>`order.create`: buat pesanan</li> <li>`order.amend`: pinda pesanan</li> <li>`order.cancel`: batalkan pesanan</li></ul>|
+|args |**true** |array&ltobject&gt |Tatasusunan args, menyokong satu item sahaja buat masa ini <ul><li>`order.create`: rujuk [permintaan buat pesanan](../../order/create-order#request-parameters)</li><li>`order.amend`: rujuk [permintaan pinda pesanan](../../order/amend-order#request-parameters)</li><li>`order.cancel`: rujuk [permintaan batalkan pesanan](../../order/cancel-order#request-parameters)</li></ul> |
+
+### Parameter respons {#response-parameters-1}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|reqId |string |<ul><li>Jika dihantar dalam permintaan, ia dikembalikan dalam respons</li><li>Jika tidak dihantar, ia tidak dikembalikan dalam respons</li></ul>|
+|retCode |integer |<ul><li>`0`: berjaya</li><li>`10403`: melebihi had kadar IP. 3000 permintaan sesaat bagi setiap IP</li><li>`10404`: 1. jenis op tidak ditemui; 2. `category` tidak betul/tidak disokong</li><li>`10429`: Perlindungan kekerapan peringkat sistem</li><li>`20006`: reqId berulang</li><li>`10016`: 1. ralat dalaman pelayan; 2. Perkhidmatan sedang dimulakan semula</li><li>`10019`: perkhidmatan dagangan ws sedang dimulakan semula dan tidak menerima permintaan baharu, tetapi permintaan yang sedang diproses tidak terjejas. Anda boleh membina sambungan baharu untuk dihalakan ke perkhidmatan yang normal</li></ul>|
+|retMsg |string |<ul><li>`OK`</li><li>`""`</li><li>Mesej ralat</li></ul> |
+|op |string |Jenis op |
+|data |object |Data perniagaan, sama seperti `result` pada respons rest api <ul><li>`order.create`: rujuk [respons buat pesanan](../../order/create-order#response-parameters)</li><li>`order.amend`: rujuk [respons pinda pesanan](../../order/amend-order#response-parameters)</li><li>`order.cancel`: rujuk [respons batalkan pesanan](../../order/cancel-order#response-parameters)</li></ul> |
+|retExtInfo|object |Sentiasa objek kosong|
+|header |object |Maklumat pengepala |
+|> TraceId |string |ID jejak, digunakan untuk menjejaki perjalanan permintaan |
+|> Timenow |string |Cap masa semasa |
+|> X-Bapi-Limit |string |Jumlah had kadar akaun semasa bagi jenis op ini |
+|> X-Bapi-Limit-Status |string |Baki had kadar akaun semasa bagi jenis op ini |
+|> X-Bapi-Limit-Reset-Timestamp |string |Cap masa ini menunjukkan bila had permintaan anda ditetapkan semula jika anda telah melebihi had kadar. Jika tidak, ini hanyalah cap masa semasa (mungkin tidak sama tepat dengan `timeNow`)|
+|connId |string |ID sambungan, iaitu ID unik bagi sambungan |
+
+:::info
+Perakuan penerimaan bagi permintaan buat/pinda/batalkan pesanan menunjukkan bahawa permintaan telah berjaya diterima. Sila gunakan strim pesanan websocket untuk mengesahkan status pesanan
+:::
+
+### Contoh permintaan {#request-example-1}
+```json
+{
+    "reqId": "test-005",
+    "header": {
+        "X-BAPI-TIMESTAMP": "1711001595207",
+        "X-BAPI-RECV-WINDOW": "8000",
+        "Referer": "bot-001" // for api broker
+    },
+    "op": "order.create",
+    "args": [
+        {
+            "symbol": "ETHUSDT",
+            "side": "Buy",
+            "orderType": "Limit",
+            "qty": "0.2",
+            "price": "2800",
+            "category": "linear",
+            "timeInForce": "PostOnly"
+        }
+    ]
+}
+```
+
+### Contoh respons {#response-example-1}
+```json
+{
+    "reqId": "test-005",
+    "retCode": 0,
+    "retMsg": "OK",
+    "op": "order.create",
+    "data": {
+        "orderId": "a4c1718e-fe53-4659-a118-1f6ecce04ad9",
+        "orderLinkId": ""
+    },
+    "retExtInfo": {},
+    "header": {
+        "X-Bapi-Limit": "10",
+        "X-Bapi-Limit-Status": "9",
+        "X-Bapi-Limit-Reset-Timestamp": "1711001595208",
+        "Traceid": "38b7977b430f9bd228f4b19724794dfd",
+        "Timenow": "1711001595209"
+    },
+    "connId": "cnt5leec0hvan15eukcg-2v"
+}
+```
+
+## Buat/Pinda/Batalkan pesanan secara kelompok {#batch-createamendcancel-order}
+:::info
+* Maksimum 20 pesanan (opsyen), 20 pesanan (inverse), 20 pesanan (linear), 10 pesanan (spot) boleh dibuat bagi setiap permintaan. Senarai data yang dikembalikan dibahagikan kepada dua senarai. Senarai pertama menunjukkan sama ada pesanan berjaya dibuat atau tidak, manakala senarai kedua memperincikan maklumat pesanan yang dibuat. Struktur kedua-dua senarai adalah sama sepenuhnya.
+- Arahan **had kadar opsyen**: had kadarnya dikira berdasarkan bilangan sebenar permintaan yang dihantar, cth., secara lalai, had kadar dagangan opsyen ialah 10 permintaan sesaat, jadi anda boleh menghantar sehingga 20 * 10 = 200 pesanan dalam satu saat. 
+- **Arahan had kadar Perpetual, Futures, Spot**: endpoint kelompok mengikut had setiap tahap dalam [Peraturan untuk VIP](../../rate-limit/rules-for-vips) dan [Peraturan untuk PRO](../../rate-limit/rules-for-pros/introduction). Lihat [Arahan untuk endpoint kelompok](../../rate-limit#instructions-for-batch-endpoints) untuk cara permintaan kelompok dikira.
+* Had kadar akaun dikongsi antara pesanan kelompok websocket dan http
+* Perakuan penerimaan bagi permintaan buat/pinda/batalkan pesanan kelompok menunjukkan bahawa permintaan telah berjaya diterima. Permintaan ini tak segerak, jadi sila gunakan websocket untuk mengesahkan status pesanan.
+:::
+### Parameter permintaan {#request-parameters-2}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|reqId|false |string |Digunakan untuk mengenal pasti keunikan permintaan; respons akan mengembalikannya apabila dihantar. Panjangnya tidak boleh melebihi 36 aksara. <ul><li>Jika dihantar, nilainya tidak boleh berulang; jika tidak, anda akan menerima "20006"</li></ul>|
+|header|**true** |object |Pengepala permintaan|
+|> X-BAPI-TIMESTAMP|**true** |string |Cap masa semasa|
+|> X-BAPI-RECV-WINDOW|false |string |5000(ms) secara lalai. Permintaan akan ditolak apabila peraturan ini tidak dipenuhi: <i>Hata_server_time - X-BAPI-RECV-WINDOW &lt;= X-BAPI-TIMESTAMP &lt; Hata_server_time + 1000</i>|
+|> Referer|false |string |Pengecam perujuk untuk pengguna broker API|
+|op |**true** |string |Jenis op <ul><li>`order.create-batch`: buat pesanan secara kelompok</li> <li>`order.amend-batch`: pinda pesanan secara kelompok</li> <li>`order.cancel-batch`: batalkan pesanan secara kelompok</li></ul>|
+|args |**true** |array&ltobject&gt |Tatasusunan args <ul><li>`order.create-batch`: rujuk [permintaan buat pesanan kelompok](../../order/batch-place#request-parameters)</li><li>`order.amend-batch`: rujuk [permintaan pinda pesanan kelompok](../../order/batch-amend#request-parameters)</li><li>`order.cancel-batch`: rujuk [permintaan batalkan pesanan kelompok](../../order/batch-cancel#request-parameters)</li></ul> |
+
+### Parameter respons {#response-parameters-2}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|reqId |string |<ul><li>Jika dihantar dalam permintaan, ia dikembalikan dalam respons</li><li>Jika tidak dihantar, ia tidak dikembalikan dalam respons</li></ul>|
+|retCode |integer |<ul><li>`0`: berjaya</li><li>`10403`: melebihi had kadar IP. 3000 permintaan sesaat bagi setiap IP</li><li>`10404`: 1. jenis op tidak ditemui; 2. `category` tidak betul/tidak disokong</li><li>`10429`: Perlindungan kekerapan peringkat sistem</li><li>`20006`: reqId berulang</li><li>`10016`: 1. ralat dalaman pelayan; 2. Perkhidmatan sedang dimulakan semula</li><li>`10019`: perkhidmatan dagangan ws sedang dimulakan semula dan tidak menerima permintaan baharu, tetapi permintaan yang sedang diproses tidak terjejas. Anda boleh membina sambungan baharu untuk dihalakan ke perkhidmatan yang normal</li></ul>|
+|retMsg |string |<ul><li>`OK`</li><li>`""`</li><li>Mesej ralat</li></ul> |
+|op |string |Jenis op |
+|data |object |Data perniagaan, sama seperti `result` pada respons rest api <ul><li>`order.create-batch`: rujuk [respons buat pesanan kelompok](../../order/batch-place#response-parameters)</li><li>`order.amend-batch`: rujuk [respons pinda pesanan kelompok](../../order/batch-amend#response-parameters)</li><li>`order.cancel-batch`: rujuk [respons batalkan pesanan kelompok](../../order/batch-cancel#response-parameters)</li></ul> |
+|retExtInfo|object ||
+|> list|array&ltobject&gt ||
+|>> code|number |Kod berjaya/ralat|
+|>> msg|string |Mesej berjaya/ralat|
+|header |object |Maklumat pengepala |
+|> TraceId |string |ID jejak, digunakan untuk menjejaki perjalanan permintaan |
+|> Timenow |string |Cap masa semasa |
+|> X-Bapi-Limit |string |Jumlah had kadar akaun semasa bagi jenis op ini |
+|> X-Bapi-Limit-Status |string |Baki had kadar akaun semasa bagi jenis op ini |
+|> X-Bapi-Limit-Reset-Timestamp |string |Cap masa ini menunjukkan bila had permintaan anda ditetapkan semula jika anda telah melebihi had kadar. Jika tidak, ini hanyalah cap masa semasa (mungkin tidak sama tepat dengan `timeNow`)|
+|connId |string |ID sambungan, iaitu ID unik bagi sambungan |
+
+### Contoh permintaan {#request-example-2}
+```json
+
+{
+    "op": "order.create-batch",
+    "header": {
+        "X-BAPI-TIMESTAMP": "1740453381256",
+        "X-BAPI-RECV-WINDOW": "1000"
+    },
+    "args": [
+        {
+            "category": "linear",
+            "request": [
+                {
+                    "symbol": "SOLUSDT",
+                    "qty": "10",
+                    "price": "500",
+                    "orderType": "Limit",
+                    "timeInForce": "GTC",
+                    "orderLinkId": "-batch-000",
+                    "side": "Buy"
+                },
+                {
+                    "symbol": "SOLUSDT",
+                    "qty": "20",
+                    "price": "1000",
+                    "orderType": "Limit",
+                    "timeInForce": "GTC",
+                    "orderLinkId": "batch-001",
+                    "side": "Buy"
+                },
+                {
+                    "symbol": "SOLUSDT",
+                    "qty": "30",
+                    "price": "1500",
+                    "orderType": "Limit",
+                    "timeInForce": "GTC",
+                    "orderLinkId": "batch-002",
+                    "side": "Buy"
+                }
+            ]
+        }
+    ]
+}
+```
+
+### Contoh respons {#response-example-2}
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "op": "order.create-batch",
+    "data": {
+        "list": [
+            {
+                "category": "linear",
+                "symbol": "SOLUSDT",
+                "orderId": "",
+                "orderLinkId": "batch-000",
+                "createAt": ""
+            },
+            {
+                "category": "linear",
+                "symbol": "SOLUSDT",
+                "orderId": "",
+                "orderLinkId": "batch-001",
+                "createAt": ""
+            },
+            {
+                "category": "linear",
+                "symbol": "SOLUSDT",
+                "orderId": "",
+                "orderLinkId": "batch-002",
+                "createAt": ""
+            }
+        ]
+    },
+    "retExtInfo": {
+        "list": [
+            {
+                "code": 10001,
+                "msg": "position idx not match position mode"
+            },
+            {
+                "code": 10001,
+                "msg": "position idx not match position mode"
+            },
+            {
+                "code": 10001,
+                "msg": "position idx not match position mode"
+            }
+        ]
+    },
+    "header": {
+        "Timenow": "1740453408556",
+        "X-Bapi-Limit": "150",
+        "X-Bapi-Limit-Status": "147",
+        "X-Bapi-Limit-Reset-Timestamp": "1740453408555",
+        "Traceid": "0e32b551b3e17aae77651aadf6a5be80"
+    },
+    "connId": "cupviqn88smf24t2kpb0-536o"
+}
+```
+
+## Ping {#ping}
+### Parameter permintaan {#request-parameters-3}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|op |**true** |string |Jenis op. `ping`|
+
+### Parameter respons {#response-parameters-3}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|retCode |integer |Kod hasil|
+|retMsg |string |Mesej hasil |
+|op |string |Jenis op `pong` |
+|data |array |Satu item dalam tatasusunan, cap masa semasa (string)|
+|connId |string |ID sambungan, iaitu ID unik bagi sambungan |
+
+### Contoh permintaan {#request-example-3}
+```json
+{
+    "op": "ping"
+}
+```
+
+### Contoh respons {#response-example-3}
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "op": "pong",
+    "data": [
+        "1711002002529"
+    ],
+    "connId": "cnt5leec0hvan15eukcg-2v"
+}
+```

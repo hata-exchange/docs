@@ -1,0 +1,67 @@
+---
+title: 查询最大可借数
+sidebar_label: 查询最大可借数
+sidebar_position: 7
+---
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/max-borrowable" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency|**true**|string|币名称，仅限大写 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|currency |string |币名称，仅限大写 |
+|maxLoan |string |最高可借金额|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/max-borrowable?currency=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1692696840996
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "maxLoan": "17.54689892",
+        "currency": "BTC"
+    },
+    "retExtInfo": {},
+    "time": 1756261353733
+}
+```

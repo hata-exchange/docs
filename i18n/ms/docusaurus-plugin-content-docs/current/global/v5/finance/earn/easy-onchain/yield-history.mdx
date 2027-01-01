@@ -1,0 +1,95 @@
+---
+title: Dapatkan sejarah hasil
+sidebar_label: Dapatkan sejarah hasil
+sidebar_position: 5
+---
+Anda boleh mendapatkan data 3 bulan yang lalu
+
+:::info
+API key memerlukan kebenaran "Earn"
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/earn/yield" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|category|**true**|string|`FlexibleSaving`,`OnChain`|
+| productId   | false    | string    | ID produk. **Tidak disokong apabila `category=OnChain`**; menghantar parameter ini akan mengakibatkan ralat.                          |
+| startTime   | false    | integer  | Cap masa mula (ms).<ul><li> 1. Jika kedua-duanya tidak diberikan, secara lalai data 7 hari terakhir dikembalikan.</li><li>2. Jika kedua-duanya diberikan, perbezaan antara endTime dengan startTime mestilah kurang daripada atau sama dengan 7 hari. </li></ul>                                                                                           |
+| endTime     | false    | integer  | Cap masa endTime (ms)                                                                                                              |
+| limit       | false    | integer  | Had saiz data setiap halaman. Julat: [1, 100]. Lalai: 50                                                                            |
+| cursor      | false    | string  | Kursor, gunakan `nextPageCursor` yang dikembalikan untuk membuat pertanyaan data halaman seterusnya.                                                       |
+
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+| list                    | array  | Object                                                                                                     |
+| > productId             | string  | ID produk                                                                                                 |
+| > coin                  | string | Nama syiling: "BTC", "ETH"                                                                                               |
+| > id                    | string | Kunci unik (dijamin unik hanya di bawah pengguna yang sama)                                              |
+| > amount                | string | Amaun hasil. Contoh: 10                                                                                                |
+| > yieldType             | string | Jenis hasil: `Normal`, `Bonus` (Simpanan fleksibel hanya menyokong `Normal`)                                     |
+| > distributionMode      | string | Jenis pengagihan: `Auto`, `Manual`, `Reinvest`<ul><li>`Auto`: Diagihkan secara automatik setiap hari </li><li>`Manual`: Diagihkan apabila pengguna membuat penebusan </li><li>`Reinvest`: Pelaburan semula (belum tersedia)</li> </ul>                                                          |
+| > effectiveStakingAmount| string | Amaun staking berkesan, cth. 1000.00                                                                    |
+| > orderId               | string | UUID pesanan penebusan. Untuk `FlexibleSaving`, hanya mengembalikan ID pesanan jika `distribution_mode` ialah `Manual`                                                                                      |
+| > status                | string | Status pesanan: `Pending`, `Success`, `Fail`                                                                 |
+| > createdAt             | string | Masa pembuatan pesanan dalam milisaat, cth. 1684738540561                                                   |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/yield?category=FlexibleSaving HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739937044221
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "yield": [
+            {
+                "productId": "428",
+                "coin": "USDT",
+                "id": "1002096",
+                "amount": "0.0608",
+                "yieldType": "Normal",
+                "distributionMode": "Manual",
+                "effectiveStakingAmount": "1000",
+                "orderId": "05a7012d-c4d6-493a-8c6b-023a1038944a",
+                "status": "Success",
+                "createdAt": "1759993805000"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1759993815641
+}
+```

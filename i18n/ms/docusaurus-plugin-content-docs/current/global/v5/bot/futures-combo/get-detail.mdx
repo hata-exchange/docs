@@ -1,0 +1,181 @@
+---
+title: Dapatkan butiran bot
+sidebar_label: Dapatkan butiran bot
+sidebar_position: 3
+---
+
+Dapatkan butiran menyeluruh bagi bot kombo futures tertentu, termasuk konfigurasi, status semasa, metrik PnL, posisi portfolio, baki margin dan cap masa.
+
+:::info
+- **`bot_id`:**<br/>
+Diperoleh daripada respons [Cipta bot kombo futures](./create).
+
+- **Medan PnL:**<br/>
+`total_pnl` ialah jumlah kumulatif. `realized_pnl` dan `unrealized_pnl` memecahkannya. `funding_fee` menunjukkan yuran pendanaan bersih. `total_pnl_per` dan `roi` menyatakan pulangan sebagai peratusan.
+
+- **Had kadar:**<br/>
+10 permintaan sesaat bagi setiap UID.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/fcombobot/detail" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----------|:---------|:-----|---------|
+|bot_id |**true** |string |ID bot untuk pertanyaan|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----------|:-----|---------|
+|status_code |integer |`0` = berjaya, bukan sifar = ralat|
+|debug_msg |string |Mesej nyahpepijat (testnet sahaja)|
+|detail |object |Objek butiran bot kombo (lihat di bawah)|
+|> bot_id |string |ID bot kombo unik|
+|> bot_mode |string |Arah strategi: `Unspecified`, `Long`, `Short`, `Mix`|
+|> bot_display_status |string |Status paparan UI: `Unspecified`, `Initializing`, `Awaiting activation`, `Running`, `Cancelling`, `Completed`|
+|> bot_name |string |Nama paparan bot (senarai simbol dipisahkan dengan koma)|
+|> leverage |string |Pengganda leveraj posisi (cth. `"5"` bermaksud 5x)|
+|> total_margin |string |Jumlah margin termasuk tambahan margin (string perpuluhan)|
+|> equity |string |Nilai ekuiti semasa dalam mata wang sebut harga (string perpuluhan)|
+|> total_pnl |string |Jumlah PnL kumulatif dalam mata wang sebut harga (string perpuluhan)|
+|> total_pnl_per |string |Jumlah PnL sebagai peratusan jumlah margin (cth. `"0.0505"` bermaksud 5.05%)|
+|> roi |string |Pulangan pelaburan sebagai peratusan|
+|> total_apr |string |Jumlah kadar keuntungan tahunan sebagai peratusan (cth. `"0.365"` bermaksud 36.5% APR)|
+|> realized_pnl |string |PnL direalisasi kumulatif (string perpuluhan)|
+|> unrealized_pnl |string |PnL belum direalisasi berdasarkan harga tanda (string perpuluhan)|
+|> total_exec_fee |string |Yuran pelaksanaan dagangan kumulatif (string perpuluhan)|
+|> funding_fee |string |Yuran pendanaan kumulatif (string perpuluhan, positif = diterima, negatif = dibayar)|
+|> total_position_value |string |Jumlah nilai posisi dalam mata wang sebut harga (string perpuluhan)|
+|> margin_balance |string |Baki margin dalam mata wang sebut harga (string perpuluhan)|
+|> available_balance |string |Baki tersedia (bebas) dalam mata wang sebut harga (string perpuluhan)|
+|> imr |string |Kadar margin permulaan sebagai nisbah perpuluhan (cth. `"0.1"` = 10%)|
+|> mmr |string |Kadar margin penyelenggaraan sebagai nisbah perpuluhan (cth. `"0.005"` = 0.5%)|
+|> symbol_settings |array&lt;object&gt; |Konfigurasi portfolio bagi setiap simbol|
+|>> symbol |string |Simbol pasangan dagangan (cth. `BTCUSDT`)|
+|>> base_token |string |Syiling asas (cth. `BTC`)|
+|>> quote_token |string |Syiling sebut harga (cth. `USDT`)|
+|>> target_position_percent |string |Pemberat portfolio sasaran sebagai peratusan|
+|>> side |string |Arah posisi: `Long`, `Short`|
+|>> symbol_id |integer |ID simbol dalaman|
+|> adjust_position_mode |string |Mod pencetus pengimbangan semula: `Unspecified`, `Time-based rebalancing`, `Percentage-based rebalancing`, `Time or percentage (whichever triggers first)`, `Manual rebalancing by user`, `Rebalancing on settings modification`, `Rebalancing on transfer`|
+|> adjust_position_percent |string |Ambang penyimpangan pengimbangan semula sebagai peratusan|
+|> adjust_position_time_interval |integer |Selang masa pengimbangan semula dalam saat|
+|> adjusted_position_num |string |Jumlah bilangan pengimbangan semula posisi yang dilakukan|
+|> last_adjust_position_time |string |Cap masa pengimbangan semula terakhir (saat Unix)|
+|> sl_percent |string |Henti rugi sebagai peratusan (cth. `"0.2"` bermaksud 20%)|
+|> tp_percent |string |Ambil untung sebagai peratusan (cth. `"0.5"` bermaksud 50%)|
+|> trailing_stop_percent |string |Panggil balik henti rugi jejak sebagai peratusan (cth. `"0.05"` bermaksud 5%)|
+|> stop_type |string |Sebab dihentikan: `Unspecified`, `Init failure`, `User stopped`, `Liquidation`, `Symbol delisted`, `Stop-loss triggered`, `System stopped`, `User banned`, `Take-profit triggered`, `Insufficient order balance`, `Reduce-only`, `Bankruptcy price breach`, `Trailing stop`, `OI limit`, `Compliance clearance`, `ADL (Auto-Deleveraging)`|
+|> close_code |string |Kod penutupan UI: `Unspecified`, `Failed initiation`, `Canceled manually by user`, `Canceled automatically (other)`, `Canceled by take-profit trigger`, `Canceled by stop-loss trigger`, `Canceled by liquidation`, `DCA reached max investment`, `User account banned`, `Neutral grid hit top price`, `Neutral grid hit bottom price`, `Martingale round take-profit triggered`, `Symbol delisted`, `Negative arbitrage`, `Trailing stop exit`, `OI limit`, `Compliance clearance`, `ADL (Auto-Deleveraging)`|
+|> exit_equity |string |Ekuiti semasa keluar (string perpuluhan)|
+|> sl_exit_equity |string |Ekuiti semasa keluar henti rugi (string perpuluhan)|
+|> tp_exit_equity |string |Ekuiti semasa keluar ambil untung (string perpuluhan)|
+|> midway_transfer |string |Jumlah pindahan margin di pertengahan tempoh (string perpuluhan)|
+|> settlement_assets |string |Butiran pindahan aset penyelesaian|
+|> follow_num |integer |Bilangan pengguna yang menyalin bot ini|
+|> used_reward_amount |string |Jumlah keseluruhan baucar/ganjaran yang digunakan|
+|> used_reward_id |string |ID baucar insurans pertama yang digunakan|
+|> total_bonus |string |Jumlah keseluruhan bonus|
+|> run_time_duration |string |Tempoh berjalan dalam saat|
+|> create_time |string |Cap masa penciptaan bot (saat Unix)|
+|> end_time |string |Cap masa tamat bot (saat Unix), `0` jika masih berjalan|
+|> last_modify_setting_time |string |Cap masa pengubahsuaian tetapan terakhir (saat Unix)|
+|> ws_token |string |Token WebSocket untuk kemas kini masa nyata|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/fcombobot/detail HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "bot_id": "612324421335537259"
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 0,
+        "debug_msg": "",
+        "detail": {
+            "bot_id": "612324421335537259",
+            "bot_mode": "BOT_MODE_MIX",
+            "bot_display_status": "BOT_DISPLAY_STATUS_COMPLETED",
+            "leverage": "5",
+            "total_margin": "500",
+            "total_pnl": "-3.7543",
+            "total_pnl_per": "-0.0075",
+            "equity": "496.24",
+            "roi": "",
+            "total_apr": "",
+            "adjusted_position_num": "0",
+            "last_adjust_position_time": "1774503406",
+            "create_time": "1774503396",
+            "end_time": "1774503410",
+            "close_code": "BOT_CLOSE_CODE_CANCELED_MANUALLY",
+            "ws_token": "",
+            "symbol_settings": [
+                {
+                    "symbol": "BTCUSDT",
+                    "base_token": "BTC",
+                    "quote_token": "USDT",
+                    "target_position_percent": "0.5",
+                    "side": "SIDE_LONG",
+                    "symbol_id": 5
+                },
+                {
+                    "symbol": "ETHUSDT",
+                    "base_token": "ETH",
+                    "quote_token": "USDT",
+                    "target_position_percent": "0.5",
+                    "side": "SIDE_SHORT",
+                    "symbol_id": 6
+                }
+            ],
+            "sl_percent": "0.2",
+            "tp_percent": "0.5",
+            "total_position_value": "0",
+            "margin_balance": "0",
+            "available_balance": "0",
+            "imr": "0",
+            "mmr": "0",
+            "funding_fee": "0",
+            "adjust_position_mode": "ADJUST_POSITION_MODE_TIME_OR_PERCENT",
+            "adjust_position_percent": "0.05",
+            "adjust_position_time_interval": 3600,
+            "bot_name": "BTC ETH",
+            "run_time_duration": "15",
+            "settlement_assets": "496.24566099 USDT",
+            "stop_type": "BOT_STOP_TYPE_BY_USER",
+            "follow_num": 0,
+            "used_reward_amount": "",
+            "used_reward_id": "0",
+            "total_bonus": "0",
+            "realized_pnl": "-3.7543",
+            "unrealized_pnl": "0",
+            "total_exec_fee": "0.7061",
+            "last_modify_setting_time": "0",
+            "midway_transfer": "0",
+            "exit_equity": "0",
+            "trailing_stop_percent": "0",
+            "sl_exit_equity": "0",
+            "tp_exit_equity": "0"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1774503836793
+}
+```

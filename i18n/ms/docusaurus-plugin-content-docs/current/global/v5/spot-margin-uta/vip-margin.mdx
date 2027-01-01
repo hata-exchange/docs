@@ -1,0 +1,79 @@
+---
+title: Dapatkan Data Margin VIP
+sidebar_label: Dapatkan Data Margin VIP
+sidebar_position: 1
+---
+Data margin ini khusus untuk **Akaun Bersepadu**.
+
+:::info
+Tidak memerlukan pengesahan.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/data" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[vipLevel](../enum#viplevel)|false|string|Tahap VIP |
+|currency|false|string|Nama syiling, huruf besar sahaja |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|vipCoinList|array|Object|
+|> list|array |Object |
+|>> borrowable|boolean |Sama ada ia dibenarkan untuk dipinjam |
+|>> collateralRatio|string |Disebabkan logik nilai Cagaran Berperingkat yang baharu, medan ini tidak lagi tepat mulai 19 Februari 2025. Sila rujuk [Dapatkan Nisbah Cagaran Berperingkat](tier-collateral-ratio#)|
+|>> currency|string |Nama syiling |
+|>> hourlyBorrowRate|string |Kadar faedah pinjaman setiap jam |
+|>> liquidationOrder|string |Pesanan pembubaran |
+|>> marginCollateral|boolean |Sama ada ia boleh digunakan sebagai mata wang cagaran margin |
+|>> maxBorrowingAmount|string |Jumlah pinjaman maksimum |
+|> vipLevel|string |Tahap VIP |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/data?vipLevel=No VIP&currency=BTC HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "vipCoinList": [
+            {
+                "list": [
+                    {
+                        "borrowable": true,
+                        "collateralRatio": "0.95",
+                        "currency": "BTC",
+                        "hourlyBorrowRate": "0.0000015021220000",
+                        "liquidationOrder": "11",
+                        "marginCollateral": true,
+                        "maxBorrowingAmount": "3"
+                    }
+                ],
+                "vipLevel": "No VIP"
+            }
+        ]
+    }
+}
+```

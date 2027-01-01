@@ -1,0 +1,39 @@
+---
+title: 如何使用API带单
+sidebar_label: 如何使用API带单
+---
+
+## 成为交易达人
+请前往[这里](https://hata.io)申请成为交易达人
+
+## 创建API KEY
+"合约 - 订单 持仓"是跟单交易的必选权限项
+
+## 支持范围
+目前, 统一账户支持跟单交易, 但是只能交易部分USDT永续合约对. 请通过该[查询可交易产品的规格信息](./market/instrument#)接口, 检查其中的`copyTrading`字段, 来了解
+支持的具体交易对
+
+## 下单示例
+使用V5[创建订单](./order/create-order)接口来创建一个带单
+
+```http
+POST /v5/order/create HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1698376189371
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 207
+
+{
+    "symbol": "BTCUSDT",
+    "side": "Buy",
+    "orderType": "Limit",
+    "category": "linear",
+    "qty": "0.1",
+    "price": "29000",
+    "timeInForce": "GTC",
+    "positionIdx": 1
+}
+```

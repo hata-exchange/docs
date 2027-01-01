@@ -1,0 +1,71 @@
+---
+title: 下单（认购/赎回）
+sidebar_label: 下单（认购/赎回）
+sidebar_position: 2
+---
+
+:::info
+* 订单为异步处理。成功响应仅表示订单已被接受，并非已完成结算。请使用 [获取订单列表](./order) 追踪订单状态。
+* `orderLinkId` **必填**，且在 RWA 业务范围内每个 UID 必须唯一。重复使用已存在的 `orderLinkId` 将返回错误 `180025 ORDER_ALREADY_EXISTS`。
+* **认购（Stake）**：从 `accountType` 扣除结算币种，按下一个 NAV 分配份额。
+* **赎回（Redeem）**：锁定份额，T+N 结算后将结算币种退回至 `accountType`。
+* **频率限制：** 5 次/秒（UID）
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/rwa/place-order" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|productId|**true**|integer|产品 ID|
+|orderType|**true**|string|订单类型：`Stake`（认购）、`Redeem`（赎回）|
+|coin|**true**|string|结算币种（大写），如 `USDC`|
+|orderLinkId|**true**|string|用户自定义幂等键。最长 36 位，允许字符集 `[a-zA-Z0-9-_]`，在 RWA 业务范围内每个 UID 必须唯一|
+|stakeAmount|false|string|认购金额（结算币种，十进制字符串）。**`orderType=Stake` 时必填**，否则忽略|
+|redeemShares|false|string|赎回份额（十进制字符串）。**`orderType=Redeem` 时必填**，否则忽略|
+|accountType|false|string|资金来源/目标账户：`FUND`、`UNIFIED`。默认：`FUND`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|orderId|string|系统生成的订单 ID（UUID）|
+|orderLinkId|string|用户自定义订单 ID（原样返回）|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/rwa/place-order HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1710691200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "productId": 1001,
+    "orderType": "Stake",
+    "coin": "USDC",
+    "stakeAmount": "100",
+    "accountType": "FUND",
+    "orderLinkId": "my-stake-001"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "orderId": "550e8400-e29b-41d4-a716-446655440000",
+        "orderLinkId": "my-stake-001"
+    },
+    "retExtInfo": {},
+    "time": 1710691200000
+}
+```

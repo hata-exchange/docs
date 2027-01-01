@@ -1,0 +1,64 @@
+---
+title: 价差-全部撤单
+sidebar_label: 价差-全部撤单
+sidebar_position: 4
+---
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/spread/order/cancel-all" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|symbol |false|string |价差产品名称 <ul><li>当指定`symbol`时, 这个symbol的所有活动单都会被取消, 不管`cancelAll`参数如何设置.</li><li>当不指定`symbol`时, 并且`cancelAll`=true, 所有symbol的活动单都会被取消</li></ul>|
+|cancelAll |false|boolean |`true`, `false`|
+
+:::info
+ack仅表示请求被成功接受. 请使用websocket-order推送来确认订单状态
+:::
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array&lt;object&gt; ||
+|> orderId |string |价差订单ID |
+|> orderLinkId |string |用户自定义订单ID |
+|success |string |该字段可以忽略, 无实际意义|
+
+### 请求示例
+
+```http
+POST /v5/spread/order/cancel-all HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1744090967121
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 49
+
+{
+   
+    "symbol": null,
+    "cancelAll": true
+}
+```
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "orderId": "11ec47f3-f0a2-4b2a-b302-236f2a2d53a2",
+                "orderLinkId": ""
+            }
+        ],
+        "success": "1"
+    },
+    "retExtInfo": {},
+    "time": 1744090940933
+}
+```

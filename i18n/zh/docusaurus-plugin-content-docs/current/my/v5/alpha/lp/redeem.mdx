@@ -1,0 +1,87 @@
+---
+title: 执行 LP 赎回
+sidebar_label: 执行 LP 赎回
+sidebar_position: 2
+---
+
+从流动性矿池仓位中赎回（提取）流动性。
+
+:::info
+- 赎回前必须先调用查询 LP 仓位列表接口获取有效的 `positionId`
+- 必须向用户展示赎回详情（金额、预期代币、费用）并获得明确确认后，才能调用此接口
+- `200` 响应仅为确认回执 — 请使用 [查询订单列表](../trade/order-list) 确认最终赎回状态
+- 链上确认后代币将返回至用户钱包（通常需要 10–60 秒）
+- 支持部分或全部仓位赎回（通过 `dercRatio` 指定比例）
+- **频率限制：** 1 次/秒（用户），2000 次/秒（全局）
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/lp/redeem" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|positionId |**true** |integer |仓位ID（从查询 LP 仓位列表接口获取）|
+|poolAddress |**true** |string |矿池合约地址|
+|dercRatio |**true** |string |减仓比例（0–1）。`"0.25"` = 赎回 25%，`"0.5"` = 赎回 50%，`"1"` = 全部平仓|
+|receiveTokenCode |false |string |接收赎回金额的代币代码|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|orderNo |string |本次赎回操作的订单号，可通过 [查询订单列表](../trade/order-list) 跟踪状态|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/lp/redeem HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "positionId": 12345,
+    "poolAddress": "0x1234567890abcdef",
+    "dercRatio": "0.5"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderNo": "LP_REDEEM_20240101_001"
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

@@ -1,0 +1,79 @@
+---
+title: 查询子账户UID列表 (限制)
+sidebar_label: 查询子账户UID列表 (限制)
+sidebar_position: 3
+---
+最多返回1000个子账户, 适合子账户较少的母账户调用, 需使用<b>母</b>账户的API key。如您有较多的子账户, 请使用[查询子账户UID列表 (无限制)](./page-subuid)接口。
+
+:::tip
+在调用接口时，使用的API key至少需要拥有以下其中一种权限
+* 母API key: "Account Transfer（资产账户划转）", "Subaccount Transfer（母子账户划转）", "Withdrawal（提币）"
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/user/query-sub-members" />
+
+### 请求参数
+无
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|subMembers |array |Object |
+|> uid |string |子账户userId |
+|> username |string |用户名|
+|> memberType |integer |`1`: 普通子账户, `6`: 托管子账户 |
+|> status |integer |账户状态.<ul><li>`1`: 正常</li><li>`2`: 登陆封禁</li><li>`4`: 冻结 </li></ul>|
+|> accountMode |integer |账户模式.<ul><li>`3`: UTA账户</li><li>`4`: UTA1.0 Pro 账户</li><li>`5`: UTA2.0 账户</li><li>`6`: UTA2.0 Pro 账户</li></ul>|
+|> remark |string |备注 |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/user/query-sub-members HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676430318405
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "subMembers": [
+            {
+                "uid": "106314365",
+                "username": "xxxx02",
+                "memberType": 1,
+                "status": 1,
+                "remark": "",
+                "accountMode": 5
+            },
+            {
+                "uid": "106279879",
+                "username": "xxxx01",
+                "memberType": 1,
+                "status": 1,
+                "remark": "",
+                "accountMode": 6
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1760388036728
+}
+```

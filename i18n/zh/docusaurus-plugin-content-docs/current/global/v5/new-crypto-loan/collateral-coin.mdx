@@ -1,0 +1,97 @@
+---
+title: 查询质押币种
+sidebar_label: 查询质押币种
+sidebar_position: 2
+---
+:::info
+不需要鉴权
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/crypto-loan-common/collateral-data" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency|false|string|币种名称 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|collateralRatioConfigList|array|Object|
+|> collateralRatioList|array|Object|
+|>> collateralRatio|string |抵押率|
+|>> maxValue|string |最大数量|
+|>> minValue|string |最小数量|
+|> currencies|string|具有相同抵押率的币种，例如：`BTC,ETH,XRP`|
+|currencyLiquidationList|array|Object|
+|> currency|string|币种名称|
+|> liquidationOrder|integer|清算顺序|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan-common/collateral-data?currency=BTC HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "collateralRatioConfigList": [
+            {
+                "collateralRatioList": [
+                    {
+                        "collateralRatio": "0.8",
+                        "maxValue": "10000",
+                        "minValue": "0"
+                    },
+                    {
+                        "collateralRatio": "0.7",
+                        "maxValue": "20000",
+                        "minValue": "10000"
+                    },
+                    {
+                        "collateralRatio": "0.5",
+                        "maxValue": "30000",
+                        "minValue": "20000"
+                    },
+                    {
+                        "collateralRatio": "0.4",
+                        "maxValue": "99999999999",
+                        "minValue": "30000"
+                    }
+                ],
+                "currencies": "ATOM,AAVE,BTC,BOB"
+            }
+        ],
+        "currencyLiquidationList": [
+            {
+                "currency": "BTC",
+                "liquidationOrder": 1
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1752627381571
+}
+```

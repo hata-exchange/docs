@@ -1,0 +1,544 @@
+---
+title: Dapatkan maklumat instrumen
+sidebar_label: Dapatkan maklumat instrumen
+sidebar_position: 4.5
+---
+
+Tanya spesifikasi instrumen bagi pasangan dagangan dalam talian.
+> **Meliputi: Spot / Kontrak USDT / Kontrak USDC / Kontrak Inverse / Opsyen**
+
+:::info
+* Spot tidak menyokong penomboran halaman, jadi `limit`, `cursor` tidak sah.
+* Apabila membuat pertanyaan mengikut `baseCoin`, tanpa mengira sama ada category=`linear` atau `inverse`, hasilnya akan mengandungi simbol kontrak USDT, kontrak USDC dan kontrak Inverse.
+:::
+
+:::caution
+* Endpoint ini mengembalikan 500 entri secara lalai. Kini terdapat lebih daripada 500 simbol `linear` di platform. Oleh itu, anda perlu menggunakan `cursor` untuk penomboran halaman atau `limit` untuk mendapatkan semua entri.
+* Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+* Medan `maxLimitOrderQty`, `maxMarketOrderQty` dan `postOnlyMaxLimitOrderSize` dilaraskan dua kali sebulan (hari ke-3 dan ke-17, 08:00 UTC+8). Pembangun tidak seharusnya menganggap nilai ini kekal malar.
+:::
+
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/instruments-info" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk. `spot`,`linear`,`inverse`,`option`|
+|[symbol](../enum#symbol) |false |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja|
+|[symbolType](../enum#symboltype) |false |string |SymbolType: Rantau tempat pasangan dagangan tersebut tergolong, hanya untuk `linear`,`inverse`,`spot`|
+|[status](../enum#status) |false |string |Penapis status simbol. Mengembalikan instrumen `Trading` secara lalai |
+|baseCoin |false |string |Syiling asas, huruf besar sahaja <ul><li>Terpakai kepada `linear`,`inverse`,`option` **sahaja**</li><li>`option`: mengembalikan BTC secara lalai</li></ul> |
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `1000`]. Lalai: `500`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+<Tabs groupId="market-category">
+<TabItem value="linear" label="Linear/Inverse" default>
+    <table border="0.8">
+        <tr>
+            <th>Parameter</th><th>Jenis</th><th>Keterangan</th>
+        </tr>
+        <tr>
+            <td>category</td><td>string</td><td>Jenis produk</td>
+        </tr>
+        <tr>
+            <td>nextPageCursor</td><td>string</td><td>Kursor. Digunakan untuk penomboran halaman</td>
+        </tr>
+        <tr>
+            <td>list</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>Nama simbol </td>
+        </tr>
+        <tr>
+            <td>> symbolId</td><td>integer</td><td>ID nama simbol </td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#contracttype">contractType</a></td><td>string</td><td>Jenis kontrak</td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#status">status</a></td><td>string</td><td>Status instrumen </td>
+        </tr>
+        <tr>
+            <td>> baseCoin</td><td>string</td><td>Syiling asas </td>
+        </tr>
+        <tr>
+            <td>> quoteCoin</td><td>string</td><td>Syiling sebut harga </td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#symboltype">symbolType</a></td><td>string</td><td>kawasan tempat pasangan dagangan berada</td>
+        </tr>
+        <tr>
+            <td>> launchTime</td><td>string</td><td>Cap masa pelancaran (ms) </td>
+        </tr>
+        <tr>
+            <td>> deliveryTime</td><td>string</td><td>Cap masa penyerahan (ms) <ul><li>Masa penyerahan futures bertarikh luput</li><li>Masa penyahsenaraian perpetual</li></ul></td>
+        </tr>
+        <tr>
+            <td>> deliveryFeeRate</td><td>string</td><td>Kadar yuran penyerahan</td>
+        </tr>
+        <tr>
+            <td>> priceScale</td><td>string</td><td>Skala harga </td>
+        </tr>
+        <tr>
+            <td>> leverageFilter</td><td>Object</td><td>Atribut leveraj </td>
+        </tr>
+        <tr>
+            <td>>> minLeverage</td><td>string</td><td>Leveraj minimum </td>
+        </tr>
+        <tr>
+            <td>>> maxLeverage</td><td>string</td><td>Leveraj maksimum </td>
+        </tr>
+        <tr>
+            <td>>> leverageStep</td><td>string</td><td>Langkah untuk menambah/mengurangkan leveraj </td>
+        </tr>
+        <tr>
+            <td>> priceFilter</td><td>Object</td><td>Atribut harga </td>
+        </tr>
+        <tr>
+            <td>>> minPrice</td><td>string</td><td>Harga pesanan minimum </td>
+        </tr>
+        <tr>
+            <td>>> maxPrice</td><td>string</td><td>Harga pesanan maksimum </td>
+        </tr>
+        <tr>
+            <td>>> tickSize</td><td>string</td><td>Langkah untuk menambah/mengurangkan harga pesanan </td>
+        </tr>
+        <tr>
+            <td>> lotSizeFilter</td><td>Object</td><td>Atribut saiz </td>
+        </tr>
+        <tr>
+            <td>>> minNotionalValue</td><td>string</td><td>Nilai nosional minimum</td>
+        </tr>
+        <tr>
+            <td>>> maxOrderQty</td><td>string</td><td>Kuantiti maksimum untuk pesanan had dan PostOnly </td>
+        </tr>
+        <tr>
+            <td>>> maxMktOrderQty</td><td>string</td><td>Kuantiti maksimum untuk pesanan pasaran </td>
+        </tr>
+        <tr>
+            <td>>> minOrderQty</td><td>string</td><td>Kuantiti pesanan minimum </td>
+        </tr>
+        <tr>
+            <td>>> qtyStep</td><td>string</td><td>Langkah untuk menambah/mengurangkan kuantiti pesanan </td>
+        </tr>
+        <tr>
+            <td>>> postOnlyMaxOrderQty</td><td>string</td><td>tidak digunakan lagi, sila gunakan <code>maxOrderQty</code></td>
+        </tr>
+        <tr>
+            <td>> unifiedMarginTrade</td><td>boolean</td><td>Sama ada menyokong dagangan margin bersepadu </td>
+        </tr>
+        <tr>
+            <td>> fundingInterval</td><td>integer</td><td>Selang pendanaan (minit) </td>
+        </tr>
+        <tr>
+            <td>> settleCoin</td><td>string</td><td>Syiling penyelesaian </td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#copytrading">copyTrading</a></td><td>string</td><td>Sama ada simbol dagangan salin atau tidak </td>
+        </tr>
+        <tr>
+            <td>> upperFundingRate</td><td>string</td><td>Had atas kadar pendanaan</td>
+        </tr>
+        <tr>
+            <td>> lowerFundingRate</td><td>string</td><td>Had bawah kadar pendanaan</td>
+        </tr>
+        <tr>
+            <td>> displayName</td><td>string</td><td>Nama USDC futures & perpetual yang dipaparkan di Web atau Aplikasi</td>
+        </tr>
+        <tr>
+            <td>> forbidUplWithdrawal</td><td>boolean</td><td>Sama ada pengeluaran keuntungan belum direalisasikan dilarang</td>
+        </tr>
+        <tr>
+            <td>> riskParameters</td><td>object</td><td>Parameter risiko untuk harga pesanan had. Ambil perhatian bahawa <a href="https://hata.io/ms/gb/announcements/">formula telah berubah</a> pada Mei 2026</td>
+        </tr>
+        <tr>
+            <td>>> priceLimitRatioX</td><td>string</td><td>Nisbah X</td>
+        </tr>
+        <tr>
+            <td>>> priceLimitRatioY</td><td>string</td><td>Nisbah Y</td>
+        </tr>
+    </table>
+</TabItem>
+
+<TabItem value="option" label="Option">
+    <table border="0.8">
+        <tr>
+            <th>Parameter</th><th>Jenis</th><th>Keterangan</th>
+        </tr>
+        <tr>
+            <td>category</td><td>string</td><td>Jenis produk</td>
+        </tr>
+        <tr>
+            <td>nextPageCursor</td><td>string</td><td>Kursor. Digunakan untuk penomboran halaman</td>
+        </tr>
+        <tr>
+            <td>list</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>Nama simbol </td>
+        </tr>
+        <tr>
+            <td>> symbolId</td><td>integer</td><td>ID nama simbol </td>
+        </tr>
+        <tr>
+            <td>> optionsType</td><td>string</td><td>Jenis opsyen. <code>Call</code>, <code>Put</code> </td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#status">status</a></td><td>string</td><td>Status instrumen </td>
+        </tr>
+        <tr>
+            <td>> baseCoin</td><td>string</td><td>Syiling asas </td>
+        </tr>
+        <tr>
+            <td>> quoteCoin</td><td>string</td><td>Syiling sebut harga </td>
+        </tr>
+        <tr>
+            <td>> settleCoin</td><td>string</td><td>Syiling penyelesaian </td>
+        </tr>
+        <tr>
+            <td>> launchTime</td><td>string</td><td>Cap masa pelancaran (ms) </td>
+        </tr>
+        <tr>
+            <td>> deliveryTime</td><td>string</td><td>Cap masa penyerahan (ms) </td>
+        </tr>
+        <tr>
+            <td>> deliveryFeeRate</td><td>string</td><td>Kadar yuran penyerahan </td>
+        </tr>
+        <tr>
+            <td>> priceFilter</td><td>Object</td><td>Atribut harga </td>
+        </tr>
+        <tr>
+            <td>>> minPrice</td><td>string</td><td>Harga pesanan minimum </td>
+        </tr>
+        <tr>
+            <td>>> maxPrice</td><td>string</td><td>Harga pesanan maksimum </td>
+        </tr>
+        <tr>
+            <td>>> tickSize</td><td>string</td><td>Langkah untuk menambah/mengurangkan harga pesanan </td>
+        </tr>
+        <tr>
+            <td>> lotSizeFilter</td><td>Object</td><td>Atribut saiz </td>
+        </tr>
+        <tr>
+            <td>>> maxOrderQty</td><td>string</td><td>Kuantiti pesanan maksimum </td>
+        </tr>
+        <tr>
+            <td>>> minOrderQty</td><td>string</td><td>Kuantiti pesanan minimum </td>
+        </tr>
+        <tr>
+            <td>>> qtyStep</td><td>string</td><td>Langkah untuk menambah/mengurangkan kuantiti pesanan </td>
+        </tr>
+        <tr>
+            <td>> displayName</td><td>string</td><td>Nama opsyen yang dipaparkan di Web atau App </td>
+        </tr>
+    </table>
+</TabItem>
+
+<TabItem value="spot" label="Spot">
+    <table border="0.8">
+        <tr>
+            <th>Parameter</th><th>Jenis</th><th>Keterangan</th>
+        </tr>
+        <tr>
+            <td>category</td><td>string</td><td>Jenis produk</td>
+        </tr>
+        <tr>
+            <td>list</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbolId</td><td>integer</td><td>ID nama simbol </td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>Nama simbol </td>
+        </tr>
+        <tr>
+            <td>> baseCoin</td><td>string</td><td>Syiling asas </td>
+        </tr>
+        <tr>
+            <td>> quoteCoin</td><td>string</td><td>Syiling sebut harga </td>
+        </tr>
+        <tr>
+            <td>> innovation</td><td>string</td><td>tidak digunakan lagi, sila gunakan <code>symbolType</code></td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#symboltype">symbolType</a></td><td>string</td><td>kawasan tempat pasangan dagangan berada</td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#status">status</a></td><td>string</td><td>Status instrumen </td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#margintrading">marginTrading</a></td><td>string</td><td>Sama ada simbol ini menyokong dagangan margin atau tidak<ul><li>Ini adalah untuk mengenal pasti sama ada simbol tersebut menyokong dagangan margin di bawah mod akaun yang berbeza</li><li>Anda mungkin mendapati sesetengah simbol tidak menyokong belian margin atau jualan margin, jadi anda perlu pergi ke <a href="/global/v5/account/collateral-info">Maklumat Cagaran (UTA)</a> untuk menyemak sama ada syiling tersebut boleh dipinjam</li><li>Apabila kolam pinjaman tidak mempunyai baki yang mencukupi untuk memberikan pinjaman (boleh berlaku semasa pergerakan pasaran yang besar), nilai ini akan bertukar kepada <code>none</code> sehingga terdapat baki yang mencukupi untuk mendayakan semula dagangan margin</li></ul></td>
+        </tr>
+         <tr>
+            <td>> stTag</td><td>string</td><td>Sama ada ia mempunyai <a href="https://support.hata.io">label layanan khas</a> atau tidak. <code>0</code>: false, <code>1</code>: true </td>
+        </tr>
+        <tr>
+            <td>> lotSizeFilter</td><td>Object</td><td>Atribut saiz </td>
+        </tr>
+        <tr>
+            <td>>> basePrecision</td><td>string</td><td>Kepersisan syiling asas </td>
+        </tr>
+        <tr>
+            <td>>> quotePrecision</td><td>string</td><td>Kepersisan syiling sebut harga </td>
+        </tr>
+        <tr>
+            <td>>> minOrderQty</td><td>string</td><td>Kuantiti pesanan minimum, tidak digunakan lagi, jangan lagi semak <code>minOrderQty</code>, sebaliknya semak <code>minOrderAmt</code></td>
+        </tr>
+        <tr>
+            <td>>> maxOrderQty</td><td>string</td><td>Kuantiti pesanan maksimum, tidak digunakan lagi, sila rujuk <code>maxLimitOrderQty</code>, <code>maxMarketOrderQty</code> berdasarkan jenis pesanan </td>
+        </tr>
+        <tr>
+            <td>>> minOrderAmt</td><td>string</td><td>Amaun pesanan minimum </td>
+        </tr>
+        <tr>
+            <td>>> maxOrderAmt</td><td>string</td><td>Amaun pesanan maksimum, tidak digunakan lagi, jangan lagi semak <code>maxOrderAmt</code>, sebaliknya semak <code>maxLimitOrderQty</code> dan <code>maxMarketOrderQty</code></td>
+        </tr>
+        <tr>
+            <td>>> maxLimitOrderQty</td><td>string</td><td>Kuantiti pesanan had maksimum <ul><li>Bagi pesanan post-only dan Retail Price Improvement (RPI), kuantiti pesanan had maksimum ialah 5x <code>maxLimitOrderQty</code></li></ul></td>
+        </tr>
+        <tr>
+            <td><nobr>>> maxMarketOrderQty</nobr></td><td>string</td><td>Kuantiti maksimum pesanan pasaran </td>
+        </tr>
+         <tr>
+            <td>>> postOnlyMaxLimitOrderSize </td><td>string</td><td>Saiz maksimum pesanan had untuk pesanan Post-only dan RPI </td>
+        </tr>
+        <tr>
+            <td>> priceFilter</td><td>Object</td><td>Atribut harga </td>
+        </tr>
+        <tr>
+            <td>>> tickSize</td><td>string</td><td>Langkah untuk menambah/mengurangkan harga pesanan </td>
+        </tr>
+        <tr>
+            <td>> riskParameters</td><td>Object</td><td>Parameter risiko untuk harga pesanan had, rujuk <a href="https://hata.io/ms/gb/announcements/">pengumuman</a></td>
+        </tr>
+        <tr>
+            <td>>> priceLimitRatioX</td><td>string</td><td>Nisbah X</td>
+        </tr>
+        <tr>
+            <td>>> priceLimitRatioY</td><td>string</td><td>Nisbah Y</td>
+        </tr>
+    </table>
+</TabItem>
+</Tabs>
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="market-category">
+<TabItem value="linear" label="Linear">
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/instruments-info?category=linear&symbol=BTCUSDT HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+</TabItem>
+
+<TabItem value="option" label="Option">
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/instruments-info?category=option&symbol=ETH-3JAN23-1250-P HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+</TabItem>
+
+<TabItem value="spot" label="Spot">
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/instruments-info?category=spot&symbol=BTCUSDT HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+
+</Tabs>
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+<Tabs groupId="market-category">
+<TabItem value="linear" label="Linear">
+
+```json
+// official USDT Perpetual instrument structure
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "linear",
+        "list": [
+            {
+                "symbol": "BTCUSDT",
+                "symbolId": 5,
+                "contractType": "LinearPerpetual",
+                "status": "Trading",
+                "baseCoin": "BTC",
+                "quoteCoin": "USDT",
+                "launchTime": "1585526400000",
+                "deliveryTime": "0",
+                "deliveryFeeRate": "",
+                "priceScale": "2",
+                "leverageFilter": {
+                    "minLeverage": "1",
+                    "maxLeverage": "100.00",
+                    "leverageStep": "0.01"
+                },
+                "priceFilter": {
+                    "minPrice": "0.10",
+                    "maxPrice": "1999999.80",
+                    "tickSize": "0.10"
+                },
+                "lotSizeFilter": {
+                    "maxOrderQty": "1190.000",
+                    "minOrderQty": "0.001",
+                    "qtyStep": "0.001",
+                    "postOnlyMaxOrderQty": "1190.000",
+                    "maxMktOrderQty": "500.000",
+                    "minNotionalValue": "5"
+                },
+                "unifiedMarginTrade": true,
+                "fundingInterval": 480,
+                "settleCoin": "USDT",
+                "copyTrading": "both",
+                "upperFundingRate": "0.00375",
+                "lowerFundingRate": "-0.00375",
+                "riskParameters": {
+                    "priceLimitRatioX": "0.01",
+                    "priceLimitRatioY": "0.02"
+                },
+                "symbolType": ""
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1735809771618
+}
+
+
+</TabItem>
+
+<TabItem value="option" label="Option">
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "option",
+        "nextPageCursor": "",
+        "list": [
+            {
+                "symbol": "BTC-27MAR26-70000-P-USDT",
+                "status": "Trading",
+                "baseCoin": "BTC",
+                "quoteCoin": "USDT",
+                "settleCoin": "USDT",
+                "optionsType": "Put",
+                "launchTime": "1743669649256",
+                "deliveryTime": "1774598400000",
+                "deliveryFeeRate": "0.00015",
+                "priceFilter": {
+                    "minPrice": "5",
+                    "maxPrice": "1110000",
+                    "tickSize": "5"
+                },
+                "lotSizeFilter": {
+                    "maxOrderQty": "500",
+                    "minOrderQty": "0.01",
+                    "qtyStep": "0.01"
+                },
+                "displayName": "BTCUSDT-27MAR26-70000-P"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672712537130
+}
+```
+
+</TabItem>
+
+<TabItem value="spot" label="Spot">
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "spot",
+        "list": [
+            {
+                "symbolId": 9,
+                "symbol": "BTCUSDT",
+                "baseCoin": "BTC",
+                "quoteCoin": "USDT",
+                "innovation": "0",
+                "status": "Trading",
+                "marginTrading": "utaOnly",
+                "stTag": "0",
+                "lotSizeFilter": {
+                    "basePrecision": "0.000001",
+                    "quotePrecision": "0.0000001",
+                    "minOrderQty": "0.000011",
+                    "maxOrderQty": "83",
+                    "minOrderAmt": "5",
+                    "maxOrderAmt": "8000000",
+                    "maxLimitOrderQty": "83",
+                    "maxMarketOrderQty": "41.5",
+                    "postOnlyMaxLimitOrderSize":"60000"
+
+                },
+                "priceFilter": {
+                    "tickSize": "0.1"
+                },
+                "riskParameters": {
+                    "priceLimitRatioX": "0.005",
+                    "priceLimitRatioY": "0.01"
+                },
+                "symbolType": ""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1760027412300
+}
+```
+
+</TabItem>
+</Tabs>

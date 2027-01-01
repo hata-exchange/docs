@@ -1,0 +1,91 @@
+---
+title: 查询借币币种数据
+sidebar_label: 查询借币币种数据
+sidebar_position: 3
+---
+
+:::info
+若借贷开关为关闭状态（`false`），相关配置字段将返回 `""`。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/currency-data" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency|false|string|币种名称，仅限大写|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |Object|
+|> currency |string |币种名称|
+|> flexibleManualBorrowable |boolean |是否开启活期借币。`true`：开启，`false`：关闭|
+|> minFlexibleManualBorrowQty |string |活期最小借币数量|
+|> flexibleManualBorrowAccuracy |string |活期借币精度|
+|> fixedManualBorrowable |boolean |是否开启定期借币。`true`：开启，`false`：关闭|
+|> minFixedManualBorrowQty |string |定期最小借币数量|
+|> fixedManualBorrowAccuracy |string |定期借币精度|
+|> fixedInterestRateAccuracy |string |定期借币利率精度|
+|> minFixedInterestRate |string |最小借币利率，例如：`0.01`|
+|> maxFixedInterestRate |string |最大借币利率，例如：`0.8`|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/currency-data?currency=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773220082000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "currency": "BTC",
+                "flexibleManualBorrowable": true,
+                "minFlexibleManualBorrowQty": "0.001",
+                "flexibleManualBorrowAccuracy": "8",
+                "fixedManualBorrowable": false,
+                "minFixedManualBorrowQty": "",
+                "fixedManualBorrowAccuracy": "",
+                "fixedInterestRateAccuracy": "",
+                "minFixedInterestRate": "",
+                "maxFixedInterestRate": ""
+            }
+        ]
+    },
+    "retExtInfo": "{}",
+    "time": 1773220082091
+}
+```

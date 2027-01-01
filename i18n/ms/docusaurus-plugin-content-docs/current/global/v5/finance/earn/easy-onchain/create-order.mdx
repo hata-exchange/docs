@@ -1,0 +1,92 @@
+---
+title: Stake / Tebus
+sidebar_label: Stake / Tebus
+sidebar_position: 2
+---
+:::info
+API key memerlukan kebenaran "Earn", akaun kustodi tidak disokong buat masa ini
+:::
+
+:::note
+Semasa permintaan pinjaman yang tinggi dalam pasaran untuk mata wang kripto tertentu, penebusan prinsipal 
+mungkin mengalami kelewatan dan dijangka diproses dalam masa 48 jam. Penebusan produk on-chain mungkin mengambil masa sehingga beberapa hari untuk selesai. Setelah permintaan penebusan dimulakan, 
+permintaan tersebut tidak boleh dibatalkan.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/earn/place-order" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|category |**true**| string |`FlexibleSaving`,`OnChain` <br/>**Catatan**: pada masa ini, hanya simpanan fleksibel dan on-chain disokong|
+|orderType |**true**| string |`Stake`, `Redeem`|
+|accountType |**true**| string |`FUND`, `UNIFIED`. Onchain hanya menyokong FUND|
+|amount |**true**| string |<ul><li>Amaun stake perlu memenuhi minStake dan maxStake</li><li>Kedua-dua amaun stake dan amaun penebusan perlu memenuhi keperluan ketepatan</li></ul>|
+|coin |**true**| string |Nama syiling|
+|productId |**true**| string |ID produk|
+|orderLinkId |**true**| string |ID pesanan tersuai, digunakan untuk mencegah ulangan<ul><li>menyokong sehingga 36 aksara</li><li>orderLinkId yang sama tidak boleh digunakan dalam tempoh 30 minit</li></ul>|
+|redeemPositionId|false| string |ID posisi yang perlu ditebus oleh pengguna. Hanya wajib dalam mod Onchain bukan LST|
+|toAccountType |false| string |`FUND`, `UNIFIED`. Mod Onchain LST menyokong `FUND` dan `UNIFIED`(Subakaun kustodi pengurusan kekayaan persendirian hanya menyokong `UNIFIED`). Mod Onchain bukan LST hanya menyokong `FUND`|
+|interestCard|false|Object|Kad bonus faedah. Hanya terpakai untuk pesanan `Stake` bagi `FlexibleSaving`. Dapatkan `awardId` dan `specCode` daripada [Dapatkan senarai kupon](./coupons)|
+|> awardId|**true**|int64|ID unik kad bonus faedah|
+|> specCode|**true**|string|Kod spesifikasi kad bonus faedah|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|orderId|string|ID pesanan|
+|orderLinkId|string |ID pautan pesanan|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/earn/place-order HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739936605822
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 190
+
+{
+    "category": "FlexibleSaving",
+    "orderType": "Redeem",
+    "accountType": "FUND",
+    "amount": "0.35",
+    "coin": "BTC",
+    "productId": "430",
+    "orderLinkId": "btc-earn-001"
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "orderId": "0572b030-6a0b-423f-88c4-b6ce31c0c82d",
+        "orderLinkId": "btc-earn-001"
+    },
+    "retExtInfo": {},
+    "time": 1739936607117
+}
+```

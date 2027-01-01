@@ -1,0 +1,76 @@
+---
+title: 创建自定义投资计划（直客模式）
+sidebar_label: 创建自定义投资计划
+sidebar_position: 1
+---
+
+:::info
+当前用户 **Active**（运行中）和 **Pending**（待处理）状态的计划总数不能超过 **20** 个。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/pwm/customize-plan/create" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|accountType|false|string|资金来源账户类型，默认 `FUND`|
+|products|**true**|array|产品配置列表，至少 1 个|
+|> category|**true**|string|透传product查询结果，产品类别：`flexibleSavings` / `fundPool` / `fundPoolPremium` / `equityFund` / `onchainEarn`|
+|> productId|**true**|string|透传product查询结果，可能为 `0`|
+|> fundName|**true**|string|透传product查询结果，可能为空|
+|> amount|**true**|string|申购金额（本位币）|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|planId|string|新创建的投资计划ID|
+|planName|string|投资计划名称，自动生成格式为 `PWM-{planId}`|
+|status|string|计划状态，创建即申购，成功后为 `Active`|
+|orderLinkId|string|用户自定义订单ID|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/pwm/customize-plan/create HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "accountType": "FUND",
+    "products": [
+        {
+            "category": "equityFund",
+            "productId": "2001",
+            "fundName": "Market Neutral Alpha",
+            "amount": "100000.00"
+        },
+        {
+            "category": "multiCoinEarning",
+            "productId": "430",
+            "fundName": "",
+            "amount": "50000.00"
+        }
+    ]
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "result": {
+        "planId": "10050",
+        "planName": "PWM-10050",
+        "status": "Active",
+        "orderLinkId": "xxx"
+    }
+}
+```

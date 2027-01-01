@@ -1,0 +1,194 @@
+---
+title: Orderbook
+sidebar_label: Orderbook
+sidebar_position: 1
+---
+
+Langgan strim orderbook. Menyokong kedalaman yang berbeza.
+
+:::info
+Pesanan [Retail Price Improvement (RPI)](https://support.hata.io) tidak akan disertakan dalam mesej.
+:::
+
+### Kedalaman {#depths}
+
+**Linear & inverse:**<br/>
+Data aras 1, kekerapan tolakan: **10ms**<br/>
+Data aras 50, kekerapan tolakan: **20ms**<br/>
+Data aras 200, kekerapan tolakan: **100ms**<br/>
+Data aras 1000, kekerapan tolakan: **200ms**<br/>
+
+**Spot:**<br/>
+Data aras 1, kekerapan tolakan: **10ms**<br/>
+Data aras 50, kekerapan tolakan: **20ms**<br/>
+Data aras 200, kekerapan tolakan: **100ms**<br/>
+Data aras 1000, kekerapan tolakan: **200ms**<br/>
+
+**Opsyen:**<br/>
+Data aras 25, kekerapan tolakan: **20ms**<br/>
+Data aras 100, kekerapan tolakan: **100ms**<br/>
+
+
+**Topik:**<br/>
+`orderbook.{depth}.{symbol}` cth., orderbook.1.BTCUSDT
+
+### Proses syot kilat/delta {#process-snapshotdelta}
+
+Untuk memproses mesej `snapshot` dan `delta`, sila ikut peraturan berikut:
+
+Sebaik sahaja langganan anda berjaya, anda akan menerima `snapshot`. WebSocket akan terus menghantar mesej `delta` setiap kali orderbook berubah. Jika anda menerima mesej `snapshot` baharu, anda perlu menetapkan semula orderbook setempat anda. Jika terdapat masalah di pihak Hata, `snapshot` akan dihantar semula dan dijamin mengandungi data terkini.
+
+Untuk menggunakan kemas kini `delta`:
+
+* Jika anda menerima jumlah `0`, padamkan entri tersebut
+* Jika anda menerima jumlah yang belum wujud, masukkan entri tersebut
+* Jika entri sudah wujud, anda hanya perlu mengemas kini nilainya
+
+Lihat contoh kod yang berfungsi bagi logik ini dalam [Soalan lazim](../../../faq#how-can-i-process-websocket-snapshot-and-delta-messages).
+
+:::info
+- Data aras 1 linear, inverse dan spot: jika 3 saat telah berlalu tanpa perubahan pada orderbook, mesej `snapshot` akan dihantar sekali lagi, dan medan `u` akan 
+sama seperti dalam mesej sebelumnya.
+- **Data aras 1 linear, inverse dan spot mempunyai mesej `snapshot` sahaja**
+- **Kontrak PreLaunch**: tiada suapan data sehingga peringkat `ContinuousTrading`
+:::
+
+:::note reminder
+* Spot (semua aras) & Futures (Aras 1): medan "ts" muncul **sebelum** medan "type" dalam mesej JSON, cth., `{"toptic": "orderbook.1.BTCUSDT", "ts": "1772694601512", "type": "snapshot", ...}`
+* Futures (semua aras lain): medan "ts" muncul **selepas** medan "type" dalam mesej JSON, cth., `{"toptic": "orderbook.50.BTCUSDT", "type": "delta", "ts": "1772694601512", ...}`
+:::
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|topic |string |Nama topik |
+|type |string |Jenis data. `snapshot`,`delta` |
+|ts |number |Cap masa (ms) apabila sistem menjana data |
+|data |map |Object |
+|> s |string |Nama simbol |
+|> b |array |Bida. Untuk strim `snapshot`. Diisih mengikut harga dalam tertib menurun  |
+|>> b[0] |string |Harga bida |
+|>> b[1] |string |Saiz bida <ul><li>Data delta mempunyai size=0, yang bermaksud semua sebut harga bagi harga ini telah dipenuhi atau dibatalkan</li></ul>|
+|> a |array |Tawaran. Untuk strim `snapshot`. Diisih mengikut harga dalam tertib menaik  |
+|>> a[0] |string |Harga tawaran |
+|>> a[1] |string |Saiz tawaran <ul><li>Data delta mempunyai size=0, yang bermaksud semua sebut harga bagi harga ini telah dipenuhi atau dibatalkan</li></ul> |
+|> u |integer |ID kemas kini<ul><li>Kadangkala, anda akan menerima "u"=1, iaitu data syot kilat yang dihantar kerana perkhidmatan dimulakan semula. Oleh itu, sila tulis ganti orderbook setempat anda</li><li>Bagi aras 1 Perpetual dan Futures linear dan inverse, data syot kilat akan dihantar sekali lagi apabila tiada perubahan dalam 3 saat, dan "u" akan sama seperti dalam mesej sebelumnya</li></ul>|
+|> seq |integer |Jujukan silang <ul><li>Anda boleh menggunakan medan ini untuk membandingkan data orderbook pada peringkat yang berbeza; seq yang lebih kecil bermaksud data tersebut dijana lebih awal. </li></ul> |
+|cts |number |Cap masa daripada enjin pemadanan semasa data orderbook ini dihasilkan. Ia boleh dikaitkan dengan `T` daripada [saluran dagangan awam](trade#) |
+
+### Contoh langganan {#subscribe-example}
+
+
+
+### Contoh respons {#response-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="snapshot" label="Snapshot">
+
+```json
+{
+    "topic": "orderbook.50.BTCUSDT",
+    "type": "snapshot",
+    "ts": 1672304484978,
+    "data": {
+        "s": "BTCUSDT",
+        "b": [
+            ...,
+            [
+                "16493.50",
+                "0.006"
+            ],
+            [
+                "16493.00",
+                "0.100"
+            ]
+        ],
+        "a": [
+            [
+                "16611.00",
+                "0.029"
+            ],
+            [
+                "16612.00",
+                "0.213"
+            ],
+            ...,
+        ],
+    "u": 18521288,
+    "seq": 7961638724
+    },
+    "cts": 1672304484976
+}
+```
+
+</TabItem>
+<TabItem value="delta" label="Delta">
+
+```json
+{
+    "topic": "orderbook.50.BTCUSDT",
+    "type": "delta",
+    "ts": 1687940967466,
+    "data": {
+        "s": "BTCUSDT",
+        "b": [
+            [
+                "30247.20",
+                "30.028"
+            ],
+            [
+                "30245.40",
+                "0.224"
+            ],
+            [
+                "30242.10",
+                "1.593"
+            ],
+            [
+                "30240.30",
+                "1.305"
+            ],
+            [
+                "30240.00",
+                "0"
+            ]
+        ],
+        "a": [
+            [
+                "30248.70",
+                "0"
+            ],
+            [
+                "30249.30",
+                "0.892"
+            ],
+            [
+                "30249.50",
+                "1.778"
+            ],
+            [
+                "30249.60",
+                "0"
+            ],
+            [
+                "30251.90",
+                "2.947"
+            ],
+            [
+                "30252.20",
+                "0.659"
+            ],
+            [
+                "30252.50",
+                "4.591"
+            ]
+        ],
+        "u": 177400507,
+        "seq": 66544703342
+    },
+    "cts": 1687940967464
+}
+```
+
+</TabItem>
+</Tabs>

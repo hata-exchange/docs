@@ -1,0 +1,97 @@
+---
+title: 查询仓位信息
+sidebar_label: 查询仓位信息
+sidebar_position: 4
+---
+
+:::info
+* 需要身份验证。每秒**最多 10 次请求**。
+* 查询持仓中的仓位。API 密钥需要具备 Earn（理财）权限。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/advance/position" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|category |**true**|string|产品类型，`SmartLeverage`|
+|productId|false|string|产品 ID|
+|coin |false |string |标的资产筛选，例如：`BTC`, `ETH`|
+|limit |false |int |每页返回数量。默认：20，最大：20|
+|cursor |false |string |分页游标。使用上次响应中的 nextPageCursor|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+| category|string |产品类别|
+| nextPageCursor | string | 下一页游标，为空字符串表示无更多数据 |
+| list|array |列表 |
+| > positionId | string | 仓位 ID |
+| > productId | string | 产品 ID|
+| > category  | string | 产品类别 |
+| > investCoin | string | 投资币种 |
+| > amount | string | 仓位金额，单位为 investCoin |
+| > duration | string | 产品期限，例如：`1d`, `2d`, `3d` |
+| > settlementTime | string | 结算时间，毫秒级 Unix 时间戳 |
+| > accountType | string | 申购账户：`FUND`（资金账户），`UNIFIED`（统一账户）|
+| > orderId | string | 申购订单 ID |
+| > underlyingAsset | string | 标的资产，例如：`BTC`, `ETH` |
+| > direction | string | `Long`（多头），`Short`（空头）|
+| > leverage | string | 固定杠杆倍数，例如：`3`, `5` |
+| > breakevenPrice | string | 损益平衡价格（精度调整后）|
+| > initialPrice | string | 创建仓位时的标的资产价格（精度调整后）|
+| > status | string | `Active`：持仓中，`Redeeming`：赎回中，`Settled`：已结算 |
+| > createdTime | string | 仓位创建时间，毫秒级 Unix 时间戳 |
+| > redeemable | bool | 是否可立即赎回。若全局赎回已禁用、存在待处理的赎回订单，或距结算时间不足 60 分钟，则为 `false` |
+| > orderLinkId | string | 用户自定义订单 ID |
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/advance/position?category=SmartLeverage&productId=12959 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672280218882
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "category": "SmartLeverage",
+        "list": [
+            {
+                "positionId": "1252",
+                "productId": "12959",
+                "category": "SmartLeverage",
+                "investCoin": "USDT",
+                "underlyingAsset": "BTC",
+                "direction": "Long",
+                "leverage": "50",
+                "amount": "1000",
+                "breakevenPrice": "67367.16",
+                "initialPrice": "67243.31",
+                "duration": "1d",
+                "settlementTime": "1774944000000",
+                "createdTime": "1774838832000",
+                "status": "Active",
+                "redeemable": false,
+                "accountType": "FUND",
+                "orderLinkId": "",
+                "orderId": "d7be0f06-af7b-4ae8-bd2f-37000d67edf2"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1775038447882
+}
+```

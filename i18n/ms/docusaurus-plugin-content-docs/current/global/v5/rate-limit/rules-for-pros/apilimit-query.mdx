@@ -1,0 +1,78 @@
+---
+title: Dapatkan had kadar
+sidebar_label: Dapatkan had kadar
+sidebar_position: 3
+---
+
+> Had kadar API: 50 permintaan setiap saat
+
+:::info
+* Akaun induk boleh mendapatkan had kadar API miliknya sendiri dan subakaunnya.
+* Subakaun hanya boleh mendapatkan had kadar API miliknya sendiri.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/apilimit/query" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|uids |**true**|string|Berbilang UID dipisahkan dengan koma|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array |Object|
+|> uids |string|Berbilang UID dipisahkan dengan koma|
+|> [bizType](/global/v5/enum#biztype) |string|Jenis perniagaan |
+|> rate |integer|Had kadar API setiap saat |
+
+### Contoh permintaan {#request-example}
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/apilimit/query?uids=290118 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1728460942776
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 2
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "uids": "290118",
+                "bizType": "SPOT",
+                "rate": 600
+            },
+            {
+                "uids": "290118",
+                "bizType": "DERIVATIVES",
+                "rate": 400
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1754894341984
+}
+```

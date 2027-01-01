@@ -1,0 +1,47 @@
+---
+title: 查询最大下单数量
+sidebar_label: 查询最大下单数量
+sidebar_position: 8
+---
+
+查询指定交易对的最大下单数量。
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/spread/max-qty" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|symbol |**true** |string |价差交易对名称|
+|side |**true** |string |订单方向. `1`: 买, `2`: 卖|
+|orderPrice |**true** |string |下单价格|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|ab |string |最大下单数量|
+
+### 请求示例
+
+```http
+GET /v5/spread/max-qty?symbol=SOLUSDT_SOL/USDT&side=1&orderPrice=50000 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1773230920000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "ab": "1992.55199490"
+    },
+    "retExtInfo": {},
+    "time": 1774318807656
+}
+```

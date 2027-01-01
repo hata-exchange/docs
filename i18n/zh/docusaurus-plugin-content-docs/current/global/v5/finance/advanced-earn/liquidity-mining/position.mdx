@@ -1,0 +1,92 @@
+---
+title: 查询持仓信息
+sidebar_label: 查询持仓信息
+sidebar_position: 7
+---
+
+:::info
+* 需要身份验证。每个 UID 每秒**最多 10 次请求**。API 密钥需要具备 Earn（理财）权限。
+* 返回所有活跃的流动性挖矿持仓。持仓金额根据当前市价动态计算。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/liquidity-mining/position" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|productId|false|string|按产品 ID 筛选|
+|baseCoin|false|string|按基础币种筛选，例如：`BTC`, `ETH`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|positions|array|活跃持仓列表|
+|> positionId|string|持仓 ID|
+|> productId|string|产品 ID|
+|> baseCoin|string|基础币种，例如：`BTC`|
+|> quoteCoin|string|计价币种，例如：`USDT`|
+|> quoteAmount|string|持仓中当前计价币种余额（含杠杆动态计算）|
+|> baseAmount|string|持仓中当前基础币种余额（含杠杆动态计算）|
+|> principalQuoteAmount|string|已投入的计价币种本金总额（动态计算）|
+|> principalBaseAmount|string|已投入的基础币种本金总额（动态计算）|
+|> principalLiquidityValue|string|本金流动性价值（以计价币种计，实时）|
+|> leveragedValue|string|杠杆持仓总价值（以计价币种计，实时）|
+|> loan|string|借款金额（以计价币种计）|
+|> claimableYield|string|当前可领取收益金额|
+|> currentApr|string|当前年化收益率（实时）。除以 10^8 可得实际利率|
+|> leverage|string|当前杠杆倍数|
+|> margin|string|当前保证金金额|
+|> liquidationPrice|string|强制平仓价格（基础币种以计价币种计）|
+|> currentPriceY|string|基础币种当前市价（实时）|
+|> status|string|持仓状态：`Active`（活跃），`Liquidating`（强制平仓中）|
+|> createdTime|string|持仓建立时间，毫秒级 Unix 时间戳|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/liquidity-mining/position?baseCoin=ETH HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "positions": [
+            {
+                "positionId": "1498",
+                "productId": "5",
+                "baseCoin": "ETH",
+                "quoteCoin": "USDT",
+                "quoteAmount": "1637.7537",
+                "baseAmount": "0.80131605",
+                "principalQuoteAmount": "817.5297",
+                "principalBaseAmount": "0.39999891",
+                "principalLiquidityValue": "1635.0595",
+                "leveragedValue": "3275.5075",
+                "loan": "1640.448",
+                "claimableYield": "0",
+                "currentApr": "27856097",
+                "leverage": "2.003295552626342963",
+                "margin": "0",
+                "liquidationPrice": "538.272",
+                "currentPriceY": "2043.83",
+                "status": "Active",
+                "createdTime": "1775116860000"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1775124245970
+}
+```

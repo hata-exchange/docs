@@ -1,0 +1,542 @@
+---
+title: 查询可交易产品的规格信息
+sidebar_label: 查询可交易产品的规格信息
+sidebar_position: 4.5
+---
+
+查询全站可交易产品的基础配置规则信息
+> **覆盖范围: 现货 / USDT永续 / USDT交割 / USDC永续 / USDC交割 / 反向合约 / 期权**
+
+:::caution
+* 现货不支持翻页，因此`limit`, `cusor`无效.
+* 当通过`baseCoin`查询时, 不管category=`linear`或`inverse`, 返回结果中都会包含USDT永续, USDT交割, USDC永续, USDC交割和反向合约的交易对.
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+* `maxLimitOrderQty`, `maxMarketOrderQty`, `postOnlyMaxLimitOrderSize` 字段会于每月 3 日与 17 日（UTC+8 08:00）进行定期调整。请开发者勿假设上述字段数值为固定不变，并应于系统设计时预留动态更新与重新读取机制。
+:::
+
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/market/instruments-info" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |<b>true</b> |string |产品类型. `spot`,`linear`,`inverse`,`option`|
+|symbol |false |string |合约名称|
+|[symbolType](../enum#symboltype) |false |string |交易对所属区域:仅对`linear`,`inverse`,`spot`有效|
+|[status](../enum#status) |false |string |交易对状态筛选，默认返回 `Trading` 状态的交易对|
+|baseCoin |false |string |交易货币. 仅对期货/期权有效 <ul><li>对于期权, 默认返回baseCoin为BTC的</li></ul>|
+|limit |false |integer |每页数量限制. [`1`, `1000`]. 默认: `500`|
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数 {#response-parameters}
+<Tabs groupId="market-category">
+<TabItem value="linear" label="Linear/Inverse" default>
+    <table border="0.8">
+        <tr>
+            <th>参数</th><th>类型</th><th>说明</th>
+        </tr>
+        <tr>
+            <td>category</td><td>string</td><td>产品类型</td>
+        </tr>
+        <tr>
+            <td>nextPageCursor</td><td>string</td><td>游标，用于翻页</td>
+        </tr>
+        <tr>
+            <td>list</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>合约名称 </td>
+        </tr>
+        <tr>
+            <td>> symbolId</td><td>integer</td><td>合约symbol ID </td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#contracttype">contractType</a></td><td>string</td><td>合约类型</td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#status">status</a></td><td>string</td><td>合约状态 </td>
+        </tr>
+        <tr>
+            <td>> baseCoin</td><td>string</td><td>交易币种 </td>
+        </tr>
+        <tr>
+            <td>> quoteCoin</td><td>string</td><td>报价币种 </td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#symboltype">symbolType</a></td><td>string</td><td> 交易对所属区域</td>
+        </tr>
+        <tr>
+            <td>> launchTime</td><td>string</td><td>发布时间 (ms) </td>
+        </tr>
+        <tr>
+            <td>> deliveryTime</td><td>string</td><td>交割时间 (ms)<ul><li>交割合约交割时间</li><li>永续合约下架时间</li></ul></td>
+        </tr>
+        <tr>
+            <td>> deliveryFeeRate</td><td>string</td><td>交割费率. 仅对交割合约有效</td>
+        </tr>
+        <tr>
+            <td>> priceScale</td><td>string</td><td>价格精度 </td>
+        </tr>
+        <tr>
+            <td>> leverageFilter</td><td>Object</td><td>杠杆属性 </td>
+        </tr>
+        <tr>
+            <td>>> minLeverage</td><td>string</td><td>最小杠杆 </td>
+        </tr>
+        <tr>
+            <td>>> maxLeverage</td><td>string</td><td>最大杠杆 </td>
+        </tr>
+        <tr>
+            <td>>> leverageStep</td><td>string</td><td>修改杠杆的步长 </td>
+        </tr>
+        <tr>
+            <td>> priceFilter</td><td>Object</td><td>价格属性 </td>
+        </tr>
+        <tr>
+            <td>>> minPrice</td><td>string</td><td>订单最小价格 </td>
+        </tr>
+        <tr>
+            <td>>> maxPrice</td><td>string</td><td>订单最大价格 </td>
+        </tr>
+        <tr>
+            <td>>> tickSize</td><td>string</td><td>修改价格的步长 </td>
+        </tr>
+        <tr>
+            <td>> lotSizeFilter</td><td>Object</td><td>订单数量属性 </td>
+        </tr>
+        <tr>
+            <td>>> maxOrderQty</td><td>string</td><td>单笔限价或PostOnly单最大下单量 </td>
+        </tr>
+        <tr>
+            <td>>> maxMktOrderQty</td><td>string</td><td>单笔市价单最大下单量 </td>
+        </tr>
+        <tr>
+            <td>>> minOrderQty</td><td>string</td><td>单笔订单最小下单量 </td>
+        </tr>
+        <tr>
+            <td>>> qtyStep</td><td>string</td><td>修改下单量的步长 </td>
+        </tr>
+        <tr>
+            <td>>> postOnlyMaxOrderQty</td><td>string</td><td>已废弃, 请参照<code>maxOrderQty</code> </td>
+        </tr>
+        <tr>
+            <td>>> minNotionalValue</td><td>string</td><td>订单最小名义价值</td>
+        </tr>
+        <tr>
+            <td>> unifiedMarginTrade</td><td>boolean</td><td>是否支持统一保证金交易 </td>
+        </tr>
+        <tr>
+            <td>> fundingInterval</td><td>integer</td><td>资金费率结算周期 (分钟) </td>
+        </tr>
+        <tr>
+            <td>> settleCoin</td><td>string</td><td>结算币种 </td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#copytrading">copyTrading</a></td><td>string</td><td>当前交易对是否支持带单交易 </td>
+        </tr>
+        <tr>
+            <td>> upperFundingRate</td><td>string</td><td>资金费率上限 </td>
+        </tr>
+        <tr>
+            <td>> lowerFundingRate</td><td>string</td><td>资金费率下限 </td>
+        </tr>
+        <tr>
+            <td>> displayName</td><td>string</td><td>网页或APP端展示的USDC永续和交割合约的名称</td>
+        </tr>
+        <tr>
+            <td>> forbidUplWithdrawal</td><td>boolean</td><td>是否禁止浮盈提现</td>
+        </tr>
+        <tr>
+            <td>> riskParameters</td><td>object</td><td>限价单价格风控参数, 参读该<a href="https://hata.io/zh/gb/announcements/">公告内容</a>（2026年5月更新）</td>
+        </tr>
+        <tr>
+            <td>>> priceLimitRatioX</td><td>string</td><td>参数X</td>
+        </tr>
+        <tr>
+            <td>>> priceLimitRatioY</td><td>string</td><td>参数Y</td>
+        </tr>
+    </table>
+</TabItem>
+
+<TabItem value="option" label="Option">
+    <table border="0.8">
+        <tr>
+            <th>参数</th><th>类型</th><th>说明</th>
+        </tr>
+        <tr>
+            <td>category</td><td>string</td><td>产品类型</td>
+        </tr>
+        <tr>
+            <td>nextPageCursor</td><td>string</td><td>游标，用于翻页</td>
+        </tr>
+        <tr>
+            <td>list</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>合约名称 </td>
+        </tr>
+        <tr>
+            <td>> symbolId</td><td>integer</td><td>期权symbol ID </td>
+        </tr>
+        <tr>
+            <td>> optionsType</td><td>string</td><td>期权类型. <code>Call</code>,<code>Put</code> </td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#status">status</a></td><td>string</td><td>合约状态 </td>
+        </tr>
+        <tr>
+            <td>> baseCoin</td><td>string</td><td>交易币种 </td>
+        </tr>
+        <tr>
+            <td>> quoteCoin</td><td>string</td><td>报价币种 </td>
+        </tr>
+        <tr>
+            <td>> settleCoin</td><td>string</td><td>结算币种 </td>
+        </tr>
+        <tr>
+            <td>> launchTime</td><td>string</td><td>发布时间 (ms) </td>
+        </tr>
+        <tr>
+            <td>> deliveryTime</td><td>string</td><td>交割时间 (ms) </td>
+        </tr>
+        <tr>
+            <td>> deliveryFeeRate</td><td>string</td><td>交割费率 </td>
+        </tr>
+        <tr>
+            <td>> priceFilter</td><td>Object</td><td>价格属性 </td>
+        </tr>
+        <tr>
+            <td>>> minPrice</td><td>string</td><td>最小订单价格 </td>
+        </tr>
+        <tr>
+            <td>>> maxPrice</td><td>string</td><td>最大订单价格 </td>
+        </tr>
+        <tr>
+            <td>>> tickSize</td><td>string</td><td>修改订单价格的步长 </td>
+        </tr>
+        <tr>
+            <td>> lotSizeFilter</td><td>Object</td><td>订单量属性 </td>
+        </tr>
+        <tr>
+            <td>>> maxOrderQty</td><td>string</td><td>单笔订单最大下单量 </td>
+        </tr>
+        <tr>
+            <td>>> minOrderQty</td><td>string</td><td>单笔订单最小下单量 </td>
+        </tr>
+        <tr>
+            <td>>> qtyStep</td><td>string</td><td>修改下单量的步长 </td>
+        </tr>
+        <tr>
+            <td>> displayName</td><td>Object</td><td>网页或APP端展示的期权名称 </td>
+        </tr>
+    </table>
+</TabItem>
+
+<TabItem value="spot" label="Spot">
+    <table border="0.8">
+        <tr>
+            <th>参数</th><th>类型</th><th>说明</th>
+        </tr>
+        <tr>
+            <td>category</td><td>string</td><td>产品类型</td>
+        </tr>
+        <tr>
+            <td>list</td><td>array</td><td>Object</td>
+        </tr>
+         <tr>
+            <td>> symbolId</td><td>integer</td><td>现货交易对ID </td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>现货交易对名称 </td>
+        </tr>
+        <tr>
+            <td>> baseCoin</td><td>string</td><td>交易币种 </td>
+        </tr>
+        <tr>
+            <td>> quoteCoin</td><td>string</td><td>报价币种 </td>
+        </tr>
+        <tr>
+            <td>> innovation</td><td>string</td><td>已废弃, 请参照<code>symbolType</code></td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#symboltype">symbolType</a></td><td>string</td><td> 交易对所属区域</td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#status">status</a></td><td>string</td><td>合约状态 </td>
+        </tr>
+        <tr>
+            <td>> <a href="../enum#margintrading">marginTrading</a></td><td>string</td><td>该币对是否支持杠杆交易 <ul><li>该字段仅用于说明不同账户类型下某个币对是否支持杠杆交易</li><li>您可能会遇到某个币对支持杠杆交易, 但是不支持单边买入或者卖出, 这种情况下您需要前往<a href="/global/v5/account/collateral-info">查询抵押品信息 (UTA)</a>确认目标币种是否可借贷</li></ul></td>
+        </tr>
+         <tr>
+            <td>> stTag</td><td>string</td><td>币对是否存在<a href="https://support.hata.io">特殊处理(ST)标签</a>. <code>0</code>: 否, <code>1</code>: 是 </td>
+        </tr>
+        <tr>
+            <td>> lotSizeFilter</td><td>Object</td><td>数量属性 </td>
+        </tr>
+        <tr>
+            <td>>> basePrecision</td><td>string</td><td>交易币种精度 </td>
+        </tr>
+        <tr>
+            <td>>> quotePrecision</td><td>string</td><td>报价币种精度 </td>
+        </tr>
+        <tr>
+            <td>>> minOrderQty</td><td>string</td><td>单笔订单最小下单量, 已废弃, 不再检查<code>minOrderQty</code>，而是检查<code>minOrderAmt</code></td>
+        </tr>
+        <tr>
+            <td>>> maxOrderQty</td><td>string</td><td>单笔订单最大下单量, 已废弃, 请基于订单类型参考<code>maxLimitOrderQty</code>, <code>maxMarketOrderQty</code> </td>
+        </tr>
+        <tr>
+            <td>>> minOrderAmt</td><td>string</td><td>单笔订单最小订单额 </td>
+        </tr>
+        <tr>
+            <td>>> maxOrderAmt</td><td>string</td><td>单笔订单最大订单额, 已废弃, 不再检查 <code>maxOrderAmt</code>，而是检查 <code>maxLimitOrderQty</code> 和 <code>maxMarketOrderQty</code></td>
+        </tr>
+         <tr>
+            <td>>> maxLimitOrderQty</td><td>string</td><td>单笔限价订单最大下单量 <ul><li>被动委托(Post-Only)与零售价格优化(RPI)的最大限价订单下单量为5x <code>maxLimitOrderQty</code></li></ul></td>
+        </tr>
+         <tr>
+            <td><nobr>>> maxMarketOrderQty</nobr></td><td>string</td><td>单笔市价订单最大下单量 </td>
+        </tr>
+         <tr>
+            <td>>> postOnlyMaxLimitOrderSize </td><td>string</td><td>被动委托(Post-Only)与零售价格优化(RPI)的最大限价单规模</td>
+        </tr>
+        <tr>
+            <td>> priceFilter</td><td>Object</td><td>价格属性 </td>
+        </tr>
+        <tr>
+            <td>>> tickSize</td><td>string</td><td>修改订单的步长 </td>
+        </tr>
+        <tr>
+            <td>> riskParameters</td><td>Object</td><td>限价单价格风控参数, 参读该<a href="https://hata.io/zh/gb/announcements/">公告内容</a></td>
+        </tr>
+        <tr>
+            <td>>> priceLimitRatioX</td><td>string</td><td>参数 X</td>
+        </tr>
+        <tr>
+            <td>>> priceLimitRatioY</td><td>string</td><td>参数 Y</td>
+        </tr>
+    </table>
+</TabItem>
+</Tabs>
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="market-category">
+<TabItem value="linear" label="Linear">
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/instruments-info?category=linear&symbol=BTCUSDT HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+</TabItem>
+
+<TabItem value="option" label="Option">
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/instruments-info?category=option&symbol=ETH-3JAN23-1250-P HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+</TabItem>
+
+<TabItem value="spot" label="Spot">
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/instruments-info?category=spot&symbol=BTCUSDT HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+
+</Tabs>
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+<Tabs groupId="market-category">
+<TabItem value="linear" label="Linear">
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "linear",
+        "list": [
+            {
+                "symbol": "BTCUSDT",
+                "symbolId": 5,
+                "contractType": "LinearPerpetual",
+                "status": "Trading",
+                "baseCoin": "BTC",
+                "quoteCoin": "USDT",
+                "launchTime": "1585526400000",
+                "deliveryTime": "0",
+                "deliveryFeeRate": "",
+                "priceScale": "2",
+                "leverageFilter": {
+                    "minLeverage": "1",
+                    "maxLeverage": "100.00",
+                    "leverageStep": "0.01"
+                },
+                "priceFilter": {
+                    "minPrice": "0.10",
+                    "maxPrice": "1999999.80",
+                    "tickSize": "0.10"
+                },
+                "lotSizeFilter": {
+                    "maxOrderQty": "1190.000",
+                    "minOrderQty": "0.001",
+                    "qtyStep": "0.001",
+                    "postOnlyMaxOrderQty": "1190.000",
+                    "maxMktOrderQty": "500.000",
+                    "minNotionalValue": "5"
+                },
+                "unifiedMarginTrade": true,
+                "fundingInterval": 480,
+                "settleCoin": "USDT",
+                "copyTrading": "both",
+                "upperFundingRate": "0.00375",
+                "lowerFundingRate": "-0.00375",
+                "riskParameters": {
+                    "priceLimitRatioX": "0.01",
+                    "priceLimitRatioY": "0.02"
+                },
+                "symbolType": ""
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1735809771618
+}
+```
+
+
+</TabItem>
+
+<TabItem value="option" label="Option">
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "option",
+        "nextPageCursor": "",
+        "list": [
+            {
+                "symbol": "BTC-27MAR26-70000-P-USDT",
+                "status": "Trading",
+                "baseCoin": "BTC",
+                "quoteCoin": "USDT",
+                "settleCoin": "USDT",
+                "optionsType": "Put",
+                "launchTime": "1743669649256",
+                "deliveryTime": "1774598400000",
+                "deliveryFeeRate": "0.00015",
+                "priceFilter": {
+                    "minPrice": "5",
+                    "maxPrice": "1110000",
+                    "tickSize": "5"
+                },
+                "lotSizeFilter": {
+                    "maxOrderQty": "500",
+                    "minOrderQty": "0.01",
+                    "qtyStep": "0.01"
+                },
+                "displayName": "BTCUSDT-27MAR26-70000-P"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672712537130
+}
+```
+
+</TabItem>
+
+<TabItem value="spot" label="Spot">
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "spot",
+        "list": [
+            {
+                "symbolId": 9,
+                "symbol": "BTCUSDT",
+                "baseCoin": "BTC",
+                "quoteCoin": "USDT",
+                "innovation": "0",
+                "status": "Trading",
+                "marginTrading": "utaOnly",
+                "stTag": "0",
+                "lotSizeFilter": {
+                    "basePrecision": "0.000001",
+                    "quotePrecision": "0.0000001",
+                    "minOrderQty": "0.000011",
+                    "maxOrderQty": "83",
+                    "minOrderAmt": "5",
+                    "maxOrderAmt": "8000000",
+                    "maxLimitOrderQty": "83",
+                    "maxMarketOrderQty": "41.5",
+                    "postOnlyMaxLimitOrderSize":"60000"
+                },
+                "priceFilter": {
+                    "tickSize": "0.1"
+                },
+                "riskParameters": {
+                    "priceLimitRatioX": "0.005",
+                    "priceLimitRatioY": "0.01"
+                },
+                "symbolType": ""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1760027412300
+}
+```
+
+</TabItem>
+</Tabs>

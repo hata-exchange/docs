@@ -1,0 +1,79 @@
+---
+title: 钱包
+sidebar_label: 钱包
+sidebar_position: 4
+---
+
+订阅钱包数据推送
+
+**Topic:** `wallet`
+
+:::info
+* 在订阅成功后不会立马推送快照数据, 只有当余额发生变化时, 才会触发推送
+* 浮动盈亏的变化不会触发推送
+:::
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|id |string |消息id|
+|topic |string |Topic名 |
+|creationTime |number |消息数据创建时间 |
+|data |array |Object |
+|> accountType |string |账户类型 `UNIFIED`|
+|> totalEquity |string |总净值为账户中每个币种资产净值的法币估值之和 (MYR): ∑Asset Equity By MYR value of each asset|
+|> totalWalletBalance |string |账户维度换算成usd的钱包余额: ∑Asset Wallet Balance By MYR value of each asset|
+|> totalAvailableBalance |string |账户可用余额（MYR）|
+|> coin |array |Object. 币种列表|
+|>> coin |string |币种名称，例如 BTC, ETH, MYR|
+|>> equity |string |币种权益|
+|>> myrValue |string |币种的 MYR 价值|
+|>> walletBalance |string |当前币种的钱包余额 = 现货负债|
+|>> locked |string |现货挂单冻结金额 |
+|>> unrealisedPnl |string |以当前币种结算的所有仓位的未结盈亏之和|
+|>> cumRealisedPnl |string |以当前币种结算的所有仓位的累计已结盈亏之和|
+|>> bonus |string |体验金|
+|>> availableToWithdraw |string |可划转余额。参见 [查询可划转余额](/my/v5/account/unified-trans-amnt)|
+
+### 订阅示例
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "wallet"
+    ]
+}
+```
+
+
+
+### 推送示例
+
+```json
+{
+    "id": "592324d2bce751-ad38-48eb-8f42-4671d1fb4d4e",
+    "topic": "wallet",
+    "creationTime": 1700034722104,
+    "data": [
+        {
+            "totalEquity": "10262.91335023",
+            "totalWalletBalance": "9684.46297164",
+            "totalAvailableBalance": "9556.6056555",
+            "coin": [
+                {
+                    "coin": "BTC",
+                    "equity": "0.00102964",
+                    "myrValue": "36.70759517",
+                    "walletBalance": "0.00102964",
+                    "availableToWithdraw": "0.00102964",
+                    "unrealisedPnl": "0",
+                    "cumRealisedPnl": "-0.00000973",
+                    "bonus": "0",
+                    "locked": "0"
+                }
+            ],
+            "accountType": "UNIFIED"
+        }
+    ]
+}
+```

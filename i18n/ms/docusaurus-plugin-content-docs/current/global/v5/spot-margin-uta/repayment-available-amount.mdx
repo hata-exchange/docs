@@ -1,0 +1,61 @@
+---
+title: Dapatkan Jumlah Tersedia untuk Bayaran Balik
+sidebar_label: Dapatkan Jumlah Tersedia untuk Bayaran Balik
+sidebar_position: 10
+---
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/repayment-available-amount" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|currency|**true**|string|Nama syiling, huruf besar sahaja |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|currency |string |Nama syiling, huruf besar sahaja |
+|lossLessRepaymentAmount |string |Jumlah bayaran balik = min(baki tersedia syiling spot, jumlah pinjaman syiling)|
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/repayment-available-amount?currency=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1692696840996
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "lossLessRepaymentAmount": "0.02000000",
+        "currency": "BTC"
+    },
+    "retExtInfo": {},
+    "time": 1756273388821
+}
+```

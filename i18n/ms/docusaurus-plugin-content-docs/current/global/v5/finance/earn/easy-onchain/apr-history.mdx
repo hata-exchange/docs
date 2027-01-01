@@ -1,0 +1,101 @@
+---
+title: Dapatkan sejarah APR
+sidebar_label: Dapatkan sejarah APR
+sidebar_position: 7
+---
+:::info
+Tidak memerlukan pengesahan.
+:::
+
+:::note
+Anda boleh membuat pertanyaan sehingga 6 bulan data sejarah APR.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/earn/apr-history" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|category|**true**|string|`FlexibleSaving`,`OnChain`|
+|productId|**true**|string|ID produk, daripada [GET /v5/earn/product](product-info.mdx)|
+|startTime|false|integer|Cap masa mula (ms). Jika `startTime` dan `endTime` kedua-duanya tidak diberikan, data 7 hari terakhir dikembalikan secara lalai|
+|endTime|false|integer|Cap masa tamat (ms). Perbezaan antara `endTime` dengan `startTime` mestilah kurang daripada atau sama dengan 182 hari|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list|array|Object|
+|> timestamp|string|Cap masa Unix (ms) pada tengah malam tarikh yang berkenaan|
+|> apr|string|APR, string perpuluhan, cth. `"0.055"` mewakili 5.5%|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/apr-history?productId=8&category=OnChain HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "timestamp": "1773705600000",
+                "apr": "15%"
+            },
+            {
+                "timestamp": "1773619200000",
+                "apr": "15%"
+            },
+            {
+                "timestamp": "1773532800000",
+                "apr": "15%"
+            },
+            {
+                "timestamp": "1773446400000",
+                "apr": "15%"
+            },
+            {
+                "timestamp": "1773360000000",
+                "apr": "15%"
+            },
+            {
+                "timestamp": "1773273600000",
+                "apr": "15%"
+            },
+            {
+                "timestamp": "1773187200000",
+                "apr": "15%"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1773741812091
+}
+```

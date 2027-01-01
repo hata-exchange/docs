@@ -1,0 +1,133 @@
+---
+title: 查询固定利率借款合约信息
+sidebar_label: 查询固定利率借款合约信息
+sidebar_position: 17
+---
+
+:::info
+* 结果按 `borrowTime` 时间倒序返回。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/fixedborrow-contract-info" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|orderId |false |string |借款订单 ID |
+|orderCurrency |false |string |借款币种 |
+|term |false |string |借款期限。`7`：7天；`14`：14天；`30`：30天；`90`：90天；`180`：180天 |
+|limit |false |string |每页返回数量，[1, 100]，默认：`10` |
+|cursor |false |string |翻页游标，使用上一次响应中的 `nextPageCursor` 获取下一页数据 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |Object |
+|> annualRate |string |借款年化利率 |
+|> borrowCurrency |string |借款币种 |
+|> borrowTime |string |借款时间戳 |
+|> interestPaid |string |已还利息 |
+|> loanId |string |借款合约 ID |
+|> orderId |string |借款订单 ID |
+|> repaymentTime |string |还款时间 |
+|> residualPenaltyInterest |string |未还利息 |
+|> residualPrincipal |string |未还本金 |
+|> status |integer |借款合约状态。`1`：未还款；`2`：已全部还款；`3`：已逾期 |
+|> term |string |借款期限。`7`：7天；`14`：14天；`30`：30天；`90`：90天；`180`：180天 |
+|> repayType |string |`1`：自动还款；`2`：转为活期借款；`0`：不自动还款（兼容旧订单） |
+|> strategyType |string |`PARTIAL`：允许部分成交；`FULL`：仅允许全部成交 |
+|nextPageCursor |string |参考请求参数 `cursor` |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/fixedborrow-contract-info?orderCurrency=USDT&limit=10 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1692696840996
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "annualRate": "1.000000000000000000",
+                "borrowCurrency": "USDT",
+                "borrowTime": "1764162490000",
+                "interestPaid": "1.065753424657534247",
+                "loanId": "2092341042506646784",
+                "orderId": "FIXED_BORROW_a17089fc526441faa52eb99b0b9feb69185",
+                "repaymentTime": "1764288000000",
+                "residualPenaltyInterest": "0",
+                "residualPrincipal": "0.000000000000000000",
+                "status": 3,
+                "term": "1",
+                "repayType": "1",
+                "strategyType": "PARTIAL"
+            },
+            {
+                "annualRate": "1.000000000000000000",
+                "borrowCurrency": "USDT",
+                "borrowTime": "1764149170000",
+                "interestPaid": "0.030136986301369864",
+                "loanId": "2092229306860452864",
+                "orderId": "FIXED_BORROW_a17089fc526441faa52eb99b0b9feb69185",
+                "repaymentTime": "1764244800000",
+                "residualPenaltyInterest": "0",
+                "residualPrincipal": "0.000000000000000000",
+                "status": 3,
+                "term": "1",
+                "repayType": "1",
+                "strategyType": "PARTIAL"
+            },
+            {
+                "annualRate": "1.000000000000000000",
+                "borrowCurrency": "USDT",
+                "borrowTime": "1764120790000",
+                "interestPaid": "1.643835616438356165",
+                "loanId": "2091991237922142464",
+                "orderId": "FIXED_BORROW_a17089fc526441faa52eb99b0b9feb69185",
+                "repaymentTime": "1764244800000",
+                "residualPenaltyInterest": "0",
+                "residualPrincipal": "0.000000000000000000",
+                "status": 3,
+                "term": "1",
+                "repayType": "1",
+                "strategyType": "PARTIAL"
+            }
+        ],
+        "nextPageCursor": "0"
+    },
+    "retExtInfo": {},
+    "time": 1775617311081
+}
+```

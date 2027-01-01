@@ -1,0 +1,62 @@
+---
+title: Ticker
+sidebar_label: Ticker
+sidebar_position: 3
+---
+
+Langgan strim ticker.
+
+Kekerapan tolakan: **100ms**
+
+**Topik:**<br/>
+`tickers.{symbol}`
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|topic |string |Nama topik |
+|type |string |Jenis data. `snapshot`|
+|ts |number |Cap masa (ms) apabila sistem menjana data |
+|data |map |Object |
+|> symbol|string |Nama simbol kombinasi spread |
+|> bidPrice|string |Harga bida 1 |
+|> bidSize|string |Saiz bida 1 |
+|> askPrice|string |Harga tawaran 1 |
+|> askSize|string |Saiz tawaran 1 |
+|> lastPrice|string |Harga dagangan terakhir |
+|> highPrice24h|string |Harga tertinggi dalam tempoh 24 jam yang lalu |
+|> lowPrice24h|string |Harga terendah dalam tempoh 24 jam yang lalu|
+|> prevPrice24h|string |Harga 24 jam yang lalu |
+|> volume24h|string |Volum untuk 24 jam |
+
+### Contoh langganan {#subscribe-example}
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "tickers.SOLUSDT_SOL/USDT"
+    ]
+}
+```
+
+### Contoh peristiwa {#event-example}
+
+```json
+{
+    "topic": "tickers.SOLUSDT_SOL/USDT",
+    "ts": 1744168585009,
+    "type": "snapshot",
+    "data": {
+        "symbol": "SOLUSDT_SOL/USDT",
+        "bidPrice": "20.3359",
+        "bidSize": "1.7",
+        "askPrice": "",
+        "askSize": "",
+        "lastPrice": "21.8182",
+        "highPrice24h": "24.2356",
+        "lowPrice24h": "-3",
+        "prevPrice24h": "22.1468",
+        "volume24h": "23309.9"
+    }
+}
+```

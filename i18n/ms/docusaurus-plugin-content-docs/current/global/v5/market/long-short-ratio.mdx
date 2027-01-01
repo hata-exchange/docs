@@ -1,0 +1,87 @@
+---
+title: Dapatkan nisbah long short
+sidebar_label: Dapatkan nisbah long short
+sidebar_position: 16
+---
+
+Ini merujuk kepada posisi long dan short bersih sebagai peratusan daripada semua pemegang posisi dalam tempoh yang dipilih. <br/>
+Nisbah akaun long = Bilangan pemegang dengan posisi long / Jumlah bilangan pemegang <br/>
+Nisbah akaun short = Bilangan pemegang dengan posisi short / Jumlah bilangan pemegang <br/>
+Nisbah akaun long-short = Nisbah akaun long / Nisbah akaun short
+
+:::info
+* Masa mula pertanyaan paling awal ialah 20 Julai 2020
+* Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/account-ratio" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk. `linear`(Kontrak USDT),`inverse`|
+|[symbol](../enum#symbol) |**true** |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja|
+|[period](../enum#datarecordingperiod) |**true** |string |Tempoh rakaman data. `5min`, `15min`, `30min`, `1h`, `4h`, `1d`|
+|startTime |false |string |Cap masa mula (ms)|
+|endTime |false |string |Cap masa tamat (ms)|
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `500`]. Lalai: `50`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+| list | array | Object  |
+| > symbol | string | Nama simbol |
+| > buyRatio | string | Nisbah bilangan posisi long |
+| > sellRatio | string | Nisbah bilangan posisi short |
+| > timestamp | string | Cap masa (ms)  |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/account-ratio?category=linear&symbol=BTCUSDT&period=1h&limit=2&startTime=1696089600000&endTime=1696262400000 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "symbol": "BTCUSDT",
+                "buyRatio": "0.49",
+                "sellRatio": "0.51",
+                "timestamp": "1696262400000"
+            },
+            {
+                "symbol": "BTCUSDT",
+                "buyRatio": "0.4927",
+                "sellRatio": "0.5073",
+                "timestamp": "1696258800000"
+            }
+        ],
+        "nextPageCursor": "lastid%3D0%26lasttime%3D1696258800"
+    },
+    "retExtInfo": {},
+    "time": 1731567491688
+}
+```

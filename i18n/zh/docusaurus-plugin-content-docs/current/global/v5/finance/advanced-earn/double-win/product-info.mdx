@@ -1,0 +1,84 @@
+---
+title: 查询产品信息
+sidebar_label: 查询产品信息
+sidebar_position: 1
+---
+
+:::info
+无需身份验证
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/advance/product" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|category|**true**|string|产品类别，`DoubleWin`|
+|coin|false|string|标的资产筛选，仅限大写，例如：`BTC`, `ETH`|
+|duration|false|string|产品期限筛选，例如：`1d`, `2d`, `3d`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|category|string|产品类别，`DoubleWin`|
+|list|array|列表|
+|> category|string|产品类别|
+|> productId|string|产品 ID|
+|> investCoin|string|投资币种，例如：`USDT`|
+|> underlyingAsset|string|标的资产，例如：`BTC`, `ETH`|
+|> duration|string|产品期限，例如：`1d`, `2d`, `3d`|
+|> subscribeStartAt|string|申购开始时间，毫秒级 Unix 时间戳|
+|> subscribeEndAt|string|申购结束时间，毫秒级 Unix 时间戳|
+|> settlementTime|string|结算时间，毫秒级 Unix 时间戳|
+|> expectReceiveAt|string|预计结算资金到账时间，毫秒级 Unix 时间戳|
+|> minPurchaseAmount|string|最小单笔申购金额|
+|> orderPrecisionDigital|int|订单金额精度（小数位数）|
+|> isRfqProduct|bool|`false`：固定区间产品；`true`：RFQ 自选区间产品|
+|> lowerPriceBuffer|string|**仅固定区间产品有效**（`isRfqProduct=false`）。价格缓冲区间（下限），实际下限价格 = `initialPrice - lowerPriceBuffer`|
+|> upperPriceBuffer|string|**仅固定区间产品有效**（`isRfqProduct=false`）。价格缓冲区间（上限），实际上限价格 = `initialPrice + upperPriceBuffer`|
+|> minDeviationRatio|string|**仅 RFQ 产品有效**（`isRfqProduct=true`）。自选价格偏离当前价格的最小允许比例|
+|> maxDeviationRatio|string|**仅 RFQ 产品有效**（`isRfqProduct=true`）。自选价格偏离当前价格的最大允许比例|
+|> priceTickSize|string|**仅 RFQ 产品有效**（`isRfqProduct=true`）。价格步长，自选下限/上限价格须为此值的整数倍|
+
+### 请求示例
+
+```http
+GET /v5/earn/advance/product?category=DoubleWin&coin=BTC HTTP/1.1
+Host: api.hata.io
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "category": "DoubleWin",
+        "list": [
+            {
+                "category": "DoubleWin",
+                "productId": "14092",
+                "investCoin": "USDT",
+                "underlyingAsset": "BTC",
+                "duration": "2d",
+                "expectReceiveAt": "1775290500000",
+                "minPurchaseAmount": "10",
+                "subscribeStartAt": "1775088000000",
+                "subscribeEndAt": "1775174399000",
+                "settlementTime": "1775289600000",
+                "orderPrecisionDigital": 4,
+                "isRfqProduct": true,
+                "lowerPriceBuffer": "",
+                "upperPriceBuffer": "",
+                "minDeviationRatio": "0.01",
+                "maxDeviationRatio": "0.15",
+                "priceTickSize": "500"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1775100184409
+}
+```

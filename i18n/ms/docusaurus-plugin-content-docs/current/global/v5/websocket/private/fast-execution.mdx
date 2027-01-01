@@ -1,0 +1,68 @@
+---
+title: Pelaksanaan Pantas
+sidebar_label: Pelaksanaan Pantas
+sidebar_position: 2.1
+---
+
+Strim pelaksanaan pantas mengurangkan kependaman data dengan ketara berbanding strim "execution" asal. Walau bagaimanapun, strim ini menghantar jenis 
+pelaksanaan dagangan yang terhad dan medan data yang lebih sedikit.
+
+**Topik Semua-Dalam-Satu:** `execution.fast`<br/>
+**Topik Berkategori:** `execution.fast.linear`, `execution.fast.inverse`, `execution.fast.spot`, `execution.fast.option`<br/>
+
+:::info
+* Menyokong semua pelaksanaan Perpetual, Futures, Spot dan Opsyen
+* Anda hanya boleh menerima kemas kini [execType](../../enum#exectype)=Trade
+:::
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|topic |string |Nama topik |
+|creationTime |number |Cap masa data dicipta (ms) |
+|data |array |Object |
+|> [category](../../enum#category) | string  | Jenis produk `linear`, `inverse`, `spot`, `option`|
+|> symbol |string   |Nama simbol |
+|> orderId |string |ID pesanan |
+|> isMaker |boolean |`true`: Maker, `false`: Taker |
+|> orderLinkId |string |ID pesanan tersuai pengguna <ul><li>dagangan maker sentiasa `""`</li><li>Jika pesanan maker dalam orderbook ditukar kepada taker (melalui pindaan harga), orderLinkId juga ialah `""`</li><li>Untuk opsyen: dagangan maker sentiasa `""`, dagangan taker sentiasa orderLinkId</li></ul> |
+|> execId |string |ID pelaksanaan |
+|> execPrice |string |Harga pelaksanaan |
+|> execQty |string |Kuantiti pelaksanaan |
+|> side |string |Sisi. `Buy`,`Sell` |
+|> execTime |string |Cap masa pelaksanaan (ms)  |
+|> seq |long |Jujukan silang, digunakan untuk mengaitkan setiap pemenuhan dan setiap kemas kini posisi<ul><li>seq adalah sama apabila berbilang transaksi dimuktamadkan pada masa yang sama</li><li>Simbol yang berbeza mungkin mempunyai seq yang sama, sila gunakan seq + symbol untuk menyemak keunikan</li></ul>|
+
+### Contoh langganan {#subscribe-example}
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "execution.fast"
+    ]
+}
+```
+
+### Contoh strim {#stream-example}
+
+```json
+{
+    "topic": "execution.fast",
+    "creationTime": 1716800399338,
+    "data": [
+        {
+            "category": "linear",
+            "symbol": "ICPUSDT",
+            "execId": "3510f361-0add-5c7b-a2e7-9679810944fc",
+            "execPrice": "12.015",
+            "execQty": "3000",
+            "orderId": "443d63fa-b4c3-4297-b7b1-23bca88b04dc",
+            "isMaker": false,
+            "orderLinkId": "test-00001",
+            "side": "Sell",
+            "execTime": "1716800399334",
+            "seq": 34771365464
+        }
+    ]
+}
+```

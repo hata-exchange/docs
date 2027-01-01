@@ -1,0 +1,72 @@
+---
+title: 设置断线保护时间
+sidebar_label: 设置断线保护时间
+sidebar_position: 11
+---
+
+:::info
+## 什么是断线保护 (Disconnection Protect)?
+Hata基于websocket私有连接和心跳机制，提供断线保护功能。这计时从第一次断开开始。如果Hata服务器在一段时间内没有收到客户端的重连超过10秒（默认）并
+恢复心跳“ping”，则客户端处于“断线保护”状态，客户所有活跃的**现货**订单将自动取消。如果在 10 秒内，客户端重新连接并恢复心跳“ping”，计时会在下次断线
+时重置并重新开始。
+
+## 如何启用断线保护
+* 若您需要开启/关闭断线保护功能, 您可以谘询客户经理. 开启后，默认的断线保护时间为10秒。
+* DCP 功能仅适用于 Ins 用户，VIP 用户无法使用此功能。
+
+## 适用对象
+作用于**现货**
+:::
+
+:::tip
+API请求发送成功后，系统需要一定的时间才能生效。建议10秒后再查询或设置。
+:::
+
+* 您可以使用该[接口](/my/v5/account/dcp-info)来查询当前DCP配置
+* 您的私有连接**必须**订阅[断线保护](../websocket/private/dcp), 才能确保DCP功能被触发
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/order/disconnected-cancel-all" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|product |false |string |`SPOT`|
+|timeWindow |**true** |integer |断线保护时间窗口. [`3`, `300`], 单位: 秒 |
+
+### 响应参数
+无
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/order/disconnected-cancel-all HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675852742375
+X-BAPI-RECV-WINDOW: 50000
+Content-Type: application/json
+
+{
+  "timeWindow": 40
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success"
+}
+```

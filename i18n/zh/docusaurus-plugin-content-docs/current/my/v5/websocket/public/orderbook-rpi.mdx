@@ -1,0 +1,113 @@
+---
+title: RPI 深度
+sidebar_label: RPI 深度
+sidebar_position: 1.1
+---
+
+订阅订单簿推送, 包含RPI报价数据
+
+### 档位
+
+**现货:**<br/>
+50档深度, 推送频率: **100ms**<br/>
+
+**Topic:**<br/>
+`orderbook.rpi.{symbol}` e.g., orderbook.rpi.BTCMYR
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|topic |string |Topic名 |
+|type |string |数据类型. `snapshot`,`delta` |
+|ts |number |行情服务生成数据的时间戳 (毫秒) |
+|data |map |Object |
+|> s |string |交易对名称 |
+|> b |array |Bid, 买方. `snapshot`数据，是按照价格从大到小 |
+|>> b[0] |string |买方报价 |
+|>> b[1] |string |买方非RPI数量 <ul><li>增量数据的推送当出现size=0时，这意味着该价位的报价单全部成交或者全部撤销</li></ul> |
+|>> b[2] |string |买方RPI数量 <ul><li>当买方RPI与卖方非RPI价格交叉，买方RPI数量失效隐藏</li></ul> |
+|> a |array |Ask, 卖方. `snapshot`数据，是按照价格从小到大 |
+|>> a[0] |string |卖方报价 |
+|>> a[1] |string |卖方非RPI数量 <ul><li>增量数据的推送当出现size=0时，这意味着该价位的报价单全部成交或者全部撤销</li></ul> |
+|>> a[2] |string |卖方RPI数量 <ul><li>当卖方RPI与买方非RPI价格交叉，卖方RPI数量失效隐藏</li></ul> |
+|> u |integer |更新id <ul><li>一般情况下该id是连续的。偶尔会因后台的重启而发送"u"=1的全量数据，接收到后请覆盖本地保存的orderbook</li></ul>|
+|> seq |integer |撮合版本号 <ul><li>该字段可以用于关联不同档位的orderbook, 如果值越小, 则说明数据生成越早</li></ul>|
+|cts |number |产生此订单簿数据时来自撮合引擎的时间戳. 可用于与[平台成交](trade#)频道中的`T`进行关联 |
+
+### 订阅示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="json" label="JSON">
+
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "orderbook.rpi.BTCMYR"
+    ]
+}
+```
+
+</TabItem>
+
+</Tabs>
+
+### 订阅成功响应
+```json
+{
+    "success": true,
+    "ret_msg": "subscribe",
+    "conn_id": "f6b17b77-48b6-4c5c-b5ec-4a1c733f5763",
+    "op": "subscribe"
+}
+```
+
+### 消息示例
+
+```json
+{
+    "topic": "orderbook.rpi.BTCMYR",
+    "ts": 1752472188075,
+    "type": "delta",
+    "data": {
+        "s": "BTCMYR",
+        "b": [
+            [
+                "121975.1",
+                "0.114259",
+                "0"
+            ],
+            [
+                "121969.9",
+                "0",
+                "0"
+            ],
+            [
+                "121960.5",
+                "0",
+                "0.163986"
+            ]
+        ],
+        "a": [
+            [
+                "121990.8",
+                "0.441585",
+                "0.78821"
+            ],
+            [
+                "121996.1",
+                "0.016393",
+                "0"
+            ],
+            [
+                "122018.5",
+                "0",
+                "0"
+            ]
+        ],
+        "u": 2258980,
+        "seq": 79683241099
+    },
+    "cts": 1752472188067
+}
+```

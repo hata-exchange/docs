@@ -1,0 +1,155 @@
+---
+title: 查询持仓 (实时)
+sidebar_label: 查询持仓 (实时)
+sidebar_position: 1
+---
+
+该接口可以获取用户的持仓信息，比如持仓数量，累计盈亏等
+
+:::info
+**查询反向合约仓位**
+1. 通过这种查询方式 "/v5/position/list?category=inverse", 可以获得所有持仓数据
+2. 不支持传入多个symbol来查询
+:::
+
+**在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况**
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/position/list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](/global/v5/enum#category) |**true** |string |产品类型 `linear`,`inverse`, `option`|
+|symbol |false |string |合约名称<ul><li>若传了`symbol`, 则不管是否有仓位都返回该symbol数据</li><li>若`symbol`不传但传了`settleCoin`, 则仅返回有实际仓位的数据</li></ul>|
+|baseCoin |false |string |交易币种, 若不传, 则返回期权下所有持仓<br/>仅适用于`option`|
+|settleCoin |false |string |结算币种<ul><li>USDT和USDC期货: `symbol`和`settleCon`**必传**其中一个, 若都传，则`symbol`有更高的优先级</li></ul> |
+|limit |false |integer |每页数量限制. [`1`, `200`]. 默认: `20`|
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|[category](/global/v5/enum#category) |string  |产品类型 |
+|list|array |Object |
+|> [positionIdx](/global/v5/enum#positionidx) | integer | 仓位标识符, 用于在不同仓位模式下标识仓位 |
+|> riskId | integer | 风险限额ID, 参见[风险限额](/global/v5/market/risk-limit#)接口 <br/>_若账户为组合保证金模式(PM), 该字段返回0, 风险限额规则失效_|
+|> riskLimitValue | string | 由于自动升降档机制, 该字段变得**无意义** <br/>_若账户为组合保证金模式(PM)，该字段返回"", 风险限额规则失效_|
+|> symbol | string | 合约名称 |
+|> side| string | 持仓方向, Buy: 多头; Sell: 空头. 空仓时, 单向或者双向持仓模式都返回空字符串 `""`|
+|> size| string | 当前仓位的合约数量, 总是正数|
+|> avgPrice| string | 当前仓位的平均入场价格 <ul><li>对于8小时结算的USDC合约仓位, 该字段表示的是平均开仓价格, 不随着结算而改变</li></ul> |
+|> positionValue | string |仓位的价值 |
+|> autoAddMargin | integer |是否自动追加保证金, _反向合约不支持设置自动追加保证金_ <ul><li>`0`: 否</li><li>`1`: 是</li></ul>|
+|> [positionStatus](/global/v5/enum#positionstatus) | String |仓位状态. `Normal`,`Liq`, `Adl` |
+|> leverage| string | 当前仓位的杠杆，**仅适用于合约**<br/>_若账户为组合保证金模式(PM), 该字段返回空字符串, 杠杆规则失效_|
+|> breakEvenPrice| string | 损益平衡价，**仅适用于合约**.  <li> breakeven_price = (entry_price * qty - realized_pnl) / (qty - abs(qty) * max(taker fee rate, 0.00055))</li>|
+|> markPrice| string  | symbol 的最新标记价格  |
+|> liqPrice| string  | 仓位强平价格<ul><li>逐仓保证金:<br/>是持仓的真实价格, 当强平价 &lt;= minPrice或者 强平价 >= maxPrice, 则为`""`。</li><li>全仓保证金:<br/>请注意, 这是预计强平价格仅供参考。仅当账户维持保证金率达到100%时会触发强平, 当强平价 &lt;= minPrice或者 强平价 >= maxPrice, 则为`""`</li></ul>_对于组合保证金模式, 此字段为空, 不会提供强平价格_ |
+|> positionIM| string  | 仓位起始保证金(用mark price计算), 值和`positionIMByMp`保持相同, 请看这个这则[调整](https://support.hata.io) <ul><li>组合保证金模式(PM)下, 该字段返回为空字符串</li></ul>|
+|> positionIMByMp| string  | 仓位起始保证金(过渡期字段, 用mark price计算), 值和`positionIM`保持相同 <ul><li>组合保证金模式(PM)下, 该字段返回为空字符串</li></ul>|
+|> positionMM| string  | 仓位维持保证金(用mark price计算) <ul><li>组合保证金模式(PM)下, 该字段返回为空字符串</li></ul>|
+|> positionMMByMp| string  | 仓位维持保证金(过渡期字段, 用mark price计算) <ul><li>组合保证金模式(PM)下, 该字段返回为空字符串</li></ul>|
+|> takeProfit| string  | 止盈价格 |
+|> stopLoss| string  | 止损价格|
+|> trailingStop| string  | 追踪止损（与当前价格的距离）|
+|> sessionAvgPrice | string  |USDC合约平均持仓价格, 会随着8小时结算而变动|
+|> delta | string  |Delta|
+|> gamma | string  |Gamma|
+|> vega | string  |Vega|
+|> theta | string  |Theta|
+|> netDeltaRatio | string  |Net delta ratio. 计算不包含期权 delta 部分. 计算方式: `coinAccountSize = abs(longSize + shortSize)`, `coinBaseSize = max(longSize, abs(shortSize))`, `netDeltaRatio = coinAccountSize / coinBaseSize`. 未开启 delta neutral 模式时返回 `""`. 请调用 [POST /v5/account/set-delta-mode](/global/v5/account/set-delta-mode) 开启 delta neutral 模式.|
+|> unrealisedPnl | string  | 未结盈亏 |
+|> curRealisedPnl | string  |当前持仓的已结盈亏|
+|> cumRealisedPnl | string | 累计已结盈亏 <ul><li>期货: 是从第一次开始有持仓加总的已结盈亏</li><li>期权: 总是"", 无意义</li></ul>|
+|> [adlRankIndicator](/global/v5/enum#adlrankindicator) |integer |自动减仓灯. <a href="https://support.hata.io">什么是自动减仓机制?</a>|
+|> createdTime| string | 仓位创建时间 |
+|> updatedTime| string | 仓位数据更新时间 |
+|> openTime| integer | 开仓时间, 默认: `0` |
+|> seq |long |序列号, 用于关联成交和仓位的更新<ul><li>不同的币对会存在相同seq, 可以使用seq + symbol来做唯一性识别</li><li>如果该币对从未被交易过, 查询时则会返回`"-1"`</li><li>对于更新杠杆、更新风险限额等非交易行为, 将会返回上一次成交时更新的seq</li></ul>|
+|> isReduceOnly |boolean |仅当Hata需要降低某个Symbol的风险限额时有用 <ul><li>`true`: 仅允许减仓操作. 您可以考虑一系列的方式, 比如, 降低risk limit档位, 或者同档位修改杠杆或减少仓位, 或者增加保证金, 或者撤单, 这些操作做完后, 可以主动调用[确认新的风险限额](position/confirm-mmr#)接口</li><li>`false`(默认): 没有交易限制, 表示您的仓位在系统调整时处于风险水平之下</li><li>仅对逐仓和全仓的期货仓位有意义</li></ul>|
+|> mmrSysUpdatedTime |string |仅当Hata需要降低某个Symbol的风险限额时有用 <ul><li>当isReduceOnly=`true`: 这个时间戳表示系统强制修改MMR的时间</li>当isReduceOnly=`false`: 若不为空, 则表示系统已经完成了MMR调整的时间<ul><li>仅当系统调整才会赋值, 对于主动的调整, 不会在这里展示时间戳</li><li>默认为`""`, 但如果曾经这个symbol有过系统降档的操作, 那么这里会显示上一次操作的时间</li><li>仅对逐仓和全仓的期货仓位有意义</li></ul></ul>|
+|> leverageSysUpdatedTime |string |仅当Hata需要降低某个Symbol的风险限额时有用 <ul><li>当isReduceOnly=`true`: 这个时间戳表示系统强制修改杠杆的时间</li>当isReduceOnly=`false`: 若不为空, 则表示系统已经完成了杠杆调整的时间<ul><li>仅当系统调整才会赋值, 对于主动的调整, 不会在这里展示时间戳</li><li>默认为`""`, 但如果曾经这个symbol有过系统降档的操作, 那么这里会显示上一次操作的时间</li><li>仅对逐仓和全仓的期货仓位有意义</li></ul></ul>|
+|> tpslMode| string  | 该字段**废弃**, 无意义, 总是返回"Full". 期权总是返回"" |
+|> tradeMode| integer | 该字段**废弃**, 总是 `0`, 请通过接口[查询账户配置](/global/v5/account/account-info)查询账户保证金模式|
+|> positionBalance | string  |该字段**废弃**, 请使用`positionIM`或者`positionIMByMp`|
+|> bustPrice| string  | 该字段**废弃**, 将始终返回空值|
+|nextPageCursor | string  | 游标，用于翻页 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/position/list?category=linear&symbol=XRPUSDT HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672280218882
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "positionIdx": 0,
+                "riskId": 1,
+                "riskLimitValue": "150",
+                "symbol": "BTCUSD",
+                "side": "Sell",
+                "size": "300",
+                "avgPrice": "27464.50441675",
+                "positionValue": "0.01092319",
+                "tradeMode": 0,
+                "positionStatus": "Normal",
+                "autoAddMargin": 1,
+                "adlRankIndicator": 2,
+                "leverage": "10",
+                "breakEvenPrice":"93556.73034991",
+                "positionBalance": "0.00139186",
+                "markPrice": "28224.50",
+                "liqPrice": "",
+                "bustPrice": "999999.00",
+                "positionMM": "0.0000015",
+                "positionMMByMp": "0.0000015",
+                "positionIM": "0.00010923",
+                "positionIMByMp": "0.00010923",
+                "tpslMode": "Full",
+                "takeProfit": "0.00",
+                "stopLoss": "0.00",
+                "trailingStop": "0.00",
+                "unrealisedPnl": "-0.00029413",
+                "sessionAvgPrice": "",
+                "curRealisedPnl": "0.00013123",
+                "cumRealisedPnl": "-0.00096902",
+                "seq": 5723621632,
+                "isReduceOnly": false,
+                "mmrSysUpdateTime": "",
+                "leverageSysUpdatedTime": "",
+                "createdTime": "1676538056258",
+                "updatedTime": "1697673600012"
+            }
+        ],
+        "nextPageCursor": "",
+        "category": "inverse"
+    },
+    "retExtInfo": {},
+    "time": 1697684980172
+}
+```

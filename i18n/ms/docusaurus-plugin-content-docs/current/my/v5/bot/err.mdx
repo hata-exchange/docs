@@ -1,0 +1,30 @@
+---
+title: Kod ralat bot
+sidebar_label: Kod ralat
+---
+
+Kod ralat peringkat HTTP yang dikembalikan oleh API bot.
+
+## Bot DCA {#dca-bot}
+
+Terpakai kepada: [Cipta](./dca/create), [Tutup](./dca/close)
+
+| error_code | error_msg | Endpoint berkenaan |
+|:----------:|:----------|:----------------------|
+| 400 | Parameter tidak sah (cth. simbol berulang, kekerapan tidak sah) | Cipta |
+| 421 | Pengguna disekat | Cipta |
+| 503 | Bot tidak boleh ditutup pada masa ini (kitaran pelaburan sedang berjalan) | Tutup |
+
+---
+
+## Bot grid spot {#spot-grid-bot}
+
+Terpakai kepada: [Cipta](./spot-grid/create), [Tutup](./spot-grid/close), [Dapatkan butiran](./spot-grid/get-detail), [Sahkan input](./spot-grid/validate-input)
+
+| error_code | error_msg | Endpoint berkenaan |
+|:----------:|:----------|:----------------------|
+| 400 | Parameter permintaan tidak sah | Cipta, Sahkan input |
+| 401 | Baki tidak mencukupi | Cipta |
+| 404 | Bot grid tidak ditemui | Dapatkan butiran |
+| 405 | Grid tidak boleh dibatalkan (sudah dalam keadaan CANCELLING atau COMPLETED) | Tutup |
+| 421 | Pengguna disekat | Cipta |

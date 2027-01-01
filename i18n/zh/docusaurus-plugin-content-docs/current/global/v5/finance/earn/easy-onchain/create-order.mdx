@@ -1,0 +1,90 @@
+---
+title: 质押/赎回
+sidebar_label: 质押/赎回
+sidebar_position: 2
+---
+:::info
+API key需要"理财""权限, 三方托管账户暂不支持
+:::
+
+:::note
+在极端情况下，当相应代币的市场需求极高，本金赎回可能会出现延迟，预计需要 48 小时处理完毕。链上赚币产品的赎回可能需要几天的时间才能完成。一旦发动赎回请求，不能被取消。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/place-order" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|category |**true**| string |`FlexibleSaving`,`OnChain` <br/>**备注**: 本期仅支持活期理财和链上赚币|
+|orderType |**true**| string |订单类型 `Stake`, `Redeem`|
+|accountType |**true**| string |选择账户类型 `FUND`, `UNIFIED`. OnChain 只支持FUND|
+|amount |**true**| string |<ul><li>质押数量需要满足最小/最大质押额</li><li>质押和赎回需要满足币种精度要求</li></ul>|
+|coin |**true**| string |币种名称|
+|productId |**true**| string |产品ID|
+|orderLinkId |**true**| string |自定义订单号, 同时用于幂等校验<ul><li>支持最长36位字符</li><li>30分钟内无法使用相同的orderLinkId</li></ul>|
+|redeemPositionId|false| string |用户需要赎回的持仓ID：只有非LST 产品需要在赎回时传|
+|toAccountType |false| string |`FUND`, `UNIFIED`. 链上赚币LST模式支持`FUND`和`UNIFIED`（私人理财托管子账户仅支持`UNIFIED`）. 链上赚币非LST模式仅支持`FUND`|
+|interestCard|false|Object|利率优惠券。仅适用于 `FlexibleSaving` 质押订单。`awardId` 和 `specCode` 可通过 [查询优惠券列表](./coupons) 获取|
+|> awardId|**true**|int64|利率优惠券唯一ID|
+|> specCode|**true**|string|利率优惠券规格码|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|orderId|string|Order ID|
+|orderLinkId|string |Order link ID|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/earn/place-order HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739936605822
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 190
+
+{
+    "category": "FlexibleSaving",
+    "orderType": "Redeem",
+    "accountType": "FUND",
+    "amount": "0.35",
+    "coin": "BTC",
+    "productId": "430",
+    "orderLinkId": "btc-earn-001"
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "orderId": "0572b030-6a0b-423f-88c4-b6ce31c0c82d",
+        "orderLinkId": "btc-earn-001"
+    },
+    "retExtInfo": {},
+    "time": 1739936607117
+}
+```

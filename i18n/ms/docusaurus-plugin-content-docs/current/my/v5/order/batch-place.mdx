@@ -1,0 +1,158 @@
+---
+title: Buat pesanan secara kelompok
+sidebar_label: Buat pesanan secara kelompok
+sidebar_position: 7
+---
+:::tip
+Endpoint ini membolehkan anda membuat lebih daripada satu pesanan dalam satu permintaan.
+- Pastikan anda mempunyai dana yang mencukupi dalam akaun anda semasa membuat pesanan. Sebaik sahaja pesanan dibuat, mengikut
+dana yang diperlukan oleh pesanan tersebut, dana dalam akaun anda akan dibekukan dengan jumlah yang sepadan sepanjang kitaran hayat
+pesanan tersebut.
+- Maksimum 10 pesanan (spot) boleh dibuat bagi setiap permintaan. Senarai data yang dikembalikan dibahagikan kepada dua senarai.
+Senarai pertama menunjukkan sama ada penciptaan pesanan berjaya atau tidak, dan senarai kedua memperincikan maklumat pesanan yang dicipta. Struktur kedua-dua senarai adalah konsisten sepenuhnya.
+:::
+
+:::info
+- **Arahan had kadar Spot**, sila semak [di sini](../rate-limit#instructions-for-batch-endpoints)
+- **Notis had kawalan risiko:**<br/>
+Hata akan memantau permintaan API anda. Apabila jumlah bilangan pesanan seorang pengguna (bilangan pesanan yang diagregatkan merentas akaun induk dan subakaun) dalam sehari (UTC 0 - UTC 24) melebihi had atas tertentu, platform berhak untuk mengingatkan, memberi amaran dan mengenakan sekatan yang perlu.
+Pelanggan yang menggunakan API dianggap menerima terma ini secara lalai dan berkewajipan untuk bekerjasama dengan pelarasan yang dibuat.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/order/create-batch" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk `spot`|
+|request |**true** |array |Object |
+|> symbol |**true** |string |Nama simbol, seperti `BTCMYR`, huruf besar sahaja |
+|> isLeverage |false |integer |Sama ada hendak meminjam, `spot`** sahaja. `0`(lalai): false, maka dagangan spot, `1`: true, maka dagangan margin|
+|> side |**true** |string |`Buy`, `Sell`|
+|> [orderType](../enum#ordertype) |**true** |string |`Market`, `Limit`|
+|> qty |**true** |string |Kuantiti pesanan <ul><li>Spot: tetapkan `marketUnit` untuk unit kuantiti pesanan pasaran, `quoteCoin` untuk belian pasaran secara lalai, `baseCoin` untuk jualan pasaran secara lalai</li></ul>|
+|> marketUnit |false |string |Unit bagi `qty` semasa membuat pesanan **pasaran Spot**; `orderFilter`="tpslOrder" dan "StopOrder" turut disokong.<ul><li>`baseCoin`: contohnya, beli BTCMYR, maka unit "qty" ialah BTC</li><li>`quoteCoin`: contohnya, jual BTCMYR, maka unit "qty" ialah MYR</li></ul>|
+|> price |false |string |Harga pesanan <ul><li>Pesanan pasaran akan mengabaikan medan ini</li><li>Sila semak harga minimum dan kepersisan harga daripada endpoint [maklumat instrumen](../market/instrument#response-parameters)</li></ul> |
+|> orderFilter |false |string |Jika tidak dihantar, `Order` digunakan secara lalai. <ul><li>`Order`</li><li>`tpslOrder`: Pesanan TP/SL spot, aset dikunci walaupun sebelum pesanan dicetuskan</li><li>`StopOrder`: Pesanan bersyarat spot, aset tidak akan dikunci sehingga harga aset pendasar mencapai harga pencetus, dan aset yang diperlukan akan dikunci selepas pesanan bersyarat dicetuskan</li></ul>Sah untuk `spot` **sahaja**|
+|> triggerPrice |false |string |<ul><li>Bagi spot, ini ialah harga pencetus `orderFilter`="tpslOrder" atau "StopOrder"</li></ul>|
+|> [timeInForce](../enum#timeinforce) |false |string |<a href="https://support.hata.io">Tempoh sah pesanan (time in force)</a> <ul><li>Pesanan pasaran akan terus menggunakan `IOC`</li><li>Jika tidak dihantar, `GTC` digunakan secara lalai</li> </ul>|
+|> orderLinkId |false |string |ID pesanan tersuai pengguna. Maksimum 45 aksara. Gabungan nombor, huruf (huruf besar dan kecil), sengkang dan garis bawah disokong.<br/>_Spot: peraturan orderLinkId:_ <ul><li>parameter pilihan</li><li>sentiasa unik</li></ul>_Opsyen: peraturan orderLinkId:_ <ul><li>parameter **wajib**</li><li>sentiasa unik</li></ul>|
+|> takeProfit |false |string |Harga ambil untung|
+|> stopLoss |false |string |Harga henti rugi|
+|> [smpType](../enum#smptype) |false |string |Jenis pelaksanaan SMP. [Apakah SMP?](../smp)|
+|> tpLimitPrice |false |string |Harga pesanan had apabila harga ambil untung dicetuskan <ul><li>Spot: wajib apabila pesanan mempunyai `takeProfit` dan `tpOrderType=Limit`</li></ul>|
+|> slLimitPrice |false |string |Harga pesanan had apabila harga henti rugi dicetuskan<ul><li>Spot: wajib apabila pesanan mempunyai `stopLoss` dan `slOrderType=Limit`</li></ul>|
+|> tpOrderType |false |string |Jenis pesanan apabila ambil untung dicetuskan <ul><li>Spot: <br/>`Market`: apabila anda menetapkan "takeProfit", <br/>`Limit`: apabila anda menetapkan "takeProfit" dan "tpLimitPrice" </li></ul>|
+|> slOrderType |false |string |Jenis pesanan apabila henti rugi dicetuskan <ul><li>Spot: <br/>`Market`: apabila anda menetapkan "stopLoss", <br/>`Limit`: apabila anda menetapkan "stopLoss" dan "slLimitPrice" </li></ul>|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|result |Object | |
+|> list |array |Object |
+|>> category |string |Jenis produk |
+|>> symbol |string |Nama simbol |
+|>> orderId |string |ID pesanan |
+|>> orderLinkId |string |ID pesanan tersuai pengguna |
+|>> createAt |string |Masa pesanan dicipta (ms) |
+|retExtInfo |Object | |
+|> list |array |Object |
+|>> code |number |Kod berjaya/ralat |
+|>> msg |string |Mesej berjaya/ralat |
+
+:::info
+Perakuan penerimaan permintaan buat pesanan menunjukkan bahawa permintaan telah berjaya diterima. Permintaan ini adalah tak segerak, jadi sila gunakan WebSocket untuk mengesahkan status pesanan.
+:::
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/order/create-batch HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672222064519
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "spot",
+    "request": [
+        {
+            "symbol": "BTCMYR",
+            "side": "Buy",
+            "orderType": "Limit",
+            "isLeverage": 0,
+            "qty": "0.05",
+            "price": "30000",
+            "timeInForce": "GTC",
+            "orderLinkId": "spot-btc-03"
+        },
+        {
+            "symbol": "ATOMMYR",
+            "side": "Sell",
+            "orderType": "Limit",
+            "isLeverage": 0,
+            "qty": "2",
+            "price": "12",
+            "timeInForce": "GTC",
+            "orderLinkId": "spot-atom-03"
+        }
+    ]
+}
+```
+
+</TabItem>
+
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "category": "spot",
+                "symbol": "BTCMYR",
+                "orderId": "1666800494330512128",
+                "orderLinkId": "spot-btc-03",
+                "createAt": "1713434102752"
+            },
+            {
+                "category": "spot",
+                "symbol": "ATOMMYR",
+                "orderId": "1666800494330512129",
+                "orderLinkId": "spot-atom-03",
+                "createAt": "1713434102752"
+            }
+        ]
+    },
+    "retExtInfo": {
+        "list": [
+            {
+                "code": 0,
+                "msg": "OK"
+            },
+            {
+                "code": 0,
+                "msg": "OK"
+            }
+        ]
+    },
+    "time": 1713434102753
+}
+```

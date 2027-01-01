@@ -1,0 +1,66 @@
+---
+title: 设置Delta中性模式
+sidebar_label: 设置Delta中性模式
+sidebar_position: 21.1
+---
+Delta 中性模式旨在为执行 Delta 中性策略的用户，提升交易体验。启用后，符合 Delta 中性标准的仓位在 ADL (自动减仓) 队列中的排名会较低，从而降低在极端市场条件下被自动减仓的风险。
+详情请参考 [Delta 中性模式](https://support.hata.io)帮助文章。
+
+您可以开启或关闭 Delta 中性模式。如需查询当前状态，请使用 [查询交易行为设置](./get-user-setting-config) 接口，并查看响应中的 `deltaEnable` 字段。
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/account/set-delta-mode" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|deltaEnable |**true** |string |`1`: 开启；`0`: 关闭|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|resultStatus |integer |`success`;`failed`|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/set-delta-mode HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773113846000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 20
+
+{
+    "deltaEnable": "1"
+}
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1773113846355
+}
+```

@@ -1,0 +1,110 @@
+---
+title: 查询产品信息
+sidebar_label: 查询产品信息
+sidebar_position: 1
+---
+:::info
+不需要鉴权
+:::
+
+[Hata储蓄 - 常见问题](https://support.hata.io)
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/product" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|category|**true**|string|`OnChain` <br/>**备注**: 仅支持链上赚币|
+|coin|false|string|币种名称 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array|Object|
+|> category|string |`OnChain` |
+|> estimateApr|string |预估年化利率, e.g., `3%`, `4.25%`<br/>**备注**: 1)预估年化收益率提供潜在收益的动态预览，根据市场行情每 10 分钟更新一次. <br/>2) 请注意，该数值仅为估算值，可能会与您获得的实际年化收益率有所不同.<br/>3) 不展示部分币种支持的平台奖励年化收益率|
+|> coin|string |币种名称|
+|> minStakeAmount|string |最小质押额 |
+|> maxStakeAmount|string |最大质押额 |
+|> precision|string |金额的精度 |
+|> productId|string |产品ID|
+|> status|string |产品状态 `Available`, `NotAvailable`|
+|> bonusEvents|Array |奖励 |
+|>> apr|string |昨日奖励 APR |
+|>> coin|string |奖励币种 |
+|>> announcement|string |公告连结 |
+|> minRedeemAmount|string |最小赎回额度. 只有 OnChain LST 模式有值 (coin != swapCoin) |
+|> maxRedeemAmount|string |最大押额度 （返回可购买金额）. 只有 OnChain LST 模式有值 (coin != swapCoin) |
+|> duration|string |产品类型：`Fixed`,`Flexible`. |
+|> term|int |单位：天。只有 OnChain 定期产品类型使用|
+|> swapCoin|string |兑换币种. 只有 OnChain LST 模式有值 (coin != swapCoin) |
+|> swapCoinPrecision|string |赎回可支持的精确度. 只有 OnChain LST 模式有值 (coin != swapCoin) |
+|> stakeExchangeRate|string |预计质押兑换率. 只有 OnChain LST 模式有值 (coin != swapCoin) |
+|> redeemExchangeRate|string |预计赎回兑换率. 只有 OnChain LST 模式有值 (coin != swapCoin)|
+|> rewardDistributionType|string |收益发放模式：`Simple`: 单利, `Compound`: 复利, `Other`: LST. 只有 OnChain 模式有值 |
+|> rewardIntervalMinute|int |收益发放的频率（分钟） |
+|> redeemProcessingMinute|string |预计赎回分钟|
+|> stakeTime|string |质押上炼时间. 以毫秒为单位|
+|> interestCalculationTime|string |开始计息时间. 以毫秒为单位|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/product?category=OnChain&coin=BTC HTTP/1.1
+Host: api-my.hata.io
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "category": "OnChain",
+                "estimateApr": "0.3%",
+                "coin": "BTC",
+                "minStakeAmount": "0.001",
+                "maxStakeAmount": "200",
+                "precision": "8",
+                "productId": "3",
+                "status": "Available",
+                "bonusEvents": [],
+                "minRedeemAmount": "",
+                "maxRedeemAmount": "",
+                "duration": "",
+                "term": 0,
+                "swapCoin": "",
+                "swapCoinPrecision": "",
+                "stakeExchangeRate": "",
+                "redeemExchangeRate": "",
+                "rewardDistributionType": "",
+                "rewardIntervalMinute": 0,
+                "redeemProcessingMinute": 0,
+                "stakeTime": "",
+                "interestCalculationTime": ""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1739935669110
+}
+```

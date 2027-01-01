@@ -1,0 +1,91 @@
+---
+title: 获取赛事时间轴阶段
+sidebar_label: 获取赛事时间轴阶段
+sidebar_position: 16
+---
+
+查询体育预测赛事的赛制时间轴阶段，返回每个阶段的状态（已完成、进行中、即将开始）及关联比赛场数，用于展示赛制进程。
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/alpha/prediction/sports/timeline-stages" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|eventType |**true** |integer |体育赛事类型。参考 [predictionEventType](../../enum#predictioneventtype-prediction-market--event-type)。第一阶段：`1`（FIFA_2026）|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|eventType |integer |体育赛事类型|
+|stages |array |赛制时间轴阶段列表|
+|> stageCode |string |阶段代码。参考 [predictionStageCode](../../enum#predictionstagecode-prediction-market--stage-code)|
+|> stageName |string |阶段本地化显示名称|
+|> status |integer |阶段状态。参考 [predictionTimelineStatus](../../enum#predictiontimelinestatus-prediction-market--timeline-status)|
+|> matchCount |integer |该阶段的总比赛场数|
+|> startTime |integer |阶段开始时间戳（UTC 毫秒）|
+|> endTime |integer |阶段结束时间戳（UTC 毫秒）|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/alpha/prediction/sports/timeline-stages?eventType=1 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "eventType": 1,
+        "stages": [
+            {
+                "stageCode": "Groups",
+                "stageName": "Group Stage",
+                "status": 2,
+                "matchCount": 48,
+                "startTime": 1748995200000,
+                "endTime": 1751500800000
+            },
+            {
+                "stageCode": "Final",
+                "stageName": "Final",
+                "status": 3,
+                "matchCount": 1,
+                "startTime": 1753142400000,
+                "endTime": 1753228800000
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

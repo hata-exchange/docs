@@ -1,0 +1,770 @@
+---
+title: Kod ralat
+sidebar_label: Kod ralat
+---
+## Kod HTTP {#http-code}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+|400|Permintaan tidak betul. Permintaan perlu dihantar dengan **GET** / **POST** (mesti huruf besar)|
+|401|Permintaan tidak sah. 1. Perlu menggunakan key yang betul untuk akses; 2. Perlu meletakkan parameter pengesahan dalam pengepala permintaan |
+|403|Permintaan dilarang. Kemungkinan punca: 1. Had kadar IP dilampaui; 2. Anda menghantar permintaan GET dengan badan JSON kosong; 3. Anda menggunakan IP A.S.|
+|404|Laluan tidak dapat ditemui. Kemungkinan punca: 1. Laluan salah; 2. Nilai kategori tidak sepadan dengan mod akaun|
+|429|Perlindungan kekerapan peringkat sistem. Sila cuba semula apabila menghadapi perkara ini|
+
+## Kod umum WS OE {#ws-oe-general-code}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+|10404|1. jenis op tidak ditemui; 2. `category` tidak betul/tidak disokong|
+|10429|Perlindungan kekerapan peringkat sistem|
+|10003|Terlalu banyak sesi di bawah UID yang sama|
+|10016| 1. ralat dalaman pelayan; 2. Perkhidmatan sedang dimulakan semula|
+|10019|perkhidmatan dagangan WS sedang dimulakan semula dan tidak menerima permintaan baharu, tetapi permintaan yang sedang diproses tidak terjejas. Anda boleh membina sambungan baharu untuk dihalakan ke perkhidmatan biasa|
+|20003|Permintaan terlalu kerap di bawah sesi yang sama|
+|20006|reqId berulang|
+
+## UTA {#uta}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+| 0 |OK |
+| -1 |permintaan telah tamat tempoh: o@0, now[] diff[]|
+| 429 |Perkhidmatan dagangan sedang mengalami beban pelayan yang tinggi. Sila cuba semula jika anda menghadapi isu ini.|
+| -2015 |(Spot) API key anda telah tamat tempoh |
+| 33004 |(Derivatif) API key anda telah tamat tempoh |
+| 10000 |Pelayan tamat masa|
+| 10001 |Ralat parameter permintaan|
+| 10002 |Masa permintaan melebihi julat tetingkap masa. |
+| 10003 |API key tidak sah. Semak sama ada key dan domain sepadan, terdapat 4 persekitaran: mainnet, testnet, mainnet-demo, testnet-demo|
+| 10004 |Ralat tandatangan, sila semak algoritma penjanaan tandatangan anda. |
+| 10005 |Kebenaran ditolak, sila semak kebenaran API key anda. |
+| 10006 |Terlalu banyak lawatan. Had kadar API telah dilampaui. |
+| 10007 |Pengesahan pengguna gagal. |
+| 10008 |Sekatan umum, sila semak mod akaun anda |
+| 10009 |Perkhidmatan terhad: Akses tidak tersedia untuk rantau anda buat masa ini. Sila hubungi pasukan sokongan kami untuk bantuan lanjut|
+| 10010 |IP tidak sepadan, sila semak alamat IP yang terikat pada API key anda. |
+| 10014 |Permintaan pendua tidak sah. |
+| 10016 |Ralat pelayan. |
+| 10017 |Laluan tidak ditemui. |
+|~~10018~~|~~Had kadar IP telah dilampaui.~~ |
+| 10024 | Peraturan pematuhan telah dicetuskan |
+| 10027 |Transaksi disekat. |
+| 10029 |Simbol yang diminta tidak sah, sila semak senarai putih simbol |
+| 10028 |API ini hanya boleh diakses oleh pengguna Akaun Bersepadu. |
+| 30035 |Opsyen: Terlalu cepat untuk dibatalkan, cuba lagi kemudian |
+| 30133 |Pinjaman OTC: Simbol yang anda pilih untuk USDT Perpetual tidak dibenarkan oleh Pinjaman Institusi |
+| 30134 |Pinjaman OTC: Simbol yang anda pilih untuk kontrak USDC tidak dibenarkan oleh Pinjaman Institusi|
+| 30135 |Leveraj yang anda pilih untuk dagangan USDT Perpetual tidak boleh melebihi leveraj maksimum yang dibenarkan oleh Pinjaman Institusi. |
+| 30136 |Leveraj yang anda pilih untuk dagangan USDC Perpetual atau Futures tidak boleh melebihi leveraj maksimum yang dibenarkan oleh Pinjaman Institusi. |
+| 30208 |Gagal menghantar pesanan. Harga pesanan lebih tinggi daripada harga belian maksimum|
+| 30209 |Gagal menghantar pesanan. Harga pesanan lebih rendah daripada harga jualan minimum.|
+| 30228 |Tiada posisi baharu semasa penyahsenaraian|
+| 30256 |Had margin dilampaui. Margin penyelenggaraan yang diperlukan untuk pesanan ini melebihi margin risiko yang tersedia di bawah kekangan LTV semasa (Spot)|
+| 40004 |pesanan telah dipinda semasa proses penggantian, sila semak status pesanan sekali lagi |
+| 100028 |API ini tidak boleh diakses oleh pengguna Akaun Bersepadu. |
+| 110001 |Pesanan tidak wujud |
+| 110003 |Harga pesanan melebihi <a href="https://support.hata.io">julat yang dibenarkan</a>. |
+| 110004 |Baki dompet tidak mencukupi |
+| 110005 |ralat status posisi|
+| 110006 |Aset dianggarkan tidak mampu menampung margin posisi |
+| 110007 |Baki tersedia tidak mencukupi |
+| 110008 |Pesanan telah selesai atau dibatalkan. |
+| 110009 |Bilangan pesanan henti melebihi had maksimum yang dibenarkan|
+| 110010 |Pesanan telah dibatalkan |
+| 110011 |Pembubaran akan dicetuskan serta-merta oleh pelarasan ini |
+| 110012 |Baki tersedia tidak mencukupi. |
+| 110013 |Leveraj tidak dapat ditetapkan disebabkan tahap had risiko. |
+| 110014 |Baki tersedia tidak mencukupi untuk menambah margin tambahan. |
+| 110015 |Posisi berada dalam mod margin silang. |
+| ~~110016~~ |~~Kuantiti kontrak yang diminta melebihi had risiko, sila laraskan tahap had risiko anda sebelum mencuba lagi~~ |
+| 110017 |orderQty akan dipangkas kepada sifar |
+| 110018 |ID pengguna tidak sah. |
+| 110019 |ID pesanan tidak sah. |
+| 110020 |Tidak dibenarkan mempunyai lebih daripada 500 pesanan aktif. |
+| 110021 |Tidak dibenarkan melebihi had posisi disebabkan minat terbuka. |
+| 110022 |Kuantiti telah dihadkan dan pesanan tidak boleh dipinda untuk menambah kuantiti. |
+| 110023 |Buat masa ini, anda hanya boleh mengurangkan posisi anda pada kontrak ini. Sila semak pengumuman kami atau hubungi khidmat pelanggan untuk butiran. |
+| 110024 |Anda mempunyai posisi sedia ada, oleh itu mod posisi tidak boleh ditukar. |
+| 110025 |Mod posisi tidak diubah. |
+| 110026 |Mod margin silang/terasing tidak diubah. |
+| 110027 |Margin tidak diubah. |
+| 110028 |Anda mempunyai pesanan terbuka sedia ada, oleh itu mod posisi tidak boleh ditukar. |
+| 110029 |Mod lindung nilai tidak disokong untuk simbol ini. |
+| ~~110030~~ |~~orderId pendua~~ |
+| 110031 |Maklumat had risiko tidak wujud, sila semak peraturan had risiko. |
+| 110032 |Pesanan tidak sah |
+| 110033 |Anda tidak boleh menetapkan margin tanpa posisi terbuka |
+| 110034 |Tiada posisi bersih |
+| 110035 |Pembatalan pesanan tidak diselesaikan sebelum pembubaran |
+| 110036 |Anda tidak dibenarkan menukar leveraj disebabkan mod margin silang. |
+| 110037 |Senarai tetapan pengguna tidak mempunyai simbol ini |
+| 110038 |Anda tidak dibenarkan menukar leveraj disebabkan mod margin portfolio. |
+| 110039 |Kadar margin penyelenggaraan terlalu tinggi. Ini boleh mencetuskan pembubaran. |
+| 110040 |Pesanan ini akan mencetuskan pembubaran paksa, sila hantar semula pesanan. |
+| 110041 |Melangkau pembubaran tidak dibenarkan apabila posisi atau pesanan maker wujud |
+| 110042 |Buat masa ini, disebabkan status prapenyerahan, anda hanya boleh mengurangkan posisi anda pada kontrak ini. |
+| 110043 |Tetapan leveraj tidak diubah. |
+| 110044 |Margin tersedia tidak mencukupi. |
+| 110045 |Baki dompet tidak mencukupi. |
+| 110046 |Pembubaran akan dicetuskan serta-merta oleh pelarasan ini. |
+| 110047 |Had risiko tidak boleh dilaraskan disebabkan margin tersedia tidak mencukupi. |
+| 110048 |Had risiko tidak boleh dilaraskan kerana nilai posisi semasa/dijangka melebihi had risiko yang disemak semula. |
+| 110049 |Nota tick hanya boleh terdiri daripada nombor |
+| 110050 |Syiling tidak sah |
+| 110051 |Baki tersedia pengguna tidak dapat menampung harga terendah pasaran semasa |
+| 110052 |Baki tersedia anda tidak mencukupi untuk menetapkan harga |
+| 110053 |Baki tersedia pengguna tidak dapat menampung harga pasaran semasa dan harga had atas |
+| 110054 |Posisi ini mempunyai sekurang-kurangnya satu pesanan ambil untung yang dipautkan, oleh itu mod ambil untung dan henti rugi tidak boleh ditukar |
+| 110055 |Posisi ini mempunyai sekurang-kurangnya satu pesanan henti rugi yang dipautkan, oleh itu mod ambil untung dan henti rugi tidak boleh ditukar |
+| 110056 |Posisi ini mempunyai sekurang-kurangnya satu pesanan henti rugi jejak yang dipautkan, oleh itu mod ambil untung dan henti rugi tidak boleh ditukar |
+| 110057 |Pesanan bersyarat atau pesanan had mengandungi parameter berkaitan TP/SL |
+| 110058 |Anda tidak boleh menetapkan ambil untung dan henti rugi disebabkan baki saiz posisi tidak mencukupi. |
+| 110059 |Tidak dibenarkan meminda TP/SL bagi pesanan terbuka yang dipenuhi separa |
+| 110060 |Di bawah mod TP/SL penuh, TP/SL tidak dibenarkan untuk dipinda |
+| 110061 |Tidak dibenarkan mempunyai lebih daripada 20 TP/SL di bawah tpSlMode Partial |
+| 110062 |Tiada maklumat MMP bagi institusi ini ditemui. |
+| 110063 |Penyelesaian sedang dijalankan! &#123;&#123;key0&#125;&#125; tidak tersedia untuk dagangan. |
+| 110064 |Kuantiti kontrak yang dipinda tidak boleh kurang daripada atau sama dengan kuantiti yang telah dipenuhi. |
+| 110065 |MMP belum didayakan untuk akaun anda. Sila hubungi pengurus BD anda. |
+| 110066 |Dagangan tidak dibenarkan buat masa ini. |
+| 110067 |Akaun Bersepadu tidak disokong. |
+| 110068 |Dagangan berleveraj tidak dibenarkan. |
+| 110069 |Pelanggan Pinjaman Institusi tidak dibenarkan berdagang. |
+| 110070 |Simbol ETP tidak boleh didagangkan. |
+| 110071 |Maaf, kami sedang merombak Akaun Margin Bersepadu! Buat masa ini, naik taraf baharu tidak disokong. Jika anda mempunyai sebarang pertanyaan, sila hubungi sokongan pelanggan 24/7 kami. |
+| 110072 |OrderLinkedID adalah pendua|
+| 110073 |Gagal menetapkan mod margin|
+| 110074 |Kontrak ini belum aktif|
+|~~110075~~ |~~RiskId tidak diubah~~|
+| 110076 |Hanya mod terasing boleh menetapkan auto-add-margin|
+| 110077 |Mod PM tidak disokong|
+| 110078 |Margin yang ditambah melebihi margin maksimum yang boleh dikurangkan|
+| 110079 |Pesanan sedang diproses dan tidak boleh dikendalikan, sila cuba lagi kemudian|
+| 110080 |Sekatan operasi: Nisbah LTV semasa Pinjaman Institusi anda telah mencapai ambang pembubaran. Aset dalam akaun anda sedang dibubarkan (dagangan/had risiko/leveraj)|
+| 110082 |Anda tidak boleh menarik balik sekatan kurangkan sahaja, kerana tiada sekatan kurangkan sahaja dikenakan pada posisi anda|
+| 110083 |Sekatan kurangkan sahaja mesti ditarik balik untuk kedua-dua posisi Long dan Short pada masa yang sama|
+| 110085 |Had risiko dan nisbah margin bagi kontrak ini telah dikemas kini, sila pilih had risiko yang disokong dan buat pesanan anda sekali lagi|
+| 110086 |Leveraj pesanan semasa melebihi maksimum yang tersedia untuk peringkat had risiko semasa anda. Sila kurangkan leveraj sebelum membuat pesanan|
+| 110087 |Leveraj bagi kontrak Perpetual atau Futures tidak boleh melebihi maksimum yang dibenarkan untuk Pinjaman Institusi anda|
+| 110088 |Sila naik taraf kepada UTA untuk berdagang|
+| 110089 |Melebihi tahap had risiko maksimum|
+| 110090 |Pesanan gagal dibuat kerana posisi anda mungkin melebihi had maksimum. Sila laraskan leveraj anda kepada &#123;&#123;leverage&#125;&#125; atau lebih rendah untuk meningkatkan had posisi maksimum|
+| 110092 |menjangkakan Rising, tetapi trigger_price[XXXXX] &lt;= current[XXXXX]??laste|
+| 110093 |menjangkakan Falling, tetapi trigger_price[XXXXX] >= current[XXXXX]??last|
+| 110094 |Nilai nosional pesanan di bawah had bawah|
+| 110095 |Anda tidak boleh mencipta, meminda atau membatalkan pesanan Perpetual prapasaran semasa lelongan panggilan.|
+| 110096 |Dagangan Perpetual prapasaran tidak menyokong mod margin portfolio. |
+| 110097 |Pengguna bukan UTA tidak boleh mengakses dagangan Perpetual prapasaran. Untuk membuat, meminda atau membatalkan pesanan Perpetual prapasaran, sila naik taraf Akaun Standard anda kepada UTA.|
+| 110098 |Hanya pesanan Good-Till-Canceled (GTC) disokong semasa lelongan panggilan. |
+| 110099 |Anda tidak boleh mencipta pesanan TP/SL semasa lelongan panggilan bagi Perpetual prapasaran. |
+| 110100 |Anda tidak boleh membuat, meminda atau membatalkan pesanan Perpetual prapasaran semasa anda dalam dagangan demo. |
+| 110101 |Mendagangkan kontrak inverse di bawah mod silang dan portfolio memerlukan aset penyelesaian didayakan sebagai cagaran.|
+| 110102 |Pengguna tidak menyokong dagangan kontrak inverse - Copy Trading Pro dan akaun pinjaman INS tidak disokong|
+| 110103 |Hanya pesanan Post-Only tersedia pada peringkat ini|
+| 110104 |LTV bagi pinjaman INS telah melebihi had, dan pembukaan kontrak inverse dilarang|
+| 110105 |LTV bagi pinjaman INS telah melebihi had, dan dagangan kontrak inverse dilarang|
+| 110106 |Sekatan pada pinjaman INS; kontrak inverse tiada dalam senarai putih dan tidak dibenarkan untuk didagangkan|
+| 110107 |Sekatan pada pinjaman INS; leveraj yang melebihi had bagi kontrak inverse tidak dibenarkan.|
+| 110108 |Julat yang dibenarkan: 1 hingga 10000 tick size|
+| 110109 |Julat yang dibenarkan: 0.01% hingga 10%|
+| 110110 |Dagangan spread tidak tersedia dalam mod dagangan margin terasing|
+| 110111 |Untuk mengakses dagangan spread, naik taraf kepada versi terkini UTA|
+| 110112 |Dagangan spread tidak tersedia untuk dagangan salin|
+| 110113 |Dagangan spread tidak tersedia dalam mod lindung nilai|
+| 110114 |Anda mempunyai pesanan dagangan spread yang sedang diproses. Sila cuba lagi kemudian|
+| 110115 |Pembatalan pesanan satu kaki dalam kombo hanya boleh dilakukan dengan membatalkan pesanan kombo|
+| 110116 |Harga masuk satu kaki, yang diperoleh daripada harga pesanan kombo, melebihi harga had|
+| 110117 |Pengubahsuaian pesanan satu kaki dalam kombo hanya boleh dilakukan dengan mengubah suai pesanan kombo|
+| 110118 |Tidak dapat memperoleh harga pesanan pasaran kerana kecairan rendah|
+| 110119 |Pesanan gagal. Pesanan RPI terhad kepada pembuat pasaran yang diluluskan sahaja|
+| 110120 |Harga pesanan tidak boleh lebih kecil daripada xxxx, iaitu had harga|
+| 110121 |Harga pesanan tidak boleh lebih tinggi daripada xxxx, iaitu had harga|
+| 110123 |Anda mesti bersetuju dengan Terma Dagangan|
+| 110124 |Dagangan disekat buat sementara waktu kerana tempoh bertenang sedang berkuat kuasa.|
+| 110125 |Anda mesti bersetuju dengan Terma Dagangan sebelum mendagangkan kontrak ini|
+| 110131 | Had margin telah dilampaui. Margin penyelenggaraan yang diperlukan untuk pesanan ini melebihi margin risiko yang tersedia di bawah kekangan LTV semasa (Perpetual)|
+| 110132 | Produk tidak tersedia di rantau anda|
+| 110135 | Anda kini memegang posisi dalam kontrak Event Futures. Pembuatan dan pengubahsuaian pesanan tidak disokong di bawah mod Margin Portfolio (PM). Sila tutup posisi yang berkaitan sebelum meneruskan.|
+| 110136 | Event Futures kini tersedia untuk didagangkan melalui OpenAPI bagi akaun dalam senarai putih sahaja. Akaun anda tidak mempunyai akses yang diperlukan pada masa ini.|
+| 110137 | Kontrak Event Futures ini telah memasuki tempoh kurangkan sahaja sebelum penyelesaian. Pesanan baharu dan pengubahsuaian pesanan digantung buat sementara waktu.|
+| 170346 |Syiling penyelesaian bukan syiling cagaran, tidak boleh berdagang|
+| 170360 |symbol[XXXX] tidak boleh didagangkan. Digunakan khususnya untuk dagangan spread apabila cagaran tidak dihidupkan|
+| 181017 |OrderStatus mestilah status akhir |
+| 182100 |Penutupan posisi secara paksa, bayaran balik tidak dibenarkan |
+| 182101 |Bayaran balik gagal, baki cagaran tidak mencukupi |
+| 182102 |Bayaran balik gagal, tiada liabiliti dalam mata wang semasa |
+| 182103 |Pengguna pinjaman institusi tidak disokong |
+| 182108 |Penukaran gagal, pengesahan margin gagal, sila laraskan semula status mata wang|
+| 182110 |Gagal menukar |
+| 182111 |Mata wang yang diminta mengandungi mata wang bukan cagaran atau mata wang yang tidak menyokong penukaran status|
+| 182112 |Mata wang bertindih, sila laraskan semula |
+| 182011 |Amaun cagaran &#123;&#123;coin&#125;&#125; telah mencapai had platform. Dayakan cagaran untuk aset lain, atau pindahkan aset lain yang disokong ke akaun anda sebagai cagaran.|
+| 3100181 |UID tidak boleh null|
+| 3100197 |Disekat buat sementara waktu kerana naik taraf kepada UTA|
+| 3200316 |Sekatan dagangan opsyen USDC: Nisbah LTV semasa bagi pinjaman institusi anda telah mencapai amaun maksimum yang dibenarkan untuk dagangan opsyen USDC.|
+| 3200317 |Sekatan pembukaan posisi opsyen USDC: Nisbah LTV semasa bagi pinjaman institusi anda telah mencapai amaun maksimum yang dibenarkan untuk membuka posisi opsyen USDC.|
+| 3100326 |BaseCoin adalah wajib|
+| 3200403 |margin terasing tidak boleh membuat pesanan|
+| 3200419 |Tidak dapat bertukar kepada margin portfolio kerana terdapat pesanan dan posisi perpetual prapasaran yang aktif|
+| 3200425 |Anda kini memegang posisi dalam kontrak Event Futures. Penukaran kepada mod Margin Portfolio (PM) tidak dibenarkan. Sila tutup posisi yang berkaitan sebelum menukar.|
+| 3200320 |Sekatan operasi: Nisbah LTV semasa bagi pinjaman institusi anda telah mencapai ambang pembubaran. Aset dalam akaun anda sedang dibubarkan. (mod margin atau leveraj spot) |
+| 3200641 |Cagaran &#123;&#123;coin&#125;&#125; telah mencapai had platform. Nyahdayakan cagaran &#123;&#123;coin&#125;&#125; sebelum menukar mod margin.|
+| 3400208 | Anda mempunyai posisi perpetual USDT dalam mod lindung nilai atau mod terasing yang belum ditutup|
+| 3400209 | Anda mempunyai posisi perpetual USDT, maka naik taraf dilarang dalam tempoh 10 minit sebelum dan selepas tepat setiap jam |
+| 3400210 | Kadar risiko akaun Derivatif anda terlalu tinggi|
+| 3400211 | Selepas dinaik taraf, anggaran kadar risiko akan menjadi terlalu tinggi |
+| 3400212 | Anda mempunyai posisi perpetual USDC atau posisi opsyen, maka naik taraf dilarang dalam tempoh 10 minit sebelum dan selepas tepat setiap jam|
+| 3400213 | Kadar risiko akaun Derivatif USDC anda terlalu tinggi |
+| 3400052 | Anda mempunyai pesanan perpetual USDC yang belum dibatalkan|
+| 3400053 | Anda mempunyai pesanan opsyen yang belum dibatalkan|
+| 3400054 | Anda mempunyai pesanan perpetual USDT yang belum dibatalkan|
+| 3400214 | Ralat pelayan, sila cuba lagi kemudian|
+| 3400071 | Aset bersih tidak memenuhi syarat|
+| 3401010 | Tidak boleh bertukar kepada mod PM (untuk pedagang induk dagangan salin)|
+| 3400139 | Jumlah nilai posisi dan pesanan anda telah melebihi had risiko bagi kontrak Perpetual atau Futures|
+| 34040   | Tidak diubah suai. Menunjukkan bahawa anda telah menetapkan nilai TP/SL ini atau anda tidak menghantar parameter yang wajib |
+| 500010 | Subakaun yang dinyatakan bukan milik akaun induk|
+| 500011 | Uid 592334 yang diberikan tidak dikaitkan dengan Akaun Dagangan Bersepadu|
+
+## Dagangan spot {#spot-trade}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+| 170001 |Ralat dalaman. |
+| 170005 |Terlalu banyak pesanan baharu; had semasa ialah %s pesanan bagi setiap %s. |
+| 170007 |Tamat masa semasa menunggu respons daripada pelayan bahagian belakang. |
+| 170010 |Pembelian gagal: Melebihi had posisi maksimum token berleveraj, had tersedia semasa ialah %s USDT |
+| 170011 |"Pembelian gagal: Melebihi had posisi maksimum token inovasi, |
+| 170019 |had tersedia semasa ialah ''&#123;&#123;.replaceKey0&#125;&#125;'' USDT" |
+| 170031 |Ciri ini telah digantung |
+| 170032 |Ralat rangkaian. Sila cuba lagi kemudian |
+| 170033 |margin Baki akaun tidak mencukupi |
+| 170034 |Liabiliti melebihi had dalam dagangan leveraj spot! |
+| 170035 |Telah dihantar kepada sistem untuk diproses! |
+| 170036 |Anda belum mendayakan Dagangan Margin Silang. Untuk berbuat demikian, sila pergi ke tapak dagangan PC atau aplikasi Hata |
+| 170037 |Dagangan Margin Silang belum disokong oleh syiling yang dipilih |
+| 170105 |Parameter '%s' kosong. |
+| 170115 |timeInForce tidak sah. |
+| 170116 |orderType tidak sah. |
+| 170117 |side tidak sah. |
+| 170121 |Simbol tidak sah. |
+| 170124 |Amaun pesanan terlalu besar. |
+| 170130 |Data yang dihantar untuk parameter '%s' tidak sah. |
+| 170131 |Baki tidak mencukupi |
+| 170132 |Harga pesanan terlalu tinggi. |
+| 170133 |Harga pesanan lebih rendah daripada minimum. |
+| 170134 |Tempat perpuluhan harga pesanan terlalu panjang. |
+| 170371 |Harga pesanan tidak boleh lebih rendah daripada {}, iaitu had harga|
+| 170372 |Harga pesanan tidak boleh lebih tinggi daripada 0, iaitu had harga|
+| 170381 |Kuantiti pesanan terlalu besar. |
+| 170382 |Kuantiti pesanan terlalu besar. |
+| 170136 |Kuantiti pesanan lebih rendah daripada minimum. |
+| 170137 |Tempat perpuluhan volum pesanan terlalu panjang |
+| 170139 |Pesanan telah dipenuhi. |
+| 170140 |Nilai pesanan melepasi had bawah|
+| 170141 |clientOrderId bertindih |
+| 170142 |Pesanan telah dibatalkan |
+| 170143 |Tidak ditemui dalam orderbook |
+| 170144 |Pesanan telah dikunci |
+| 170145 |Jenis pesanan ini tidak menyokong pembatalan |
+| 170146 |Tamat masa pembuatan pesanan |
+| 170147 |Tamat masa pembatalan pesanan |
+| 170148 |Tempat perpuluhan amaun pesanan pasaran terlalu panjang |
+| 170149 |Gagal membuat pesanan |
+| 170150 |Gagal membatalkan pesanan |
+| 170151 |Pasangan dagangan belum dibuka |
+| 170157 |Pasangan dagangan tidak tersedia untuk dagangan API |
+| 170159 |Pesanan pasaran tidak disokong dalam %s minit pertama bagi pasangan yang baru dilancarkan atas sebab kawalan risiko. |
+| 170190 |Pembatalan pesanan telah selesai |
+| 170191 |Tidak dapat membatalkan pesanan, sila cuba lagi kemudian |
+| 170192 |Harga pesanan tidak boleh lebih tinggi daripada %s . |
+| 170193 |Harga pesanan beli tidak boleh lebih tinggi daripada %s. |
+| 170194 |Harga pesanan jual tidak boleh lebih rendah daripada %s. |
+| 170195 |Sila ambil perhatian bahawa pesanan anda mungkin tidak dipenuhi. Harga pesanan beli ETP menyimpang daripada kawalan risiko|
+| 170196 |Sila ambil perhatian bahawa pesanan anda mungkin tidak dipenuhi. Harga pesanan jual ETP menyimpang daripada kawalan risiko |
+| 170197 |Kuantiti pesanan beli anda terlalu besar. Harga yang dipenuhi mungkin menyimpang dengan ketara daripada harga pasaran. Sila cuba lagi |
+| 170198 |Kuantiti pesanan jual anda terlalu besar. Harga yang dipenuhi mungkin menyimpang dengan ketara daripada harga pasaran. Sila cuba lagi |
+| 170199 |Kuantiti pesanan beli anda terlalu besar. Harga yang dipenuhi mungkin menyimpang dengan ketara daripada NAV. Sila cuba lagi. |
+| 170200 |Kuantiti pesanan jual anda terlalu besar. Harga yang dipenuhi mungkin menyimpang dengan ketara daripada NAV. Sila cuba lagi. |
+| 170201 |Parameter orderFilter tidak sah|
+| 170202 |Sila masukkan harga TP/SL.|
+| 170203 |harga pencetus tidak boleh lebih tinggi daripada 110% harga.|
+| 170204 |harga pencetus tidak boleh lebih rendah daripada 90% daripada qty. |
+| 170206 |Pesanan Stop_limit tidak disokong dalam 5 minit pertama bagi pasangan yang baru dilancarkan |
+| 170207 |Amaun pinjaman platform tidak mencukupi. |
+| 170209 |Pasangan dagangan ini hanya tersedia untuk rantau xxx, yyyy, dan sebagainya.|
+| 170210 |Pesanan baharu ditolak. |
+| 170212 |Permintaan pembatalan pesanan sedang diproses|
+| 170213 |Pesanan tidak wujud. |
+| 170215 |Sekatan dagangan spot (beli): Nisbah LTV semasa bagi pinjaman institusi anda telah mencapai amaun maksimum yang dibenarkan untuk pesanan beli |
+| 170216 |Leveraj yang anda pilih untuk dagangan spot tidak boleh melebihi leveraj maksimum yang dibenarkan oleh pinjaman institusi |
+| 170217 |Hanya pesanan LIMIT-MAKER disokong untuk pasangan semasa. |
+| 170218 |Pesanan LIMIT-MAKER ditolak kerana harga tidak sah. |
+| 170219 |Ciri ini tidak tersedia untuk UID &#123;&#123;xxx&#125;&#125; |
+| 170220 |Sekatan dagangan spot: Nisbah LTV semasa bagi pinjaman institusi anda telah mencapai amaun maksimum yang dibenarkan untuk dagangan spot |
+| 170221 |Syiling ini tidak wujud. |
+| 170222 |Terlalu banyak permintaan dalam tempoh masa ini. |
+| 170223 |Akaun Spot anda dengan pinjaman institusi mencetuskan amaran atau pembubaran. |
+| 170224 |Anda bukan pengguna Zon Inovasi. |
+| 170226 |Akaun Spot anda untuk dagangan margin sedang dibubarkan. |
+| 170227 |Ciri ini tidak disokong. |
+| 170228 |Amaun pembelian bagi setiap pesanan melebihi anggaran amaun pembelian maksimum. |
+| 170229 |Kuantiti jualan bagi setiap pesanan melebihi anggaran kuantiti jualan maksimum. |
+| 170230 |Sekatan operasi: Disebabkan penyahaktifan dagangan margin untuk pinjaman institusi|
+| 170234 |Ralat sistem |
+| 170241 |Untuk meneruskan dagangan, pengguna mesti membaca dan mengesahkan bahawa mereka memahami sepenuhnya dokumen pendedahan risiko projek. Bagi pengguna aplikasi, sila kemas kini aplikasi Hata anda kepada versi 4.16.0 untuk meneruskan. |
+| 170310 |Tamat masa pengubahsuaian pesanan|
+| 170311 |Pengubahsuaian pesanan gagal|
+| 170312 |Pesanan semasa tidak menyokong pengubahsuaian|
+| 170313 |Kuantiti kontrak yang diubah suai tidak boleh kurang daripada kuantiti yang telah dipenuhi|
+| 170341 |Kuantiti pesanan yang diminta melebihi had maksimum|
+| 170344 |Simbol tidak disokong untuk dagangan margin|
+| 170348 |Sila pergi ke (https://hata.io) untuk meneruskan.|
+| 170355 |Pesanan RPI terhad kepada pembuat pasaran yang diluluskan sahaja |
+| 170358 |Tapak semasa tidak menyokong ETP|
+| 170359 |Tapak semasa tidak menyokong dagangan berleveraj|
+| 170709 |Pinjaman OTC: Pasangan dagangan yang dipilih tiada dalam senarai putih pasangan |
+| 170810 |Tidak boleh melebihi maksimum 500 pesanan bersyarat, TP/SL dan pesanan aktif. |
+
+## Dagangan margin spot {#spot-margin-trade}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+| 176002 |Ralat semasa membuat pertanyaan maklumat akaun pengguna. Sahkan bahawa anda telah melengkapkan kuiz di GUI |
+| 176003 |Ralat semasa membuat pertanyaan sejarah pinjaman pengguna |
+| 176004 |Masa mula pertanyaan sejarah pesanan melebihi masa tamat |
+| 176005 |Gagal meminjam |
+| 176006 |Bayaran balik gagal |
+| 176007 |Pengguna tidak ditemui |
+| 176008 |Anda belum mendayakan Dagangan Margin Silang. Untuk berbuat demikian, sila pergi ke tapak dagangan PC|
+| 176009 |Anda belum mendayakan Dagangan Margin Silang. Sahkan bahawa anda telah menghidupkan dagangan margin |
+| 176010 |Gagal menemui syiling untuk dipinjam |
+| 176011 |Dagangan Margin Silang belum disokong oleh syiling yang dipilih |
+| 176012 |Pasangan tidak tersedia |
+| 176013 |Dagangan Margin Silang belum disokong oleh pasangan yang dipilih |
+| 176014 |Permintaan bayaran balik berulang |
+| 176015 |Baki tersedia tidak mencukupi |
+| 176016 |Tiada bayaran balik diperlukan |
+| 176017 |Amaun bayaran balik telah melebihi jumlah liabiliti |
+| 176018 |Penyelesaian sedang dijalankan |
+| 176019 |Pembubaran sedang dijalankan |
+| 176020 |Gagal menemui sejarah bayaran balik |
+| 176021 |Permintaan pinjaman berulang |
+| 176022 |Syiling untuk dipinjam belum tersedia secara umum |
+| 176023 |Pasangan untuk dipinjam belum tersedia secara umum |
+| 176024 |Status pengguna tidak sah |
+| 176025 |Amaun pinjaman tidak boleh lebih rendah daripada amaun pinjaman minimum (setiap transaksi) |
+| 176026 |Amaun pinjaman tidak boleh lebih besar daripada amaun pinjaman maksimum (setiap transaksi) |
+| 176027 |Amaun pinjaman tidak boleh lebih tinggi daripada amaun pinjaman maksimum bagi setiap pengguna |
+| 176028 |Amaun pinjaman telah melebihi amaun pinjaman maksimum Hata |
+| 176029 |Amaun pinjaman telah melebihi anggaran amaun pinjaman maksimum pengguna |
+| 176030 |Ralat semasa membuat pertanyaan maklumat pinjaman pengguna |
+| 176031 |Bilangan tempat perpuluhan bagi amaun pinjaman telah melebihi ketepatan maksimum |
+| 176034 |Nisbah leveraj di luar julat |
+| 176035 |Gagal mematikan suis leveraj semasa pembubaran |
+| 176036 |Gagal melaraskan suis leveraj semasa pembubaran paksa |
+| 176037 |Bagi pengguna bukan dagangan bersepadu, operasi gagal |
+| 176038 |Leveraj spot dimatikan dan operasi semasa tidak dibenarkan |
+| 176039 |Pinjaman sedang berjalan, operasi semasa tidak dibenarkan |
+| 176040 |Terdapat pesanan leveraj spot, dan pelarasan suis leveraj gagal! |
+| 176132 |Bilangan tempat perpuluhan bagi amaun bayaran balik telah melebihi ketepatan maksimum |
+| 176133 |Pembubaran mungkin dicetuskan! Sila laraskan amaun transaksi anda dan cuba lagi |
+| 176134 |Akaun telah dinaik taraf (sedang dinaik taraf) kepada UTA |
+| 176135 |Gagal mendapatkan data bon |
+| 176136 |Gagal mendapatkan data pinjaman |
+| 176137 |Gagal menukar status pengguna |
+| 176138 |Anda perlu membayar balik semua hutang anda sebelum menyahdayakan akaun margin silang anda |
+| 176139 |Maaf, anda tidak layak untuk mendayakan margin silang kerana anda telah mendayakan pinjaman OTC|
+| 176201 |Akaun tidak normal. Semak sama ada UID terikat dengan pinjaman institusi|
+| 182021 |Margin spot tidak boleh didayakan semasa dalam mod margin terasing. Sila tukar kepada mod margin silang atau mod margin portfolio untuk berdagang spot dengan margin.|
+| 182104 |Tindakan ini tidak dapat diselesaikan kerana kadar penggunaan IM/MM Akaun Margin Bersepadu anda telah melebihi ambang|
+| 182105 |Pelarasan gagal, pengguna sedang dinaik taraf|
+| 182106 |Pelarasan gagal, pembubaran paksa pengguna sedang dijalankan.|
+| 182107 |Pelarasan gagal, kadar margin penyelenggaraan terlalu tinggi|
+
+## Aset {#asset}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+| 131001 |ralat svc openapi |
+| 131002 |Ralat parameter |
+| 131002 |Rantaian alamat pengeluaran atau tag destinasi tidak sama |
+| 131003 |Ralat dalaman |
+| 131004 |KYC diperlukan |
+| 131065 |Maklumat KYC anda tidak lengkap, sila pergi ke halaman maklumat KYC di web atau aplikasi untuk melengkapkan maklumat tersebut. Klien kyc=India mungkin menghadapi ralat ini|
+| 131066 |Alamat ini tidak menyokong pengeluaran buat masa ini. Sila tukar kepada alamat lain untuk membuat pengeluaran|
+| 131067 |Pengesahan Travel Rule gagal, sila hubungi bursa sasaran. Travel Rule untuk pengguna KR |
+| 131068 |Maklumat Travel Rule tidak mencukupi, sila berikan butiran tambahan. Travel Rule untuk pengguna KR |
+| 131069 |Tidak dapat membuat pengeluaran kepada penerima, sila hubungi bursa sasaran. Travel Rule untuk pengguna KR |
+| 131070 |Nama penerima tidak sepadan dengan bursa sasaran. Travel Rule untuk pengguna KR |
+| 131071 |Penerima belum menjalani pengesahan KYC. Travel Rule untuk pengguna KR |
+| 131072 |Mata wang pengeluaran anda tidak disokong oleh bursa sasaran. Travel Rule untuk pengguna KR |
+| 131073 |Alamat pengeluaran anda belum disertakan dalam bursa sasaran. Travel Rule untuk pengguna KR |
+| 131074 |Maklumat penerima manfaat diperlukan, sila rujuk dokumen API terkini. Travel Rule untuk pengguna KR |
+| 131075 |InternalAddressCannotBeYourself |
+| 131076 |pindahan dalaman tidak menyokong subakaun |
+| 131077 |pengguna penerima tidak wujud |
+| 131078 |deposit pengguna penerima telah disekat  |
+| 131079 |pengguna penerima memerlukan KYC |
+| 131080 |Baki bilangan cubaan semula pengguna ialah sifar |
+| 131081 |Sila jangan masukkan memo/tag.  |
+| 131082 |Jangan ulangi permintaan  |
+| 131083 |Pengeluaran hanya dibenarkan daripada buku alamat |
+| 131084 |Pengeluaran gagal kerana UTA sedang dinaik taraf |
+| 131085 |Amaun pengeluaran lebih besar daripada baki tersedia anda (pengeluaran tertangguh dicetuskan) |
+| 131086 |Amaun pengeluaran melebihi had risiko (had risiko dagangan margin dicetuskan) |
+| 131087 |tahap risiko spot akaun semasa anda terlalu tinggi, pengeluaran dilarang, sila laraskan dan cuba lagi|
+| 131088 |Amaun pengeluaran melebihi baki had pengeluaran bagi tahap pengesahan identiti anda. Amaun semasa yang tersedia untuk pengeluaran : %s |
+| 131089 |Operasi sensitif pengguna, pengeluaran dilarang dalam tempoh 24 jam |
+| 131090 |Pengeluaran pengguna telah disekat |
+| 131091 |Status log masuk yang disekat tidak membenarkan pengeluaran |
+| 131092 |Status pengguna tidak normal |
+| 131093 |Alamat pengeluaran tiada dalam senarai putih |
+| 131094 |UserId tiada dalam senarai putih |
+| 131095 |Amaun pengeluaran melebihi had platform 24 jam |
+| 131096 |Amaun pengeluaran tidak memenuhi had bawah atau had atas |
+| 131097 |Pengeluaran mata wang ini telah ditutup |
+| 131098 |Pengeluaran kini tidak tersedia daripada alamat baharu |
+| 131099 |Status dompet panas boleh membatalkan pengeluaran |
+| 131200 |Ralat perkhidmatan |
+| 131201 |Ralat dalaman |
+| 131202 |memberId tidak sah |
+| 131203 |Ralat parameter permintaan |
+| 131204 |Ralat maklumat akaun |
+| 131205 |Ralat pertanyaan pindahan |
+| 131206 |tidak boleh dipindahkan |
+| 131207 |Akaun tidak wujud |
+| 131208 |Pindahan dilarang |
+| 131209 |Ralat semasa mendapatkan hubungan subahli |
+| 131210 |Ralat ketepatan amaun |
+| 131211 |fromAccountType tidak boleh sama dengan toAccountType |
+| 131212 |Baki tidak mencukupi |
+| 131213 |Ralat semakan LTV pindahan |
+| 131214 |TransferId telah wujud |
+| 131215 |Ralat amaun |
+| 131216 |Ralat pertanyaan baki |
+| 131217 |Ralat semakan risiko |
+| 131226 |Atas sebab keselamatan, kami tidak dapat meneruskan tindakan semasa. Jika anda mempunyai sebarang pertanyaan, sila hubungi Sokongan Pelanggan kami|
+| 131227 |subakaun tidak mempunyai kebenaran pindahan universal |
+| 131228 |baki anda tidak mencukupi. Sila semak amaun selamat pindahan |
+| 131229 |Atas keperluan pematuhan, mata wang semasa tidak dibenarkan untuk dipindahkan |
+| 131230 |Sistem sedang sibuk, sila cuba lagi kemudian|
+| 131231 |Pindahan masuk ke akaun ini tidak disokong |
+| 131232 |Pindahan keluar daripada akaun ini tidak disokong |
+| 131233 |tidak boleh memindahkan syiling yang tidak disokong untuk akaun Islamik|
+| 131239 |Amaun cagaran telah melebihi had platform. Sila nyahdayakan cagaran untuk aset ini, atau pindahkan masuk aset lain yang disokong sebagai cagaran.|
+| 140001 |Penukaran suis lindung nilai spot PM tidak dibenarkan dalam mod bukan PM|
+| ~~140002~~ |~~Pengguna pinjaman institusi tidak menyokong lindung nilai spot PM~~|
+| 140003 |Anda mempunyai posisi yang sedang dibubarkan, sila cuba lagi kemudian.|
+| 140004 |Sekatan operasi: Nisbah LTV semasa bagi pinjaman institusi anda telah mencapai ambang pembubaran. Aset dalam akaun anda sedang dibubarkan.|
+| 140005 |Tahap risiko selepas menukar mod melebihi ambang|
+| 141004 |subahli tidak normal|
+| 141019 | Untuk menambah atau mengemas kini senarai putih IP, pergi ke pengurusan API dan pilih Edit |
+| 141020 | Untuk menukar kebenaran baca dan tulis bagi tindakan sensitif, pergi ke pengurusan API dan pilih Edit |
+| 141025 |Subakaun ini mempunyai aset dan tidak boleh dipadamkan|
+| 141027 |Subakaun tidak boleh menerima perjanjian|
+| 181000 |category ialah null |
+| 181001 |category hanya menyokong linear, option atau spot. |
+| 181002 |symbol ialah null. |
+| 181003 |side ialah null. |
+| 181004 |side hanya menyokong Buy atau Sell. |
+| 181005 |orderStatus salah |
+| 181006 |startTime bukan nombor |
+| 181007 |endTime bukan nombor |
+| 181008 |Kedua-dua parameter startTime dan endTime diperlukan |
+| 181009 |Parameter startTime perlu lebih kecil daripada endTime |
+| 181010 |Julat masa antara startTime dengan endTime tidak boleh melebihi 7 hari |
+| 181011 |limit bukan nombor |
+| 181012 |simbol tidak wujud |
+| 181013 |Hanya menyokong settleCoin: usdc |
+| 181014 |Akaun klasik tidak disokong |
+| 181018 | expDate tidak sah.|
+| 181019 |Parameter expDate tidak boleh lebih awal daripada 2 tahun|
+| 182000 |harga sebut harga yang berkaitan dengan simbol ialah null |
+| 182200 |Sila naik taraf UTA dahulu.|
+| 182201 |Anda mesti memasukkan 2 parameter masa.|
+| 182202 |Masa mula mestilah kurang daripada masa tamat|
+| 182203 |Sila masukkan aksara yang sah|
+| 182204 |Syiling tidak wujud|
+| 182205 |Tahap pengguna tidak wujud|
+
+## Pinjaman Kripto (baharu) {#crypto-loan-new}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+|148001|Mata wang ini tidak disokong untuk simpanan fleksibel.|
+|148002|Amaun yang dimasukkan di bawah amaun minimum yang boleh dipinjam.|
+|148003|Melebihi ketepatan perpuluhan yang dibenarkan untuk mata wang ini.|
+|148004|Mata wang ini tidak boleh digunakan sebagai cagaran.|
+|148005|Melebihi ketepatan perpuluhan yang dibenarkan untuk mata wang cagaran ini.|
+|148006|Amaun cagaran melebihi had atas platform.|
+|148007|Amaun pinjaman tidak boleh negatif.|
+|148008|Amaun cagaran tidak boleh negatif.|
+|148009|LTV melebihi ambang risiko.|
+|148010|Kuota tersedia tidak mencukupi.|
+|148011|Baki dalam kumpulan dana tidak mencukupi.|
+|148012|Amaun cagaran tidak mencukupi.|
+|148013|Pengguna bukan peminjam tidak boleh melaraskan cagaran.|
+|148014|Mata wang ini tidak disokong.|
+|148015|Tempoh pinjaman melebihi julat yang dibenarkan.|
+|148016|Kadar pemberian pinjaman yang dinyatakan tidak disokong.|
+|148017|Kadar faedah melebihi ketepatan perpuluhan yang dibenarkan.|
+|148018|Melebihi bilangan maksimum pesanan terbuka.|
+|148019|Sistem sedang sibuk, sila cuba lagi kemudian.|
+|148020|Kuota pemberian pinjaman platform tidak mencukupi.|
+|148021|Konflik operasi dikesan. Sila cuba lagi kemudian.|
+|148022|Aset tidak mencukupi untuk pemberian pinjaman.|
+|148023|Pesanan pinjaman tidak ditemui.|
+|148024|Pembatalan pinjaman gagal: pesanan mungkin telah selesai atau mempunyai amaun yang tidak sah.|
+|148025|Pembatalan pesanan pemberian pinjaman gagal: pesanan mungkin telah selesai atau mempunyai amaun yang tidak sah.|
+|148026|Gagal membuat bayaran balik. Sila cuba lagi kemudian.|
+|148027|Tiada pinjaman aktif ditemui untuk akaun ini. Operasi tidak dibenarkan.|
+|148028|Amaun bayaran balik melebihi ketepatan yang disokong untuk mata wang tersebut.|
+|148029|Baki dalam akaun bayaran balik tidak mencukupi.|
+|148030|Pesanan deposit tidak ditemui.|
+|148031|Operasi tidak dibenarkan semasa pembubaran.|
+|148032|Tiada hutang tertunggak. Bayaran balik tidak dibenarkan.|
+|148033|Pesanan pinjaman ini tidak boleh dibayar balik.|
+|148034|Sila tunggu dan cuba lagi kemudian.|
+|148035|Sila tunggu dan cuba lagi kemudian.|
+|148036|Gagal melaraskan amaun cagaran. Sila cuba lagi kemudian.|
+|148037|Aset tidak mencukupi atau amaun pelarasan melebihi maksimum yang dibenarkan.|
+|148038|Amaun bayaran balik tidak boleh melebihi amaun hutang posisi.|
+|148039|Aset cagaran bertindih dikesan. Sila semak dan hantar semula.|
+|148040|Ralat token cagaran.|
+|148041|Pesanan bayaran balik telah wujud.|
+|148042|Melebihi ketepatan perpuluhan yang dibenarkan untuk mata wang ini.|
+|148047|Amaun cagaran yang diminta melebihi maksimum yang dibenarkan. had atas (had awal: 300,000 setara USD bagi setiap bayaran balik)|
+|148048|Amaun cagaran telah melebihi had platform. Sila pindahkan masuk aset lain yang disokong sebagai cagaran.|
+
+## Pinjaman Kripto (legasi) {#crypto-loan-legacy}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+| 177002 |Pelayan sedang sibuk, sila tunggu dan cuba lagi|
+| 177003|Aksara tidak sah ditemui dalam parameter|
+| 177004|Ketepatan melebihi maksimum yang ditetapkan untuk aset ini|
+| 177005|Pesanan tidak wujud|
+| 177006|Kami tidak mempunyai aset ini|
+| 177007 |Amaun pinjaman anda telah melebihi amaun pinjaman maksimum|
+| 177008 |Pinjaman disekat untuk aset ini|
+| 177009 |Amaun pinjaman kurang daripada amaun pinjaman minimum|
+| 177010 |Amaun bayaran balik melebihi amaun pinjaman|
+| 177011|Baki tidak mencukupi|
+| 177012 |Sistem tidak mempunyai aset yang mencukupi sekarang|
+| 177013 |amaun pelarasan melebihi amaun cagaran minimum|
+| 177014 |Kuota pinjaman individu telah dicapai|
+| 177015 |Amaun cagaran telah mencapai had. Sila kurangkan amaun cagaran anda atau cuba dengan cagaran lain|
+| 177016 |Amaun cagaran minimum tidak mencukupi|
+| 177017 |Syiling ini tidak boleh digunakan sebagai cagaran|
+| 177018|permintaan bertindih|
+| 177019|Parameter input anda tidak sah|
+| 177020|Akaun tidak menyokong aset tersebut|
+| 177021 |Bayaran balik gagal|
+
+## Pinjaman institusi {#institutional-loan}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+| 3777002 |UID tidak boleh diikat berulang kali. |
+| 3777003 |UID tidak boleh dinyahikat kerana UID tersebut belum diikat pada unit risiko. |
+| 3777004 |UID utama unit risiko tidak boleh dinyahikat.|
+| 3777005 |Anda mempunyai pesanan pemberian pinjaman atau peminjaman yang belum diselesaikan. Sila cuba lagi kemudian.|
+| 3777006 |UID tidak boleh diikat, sila cuba lagi dengan UID lain."|
+| 3777007 |UID tidak boleh diikat, sila naik taraf kepada UTA Pro." |
+| 3777012 |Permintaan anda sedang diproses. Sila tunggu dan cuba lagi kemudian |
+| 3777027 |UID tidak boleh diikat, penutupan dagangan berleveraj gagal. |
+| 3777029 |Anda kini mempunyai pesanan dagangan prapasaran, maka UID tidak boleh diikat |
+| 3777030 |Akaun ini telah mengaktifkan copyPro dan tidak boleh mengikat uid|
+| 3777039 |Amaun bayaran balik melebihi hutang tertunggak, atau tiada liabiliti tertunggak.|
+| 3777040 |Baki tidak mencukupi.|
+| 3777042 |Uid tidak sah|
+| 3777043 |Terdapat pesanan bayaran balik yang sedang diproses. Sila cuba lagi kemudian.|
+
+## Broker bursa {#exchange-broker}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+| 3500402 |Pengesahan parameter gagal untuk 'limit'. |
+| 3500403 |Hanya tersedia untuk akaun induk broker bursa|
+| 3500404 |Kursor tidak sah|
+| ~~3500405~~ |Parameter "startTime" dan "endTime" perlu dimasukkan secara berpasangan. |
+| 3500406 |Di luar julat masa pertanyaan. |
+| 3500407 |Parameter begin dan end perlu dimasukkan secara berpasangan.|
+| 3500415 |Subakaun tidak dibenarkan melakukan tindakan ini.|
+
+### Ganjaran {#reward}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+| 400001 |parameter tidak sah|
+| 400101 |Baucar telah ditarik balik|
+| 400102 |Baucar telah melepasi tarikh penebusan (tamat tempoh)|
+| 400103 |Baucar tidak tersedia untuk ditebus|
+| 400105 |Melebihi bajet|
+| 403001 |Akaun ditolak, semak sama ada accountId yang dimasukkan sah, akaun disekat, atau terdapat isu KYC|
+| 404001 |sumber tidak ditemui|
+| 404011 |Inventori tidak mencukupi|
+| 409011 |Had tahap VIP|
+| 500001 |Ralat dalaman pelayan|
+
+## Jana {#earn}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+| 180001 |Parameter tidak sah|
+| 180002 |Syiling tidak sah|
+| 180003 |Pengguna disekat|
+| 180004 |Tapak tidak dibenarkan. Hanya pengguna dari tapak global Hata boleh mengakses|
+| 180005 |Dompet pematuhan tidak dicapai|
+| 180006 |Pengesahan gagal|
+| 180007 |Produk tidak tersedia|
+| 180008 |Produk tidak sah|
+| 180009 |produk dilarang|
+| 180010 |Pengguna tidak dibenarkan|
+| 180011 |Pengguna bukan VIP|
+| 180012 |Bahagian pembelian tidak sah|
+| 180013 |Stake melebihi bahagian maksimum|
+| 180014 |Bahagian penebusan tidak sah|
+| 180015 |Bahagian produk tidak mencukupi|
+| 180016 |Baki tidak mencukupi|
+| 180017 |Pengguna berisiko tidak sah|
+| 180018 |ralat dalaman|
+| 180019 |ID pautan pesanan kosong|
+| 180020 |Posisi tidak ditemui|
+| 180021 |Harga pilihan tidak sah|
+| 180022 |Tahap KYC tidak dicapai|
+| 180023 |Penyelenggaraan perkhidmatan|
+| 180024 |Subahli dilarang|
+| 180025 |Pesanan telah wujud|
+| 180026 |APR diturunkan|
+| 180027 |Dilarang atas sebab cukai|
+| 180028 |Pengesahan pelaburan semula gagal|
+| 180029 |Penebusan tidak dibenarkan|
+| 180030 |Gelinciran gagal|
+| 180031 |Pesanan bertindih|
+
+
+## Pengguna {#user}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+| 81007 |Hata Europe tidak menyokong pembuatan API key|
+| 20096 |memerlukan pengesahan KYC|
+
+## Tetapkan had kadar API {#set-api-rate-limit}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+| 3500002 |Pengguna semasa bukan pengguna institusi |
+| 3500153 |Tiada kebenaran untuk mengendalikan UID ini|
+| 3500153 |Anda tidak mempunyai kebenaran untuk membuat pertanyaan UID lain|
+
+## RFQ {#rfq}
+|Kod |Penerangan |                                  |
+|:--------|:---------------------------------------------|
+| 110300  | Pesanan RFQ tidak wujud                 |
+| 110301  | Pesanan sebut harga tidak wujud               |
+| 110302  | Pengguna demo dilarang                      |
+| 110303  | Nilai RFQ kurang daripada had minimum         |
+| 110304  | Tidak boleh dilaksanakan sendiri                      |
+| 110305  | UID sebut harga tiada dalam counterparties           |
+| 110306  | Kaki sebut harga tidak sepadan                      |
+| 110307  | Pesanan sebut harga telah wujud untuk RFQ ini      |
+| 110308  | Saiz kaki strategi RFQ tidak betul        |
+| 110309  | side strategi RFQ tidak betul             |
+| 110310  | qty strategi RFQ tidak betul              |
+| 110311  | Simbol strategi RFQ tidak betul           |
+| 110312  | Tiada kebenaran untuk melaksanakan sebut harga               |
+| 110313  | RFQ hanya menyokong mod posisi sehala      |
+| 110314  | Amaun pesanan kurang daripada amaun dagangan minimum   |
+| 110315  | Kuantiti pesanan melebihi had atas            |
+| 110316  | RFQ tidak tersedia untuk dagangan salin        |
+| 110317  | Pihak lawan tidak boleh diri sendiri                  |
+| 110318  | Terlalu banyak pihak lawan untuk dipilih |
+| 110319  | Amaun pesanan lebih besar daripada amaun dagangan maksimum|
+| 110320  | Simbol yang belum mendayakan pinjaman manual tidak disokong |
+| 110321  | Simbol tidak disokong                      |
+| 110323  | Sebut harga tidak boleh dibuat oleh institusi yang bukan berdaftar dengan Hata    |
+| 111008  | Aset spot tidak didayakan sebagai aset cagaran |
+
+## Pinjaman manual {#manual-loan}
+|Kod |Penerangan |                                     |
+|:--------|:---------------------------------------------|
+| 34022001  | Ralat sistem. Sila cuba lagi kemudian.      |
+| 34022003  | Ralat sistem. Sila cuba lagi kemudian.      |
+| 34022027  | Parameter permintaan tidak sah.      |
+| 34022030  | Permintaan pinjaman tinggi dan kumpulan dana kini rendah. Sila tunggu sebentar.      |
+| 34022031  | Melebihi had kadar risiko. Sila kurangkan amaun pinjaman anda dalam Akaun Dagangan Bersepadu.      |
+| 34022033  | Ketepatan pinjaman mestilah gandaan integer.      |
+| 34022034  | Amaun bayaran balik minimum mestilah gandaan integer.      |
+| 34022035  | Anda tidak boleh membuat bayaran balik semasa faedah sedang dikira.      |
+| 34022036  | Sila dayakan dagangan margin untuk meneruskan.      |
+| 34022038  | Bayaran balik sedang diproses. Sila jangan ulangi operasi ini.      |
+| 34022010  | Aset yang dipinjam tidak wujud.      |
+| 34022041  | Pada masa ini, akaun anda tidak mempunyai syiling yang dipinjam. Tiada bayaran balik diperlukan.      |
+| 34022044  | Bayaran balik tidak berjaya.      |
+| 34022045  | Pinjaman tidak berjaya.      |
+| 34022011  | Amaun mestilah sekurang-kurangnya.      |
+| 34022014  | Ketepatan perpuluhan tidak boleh melebihi 18 digit.      |
+| 34022047  | Dagangan salin tidak disokong.      |
+| 34022048  | Pinjaman tidak dibenarkan semasa pembubaran.      |
+| 34022049  | Baki cagaran tidak mencukupi.      |
+| 34022050  | Bayaran balik gagal. Anda kini mempunyai liabiliti lindung nilai spot. Sila tutup posisi derivatif anda sebelum membuat bayaran balik.      |
+| 34022051  | Pinjaman institusi sedang berjalan.      |
+| 34022052  | Transaksi pinjaman institusi disekat.      |
+| 35000011  | Anda mempunyai pesanan pinjaman yang belum selesai. Sila cuba lagi kemudian.      |
+| 34022053  | Sila hubungi pihak jualan untuk mendayakan ciri pinjaman manual.      |
+| 34022094  | Syiling ini tidak menyokong bayaran balik melalui pertukaran syiling.      |
+| 34022107  | Untuk menggunakan ciri ini, nilai liabiliti bersih anda mestilah di bawah %s USD. Jika tidak, sila bayar balik melalui dagangan spot atau depositkan dana dahulu. (Untuk bayaran balik semua syiling)|
+| 34022108  | Untuk menggunakan ciri ini, nilai liabiliti bersih anda mestilah di bawah %s USD. Jika tidak, sila bayar balik melalui dagangan spot atau depositkan dana dahulu. (Untuk bayaran balik syiling tunggal)|
+
+## Strategi {#strategy}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+| 60061 |Pembuatan strategi gagal / nama strategi webhook kosong |
+| 60062 |Strategi telah ditamatkan / Tidak boleh menghentikan substrategi |
+| 60063 |bilangan strategi simbol yang sedang dijalankan pengguna adalah terhad |
+| 60064 |bilangan strategi yang sedang dijalankan pengguna adalah terhad |
+| 60065 |Strategi tidak ditemui |
+| 60066 |saiz mestilah lebih daripada &#123;minSize&#125; / subsaiz mestilah lebih daripada &#123;minSize&#125; |
+| 60067 |saiz terlalu besar / saiz mestilah kurang daripada &#123;maxSize&#125; / subsaiz mestilah kurang daripada &#123;maxSize&#125; |
+| 60068 |Pesanan dibatalkan |
+| 60069 |melanggar peraturan senarai hitam |
+| 60070 |Disekat oleh had margin bersepadu |
+| 60071 |Ralat mendapatkan sambungan / Perkhidmatan dagangan tidak tersedia |
+| 60072 |Pengubahsuaian status strategi gagal |
+| 60073 |Pembuatan pesanan webhook gagal |
+| 60074 |strategi telah dihentikan |
+| 60075 |positionidx webhook tidak disokong |
+| 60076 |Kependaman isyarat terlalu tinggi |
+| 60077 |userId strategi tidak sah / json strategi tidak sah / StrategyID strategi tidak sah |
+| 60078 |simbol strategi tidak disokong |
+| 60079 |Melebihi had posisi pengguna |
+| 60080 |Percubaan semula pesanan gagal |
+| 60081 |tidak boleh membuat pesanan pada sisi yang sama |
+| 60082 |iceberg tidak menyokong usdc / pesanan chase tidak menyokong usdc |
+| 60083 |simbol strategi tidak disokong |
+| 60084 |Parameter PostOnly tidak sah |
+| 60085 |Kuantiti kurang daripada kuantiti pesanan minimum |
+| 60086 |Peratusan posisi tidak sepadan dengan side |
+| 60087 |Kuantiti melebihi julat yang dibenarkan |
+| 60088 |Mod POV tidak sah|
+| 60089 |Kadar penyertaan POV melebihi julat atau melebihi 1 tempat perpuluhan|
+| 60090 |POV kekurangan parameter wajib bagi mod yang berbeza|
+| 60091 |POV kekurangan saiz dan tempoh apabila selang > 0|
+| 60092 |Prasemakan POV gagal kerana subsaiz yang dikira berada di luar [minQty, maxQty] |
+| 60093 |Tempoh maksimum POV melebihi julat|
+| 60094 |Prasemakan POV: saiz subpesanan melebihi saiz satu pesanan |
+| 60095 |Selang POV melebihi tempoh maksimum|
+| 61000 |Simbol isyarat tidak boleh didagangkan |
+| 61001 |Nama isyarat melebihi had |
+| 61002 |Leveraj isyarat melebihi had risiko maksimum |
+| 61003 |Harga masuk isyarat tidak sah |
+| 61004 |TP isyarat mestilah lebih baik daripada harga terburuk |
+| 61005 |SL isyarat mestilah lebih buruk daripada harga terbaik |
+| 61006 |Masa tamat tempoh isyarat tidak sah |
+| 61007 |Penerangan isyarat melebihi had |
+| 61008 |SL lebih buruk daripada harga pembubaran |
+| 61009 |Isyarat tidak ditemui |
+| 61010 |Pengguna tidak mempunyai kebenaran untuk membuat isyarat |
+| 60200 |qty bagi nilai posisi langkah twap inverse kurang daripada minOrderQty / qty bagi nilai subposisi iceberg inverse kurang daripada minOrderQty / qty bagi nilai posisi chase inverse kurang daripada minOrderQty / stepPositionValue strategi kurang daripada minNationValue / nilai subposisi iceberg kurang daripada minNationValue / nilai posisi chase kurang daripada minNationValue |
+| 60201 |qty bagi nilai posisi langkah twap inverse melebihi maxOrderQty / qty bagi nilai subposisi iceberg inverse melebihi maxOrderQty / qty bagi nilai posisi chase inverse melebihi maxOrderQty / qty bagi jumlah nilai posisi iceberg inverse melebihi maxTotalQty / nilai subposisi iceberg melebihi nilai maksimum / jumlah nilai posisi iceberg melebihi maxTotalValue / nilai posisi langkah twap melebihi nilai maksimum / nilai posisi chase melebihi nilai maksimum |
+
+## Ramalan {#prediction}
+|Kod |Penerangan |
+|:----:|:-------------------------------|
+| 180000 |Ralat dalaman pelayan|
+| 180001 |Parameter permintaan tidak sah|
+| 700001 |Pasaran ramalan tidak ditemui atau telah ditutup|
+| 700002 |Kecairan tidak mencukupi untuk pesanan FOK|
+| 700003 |Enjin ramalan tidak tersedia|
+| 700010 |Baki USDC tidak mencukupi|
+| 700011 |Posisi token tidak mencukupi|

@@ -1,0 +1,67 @@
+---
+title: 查询基金历史净值
+sidebar_label: 查询基金历史净值
+sidebar_position: 5
+---
+
+:::info
+`startTime` 与 `endTime` 的时间范围最多为 **180 天**。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/pwm/investment-plan/fund-nav" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|fundId|**true**|string|基金ID|
+|startTime|false|int|起始时间戳（ms），默认当前时间-7天|
+|endTime|false|int|结束时间戳（ms），默认当前时间|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|fundId|string|基金ID|
+|fundName|string|基金名称|
+|coin|string|基金计价币种|
+|currentNav|string|最新净值（= currentShareValue / initialShareValue）|
+|dataPoints|array|净值数据点列表，按日期升序排列|
+|> date|string|日期，格式 `YYYY-MM-DD`|
+|> nav|string|当日净值，取每日结算快照|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/pwm/investment-plan/fund-nav?fundId=2001 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "result": {
+        "fundId": "2001",
+        "fundName": "Market Neutral Alpha",
+        "coin": "USDT",
+        "currentNav": "1.035",
+        "dataPoints": [
+            {
+                "date": "2024-11-01",
+                "nav": "1.028"
+            },
+            {
+                "date": "2024-11-02",
+                "nav": "1.031"
+            }
+        ]
+    }
+}
+```

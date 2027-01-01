@@ -1,0 +1,113 @@
+---
+title: 新建子账户的API Key
+sidebar_label: 新建子账户的API Key
+sidebar_position: 2
+---
+给新建好的子账户创建新的API key。需使用<b>母</b>账户的API key。
+
+:::tip
+在调用接口时，使用的API key至少需要拥有以下其中一种权限
+* 母API key: "Account Transfer（资产账户划转）", "Subaccount Transfer（母子账户划转）", "Withdrawal（提币）"
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/user/create-sub-api" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|subuid |<b>true</b> |integer |子账户userId|
+|note |false |string |设置备注 |
+|readOnly |<b>true</b> |integer |`0`：可读可写. `1`：只读 |
+|ips |false |string |绑定IP. 比如: "192.168.0.1,192.168.0.2"<b>注意:</b><ul><li>不传参数ips 或者入参值为`"*"`意味着不绑定</li><li>不绑定IP的api key将有<b>90天的有效期限</b></li><li>一旦账户密码做了修改，账户下的非永久api key将在<b>7天后失效</b></li></ul>|
+|permissions |<b>true</b> |Object |勾选api key权限.<ul><li> 注意: 必须传入以下权限类型的任意一种, 否则报错</li></ul>|
+|> ContractTrade |false |array |USDT合约, 币本位合约. ["Order","Position"] |
+|> Spot |false |array |现货. ["SpotTrade"] |
+|> Wallet |false |array |钱包. ["AccountTransfer","SubMemberTransferList"] _注意: 基金托管子账户不支持这两个权限项_|
+|> Options |false |array |USDC合约和期权. ["OptionsTrade"] |
+|> Derivatives |false |array |["DerivativesTrade"]|
+|> Exchange |false |array |兑换. ["ExchangeHistory"] |
+|> Earn |false |array |理财产品的权限 ["Earn"]|
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|id |string |唯一id. 内部使用 |
+|note |string |备注|
+|apiKey |string |Api key |
+|readOnly |integer |`0`：可读可写. `1`：只读 |
+|secret |string |Api密钥密码.<ul><li>注意: Api密钥密码只会在这里出现一次，除此之外没有任何地方还可以获取到密码。请妥善保存。</li> </ul>|
+|permissions |Object |权限类型 |
+|> ContractTrade |array |合约交易的权限 |
+|> Spot |array |现货交易的权限 |
+|> Wallet |array |钱包的权限 |
+|> Options |array |USDC合约和期权|
+|> Derivatives |array |统一账户权限 |
+|> Earn |array |理财产品的权限 `Earn`||
+|> Exchange |array |兑换的权限 |
+|> BlockTrade |array |子账户暂不支持，总是[]| 
+|> FiatConvertBroker |array |子账户暂不支持，总是[]|
+|> Affiliate |array |子账户暂不支持，总是[]|
+|> CopyTrading |array |**废弃**, 总是[] |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/user/create-sub-api HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676430005459
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "subuid": 53888000,
+    "note": "testxxx",
+    "readOnly": 0,
+    "permissions": {
+        "Wallet": [
+            "AccountTransfer"
+        ]
+    }
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "id": "16651283",
+        "note": "testxxx",
+        "apiKey": "xxxxx",
+        "readOnly": 0,
+        "secret": "xxxxxxxx",
+        "permissions": {
+            "ContractTrade": [],
+            "Spot": [],
+            "Wallet": [
+                "AccountTransfer"
+            ],
+            "Options": [],
+            "Derivatives": [],
+            "CopyTrading": [],
+            "BlockTrade": [],
+            "Exchange": []
+        }
+    },
+    "retExtInfo": {},
+    "time": 1676430007643
+}
+```

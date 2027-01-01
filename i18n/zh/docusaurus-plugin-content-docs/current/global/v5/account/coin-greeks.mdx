@@ -1,0 +1,72 @@
+---
+title: 查询Greeks信息
+sidebar_label: 查询Greeks信息
+sidebar_position: 16
+---
+获取当前账户Greeks信息
+
+:::info
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/coin-greeks" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 类型|
+|:----- |:-------|:-----|------ |
+|baseCoin |false |string |baseCoin- 不传入, 默认返回全部baseCoin的greeks|
+
+### 响应参数
+| 参数 | 类型 | 类型|
+|:----- |:-----|----- |
+|list |array |Object |
+|> baseCoin |string |baseCoin 例如: BTC、ETH、SOL etc|
+|> totalDelta |string |Delta值|
+|> totalGamma |string |Gamma值|
+|> totalVega |string |Vega值|
+|> totalTheta |string |Theta值|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/coin-greeks?baseCoin=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672287887610
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "baseCoin": "BTC",
+                "totalDelta": "0.00004001",
+                "totalGamma": "-0.00000009",
+                "totalVega": "-0.00039689",
+                "totalTheta": "0.01243824"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672287887942
+}
+```

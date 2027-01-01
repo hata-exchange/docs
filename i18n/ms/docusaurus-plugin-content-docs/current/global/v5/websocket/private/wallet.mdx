@@ -1,0 +1,126 @@
+---
+title: Dompet
+sidebar_label: Dompet
+sidebar_position: 4
+---
+
+Langgan strim dompet untuk melihat perubahan pada dompet anda dalam **masa nyata**.
+
+:::info
+* Tiada peristiwa syot kilat diberikan semasa langganan berjaya
+* Perubahan PnL belum direalisasikan tidak mencetuskan peristiwa
+* Di bawah logik baharu pinjaman manual UTA, medan `spotBorrow` yang sepadan dengan liabiliti spot diperincikan dalam <a href="https://hata.io/ms/gb/announcements/"> pengumuman</a>.<br/>
+`walletBalance` lama = `walletBalance` baharu - `spotBorrow`
+:::
+
+
+**Topik:** `wallet`
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|id |string |ID mesej|
+|topic |string |Nama topik |
+|creationTime |number |Cap masa data dicipta (ms) |
+|data |array |Object |
+|> accountType |string |Jenis akaun `UNIFIED`|
+|> accountIMRate |string |Kadar IM akaun <ul><li>Anda boleh merujuk [Glosari](https://support.hata.io) ini untuk memahami pengiraan dan maksud medan di bawah</li><li>Semua medan peringkat akaun <b>tidak</b> terpakai untuk margin terasing</li></ul>|
+|> accountMMRate |string |Kadar MM akaun|
+|> totalEquity |string |Jumlah ekuiti akaun (USD): ∑Ekuiti aset mengikut nilai USD setiap aset|
+|> totalWalletBalance |string |Baki dompet akaun (USD): ∑Baki dompet aset mengikut nilai USD setiap aset|
+|> totalMarginBalance |string |Baki margin akaun (USD): totalWalletBalance + totalPerpUPL|
+|> totalAvailableBalance |string |Baki tersedia akaun (USD), <ul><li>Margin Silang: totalMarginBalance - Haircut - totalInitialMargin.</li><li> Margin Portfolio: jumlah Ekuiti - Haircut - totalInitialMargin </li></ul>|
+|> totalPerpUPL |string |P&l belum direalisasikan bagi Perpetual dan Futures akaun (USD): ∑upl setiap Perp dan USDC Futures mengikut syiling asas|
+|> totalInitialMargin |string |Margin permulaan akaun (USD): ∑Jumlah margin permulaan aset bagi syiling asas|
+|> totalMaintenanceMargin |string |Margin penyelenggaraan akaun (USD): ∑ Jumlah margin penyelenggaraan aset bagi syiling asas|
+|> accountIMRateByMp |string |Anda boleh **mengabaikan** medan ini, dan merujuk `accountIMRate`, yang mempunyai pengiraan yang sama|
+|> accountMMRateByMp |string |Anda boleh **mengabaikan** medan ini, dan merujuk `accountMMRate`, yang mempunyai pengiraan yang sama|
+|> totalInitialMarginByMp |string |Anda boleh **mengabaikan** medan ini, dan merujuk `totalInitialMargin`, yang mempunyai pengiraan yang sama|
+|> totalMaintenanceMarginByMp |string |Anda boleh **mengabaikan** medan ini, dan merujuk `totalMaintenanceMargin`, yang mempunyai pengiraan yang sama|
+|> accountLTV |string |Medan **tidak digunakan lagi**|
+|> coin |array |Object |
+|>> coin |string |Nama syiling, seperti BTC, ETH, USDT, USDC |
+|>> equity |string |Ekuiti syiling. Ekuiti Aset = Baki Dompet Aset + UPL Perpetual Aset + UPL Futures Aset + Nilai Opsyen Aset = `walletBalance` - `spotBorrow` + `unrealisedPnl` + Nilai Opsyen Aset|
+|>> usdValue |string |Nilai USD syiling. Jika syiling ini tidak boleh dijadikan cagaran, nilainya ialah 0|
+|>> walletBalance |string |Baki dompet syiling |
+|>> locked |string |Baki dikunci disebabkan pesanan terbuka Spot |
+|>> spotHedgingQty |string |Kuantiti aset spot yang digunakan untuk lindung nilai dalam margin portfolio, dipangkas kepada 8 tempat perpuluhan dan "0" secara lalai|
+|>> borrowAmount |string |Jumlah pinjaman syiling = liabiliti spot + liabiliti derivatif|
+|>> accruedInterest	|string	|Faedah terakru |
+|>> totalOrderIM |string |Margin yang dipraguna untuk pesanan. Bagi mod margin portfolio, ia mengembalikan ""|
+|>> totalPositionIM	|string	|Jumlah margin permulaan semua posisi + yuran pembubaran yang dipraguna. Bagi mod margin portfolio, ia mengembalikan "" |
+|>> totalPositionMM	|string |Jumlah margin penyelenggaraan bagi semua posisi. Bagi mod margin portfolio, ia mengembalikan ""|
+|>> unrealisedPnl |string |P&L belum direalisasikan |
+|>> cumRealisedPnl |string |P&L direalisasikan terkumpul |
+|>> bonus |string |Bonus|
+|>> collateralSwitch |boolean |Sama ada ia boleh digunakan sebagai mata wang cagaran margin (platform) <ul><li>Apabila marginCollateral=false, collateralSwitch tidak bermakna</li></ul> |
+|>> marginCollateral |boolean |Sama ada cagaran dihidupkan oleh pengguna (pengguna) <ul><li>Apabila marginCollateral=true, collateralSwitch bermakna</li></ul> |
+|>> colRes |string |Status sekatan cagaran peringkat platform. `-1`: Tidak diketahui. `0`: Sekatan tidak didayakan. `1`: Sekatan tidak didayakan. Namun kripto ini hampir mencapai had cagaran platform. `2`: Sekatan didayakan. Menambah cagaran, mendayakan suis cagaran dan menukar mod margin semuanya akan ditolak. Rujuk [pengumuman](https://hata.io/ms/gb/announcements/) untuk butiran lanjut.|
+|>> spotBorrow |string |Jumlah pinjaman melalui dagangan margin spot dan jumlah pinjaman manual (tidak termasuk jumlah pinjaman melalui pesanan aktif margin spot). Medan `spotBorrow` yang sepadan dengan liabiliti spot diperincikan dalam <a href="https://hata.io/ms/gb/announcements/"> pengumuman</a>.|
+|>> free |string |**Tidak digunakan lagi** kerana dompet Spot sudah tiada|
+|>> availableToBorrow |string |Medan **tidak digunakan lagi**, sentiasa memulangkan `""`. Sila rujuk `availableToBorrow` dalam [Dapatkan Maklumat Cagaran](../../account/collateral-info#) |
+|>> availableToWithdraw |string |**Tidak digunakan lagi** untuk `accountType=UNIFIED` mulai 9 Jan 2025 <ul><li>Baki boleh dipindahkan: anda boleh menggunakan [Dapatkan Jumlah Boleh Dipindahkan (Bersepadu)](../../account/unified-trans-amnt#) atau [Dapatkan Baki Semua Syiling](../../asset/balance/all-balance#) sebagai ganti</li><li>Baki tersedia derivatif: <br/><b>margin terasing</b>: walletBalance - totalPositionIM - totalOrderIM - locked - bonus<br/><b>margin silang & portfolio</b>: lihat medan `totalAvailableBalance`(USD), yang perlu ditukar kepada baki tersedia syiling yang berkenaan melalui harga indeks</li><li>Baki tersedia spot (margin): rujuk [Dapatkan Kuota Pinjaman (Spot)](../../order/spot-borrow-quota#)</li></ul>|
+
+### Contoh langganan {#subscribe-example}
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "wallet"
+    ]
+}
+```
+
+
+
+### Contoh strim {#stream-example}
+
+```json
+{
+    "id": "592324d2bce751-ad38-48eb-8f42-4671d1fb4d4e",
+    "topic": "wallet",
+    "creationTime": 1700034722104,
+    "data": [
+        {
+            "accountIMRate": "0",
+            "accountIMRateByMp": "0",
+            "accountMMRate": "0",
+            "accountMMRateByMp": "0",
+            "totalEquity": "10262.91335023",
+            "totalWalletBalance": "9684.46297164",
+            "totalMarginBalance": "9684.46297164",
+            "totalAvailableBalance": "9556.6056555",
+            "totalPerpUPL": "0",
+            "totalInitialMargin": "0",
+            "totalInitialMarginByMp": "0",
+            "totalMaintenanceMargin": "0",
+            "totalMaintenanceMarginByMp": "0",
+            "coin": [
+                {
+                    "coin": "BTC",
+                    "equity": "0.00102964",
+                    "usdValue": "36.70759517",
+                    "walletBalance": "0.00102964",
+                    "availableToWithdraw": "0.00102964",
+                    "availableToBorrow": "",
+                    "borrowAmount": "0",
+                    "accruedInterest": "0",
+                    "totalOrderIM": "",
+                    "totalPositionIM": "",
+                    "totalPositionMM": "",
+                    "unrealisedPnl": "0",
+                    "cumRealisedPnl": "-0.00000973",
+                    "bonus": "0",
+                    "collateralSwitch": true,
+                    "marginCollateral": true,
+                    "locked": "0",
+                    "spotHedgingQty": "0.01592413",
+                    "spotBorrow": "0"
+                }
+            ],
+            "accountLTV": "0",
+            "accountType": "UNIFIED"
+        }
+    ]
+}
+```

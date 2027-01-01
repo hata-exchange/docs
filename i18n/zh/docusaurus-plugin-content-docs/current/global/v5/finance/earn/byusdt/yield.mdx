@@ -1,0 +1,62 @@
+---
+title: 查询每日收益记录
+sidebar_label: 查询每日收益记录
+sidebar_position: 5
+---
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/token/yield" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|coin|**true**|string|代币币种。目前仅支持 `BYUSDT`|
+|startTime|false|integer|开始时间，秒级时间戳|
+|endTime|false|integer|结束时间，秒级时间戳|
+|cursor|false|string|分页游标。使用上次响应中的 `nextPageCursor`|
+|limit|false|integer|每页返回数量。默认：`5`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|list|array|每日收益记录列表|
+|> yield|string|基础收益金额|
+|> bonusYield|string|加成收益金额|
+|> status|string|状态：`Success`（成功）、`Processing`（处理中）|
+|> createdTime|string|记录时间，秒级 Unix 时间戳|
+|nextPageCursor|string|下一页游标，为空表示无更多数据|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/token/yield?coin=BYUSDT&limit=5 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "yield": "0.50",
+                "bonusYield": "0.20",
+                "status": "Success",
+                "createdTime": "1710691200"
+            }
+        ],
+        "nextPageCursor": "eyJpZCI6MTIzNDU2fQ=="
+    },
+    "retExtInfo": {},
+    "time": 1741651200000
+}
+```

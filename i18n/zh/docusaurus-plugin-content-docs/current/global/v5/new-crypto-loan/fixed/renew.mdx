@@ -1,0 +1,76 @@
+---
+title: 创建续借单
+sidebar_label: 创建续借单
+sidebar_position: 4
+---
+> 权限: "现货"<br/>
+> 频率: 1次/秒
+
+:::info
+* 借款发放到资金账户
+* 质押金将从资金账户扣减, 因此确保资金账户有足额质押币种
+* 此接口可让您重新借入先前已偿还的本金。续借金额就是之前这笔贷款还款的金额
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/crypto-loan-fixed/renew" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|loanId |**true** |string |贷款ID|
+|collateralList |false |array&lt;object&gt; |抵押币种清单，最多支持数组中放入 100 种币种|
+|> currency |false |string |用于抵押的币种|
+|> amount |false |string |抵押金额|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|orderId |string |借款单ID|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/crypto-loan-fixed/renew HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1752633649752
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 208
+
+{
+    "loanId": "2364",
+    "collateralList": {"currency": "ETH","amount": "1"}
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "orderId": 49
+    },
+    "retExtInfo": {},
+    "time": 1764142142931
+}
+```

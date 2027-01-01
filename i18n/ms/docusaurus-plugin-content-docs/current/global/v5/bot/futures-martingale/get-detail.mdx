@@ -1,0 +1,164 @@
+---
+title: Dapatkan butiran bot Martingale
+sidebar_label: Dapatkan butiran bot Martingale
+sidebar_position: 4
+---
+
+Dapatkan butiran menyeluruh bagi bot Martingale futures tertentu, termasuk konfigurasi, status, metrik PnL, maklumat posisi, kemajuan pusingan dan cap masa.
+
+:::info
+- **`bot_id`:**<br/>
+Diperoleh daripada respons [Cipta bot Martingale futures](./create) atau endpoint penyenaraian bot.
+
+- **Kemajuan pusingan:**<br/>
+`completed_rounds` menunjukkan bilangan pusingan Martingale penuh yang telah dilaksanakan. `current_round` ialah pusingan aktif. `current_added_pos_num` menunjukkan bilangan penambahan posisi yang telah berlaku dalam pusingan semasa.
+
+- **Had kadar:**<br/>
+10 permintaan sesaat bagi setiap UID.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/fmartingalebot/detail" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----------|:---------|:-----|---------|
+|bot_id |**true** |string |ID bot untuk pertanyaan|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----------|:-----|---------|
+|status_code |integer |`0` = berjaya, bukan sifar = ralat|
+|debug_msg |string |Mesej nyahpepijat (testnet sahaja)|
+|fmart_detail |object |Objek butiran bot Martingale (lihat di bawah)|
+|> bot_id |string |ID unik bot Martingale|
+|> symbol |string |Pasangan dagangan (cth. `BTCUSDT`)|
+|> base_token |string |Syiling asas (cth. `BTC`)|
+|> quote_token |string |Syiling sebut harga (cth. `USDT`)|
+|> bot_display_status |string |Status paparan UI: `Unspecified`, `Initializing`, `Awaiting activation`, `Running`, `Cancelling`, `Completed`|
+|> fmart_mode |string |Arah strategi: `Unspecified`, `Long`, `Short`|
+|> leverage |string |Pengganda leveraj posisi (cth. `"5"` bermaksud 5x)|
+|> actual_leverage |string |Leveraj berkesan sebenar (cth. `"4.8"` bermaksud 4.8x)|
+|> single_round_target_profit_per |string |Sasaran ambil untung satu pusingan sebagai peratusan (cth. `"0.03"` bermaksud 3%)|
+|> add_pos_num |string |Bilangan maksimum penambahan posisi yang dikonfigurasi pengguna|
+|> add_pos_per |string |Penskalaan penambahan posisi sebagai peratusan posisi asas (cth. `"1"` = 1x asas)|
+|> price_float_per |string |Pencetus pergerakan harga sebagai peratusan (cth. `"0.015"` bermaksud 1.5%)|
+|> entry_price |string |Harga pencetus masuk (rentetan perpuluhan). Kosong jika tidak ditetapkan|
+|> sl_per |string |Henti rugi sebagai peratusan (cth. `"0.2"` bermaksud 20%). Kosong jika tidak ditetapkan|
+|> total_margin |string |Jumlah margin termasuk tambahan margin (string perpuluhan)|
+|> pnl |string |Jumlah PnL kumulatif dalam mata wang sebut harga (string perpuluhan)|
+|> pnl_per |string |Jumlah PnL sebagai peratusan jumlah margin (cth. `"0.0505"` bermaksud 5.05%)|
+|> realized_pnl |string |PnL direalisasi kumulatif (string perpuluhan)|
+|> unrealized_pnl |string |PnL belum direalisasi berdasarkan harga tanda (string perpuluhan)|
+|> net_funding_fee |string |Yuran pendanaan bersih terkumpul (rentetan perpuluhan, positif = diterima, negatif = dibayar)|
+|> total_apr |string |Jumlah kadar keuntungan tahunan sebagai peratusan (cth. `"0.365"` bermaksud 36.5% APR)|
+|> completed_rounds |integer |Bilangan pusingan Martingale yang telah selesai|
+|> current_round |integer |Nombor pusingan semasa|
+|> current_added_pos_num |integer |Bilangan penambahan posisi dalam pusingan semasa|
+|> pos_size |string |Saiz posisi semasa dalam kontrak (string perpuluhan)|
+|> avg_pos_price |string |Purata harga masuk posisi (rentetan perpuluhan)|
+|> pos_balance |string |Baki margin posisi (string perpuluhan)|
+|> order_balance |string |Margin yang dikunci dalam pesanan belum selesai (string perpuluhan)|
+|> available_balance |string |Baki margin tersedia (bebas) (string perpuluhan)|
+|> mark_price |string |Harga tanda semasa|
+|> current_price |string |Harga pasaran semasa|
+|> estimated_liq_price |string |Anggaran harga pembubaran|
+|> auto_cycle |string |Mod kitaran automatik: `Unspecified`, `Enabled`, `Disabled`|
+|> stop_type |string |Sebab berhenti: `Unspecified`, `Init failure`, `User stopped`, `Liquidation`, `Symbol delisted`, `Stop-loss triggered`, `System stopped`, `User banned`, `Single round take-profit (auto-cycle off)`, `Insufficient order balance`, `Reduce-only`, `Bankruptcy price breach`, `Negative arbitrage`, `Compliance clearance`, `ADL (Auto-Deleveraging)`|
+|> close_code |string |Kod penutupan UI: `Unspecified`, `Failed initiation`, `Canceled manually by user`, `Canceled automatically (other)`, `Canceled by take-profit trigger`, `Canceled by stop-loss trigger`, `Canceled by liquidation`, `DCA reached max investment`, `User account banned`, `Neutral grid hit top price`, `Neutral grid hit bottom price`, `Martingale round take-profit triggered`, `Symbol delisted`, `Negative arbitrage`, `Compliance clearance`, `ADL (Auto-Deleveraging)`|
+|> close_price |string |Harga sebenar apabila bot dihentikan|
+|> tick_size |string |Kenaikan harga minimum|
+|> settlement_assets |string |Butiran pindahan aset penyelesaian|
+|> follow_num |integer |Bilangan pengguna yang menyalin bot ini|
+|> used_reward_amount |string |Jumlah keseluruhan baucar/ganjaran yang digunakan|
+|> used_reward_id |string |ID baucar insurans pertama yang digunakan|
+|> total_bonus |string |Jumlah keseluruhan bonus|
+|> operation_time |string |saat sejak bot dicipta|
+|> create_time |string |Cap masa penciptaan bot (saat Unix)|
+|> modify_time |string |Cap masa kemas kini terakhir (saat Unix)|
+|> end_time |string |Cap masa tamat bot (saat Unix), `0` jika masih berjalan|
+|> running_duration |string |Tempoh berjalan dalam saat|
+|> adl_rank_indicator |integer |Penunjuk kedudukan ADL (Penyahleverajan Automatik)|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/fmartingalebot/detail HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "bot_id": "612335724699611830"
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 0,
+        "debug_msg": "",
+        "fmart_detail": {
+            "bot_id": "612335724699611830",
+            "symbol": "MNTUSDT",
+            "bot_display_status": "F_MART_BOT_DISPLAY_STATUS_RUNNING",
+            "fmart_mode": "F_MART_MODE_MARTINGALE_MODE_LONG",
+            "base_token": "MNT",
+            "quote_token": "USDT",
+            "leverage": "5",
+            "single_round_target_profit_per": "0.1",
+            "add_pos_num": "5",
+            "add_pos_per": "1.8",
+            "price_float_per": "0.16",
+            "entry_price": "0.7039",
+            "sl_per": "0.5",
+            "total_margin": "1000",
+            "pnl": "1.41687",
+            "pnl_per": "0.0014",
+            "realized_pnl": "-0.02684394",
+            "unrealized_pnl": "1.44372",
+            "completed_rounds": 0,
+            "current_round": 1,
+            "current_added_pos_num": 1,
+            "pos_size": "136.2",
+            "avg_pos_price": "0.7039",
+            "pos_balance": "19.36433252",
+            "order_balance": "34.68510157",
+            "available_balance": "946.66328797",
+            "mark_price": "0.70966",
+            "estimated_liq_price": "0",
+            "actual_leverage": "4.64",
+            "auto_cycle": "AUTO_CYCLE_TOGGLE_AUTO_CYCLE_TOGGLE_UNKNOWN_UNSPECIFIED",
+            "operation_time": "56",
+            "create_time": "1774510133",
+            "modify_time": "1774510133",
+            "end_time": "1774510133",
+            "stop_type": "F_MART_BOT_STOP_TYPE_STOP_TYPE_UNKNOWN_UNSPECIFIED",
+            "settlement_assets": "",
+            "tick_size": "0.0001",
+            "close_price": "0",
+            "current_price": "0.7145",
+            "running_duration": "56",
+            "close_code": "BOT_CLOSE_CODE_FAILED_INITIATION",
+            "net_funding_fee": "0",
+            "total_apr": "0.511",
+            "follow_num": 0,
+            "used_reward_amount": "",
+            "used_reward_id": "",
+            "total_bonus": "0",
+            "adl_rank_indicator": 2
+        }
+    },
+    "retExtInfo": {},
+    "time": 1774510189737
+}
+```

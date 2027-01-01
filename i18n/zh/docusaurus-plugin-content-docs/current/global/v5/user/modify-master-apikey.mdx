@@ -1,0 +1,151 @@
+---
+title: 修改母账户的API Key设置
+sidebar_label: 修改母账户的API Key设置
+sidebar_position: 6
+---
+修改母账户API key的设置。使用待修改的api key调用接口。需使用**母**账户的API key。
+
+:::tip
+在调用接口时，使用的API key至少需要拥有以下其中一种权限
+* 母API key: "Account Transfer（资产账户划转）", "Subaccount Transfer（母子账户划转）", "Withdrawal（提币）"
+:::
+
+:::info
+只能修改调用该接口的api key
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/user/update-api" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|readOnly |false |integer |`0` (默认)：可读可写. `1`：只读 |
+|permissions |false |Object |勾选api key权限. 如果不修改权限, 则不要传入该参数 |
+|> ContractTrade |false |array |合约. ["Order","Position"] |
+|> Spot |false |array |现货. ["SpotTrade"] |
+|> Wallet |false |array |钱包. ["AccountTransfer","SubMemberTransfer"] |
+|> Options |false |array |USDC合约和期权. ["OptionsTrade"]|
+|> Exchange |false |array |兑换. ["ExchangeHistory"] |
+|> Earn |false |array |理财产品的权限 ["Earn"]|
+|> FiatConvertBroker |false|array |数法兑换权限(仅支持经纪商) ["FiatConvertBrokerOrder"] |
+|> Affiliate |false |array |代理商查询权限. ["Affiliate"] <ul><li>该权限仅作用于代理商</li><li>如果您需要该权限, 请确保移除所有其他权限项</li></ul> |
+|> Derivatives |false |array |统一账户权限. ["DerivativesTrade"]|
+|> BlockTrade |false |array |大宗商品交易权限. ["BlockTrade"] |
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|id |string |唯一id. 内部使用|
+|note |string |备注 |
+|apiKey |string |Api key |
+|readOnly |integer |`0`：可读可写. `1`：只读 |
+|secret |string |总是 `""` |
+|permissions |Object |权限类型 |
+|> ContractTrade |array |合约交易的权限 |
+|> Spot |array |现货交易的权限 |
+|> Wallet |array |钱包的权限 |
+|> Options |array |USDC合约和期权|
+|> Derivatives |array |统一账户权限|
+|> Earn |array |理财的权限 |
+|> Exchange |array |兑换的权限 |
+|> FiatConvertBroker |array |数法兑换权限 `FiatConvertBrokerOrder` |
+|> Affiliate |array |代理商查询权限|
+|> BlockTrade |array |大宗交易的权限|
+|> CopyTrading |array |**废弃**, 总是[]|
+|ips |array |绑定的IP|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/user/update-api HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676431264739
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+
+{
+    "readOnly": null,
+    "permissions": {
+            "ContractTrade": [
+                "Order",
+                "Position"
+            ],
+            "Spot": [
+                "SpotTrade"
+            ],
+            "Wallet": [
+                "AccountTransfer",
+                "SubMemberTransfer"
+            ],
+            "Options": [
+                "OptionsTrade"
+            ],
+            "CopyTrading": [
+                "CopyTrading"
+            ],
+            "BlockTrade": [],
+            "Exchange": [
+                "ExchangeHistory"
+            ]
+        }
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "id": "13770661",
+        "note": "xxxxx",
+        "apiKey": "xxxxx",
+        "readOnly": 0,
+        "secret": "",
+        "permissions": {
+            "ContractTrade": [
+                "Order",
+                "Position"
+            ],
+            "Spot": [
+                "SpotTrade"
+            ],
+            "Wallet": [
+                "AccountTransfer",
+                "SubMemberTransfer"
+            ],
+            "Options": [
+                "OptionsTrade"
+            ],
+            "Derivatives": [
+                "DerivativesTrade"
+            ],
+            "CopyTrading": [
+                "CopyTrading"
+            ],
+            "BlockTrade": [],
+            "Exchange": [
+                "ExchangeHistory"
+            ]
+        },
+        "ips": [
+            "*"
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1676431265427
+}
+```

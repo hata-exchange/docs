@@ -1,0 +1,84 @@
+---
+title: Dapatkan Kod Rujukan
+sidebar_label: Dapatkan Kod Rujukan
+sidebar_position: 11
+---
+Semak kod rujukan yang dimiliki oleh pengguna semasa dan pautan pendaftaran rujukan yang sepadan.
+
+:::info
+- Subakaun akan memulangkan kod rujukan akaun induk
+- Hanya kod rujukan yang aktif (belum tamat tempoh) dipulangkan
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/user/invitation/code" />
+
+### Parameter permintaan {#request-parameters}
+Tiada parameter permintaan diperlukan. Identiti pengguna diperoleh daripada API Key.
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|referralCodes |array |Senarai kod rujukan yang dimiliki oleh pengguna |
+|> referralCode |string |Rentetan kod rujukan |
+|> referralLink |string |Pautan pendaftaran rujukan untuk tapak pengguna. Struktur URL: `https://{domain}/{lang}/invite/?ref={referralCode}` |
+|> scene |integer |Jenis senario kod rujukan. `1`: Rakan Gabungan; `2`: Rakan |
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/user/invitation/code HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1753286400000
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "referralCodes": [
+            {
+                "referralCode": "AFFIL001",
+                "referralLink": "https://hata.io",
+                "scene": 1
+            },
+            {
+                "referralCode": "FRIEND01",
+                "referralLink": "https://hata.io",
+                "scene": 2
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1753286400000
+}
+```

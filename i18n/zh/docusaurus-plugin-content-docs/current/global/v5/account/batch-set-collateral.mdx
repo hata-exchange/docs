@@ -1,0 +1,98 @@
+---
+title: 批量设置抵押品币种
+sidebar_label: 批量设置抵押品币种
+sidebar_position: 15
+---
+用户可以批量开启或关闭统一账户中币种抵押属性，默认都是**关闭**的
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/account/set-collateral-switch-batch" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型| 说明 |
+|:----- |:-------|:-----|------ |
+|request |**true** |array |Object|
+|> coin |**true** |string |币种名称 <ul><li>您可以从[这里](collateral-info)获取抵押品币种</li><li>USDT, USDC不支持设置</li></ul>|
+|> collateralSwitch |**true** |string |`ON`: 开启抵押, `OFF`: 关闭抵押|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|------ |
+|result |Object | |
+|> list |array |Object|
+|>> coin |string |币种名称|
+|>> collateralSwitch |string |`ON`: 开启抵押, `OFF`: 关闭抵押|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/set-collateral-switch-batch HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704782042755
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 371
+
+{
+    "request": [
+        {
+            "coin": "MATIC",
+            "collateralSwitch": "OFF"
+        },
+        {
+            "coin": "BTC",
+            "collateralSwitch": "OFF"
+        },
+        {
+            "coin": "ETH",
+            "collateralSwitch": "OFF"
+        },
+        {
+            "coin": "SOL",
+            "collateralSwitch": "OFF"
+        }
+    ]
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "SUCCESS",
+    "result": {
+        "list": [
+            {
+                "coin": "MATIC",
+                "collateralSwitch": "OFF"
+            },
+            {
+                "coin": "BTC",
+                "collateralSwitch": "OFF"
+            },
+            {
+                "coin": "ETH",
+                "collateralSwitch": "OFF"
+            },
+            {
+                "coin": "SOL",
+                "collateralSwitch": "OFF"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1704782042913
+}
+```

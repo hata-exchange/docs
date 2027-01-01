@@ -1,0 +1,135 @@
+---
+title: 查询产品报价
+sidebar_label: 查询产品报价
+sidebar_position: 2
+---
+:::info
+无需身份验证。每个 IP 每秒**最多 50 次请求**。
+:::
+
+
+### HTTP 请求
+GET `/v5/earn/advance/product-extra-info`
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|productId|**true**|string |产品 ID|
+|[category](../../../enum#advanced-earn-category) |**true**|string|产品类别，`DualAssets`|
+
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|[category](../../../enum#advanced-earn-category)|string |`DualAssets`|
+|list|array|列表|
+|> productId|string|产品 ID|
+|> currentPrice|string|当前市场价格|
+|> buyLowPrice|array|低买 (Buy Low) 方向的可用价格列表|
+|>> selectPrice|string|可选目标价格（挂钩价）|
+|>> apyE8|string|年化收益率（e8 精度，即 APY × 10^8）|
+|>> maxInvestmentAmount|string|该价格下的最大投资额度|
+|>> expiredAt|string|过期时间，毫秒级 Unix 时间戳|
+|> sellHighPrice|array|高卖 (Sell High) 方向的可用价格列表|
+|>> selectPrice|string|可选目标价格（挂钩价）|
+|>> apyE8|string|年化收益率（e8 精度）|
+|>> maxInvestmentAmount|string|该价格下的最大投资额度|
+|>> expiredAt|string|过期时间，毫秒级 Unix 时间戳|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/advance/product-extra-info?category=DualAssets&productId=36340 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "category": "DualAssets",
+        "list": [
+            {
+                "productId": "36340",
+                "currentPrice": "1.5275",
+                "buyLowPrice": [
+                    {
+                        "selectPrice": "1.52",
+                        "apyE8": "810810000",
+                        "maxInvestmentAmount": "2000",
+                        "expiredAt": "1773814863140"
+                    },
+                    {
+                        "selectPrice": "1.51",
+                        "apyE8": "770310000",
+                        "maxInvestmentAmount": "2000",
+                        "expiredAt": "1773814863140"
+                    },
+                    {
+                        "selectPrice": "1.5",
+                        "apyE8": "729810000",
+                        "maxInvestmentAmount": "2000",
+                        "expiredAt": "1773814863140"
+                    },
+                    {
+                        "selectPrice": "1.4",
+                        "apyE8": "33927427",
+                        "maxInvestmentAmount": "15982.7136",
+                        "expiredAt": "1773814764000"
+                    },
+                    {
+                        "selectPrice": "1.45",
+                        "apyE8": "47326344",
+                        "maxInvestmentAmount": "15982.7136",
+                        "expiredAt": "1773814764000"
+                    },
+                    {
+                        "selectPrice": "1.527398",
+                        "apyE8": "259263094",
+                        "maxInvestmentAmount": "15982.7136",
+                        "expiredAt": "1773814770000"
+                    }
+                ],
+                "sellHighPrice": [
+                    {
+                        "selectPrice": "1.54",
+                        "apyE8": "729810000",
+                        "maxInvestmentAmount": "1309.92",
+                        "expiredAt": "1773814863140"
+                    },
+                    {
+                        "selectPrice": "1.55",
+                        "apyE8": "49979611",
+                        "maxInvestmentAmount": "10480",
+                        "expiredAt": "1773814764000"
+                    },
+                    {
+                        "selectPrice": "1.52",
+                        "apyE8": "810810000",
+                        "maxInvestmentAmount": "1309.92",
+                        "expiredAt": "1773814863140"
+                    },
+                    {
+                        "selectPrice": "1.53",
+                        "apyE8": "770310000",
+                        "maxInvestmentAmount": "1309.92",
+                        "expiredAt": "1773814863140"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1773814753684
+}
+```

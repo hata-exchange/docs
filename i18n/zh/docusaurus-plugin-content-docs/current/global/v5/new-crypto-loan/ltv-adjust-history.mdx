@@ -1,0 +1,95 @@
+---
+title: 查询质押金调整历史
+sidebar_label: 查询质押金调整历史
+sidebar_position: 5
+---
+查询增减质押金的操作历史
+> 权限: "现货"<br/>
+> 频率: 5次/秒
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/crypto-loan-common/adjustment-history" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|adjustId|false|string|质押金调整操作ID|
+|collateralCurrency|false|string|质押币种|
+|limit |false |string |每页数量限制. [`1`, `100`]. 默认: `10`|
+|cursor |false |string |游标，用于分页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array|Object|
+|> collateralCurrency|string |抵押币种|
+|> amount|string |金额|
+|> adjustId|long|抵押调整交易 ID|
+|> adjustTime|long |调整时间戳|
+|> preLTV|string |调整前质押率（LTV）|
+|> afterLTV|string |调整后质押率（LTV）|
+|> direction|integer |调整方向，`0`: 增加抵押；`1`: 减少抵押|
+|> status|integer |调整状态，`1`: 成功；`2`: 处理中；`3`: 失败|
+|nextPageCursor |string |下一页游标|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan-common/adjustment-history?limit=2&collateralCurrency=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1752628288472
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "list": [
+            {
+                "adjustId": 27511,
+                "adjustTime": 1752627997907,
+                "afterLTV": "0.813743",
+                "amount": "0.08",
+                "collateralCurrency": "BTC",
+                "direction": 1,
+                "preLTV": "0.524602",
+                "status": 1
+            },
+            {
+                "adjustId": 27491,
+                "adjustTime": 1752218558913,
+                "afterLTV": "0.41983",
+                "amount": "0.03",
+                "collateralCurrency": "BTC",
+                "direction": 1,
+                "preLTV": "0.372314",
+                "status": 1
+            }
+        ],
+        "nextPageCursor": "27491"
+    },
+    "retExtInfo": {},
+    "time": 1752628288732
+}
+```

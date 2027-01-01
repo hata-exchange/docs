@@ -1,0 +1,136 @@
+---
+title: 交易日志
+sidebar_label: 交易日志 (统一账户)
+sidebar_position: 3
+---
+整个账户统一钱包里的交易日志, 支持最多查询过去2年的数据
+
+:::info
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/account/transaction-log" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[accountType](../enum#accounttype) |false	|string	|钱包类型. 仅支持`UNIFIED`|
+|[category](../enum#category) |false |string |交易产品类型 `spot`|
+|currency |false |string |货币|
+|baseCoin |false |string |交易币种. 例如： BTCUSDT 的 baseCoin 是 BTC|
+|[type](../enum#typeuta-translog) |false |string |交易日志的类型 |
+|transSubType|false |string |`movePosition`, 仅用于筛选移仓产生的交易流水|
+|startTime |false |integer |开始时间戳 (毫秒) <ul><li>startTime 和 endTime都不传入, 则默认返回最近24小时的数据</li><li>startTime 和 endTime都传入的话, 则确保endTime - startTime &le; 7天</li><li>若只传startTime，则查询startTime和startTime+24小时的数据</li><li>若只传endTime，则查询endTime-24小时和endTime的数据</li></ul>|
+|endTime |false |integer |结束时间戳 (毫秒) |
+|limit |false |integer |每页数量, 最大50. 默认每页20条|
+|cursor	|false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |Object |
+|> id |string |唯一id |
+|> symbol |string |交易对名称 |
+|> category |string |产品类型|
+|> side |string |方向. `Buy`,`Sell`,`None`|
+|> transactionTime	|string |交易时间戳（毫秒）|
+|> [type](../enum#typeuta-translog) |string |类型 |
+|> transSubType |string |交易子类型, `movePosition`, 标识移仓产生的流水. 默认`""` |
+|> qty	|string	|数量. <ul><li>现货: 正的qty表示该币数量增加, 负的qty表示该币数量减少</li></ul>|
+|> size |string |仓位. 特别地, 对于成交的流水来说, 这里的size表示成交后的仓位大小, 带有方向, 比如空仓, 则有"-"|
+|> currency |string |USDC、USDT、BTC、ETH|
+|> tradePrice |string |交易价格|
+|> fee	|string	|手续费, 正数表示用户付出xx手续费, 负数表示返佣|
+|> cashFlow |string |现金流, 比如划入划出等. 该值不包含任何手续费|
+|> change |string |变更 = cashFlow - fee|
+|> cashBalance	|string	|余额（当前币种）, 资金流发生后的该币种的钱包余额|
+|> feeRate	|string	|对于type=`TRADE`, 则表示交易手续费率 |
+|> bonusChange	|string	|体验金的变化|
+|> tradeId	|string |交易id|
+|> orderId	|string	|订单id|
+|> orderLinkId	|string	|用户自定义订单id|
+|> displayType |string |交易记录显示类型，与 UI 界面显示保持一致|
+|nextPageCursor	|string	|游标，用于翻页|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/transaction-log?accountType=UNIFIED&category=spot&currency=USDT HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672132480085
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "nextPageCursor": "21963%3A1%2C14954%3A1",
+        "list": [
+            {
+                "transSubType": "",
+                "id": "592324_XRPUSDT_161440249321",
+                "symbol": "XRPUSDT",
+                "side": "Buy",
+                "orderLinkId": "spot-order",
+                "orderId": "592b7e41-78fd-42e2-9aa3-91e1835ef3e1",
+                "fee": "0.01908720",
+                "change": "-0.0190872",
+                "cashFlow": "0",
+                "transactionTime": "1672121182224",
+                "type": "TRADE",
+                "feeRate": "0.0006",
+                "bonusChange": "-0.1430544",
+                "size": "100",
+                "qty": "88",
+                "cashBalance": "5086.56192602",
+                "currency": "USDT",
+                "category": "spot",
+                "tradePrice": "0.3615",
+                "tradeId": "5184f079-88ec-54c7-8774-5173cafd2b4e"
+            },
+            {
+                "transSubType": "",
+                "id": "592324_XRPUSDT_161407743011",
+                "symbol": "XRPUSDT",
+                "side": "Buy",
+                "orderLinkId": "spot-order",
+                "orderId": "592b7e41-78fd-42e2-9aa3-91e1835ef3e1",
+                "fee": "0.00260280",
+                "change": "-0.0026028",
+                "cashFlow": "0",
+                "transactionTime": "1672121182224",
+                "type": "TRADE",
+                "feeRate": "0.0006",
+                "bonusChange": "",
+                "size": "12",
+                "qty": "12",
+                "cashBalance": "5086.58101322",
+                "currency": "USDT",
+                "category": "spot",
+                "tradePrice": "0.3615",
+                "tradeId": "8569c10f-5061-5891-81c4-a54929847eb3"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672132481405
+}
+```

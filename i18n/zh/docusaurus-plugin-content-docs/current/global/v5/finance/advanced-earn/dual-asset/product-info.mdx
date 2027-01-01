@@ -1,0 +1,96 @@
+---
+title: 查询产品信息
+sidebar_label: 查询产品信息
+sidebar_position: 1
+---
+:::info
+无需身份验证。每个 IP 每秒**最多 50 次请求**。
+:::
+
+[Hata 双币投资常见问题解答](https://support.hata.io)
+
+### HTTP 请求
+GET `/v5/earn/advance/product`
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|[category](../../../enum#advanced-earn-category)|**true**|string|产品类别，`DualAssets`|
+|coin|false|string|币种名称，仅限大写 |
+|duration|false|string|产品期限，例如：8h, 1d, 3d, 6d, 12d|
+
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|[category](../../../enum#advanced-earn-category)|string |`DualAssets`|
+|list|array|列表|
+|> [category](../../../enum#advanced-earn-category)|string |`DualAssets`|
+|> productId|string |产品 ID|
+|> baseCoin|string |基础币种 (Base Coin)|
+|> quoteCoin|string |计价币种 (Quote Coin)|
+|> expectReceiveAt|string |预计到账时间，毫秒级 Unix 时间戳|
+|> duration|string|产品期限，例如：8h, 1d, 3d|
+|> [status](../../../enum#advanced-earn-product-status)|string|`Available` (可用), `NotAvailable` (不可用)|
+|> isVipProduct|boolean|是否为 VIP 产品|
+|> subscribeStartAt|string |申购开始时间，毫秒级 Unix 时间戳|
+|> subscribeEndAt|string |申购结束时间，毫秒级 Unix 时间戳 |
+|> applyStartAt|string |计息开始时间，毫秒级 Unix 时间戳|
+|> settlementTime|string |计息结束时间（结算时间），毫秒级 Unix 时间戳|
+|> minPurchaseQuoteAmount|string |计价币种的最小申购金额 |
+|> minPurchaseBaseAmount|string |基础币种的最小申购金额 |
+|> remainingAmountQuote|string |低买 (Buy Low) 方向的剩余额度 |
+|> remainingAmountBase|string |高卖 (Sell High) 方向的剩余额度 |
+|> orderPrecisionDigitalQuote|int |低买方向的订单精度 |
+|> orderPrecisionDigitalBase|int |高卖方向的订单精度 |
+
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/advance/product?category=DualAssets&coin=XRP HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "category": "DualAssets",
+        "list": [
+            {
+                "category": "DualAssets",
+                "productId": "36340",
+                "baseCoin": "XRP",
+                "quoteCoin": "USDT",
+                "expectReceiveAt": "1773908399000",
+                "duration": "1d",
+                "status": "Available",
+                "isVipProduct": false,
+                "subscribeStartAt": "1773734400000",
+                "subscribeEndAt": "1773820799000",
+                "applyStartAt": "1773734400000",
+                "settlementTime": "1773907199000",
+                "minPurchaseQuoteAmount": "10",
+                "minPurchaseBaseAmount": "10",
+                "remainingAmountQuote": "1000000",
+                "remainingAmountBase": "10000",
+                "orderPrecisionDigitalQuote": 4,
+                "orderPrecisionDigitalBase": 2
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1773814359231
+}
+```

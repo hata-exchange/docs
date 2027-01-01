@@ -1,0 +1,60 @@
+---
+title: 查询固定产品报价
+sidebar_label: 查询固定产品报价
+sidebar_position: 2
+---
+
+:::info
+无需身份验证
+:::
+
+:::note
+仅接口适用于**固定区间产品**（`isRfqProduct=false`）。如需 RFQ 产品的报价，请使用[查询自选区间产品报价](./leverage)。
+
+您也可以订阅 WebSocket 频道 [`earn.doublewin.offers`](../websocket/double-win-offer) 以接收实时报价推送。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/advance/product-extra-info" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|category|**true**|string|产品类别，`DoubleWin`|
+|productId|**true**|string|产品 ID|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|category|string|`DoubleWin`|
+|productId|string|产品 ID|
+|leverage|string|当前最大杠杆倍数。若无有效报价则为空|
+|expireTime|string|报价到期时间，毫秒级 Unix 时间戳。需在此时间前完成下单。若无有效报价则为空|
+|maxInvestmentAmount|string|当前报价下的最大单笔下单金额。若无有效报价则为空|
+|currentPrice|string|标的资产当前指数价格，可作为下单时 `initialPrice` 的参考|
+
+### 请求示例
+
+```http
+GET /v5/earn/advance/product-extra-info?category=DoubleWin&productId=20001 HTTP/1.1
+Host: api.hata.io
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "productId": "14084",
+        "leverage": "9.30452991038687184855947115",
+        "expireTime": "1775102611946",
+        "maxInvestmentAmount": "1000",
+        "currentPrice": "66628.76",
+        "category": "DoubleWin"
+    },
+    "retExtInfo": {},
+    "time": 1775102648543
+}
+```

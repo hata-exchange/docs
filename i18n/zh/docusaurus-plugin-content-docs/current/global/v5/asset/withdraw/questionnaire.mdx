@@ -1,0 +1,179 @@
+---
+title: 问卷说明
+sidebar_label: 问卷说明
+sidebar_position: 19
+---
+
+`questionnaire` 是一个 JSON 字符串，用于提供对手方的 Travel Rule 信息。[提现](/global/v5/asset/withdraw)时，对手方为受益人；[提交入金发起人信息](../deposit/submit-info)时，对手方为发起人。
+
+:::info
+- 序列化后的 JSON 字符串最长 **16,384 字节**
+- 字段名称使用 lowerCamelCase
+- 国家码使用 **ISO 3166-1 alpha-3**，例如 `MYS`
+- 日期格式为 `YYYY-MM-DD`
+- 同时提供旧版提现字段时，以 `questionnaire` 为准
+:::
+
+### 必填字段总览
+
+**第 1 步：** 一律填写 `walletType`、`legalType` 和 `transactionPurpose`，再依钱包类型加填一个字段：
+
+| 钱包 | 设置 | 加填 |
+|:-----|:-----|:-----|
+|托管钱包（交易所或其他 VASP） |`walletType=0` |`vaspCode` |
+|非托管钱包（个人钱包） |`walletType=1` |`isSelfWallet` |
+
+**第 2 步：** 填写对手方信息。托管与非托管钱包的要求相同，本人钱包也不例外：
+
+| 场景 | 必填字段 |
+|:-----|:---------|
+|个人提现 |`firstName`、`lastName` |
+|个人入金 |`firstName`、`lastName`、`poiType`、`poiNumber`、`addressStreet`、`addressPostalCode` |
+|公司提现 |`companyName`、`poiType`、`poiNumber`、`addressStreet`、`addressPostalCode` |
+|公司入金 |`companyName`、`firstName`、`poiType`、`poiNumber`、`addressStreet`、`addressPostalCode` |
+
+### 通用字段
+
+| 字段 | 类型 | 是否必需 | 说明 |
+|:----- |:-----|:---------|:-----|
+|walletType |integer |**必填** |`0`：由 VASP 托管的钱包；`1`：非托管钱包 |
+|vaspCode |string(64) |条件必填 |当 `walletType=0` 时必填。对手方代码，参见 [VASP 清单](./vasp-list)；未列出时使用 `others` |
+|isSelfWallet |boolean |条件必填 |当 `walletType=1` 时必填。`true`：本人钱包；`false`：其他个人或公司的钱包 |
+|legalType |string |**必填** |`individual` 个人或 `company` 公司 |
+|transactionPurpose |string(512) |**必填** |转账目的 |
+
+### 个人
+
+当 `legalType=individual` 时使用。
+
+| 字段 | 类型 | 是否必需 | 说明 |
+|:----- |:-----|:---------|:-----|
+|firstName |string(128) |**必填** |名 |
+|lastName |string(128) |**必填** |姓 |
+|poiType |string(32) |条件必填 |入金时必填。[证件类型](#证件类型) |
+|poiNumber |string(64) |条件必填 |入金时必填。证件号码 |
+|addressStreet |string(256) |条件必填 |入金时必填。街道地址 |
+|addressPostalCode |string(20) |条件必填 |入金时必填。邮政编码 |
+
+### 公司
+
+当 `legalType=company` 时使用。
+
+| 字段 | 类型 | 是否必需 | 说明 |
+|:----- |:-----|:---------|:-----|
+|companyName |string(256) |**必填** |注册公司名称 |
+|firstName |string(128) |条件必填 |入金时必填。填写与 `companyName` 相同的值。提现时若未提供，则使用 `companyName` |
+|poiType |string(32) |**必填** |[公司识别码类型](#证件类型) |
+|poiNumber |string(64) |**必填** |与 `poiType` 对应的公司识别号码 |
+|addressStreet |string(256) |**必填** |注册／营业街道地址 |
+|addressPostalCode |string(20) |**必填** |邮政编码 |
+
+### 证件类型
+
+`poiType` 的可用值。
+
+| 适用对象 | 可用值 | 说明 |
+|:---------|:-------|:-----|
+|个人 |`ID_CARD` |身份证 |
+|个人 |`PASSPORT` |护照 |
+|个人 |`DRIVERS` |驾驶证 |
+|个人 |`RESIDENCE_PERMIT` |居留证 |
+|个人 |`OTHER` |其他证件 |
+|公司 |`RAID` |Registration Authority Identifier，登记机关颁发的注册号码（如工商注册号） |
+|公司 |`LEIX` |Legal Entity Identifier，GLEIF 全球法人识别编码 |
+|公司 |`TXID` |Tax Identification Number，税号 |
+|公司 |`OTHER` |其他 |
+
+### 选填字段
+
+| 字段 | 类型 | 适用对象 | 说明 |
+|:----- |:-----|:---------|:-----|
+|poiIssuingCountry |string(10) |个人 |证件签发国家 |
+|poiExpiredDate |string(20) |个人、公司 |证件到期日 |
+|country |string(10) |个人、公司 |地址所在国家 |
+|state |string(128) |个人、公司 |州/省 |
+|city |string(128) |个人、公司 |城市 |
+|addressBuilding |string(256) |个人、公司 |建筑名称 |
+|fullAddress |string(512) |个人、公司 |完整地址 |
+|dateOfBirth |string(20) |个人 |出生日期 |
+|placeOfBirth |string(128) |个人 |出生地 |
+
+### 示例
+
+以下为序列化成 `questionnaire` 字符串之前的 JSON 对象。
+
+#### 个人：提现至 VASP
+
+```json
+{
+  "walletType": 0,
+  "vaspCode": "others",
+  "legalType": "individual",
+  "firstName": "Alex",
+  "lastName": "Tan",
+  "transactionPurpose": "Transfer to a personal trading account"
+}
+```
+
+#### 个人：提现至本人的非托管钱包
+
+```json
+{
+  "walletType": 1,
+  "isSelfWallet": true,
+  "legalType": "individual",
+  "firstName": "Alex",
+  "lastName": "Tan",
+  "transactionPurpose": "Transfer between my own wallets"
+}
+```
+
+#### 个人：从他人的非托管钱包入金
+
+```json
+{
+  "walletType": 1,
+  "isSelfWallet": false,
+  "legalType": "individual",
+  "firstName": "Alex",
+  "lastName": "Tan",
+  "poiType": "PASSPORT",
+  "poiNumber": "A12345678",
+  "addressStreet": "10 Example Street",
+  "addressPostalCode": "50000",
+  "transactionPurpose": "Transfer from a family member"
+}
+```
+
+#### 公司：提现至 VASP
+
+```json
+{
+  "walletType": 0,
+  "vaspCode": "others",
+  "legalType": "company",
+  "companyName": "Example Trading Sdn. Bhd.",
+  "poiType": "RAID",
+  "poiNumber": "202001234567",
+  "addressStreet": "10 Example Street",
+  "addressPostalCode": "50000",
+  "transactionPurpose": "Business treasury transfer"
+}
+```
+
+#### 公司：从 VASP 入金
+
+```json
+{
+  "walletType": 0,
+  "vaspCode": "others",
+  "legalType": "company",
+  "companyName": "Example Trading Sdn. Bhd.",
+  "firstName": "Example Trading Sdn. Bhd.",
+  "poiType": "RAID",
+  "poiNumber": "202001234567",
+  "addressStreet": "10 Example Street",
+  "addressPostalCode": "50000",
+  "transactionPurpose": "Payment for services"
+}
+```

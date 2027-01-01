@@ -1,0 +1,168 @@
+---
+title: Dapatkan Senarai Strategi
+sidebar_label: Dapatkan Senarai Strategi
+sidebar_position: 2
+---
+Semak senarai strategi. Menyokong penapisan mengikut ID strategi, simbol, status, kategori dan jenis strategi.<br/>
+Anda juga boleh melanggan strim [strategi](../websocket/private/strategy) untuk menerima suapan.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/strategy/list" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----- |:-------|:-----|------ |
+|strategyId |false |string |ID strategi (padanan tepat) |
+|symbol |false |string |Nama simbol, cth. `BTCUSDT` |
+|status |false |string |Status strategi. `2`: sedang berjalan, `3`: ditamatkan, `4`: ditamatkan tetapi pesanan belum dipenuhi, `5`: dijeda, `6`: belum dicetuskan |
+|category |false |string |Jenis produk. `UTA_USDT`, `UTA_USDC`, `UTA_USDC_FUTURE`, `UTA_SPOT`, `UTA_INVERSE`, `UTA_INVERSE_FUTURE`, `UTA_USDT_FUTURE` |
+|strategyType |false |string |Jenis strategi. `twap`, `chaseOrder`, `iceberg`, `pov` |
+|beginTimeE0 |false |int64 |Masa mula dalam saat (cap masa Unix) |
+|endTimeE0 |false |int64 |Masa tamat dalam saat (cap masa Unix) |
+|pageSize |false |integer |Had saiz data setiap halaman. Lalai: `20`, maks.: `50` |
+|cursor |false |string |Kursor untuk penomboran halaman, dipulangkan daripada respons sebelumnya |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----- |:-----|----- |
+|list |array |Object |
+|> strategyId |string |ID strategi (format UUID) |
+|> category |string |Jenis produk |
+|> symbol |string |Nama simbol |
+|> side |string |`Buy`, `Sell` |
+|> size |string |Jumlah kuantiti pesanan |
+|> strategyType |string |Jenis strategi. `twap`, `chaseOrder`, `iceberg`, `pov` |
+|> status |integer |Status strategi. `2`: sedang berjalan, `3`: ditamatkan, `4`: ditamatkan tetapi pesanan belum dipenuhi, `5`: dijeda, `6`: belum dicetuskan |
+|> executedSize |string |Kuantiti yang dilaksanakan |
+|> executedAvgPrice |string |Purata harga pelaksanaan |
+|> executedStartTimeE3 |int64 |Masa mula pelaksanaan (ms) |
+|> executedEndTimeE3 |int64 |Masa tamat pelaksanaan (ms). `0` bermaksud belum tamat |
+|> createdTimeE3 |int64 |Masa strategi dicipta (ms) |
+|> updatedTimeE3 |int64 |Masa strategi terakhir dikemas kini (ms) |
+|> reduceOnly |boolean |Sama ada ia pesanan kurangkan sahaja |
+|> triggerPrice |string |Harga pencetus |
+|> isTriggered |boolean |Sama ada strategi telah dicetuskan |
+|> leverageType |integer |Jenis leveraj. `0`: biasa, `1`: margin |
+|> terminateType |integer |Kod sebab penamatan. `0`: tidak diketahui, `1`: dihentikan oleh pengguna, `2`: selesai seperti biasa, `3`: baki tidak mencukupi, `4`: mod posisi berubah, `5`: UID disekat, `6`: akan mencetuskan pembubaran, `7`: tiada posisi untuk kurangkan sahaja, `8`: naik taraf kepada UTA, `9`: OI terhad, `10`: pengguna dilarang berdagang, `11`: had risiko dilebihi, `12`: penyerahan simbol dihentikan, `13`: simbol dinyahsenarai, `14`: kegagalan pesanan berturut-turut, `15`: parameter templat tiada, `16`: kependaman isyarat, `17`: simbol tidak sepadan, `18`: melebihi harga kejaran maksimum, `19`: bilangan maksimum subpesanan dilebihi, `20`: pesanan telah dibatalkan, `21`: nilai had risiko maksimum dilebihi, `22`: leveraj maksimum had risiko dilebihi, `23`: syiling bukan cagaran, `24`: mencapai harga had, `25`: keadaan kurangkan sahaja dengan naik taraf UTA yang belum selesai, `26`: pengguna dalam tempoh bertenang |
+|> terminateRemark |string |Penerangan sebab penamatan |
+|> triggerCount |integer |Bilangan percubaan pencetusan |
+|> tradingCount |integer |Bilangan pesanan sebenar yang dibuat |
+|> realizedPnl |string |PnL direalisasikan (futures sahaja) |
+|> strategyName |string |Nama tersuai strategi |
+|> strategyPrefer |string |Keutamaan pelaksanaan. `limit`, `priceSpeedBalance`, `fastestExecution`, `quickExecution` |
+|> duration |integer |Jumlah tempoh pelaksanaan yang dirancang dalam saat. _TWAP/POV sahaja_ |
+|> executedDuration |integer |Tempoh sebenar yang telah dilaksanakan dalam saat. _TWAP/POV sahaja_ |
+|> isRandom |boolean |Sama ada perawakan kuantiti subpesanan didayakan. _TWAP sahaja_ |
+|> interval |integer |Selang penempatan subpesanan dalam saat. _TWAP/POV sahaja_ |
+|> limitPrice |string |Harga had tetap. Pesanan tidak akan dibuat melebihi harga ini |
+|> chasePercentE4 |int64 |Ofset harga kejaran dalam mata asas (1/10000). _Chase / Iceberg_ |
+|> chaseDistance |string |Jarak harga kejaran (nilai mutlak). _Chase / Iceberg_ |
+|> maxChasePrice |string |Perlindungan harga kejaran maksimum. _Chase / Iceberg_ |
+|> chaseOrderPrice |string |Harga semasa pesanan Chase (masa nyata). _Chase sahaja_ |
+|> chasePrice |string |Sisi harga rujukan untuk pesanan Chase, cth. `Bid1`, `Ask1`. _Chase / Iceberg_ |
+|> postOnly |integer |Mod maker sahaja. `0`: taker dibenarkan, `1`: post-only. _Iceberg sahaja_ |
+|> isRebalance |boolean |Sama ada pengimbangan semula didayakan |
+|> orderType |integer |Jenis pesanan. `1`: pesanan pasaran, `2`: pesanan had |
+|> orderPriceOffset |string |Peratusan ofset harga pesanan had. _TWAP sahaja_ |
+|> strategySl |string |Harga henti rugi strategi |
+|> strategyTp |string |Harga ambil untung strategi |
+|> arbitrageOrders |array |Senarai pesanan arbitraj yang berkaitan |
+|> positionValue |string |Jumlah nilai posisi |
+|> filledPositionValue |string |Nilai posisi yang dipenuhi |
+|> mode |string |Mod pelaksanaan, `TradeVolume` `OppositeSideLiquidity` `SameSideLiquidity`, _POV sahaja_ |
+|> participationRate |string |Kadar penyertaan, _POV sahaja_|
+|> referenceWindow |string |Tetingkap rujukan untuk volum dagangan sejarah, _POV sahaja_|
+|> depthReference |string |Kedalaman rujukan, _POV sahaja_|
+|nextCursor |string |Kursor untuk halaman seterusnya. String kosong bermaksud tiada lagi data |
+|prevCursor |string |Kursor untuk halaman sebelumnya |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/strategy/list?strategyId=119b6211-2611-461b-be5e-5ac557099e82 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773718018000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "strategyId": "119b6211-2611-461b-be5e-5ac557099e82",
+                "category": "UTA_USDT",
+                "symbol": "BTCUSDT",
+                "side": "Buy",
+                "size": "0.05",
+                "duration": 1560,
+                "status": 3,
+                "executedDuration": 1608,
+                "executedSize": "0.046",
+                "executedAvgPrice": "76695.48",
+                "executedStartTimeE3": "1773711467045",
+                "executedEndTimeE3": "1773713075628",
+                "createdTimeE3": "1773711467045",
+                "updatedTimeE3": "1773713075628",
+                "isRandom": false,
+                "limitPrice": "",
+                "reduceOnly": false,
+                "terminateType": 2,
+                "terminateRemark": "RunningStop",
+                "strategyName": "",
+                "triggerCount": "26",
+                "tradingCount": "0",
+                "realizedPnl": "0",
+                "strategyType": "twap",
+                "chasePrice": "Bid1",
+                "chasePercentE4": "0",
+                "chaseDistance": "0",
+                "maxChasePrice": "",
+                "chaseOrderPrice": "",
+                "arbitrageOrders": [],
+                "strategyPrefer": "quickExecution",
+                "isRebalance": false,
+                "interval": 60,
+                "leverageType": 0,
+                "postOnly": 0,
+                "triggerPrice": "0",
+                "isTriggered": false,
+                "strategyTp": "",
+                "strategySl": "",
+                "orderType": "UNKNOWN",
+                "orderPriceOffset": "",
+                "positionValue": "",
+                "filledPositionValue": ""
+            }
+        ],
+        "nextCursor": "",
+        "prevCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1774583153599
+}
+```

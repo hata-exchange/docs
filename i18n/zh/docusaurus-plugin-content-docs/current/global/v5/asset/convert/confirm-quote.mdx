@@ -1,0 +1,64 @@
+---
+title: 确认报价
+sidebar_label: 确认报价
+sidebar_position: 3
+---
+:::info
+1. 该接口是异步的, 请通过查询请求确认最终兑换结果
+2. 确保您在报价单过期前确认该报价, 否则失效
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/asset/exchange/convert-execute" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|quoteTxId |**true** |string |报价单ID, 来自于[提交报价的响应](apply-quote#response-parameters)|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|quoteTxId |string|报价单ID|
+|exchangeStatus |string|兑换状态 <ul><li>init</li><li>processing</li><li>success</li><li>failure</li></ul>|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/exchange/convert-execute HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1720071899789
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 52
+
+{
+    "quoteTxId": "10100108106409343501030232064"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "exchangeStatus": "processing",
+        "quoteTxId": "10100108106409343501030232064"
+    },
+    "retExtInfo": {},
+    "time": 1720071900529
+}
+```

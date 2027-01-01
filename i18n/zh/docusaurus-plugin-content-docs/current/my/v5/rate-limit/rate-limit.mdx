@@ -1,0 +1,325 @@
+---
+title: 基础限频
+sidebar_label: 基础限频
+sidebar_position: 1
+---
+
+## IP限频
+### HTTP IP限频
+默认情况下, 每个IP允许在每5秒的时间窗口内发送最多600次请求。这个限频将统计所有打到`api-my.hata.io`的请求数量。
+如果您遇到了**“403, access too frequent”**这样的报错, 它表示您的IP已经超过了限定的频率, 这种情况下, 您应当断开所有来自这个IP的活着的HTTP会话, 然后休息至少10分钟。IP将会自动解除限制。
+
+我们不建议您在这些限制的边缘运行您的应用程序，以防异常的网络活动导致意外违规。
+
+### Websocket IP 限频
+* 不要在5分钟内构建超过500个连接, 这个限频适用于所有发往`stream-my.hata.io`的连接请求;
+* 不要尝试频繁地构建连接与断开连接;
+* 订阅行情数据时, 每个IP不要构建超过1,000个连接。
+
+## 账户限频
+:::caution
+如果您收到这样的响应`"retCode": 10006, "retMsg": "Too many visits!"`, 则表示您触发了账户限频, 请等到限频重置以后, 再继续发送请求。
+:::
+Hata基于**每秒钟**的滚动时间窗口来做限频，并且是按**账户**（uid）来做划分限制，每次请求API响应头(response header)中都会包含如下字段：
+* `X-Bapi-Limit-Status` - 该接口当前时间窗口剩余可用请求数
+* `X-Bapi-Limit` - 该接口当前限频上限
+* `X-Bapi-Limit-Reset-Timestamp` - 如果您已超过该接口当前窗口限频，该字段表示下个可用时间窗口的时间戳（毫秒），即什么时候可以恢复访问；如果您未超过该接口当前窗口限频，该字段表示返回的是当前服务器时间（毫秒).
+
+> Http 响应头示例
+
+```http
+▶Response Headers
+Content-Type: application/json; charset=utf-8
+Content-Length: 141
+X-Bapi-Limit: 10
+X-Bapi-Limit-Status: 9
+X-Bapi-Limit-Reset-Timestamp: 1672738134824
+```
+
+### 接口限频表
+#### 交易
+<span class="blocky_table">
+<table border="0.8">
+    <tr>
+        <th>请求方式</th><th>路径</th><th align="center">统一账户</th><th>是否可提频</th>
+    </tr>
+    <tr>
+        <td rowSpan="8">POST</td><td>/v5/order/create</td><td align="center">20/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td>/v5/order/amend</td><td align="center">10/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td>/v5/order/cancel</td><td align="center">20/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td>/v5/order/cancel-all</td><td align="center">20/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td>/v5/order/create-batch</td><td align="center">20/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td>/v5/order/amend-batch</td><td align="center">20/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td>/v5/order/cancel-batch</td><td align="center">20/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td>/v5/order/disconnected-cancel-all</td><td align="center">5/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td rowSpan="4">GET</td><td>/v5/order/realtime</td><td align="center">50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/order/history</td><td align="center">50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/execution/list</td><td align="center">50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/order/spot-borrow-check</td><td align="center">50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td rowSpan="7">POST</td><td>/v5/grid/validate-input</td><td align="center">100/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/grid/create-grid</td><td align="center">3/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/grid/close-grid</td><td align="center">3/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/grid/query-grid-detail</td><td align="center">10/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/dca/create-bot</td><td align="center">3/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/dca/close-bot</td><td align="center">3/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/strategy/create</td><td align="center">100/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td rowSpan="2">GET</td><td>/v5/strategy/list</td><td align="center">200/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/strategy/order-list</td><td align="center">200/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>POST</td><td>/v5/strategy/stop</td><td align="center">100/s</td><td align="center">N</td>
+    </tr>
+</table>
+</span>
+
+#### 账户
+<span class="blocky_table">
+<table border="0.8">
+    <tr>
+        <th>请求方式</th><th>路径</th><th></th><th>频率</th><th>是否可提频</th>
+    </tr>
+    <tr>
+        <td rowSpan="11">GET</td><td>/v5/account/wallet-balance</td><td>accountType=UNIFIED</td><td>50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/withdrawal</td><td></td><td>50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/transaction-log</td><td>accountType=UNIFIED</td><td>25/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/fee-rate</td><td></td><td>5/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/info</td><td></td><td>50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/instruments-info</td><td></td><td>10/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/mmp-state</td><td></td><td>-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/query-dcp-info</td><td></td><td>5/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/smp-group</td><td></td><td>5/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/trade-info-for-analysis</td><td></td><td>50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/user-setting-config</td><td></td><td>50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td rowSpan="4">POST</td><td>/v5/account/mmp-modify</td><td></td><td>5/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/mmp-reset</td><td></td><td>5/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/set-limit-px-action</td><td></td><td>10/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/upgrade-to-uta</td><td></td><td>1/s</td><td align="center">N</td>
+    </tr>
+
+</table>
+</span>
+
+#### 资产
+<span class="blocky_table">
+<table border="0.8">
+    <tr>
+        <th>请求方式</th><th>路径</th><th>频率</th><th>是否可提频</th>
+    </tr>
+    <tr>
+        <td rowSpan="20">GET</td><td>/v5/asset/transfer/query-transfer-coin-list</td><td>60 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/transfer/query-inter-transfer-list</td><td>60 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/transfer/query-sub-member-list</td><td>60 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/transfer/query-universal-transfer-list</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/transfer/query-account-coins-balance</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/transfer/query-account-coin-balance</td><td>450 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/asset-overview</td><td>50 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/withdraw/withdrawable-amount</td><td>300 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/deposit/query-record</td><td>100 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/deposit/query-sub-member-record</td><td>300 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/deposit/query-address</td><td>300 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/deposit/query-sub-member-address</td><td>300 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/withdraw/query-record</td><td>300 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/coin/query-info</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/exchange/order-record</td><td>600 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/deposit/query-internal-record</td><td>300 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/fundinghistory</td><td>30 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/total-members-assets</td><td>50 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/withdraw/vasp/list</td><td>1 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/withdraw/query-address</td><td>300 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td rowSpan="6">POST</td><td>/v5/asset/transfer/inter-transfer</td><td>60 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/transfer/universal-transfer</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/withdraw/create</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/withdraw/cancel</td><td>60 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/deposit/deposit-to-account</td><td>300 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/travel-rule/fep-declaration/submit</td><td>100 req/min</td><td>N</td>
+    </tr>
+</table>
+</span>
+
+#### 用户
+<span class="blocky_table">
+<table border="0.8">
+    <tr>
+        <th>请求方式</th><th>路径</th><th>频率</th><th>是否可提频</th>
+    </tr>
+    <tr>
+        <td rowSpan="7">POST</td><td>/v5/user/create-sub-member</td><td>1 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/create-sub-api</td><td>1 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/frozen-sub-member</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/update-api</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/update-sub-api</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/delete-api</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/delete-sub-api</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td rowSpan="3">GET</td><td>/v5/user/query-sub-members</td><td>10 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/query-api</td><td>10 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/aff-customer-info</td><td>10 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td rowSpan="4">GET</td><td>/v5/user/submembers</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/escrow_sub_members</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/sub-apikeys</td><td>10 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/get-member-type</td><td>10 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>POST</td><td>/v5/user/del-submember</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>GET</td><td>/v5/user/invitation/referrals</td><td>10 req/s</td><td>N</td>
+    </tr>
+</table>
+</span>
+
+## 批量接口限频说明
+:::tip
+批量订单接口（包括创建、修改和取消）的限频不会与单一的下改撤请求共享。*例如，单一下单接口频率是100/秒, 批量下单接口是100/秒,，那么当结合两个接口一起下单时，
+就拥有200单每秒的能力*。
+
+- 批量下单的接口，api rate limit：接口的频次，还是统一沿用当前配置，但是计数消耗会根据实际的订单数来消耗。（消耗数 = 请求数 * 请求中包含的订单数），业务线配置相互独立。
+
+- 批量接口允许1-10orders/request，例如，批量下单请求一次，包含5个orders，则本次请求limit数量消耗5。
+
+- 若1s内的最后一次请求的批量订单，部分超限，则超过的部分会失败（报错超过上限），未超过的部分会成功。例如，这1s中，limit还剩5，但是此时下了一个包含8个orders的批量请求，
+那么前5个orders会下单成功，第6-8的orders，会报错超过上限，下单失败。
+:::

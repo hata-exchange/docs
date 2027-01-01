@@ -1,0 +1,108 @@
+---
+title: 查询兑换币种列表
+sidebar_label: 查询兑换币种列表
+sidebar_position: 1
+--- 
+
+查询可兑换的币种列表 
+
+### HTTP 请求  
+<APIEndpoint method="GET" url="/v5/fiat/query-coin-list" />  
+
+### 请求参数  
+| 参数 | 是否必需 | 类型    | 说明 |  
+|:-----|:---------|:--------|------|  
+| side | false    | integer | `0`: 买入，即买入加密货币卖出法币；`1`: 卖出，即卖出加密货币买入法币 |  
+
+### 响应参数  
+| 参数              | 类型              | 说明 |  
+|:------------------|:------------------|------|  
+| fiats             | array | 法币列表 |  
+| > coin            | string            | 法币代码code |  
+| > fullName        | string            | 法币全名 |  
+| > icon            | string            | 币种icon URL |  
+| > iconNight       | string            | 币种icon URL（深色模式） |  
+| > precision       | integer           | 法币精度 |  
+| > disable         | boolean           | `true`: 该币种被禁用，`false`: 该币种可用 |  
+| > singleFromMinLimit | string          | 对于买入方向，每笔交易的最小法币数量 |  
+| > singleFromMaxLimit | string          | 对于买入方向，每笔交易的最大法币数量 |  
+| cryptos           | array | 加密货币列表 |  
+| > coin            | string            | 加密货币代码code |  
+| > fullName        | string            | 加密货币全名 |  
+| > icon            | string            | 币种icon URL |  
+| > iconNight       | string            | 币种icon URL（深色模式） |  
+| > precision       | integer           | 加密货币精度 |  
+| > disable         | boolean           | `true`: 该币种被禁用，`false`: 该币种可用 |  
+| > singleFromMinLimit | string          | 对于卖出方向，每笔交易的最小加密货币数量 |  
+| > singleFromMaxLimit | string          | 对于卖出方向，每笔交易的最大加密货币数量 |  
+
+### 请求示例  
+
+<Tabs groupId="programming-languages">  
+<TabItem value="http" label="HTTP">  
+
+```http  
+GET /v5/fiat/query-coin-list?side=0 HTTP/1.1  
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX  
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx  
+X-BAPI-TIMESTAMP: 1720064061248  
+X-BAPI-RECV-WINDOW: 5000  
+```  
+</TabItem>  
+</Tabs>  
+
+### 响应示例  
+
+```json  
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "fiats": [
+            {
+                "coin": "GEL",
+                "fullName": "Georgian Lari",
+                "icon": "https://s1.hata.io/common-static/fiat-admin/2023-5-4/Tyoe=GEL.svg",
+                "iconNight": "https://s1.hata.io/common-static/fiat-admin/2023-5-4/Tyoe=GEL.svg",
+                "precision": 2,
+                "disable": false,
+                "singleFromMinLimit": "10",
+                "singleFromMaxLimit": "100000"
+            }
+        ],
+        "cryptos": [
+            {
+                "coin": "USDT",
+                "fullName": "Tether USDT",
+                "icon": "https://s1.hata.io/common-static/fiat-admin/2024-8-5/8e50959d5f3e45bebf522e0cad456439_1726814031848.svg",
+                "iconNight": "https://s1.hata.io/common-static/fiat-admin/2024-8-5/8e50959d5f3e45bebf522e0cad456439_1726814031848.svg",
+                "precision": 4,
+                "disable": false,
+                "singleFromMinLimit": "10",
+                "singleFromMaxLimit": "10000"
+            },
+            {
+                "coin": "BTC",
+                "fullName": "Bitcoin",
+                "icon": "https://s1.hata.io/common-static/fiat-admin/20d09e76a0ab401f80bd545ae874c6a3_48x48.svg",
+                "iconNight": "https://s1.hata.io/common-static/fiat-admin/20d09e76a0ab401f80bd545ae874c6a3_48x48.svg",
+                "precision": 8,
+                "disable": false,
+                "singleFromMinLimit": "0.0001",
+                "singleFromMaxLimit": "1"
+            },
+            {
+                "coin": "ETH",
+                "fullName": "Ethereum",
+                "icon": "https://s1.hata.io/common-static/fiat-admin/40b217058a474e17b5d88653b039055c_48x48.svg",
+                "iconNight": "https://s1.hata.io/common-static/fiat-admin/40b217058a474e17b5d88653b039055c_48x48.svg",
+                "precision": 8,
+                "disable": false,
+                "singleFromMinLimit": "0.002",
+                "singleFromMaxLimit": "5"
+            }
+        ]
+    }
+}
+```

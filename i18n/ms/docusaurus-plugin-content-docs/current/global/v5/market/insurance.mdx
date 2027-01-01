@@ -1,0 +1,92 @@
+---
+title: Dapatkan kolam insurans
+sidebar_label: Dapatkan kolam insurans
+sidebar_position: 11
+---
+
+Tanya data <a href="https://hata.io">kolam insurans</a> Hata (BTC/USDT/USDC dll.)
+
+:::info
+* Baki kolam insurans terasing dikemas kini setiap 1 minit, manakala baki kolam insurans yang dikongsi dikemas kini setiap 24 jam
+* Sila ambil perhatian bahawa anda mungkin menerima data daripada minit sebelumnya. Ini kerana berbilang kontena bahagian belakang bermula
+ pada masa yang berbeza, yang boleh menyebabkan sedikit kelewatan. Anda sentiasa boleh bergantung pada data minit terkini untuk ketepatan.
+* Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/insurance" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|coin |false |string |syiling, huruf besar sahaja. Lalai: kembalikan semua syiling insurans|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|updatedTime |string |Masa data dikemas kini (ms) |
+|list |array |Object |
+|> coin |string |Syiling |
+|> symbols |string |<ul><li>simbol dengan <code>"BTCUSDT,ETHUSDT,SOLUSDT"</code> bermaksud kontrak-kontrak ini berkongsi satu kolam insurans</li><li>Bagi kolam insurans terasing, ia mengembalikan satu kontrak</li></ul>|
+|> balance |string |Baki |
+|> value |string |Nilai USD |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/insurance?coin=USDT HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "updatedTime": "1714003200000",
+        "list": [
+            {
+                "coin": "USDT",
+                "symbols": "MERLUSDT,10000000AIDOGEUSDT,ZEUSUSDT",
+                "balance": "902178.57602476",
+                "value": "901898.0963091522"
+            },
+            {
+                "coin": "USDT",
+                "symbols": "SOLUSDT,OMNIUSDT,ALGOUSDT",
+                "balance": "14454.51626125",
+                "value": "14449.515598975464"
+            },
+            {
+                "coin": "USDT",
+                "symbols": "XLMUSDT,WUSDT",
+                "balance": "23.45018235",
+                "value": "22.992864174376344"
+            },
+            {
+                "coin": "USDT",
+                "symbols": "AGIUSDT,WIFUSDT",
+                "balance": "10002",
+                "value": "9998.896846613574"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1714028451228
+}
+```

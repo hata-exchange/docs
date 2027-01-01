@@ -1,0 +1,74 @@
+---
+title: Dapatkan dagangan awam terkini
+sidebar_label: Dapatkan dagangan awam terkini
+sidebar_position: 4
+---
+
+Semak sejarah dagangan spread awam terkini di Hata.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spread/recent-trade" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|symbol |**true** |string |Nama simbol kombinasi spread|
+|limit |false |integer |Had saiz data setiap halaman [`1`,`1000`], lalai: `500`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array&lt;object&gt; |Maklumat dagangan awam|
+|> execId |string |ID pelaksanaan |
+|> symbol |string |Nama simbol kombinasi spread|
+|> price |string |Harga dagangan |
+|> size |string |Saiz dagangan |
+|> side |string |Sisi taker `Buy`, `Sell`|
+|> time |string |Masa dagangan (ms) |
+|> seq |string |Jujukan silang |
+
+### Contoh permintaan {#request-example}
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spread/recent-trade?symbol=SOLUSDT_SOL/USDT&limit=2 HTTP/1.1
+Host: api.hata.io
+````
+
+</TabItem>
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "list": [
+            {
+                "execId": "c8512970-d6fb-5039-93a5-b4196dffbe88",
+                "symbol": "SOLUSDT_SOL/USDT",
+                "price": "20.2805",
+                "size": "3.3",
+                "side": "Sell",
+                "time": "1744078324035",
+                "seq":"123456"
+            },
+            {
+                "execId": "92b0002e-c49d-5618-a195-4140d7e10a2b",
+                "symbol": "SOLUSDT_SOL/USDT",
+                "price": "20.843",
+                "size": "2.2",
+                "side": "Buy",
+                "time": "1744078322010",
+                "seq":"123450"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1744078324682
+}
+```

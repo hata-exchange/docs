@@ -1,0 +1,101 @@
+---
+title: 查询 LP 矿池详情
+sidebar_label: 查询 LP 矿池详情
+sidebar_position: 6
+---
+
+查询指定流动性矿池的详细信息，包括 APY、手续费率、代币储备及价格区间。
+
+:::info
+- 质押前调用本接口，向用户展示完整的矿池详情
+- `poolAddress` 需从矿池列表接口获取
+- **频率限制：** 5 次/秒（用户），5000 次/秒（全局）
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/lp/pool-info" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|poolAddress |**true** |string |矿池合约地址|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|poolAddress |string |矿池合约地址|
+|poolName |string |矿池名称|
+|apy |string |年化收益率|
+|tvl |string |总锁仓价值|
+|feeRate |string |矿池手续费率，如 `"0.003"` = 0.3%|
+|token0Symbol |string |Token0 符号|
+|token0Reserve |string |Token0 储备量|
+|token1Symbol |string |Token1 符号|
+|token1Reserve |string |Token1 储备量|
+|priceRangeLower |string |价格区间下限|
+|priceRangeUpper |string |价格区间上限|
+|currentPrice |string |当前矿池价格|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/lp/pool-info HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "poolAddress": "0x1234567890abcdef"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "poolAddress": "0x1234567890abcdef",
+        "poolName": "ETH-USDC Pool",
+        "apy": "12.5",
+        "tvl": "1000000",
+        "feeRate": "0.003",
+        "token0Symbol": "ETH",
+        "token0Reserve": "500",
+        "token1Symbol": "USDC",
+        "token1Reserve": "1000000",
+        "priceRangeLower": "",
+        "priceRangeUpper": "",
+        "currentPrice": ""
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

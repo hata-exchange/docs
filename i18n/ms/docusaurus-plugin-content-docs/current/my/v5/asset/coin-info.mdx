@@ -1,0 +1,112 @@
+---
+title: Dapatkan maklumat syiling
+sidebar_label: Dapatkan maklumat syiling
+sidebar_position: 13.5
+---
+
+Soal maklumat syiling, termasuk maklumat rantaian, status pengeluaran dan deposit.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/coin/query-info" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|coin |false |string |Syiling, huruf besar sahaja |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|rows |array|Object |
+|> name |string |Nama syiling |
+|> coin |string |Syiling |
+|> chains |array |Object |
+|>> chain |string |Rantaian |
+|>> chainType |string |Jenis rantaian |
+|>> confirmation |string |Bilangan pengesahan untuk deposit: Setelah bilangan ini dicapai, dana anda akan dikreditkan ke akaun anda dan tersedia untuk dagangan|
+|>> withdrawFee |string |yuran pengeluaran. _Jika yuran pengeluaran kosong, ini bermakna syiling tersebut tidak menyokong pengeluaran_ |
+|>> depositMin |string |Deposit minimum |
+|>> withdrawMin |string |Pengeluaran minimum |
+|>> minAccuracy |string |Kepersisan pengeluaran atau deposit |
+|>> chainDeposit |string |Status rantaian bagi deposit. `0`: digantung. `1`: normal |
+|>> chainWithdraw |string |Status rantaian bagi pengeluaran. `0`: digantung. `1`: normal |
+|>> withdrawPercentageFee |string |Peratusan yuran pengeluaran. Ia ialah angka sebenar, cth., 0.022 bermaksud 2.2%  |
+|>> contractAddress |string |Alamat kontrak. `""` bermaksud tiada alamat kontrak|
+|>> safeConfirmNumber |string |Bilangan pengesahan keselamatan: Setelah bilangan ini dicapai, dana anda yang bernilai setara MYR akan dibuka kunci sepenuhnya dan tersedia untuk pengeluaran.|
+|>> withdrawMax |string |Jumlah maksimum yang boleh dikeluarkan bagi setiap transaksi pada rantaian ini; -1 menunjukkan tiada had|
+|> remainAmount |string |Medan **tidak digunakan lagi**, sila abaikan|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/coin/query-info?coin=MNT HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672194580887
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "rows": [
+            {
+                "name": "MNT",
+                "coin": "MNT",
+                "remainAmount": "10000000",
+                "chains": [
+                    {
+                        "chainType": "Ethereum",
+                        "confirmation": "6",
+                        "withdrawFee": "3",
+                        "depositMin": "0",
+                        "withdrawMin": "3",
+                        "chain": "ETH",
+                        "chainDeposit": "1",
+                        "chainWithdraw": "1",
+                        "minAccuracy": "8",
+                        "withdrawPercentageFee": "0",
+                        "contractAddress": "0x3c3a81e81dc49a522a592e7622a7e711c06bf354",
+                        "safeConfirmNumber": "65",
+                        "withdrawMax": "10000000"
+                    },
+                    {
+                        "chainType": "Mantle Network",
+                        "confirmation": "100",
+                        "withdrawFee": "0",
+                        "depositMin": "0",
+                        "withdrawMin": "10",
+                        "chain": "MANTLE",
+                        "chainDeposit": "1",
+                        "chainWithdraw": "1",
+                        "minAccuracy": "8",
+                        "withdrawPercentageFee": "0",
+                        "contractAddress": "",
+                        "safeConfirmNumber": "100",
+                        "withdrawMax": "10000000"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1736395486989
+}
+```

@@ -1,0 +1,79 @@
+---
+title: Dapatkan alamat deposit sub
+sidebar_label: Dapatkan alamat deposit sub
+sidebar_position: 13.2
+---
+
+Dapatkan maklumat alamat deposit SUBAKAUN.
+
+:::info
+* Gunakan API key UID induk **sahaja**
+* Alamat deposit subakaun kustodi tidak boleh diperoleh
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/deposit/query-sub-member-address" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|coin |**true** |string |Syiling, huruf besar sahaja |
+|chainType |**true** |string |Sila gunakan nilai `chain` daripada endpoint [coin-info](../coin-info#)|
+|subMemberId |**true** |string |ID subpengguna |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|coin |string |Syiling |
+|chains |array |Object |
+|> chainType |string |Jenis rantaian |
+|> addressDeposit |string |Alamat untuk deposit |
+|> tagDeposit |string |Tag deposit |
+|> chain |string |Rantaian |
+|> batchReleaseLimit|string|Had deposit bagi syiling ini dalam rantaian ini. `"-1"` bermaksud tiada had|
+|> contractAddress|string|Alamat kontrak syiling. Hanya memaparkan 6 aksara terakhir; jika tiada alamat kontrak, `""` dipaparkan|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/deposit/query-sub-member-address?coin=USDT&chainType=TRX&subMemberId=592334 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672194349421
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "coin": "USDT",
+        "chains": {
+            "chainType": "TRC20",
+            "addressDeposit": "XXXXXX",
+            "tagDeposit": "",
+            "chain": "TRX",
+            "batchReleaseLimit": "-1",
+            "contractAddress": "gjLj6t"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1736394845821
+}
+```

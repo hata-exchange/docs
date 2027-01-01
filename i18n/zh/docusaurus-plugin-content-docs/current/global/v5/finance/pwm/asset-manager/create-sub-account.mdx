@@ -1,0 +1,63 @@
+---
+title: 创建基金子账户
+sidebar_label: 创建基金子账户
+sidebar_position: 8
+---
+
+:::info
+1. 子账户创建为异步操作。第一次调用时，`status` 返回 `pending`，`subAccountUid` 返回 `"0"`。后台创建完成后，使用相同参数再次调用该接口，将返回 `"status": "Active"`，新建子账户的 UID 会显示在 `subAccountUid` 字段中。也可以通过 [查询机构管辖的基金列表](all-funds) 查看基金下关联的子账户列表，以确认子账户是否创建成功。
+2. 基金必须为 **Active（运行中）** 状态才能创建子账户。
+3. 每个基金最多支持 **30 个子账户**（不包括已销毁的）。
+4. 如果当前有处于 `pending` 状态的子账户正在创建，则不允许创建新的子账户，需等待当前创建完成后再操作。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/pwm/asset-manager/create-sub-account" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|fundId|**true**|string|基金ID|
+|reqLinkId|**true**|string|用户自定义请求ID，用于防止重复调用创建|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|fundId|string|基金ID|
+|subAccountUid|string|新创建的子账户UID。创建中时返回 `"0"`，创建成功后使用同一个 `reqLinkId` 请求将返回实际的非零UID|
+|createdTime|string|创建时间戳（毫秒）|
+|status|string|创建状态：`pending`（创建中）/ `success`（创建成功）/ `destroyed`（已销毁）|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/pwm/asset-manager/create-sub-account HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "fundId": "100001",
+    "reqLinkId": "create-sub-001"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "fundId": "100001",
+        "subAccountUid": "0",
+        "createdTime": "1700600000000",
+        "status": "pending"
+    }
+}
+```

@@ -1,0 +1,65 @@
+---
+title: 设置自动追加保证金
+sidebar_label: 设置自动追加保证金
+sidebar_position: 4.5
+---
+
+开关自动追加保证金，仅适用于**逐仓**保证金模式
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/position/set-auto-add-margin" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型 `linear`|
+|symbol |**true** |string |合约名称 |
+|autoAddMargin |**true** |integer |是否自动追加保证金. `0`: 关闭. `1`: 开启 |
+|[positionIdx](../enum#positionidx) |false |integer |仓位标识，用于标识不同仓位, 双向持仓模式下，该字段**必传**<ul><li>`0`: 单向持仓模式</li><li>`1`: 买侧双向持仓模式</li><li>`2`: 卖侧双向持仓模式</li></ul>|
+
+
+---
+
+### 响应参数
+无
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/position/set-auto-add-margin HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN-TYPE: 2
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675255134857
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "linear",
+    "symbol": "BTCUSDT",
+    "autoAddmargin": 1,
+    "positionIdx": null
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1675255135069
+}
+```

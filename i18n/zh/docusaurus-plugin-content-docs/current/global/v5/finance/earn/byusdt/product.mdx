@@ -1,0 +1,72 @@
+---
+title: 查询产品信息
+sidebar_label: 查询产品信息
+sidebar_position: 0.5
+---
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/token/product" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|coin|**true**|string|代币币种。目前仅支持 `BYUSDT`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|productId|string|产品 ID|
+|coin|string|代币币种|
+|mintFeeRateE8|string|铸造手续费率（e8 精度，例如 `5000000` = 0.05%）|
+|redeemFeeRateE8|string|赎回手续费率（e8 精度）|
+|minInvestment|string|最低投资金额（以 USDT 计）|
+|userHolding|string|用户当前 byUSDT 持仓量。未身份验证时返回 `""`|
+|leftQuota|string|剩余可铸造额度。未身份验证时返回 `""`|
+|canMint|boolean|当前是否可进行铸造。未身份验证时返回 `false`|
+|savingsBalance|string|用户活期理财账户的 USDT 余额（可用于铸造）。未身份验证时返回 `""`|
+|aprE8|string|基础年化利率（e8 精度）。除以 10^8 可得实际利率|
+|bonusAprE8|string|加成年化利率（e8 精度，符合条件的用户才返回）。除以 10^8 可得实际利率|
+|bonusMaxAmount|string|可享受加成年化利率的最大本金上限。超出部分仅享受基础年化利率|
+|baseCoinPrecision|integer|USDT 金额的小数精度|
+|tokenPrecision|integer|byUSDT 金额的小数精度|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/token/product?coin=BYUSDT HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: XXXXXXX
+X-BAPI-TIMESTAMP: 1775179312802
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "productId": "1",
+        "coin": "BYUSDT",
+        "mintFeeRateE8": "0",
+        "redeemFeeRateE8": "100000",
+        "minInvestment": "1",
+        "userHolding": "588",
+        "leftQuota": "999412",
+        "canMint": true,
+        "savingsBalance": "1412",
+        "aprE8": "60000000",
+        "bonusAprE8": "0",
+        "bonusMaxAmount": "",
+        "baseCoinPrecision": 4,
+        "tokenPrecision": 4
+    },
+    "retExtInfo": {},
+    "time": 1775179313444
+}
+```

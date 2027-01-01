@@ -1,0 +1,112 @@
+---
+title: 查询 Launchpool 用户历史仓位
+sidebar_label: 查询 Launchpool 用户历史仓位
+sidebar_position: 4
+---
+查询当前用户已完成的 Launchpool 质押仓位历史记录。
+
+:::info
+- 需要鉴权
+- 返回已结束的质押仓位记录，而非单笔操作流水
+- `startTime` 和 `endTime` 按质押期间筛选（非记录创建时间），必须同时传入
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/spot-x/launchpool/user/history" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|stakeCoin |false |string |按质押币种筛选，如 `USDT` |
+|rewardCoin |false |string |按奖励币种筛选，如 `BTC` |
+|startTime |false |string |质押期间开始筛选，13 位毫秒级 Unix 时间戳。筛选质押开始时间大于等于该值的仓位。必须与 `endTime` 同时传入 |
+|endTime |false |string |质押期间结束筛选，13 位毫秒级 Unix 时间戳。筛选质押结束时间小于等于该值的仓位。必须与 `startTime` 同时传入 |
+|pageSize |false |integer |每页记录数，默认 `10`，最大 `10` |
+|current |false |integer |页码（从 1 开始），默认 `1`，最大 `100` |
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |当前页的已完成质押仓位记录 |
+|> stakeCoin |string |该仓位质押的币种 |
+|> rewardCoin |string |该仓位获得奖励的币种 |
+|> totalReward |string |该已完成仓位的累计奖励总量 |
+|> stakeStartTime |string |仓位质押开始时间，毫秒级 Unix 时间戳 |
+|> stakeEndTime |string |仓位质押结束时间（自动赎回时间），毫秒级 Unix 时间戳 |
+|total |integer |符合筛选条件的记录总数 |
+|pageSize |integer |本次响应使用的每页条数 |
+|current |integer |当前页码 |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/spot-x/launchpool/user/history HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1705000000000
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+Content-Type: application/json
+
+{
+    "stakeCoin": "USDT",
+    "rewardCoin": "BTC",
+    "pageSize": 10,
+    "current": 1
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 返回示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "stakeCoin": "USDT",
+                "rewardCoin": "BTC",
+                "totalReward": "0.00250",
+                "stakeStartTime": "1704067200000",
+                "stakeEndTime": "1706745600000"
+            },
+            {
+                "stakeCoin": "MNT",
+                "rewardCoin": "BTC",
+                "totalReward": "0.00080",
+                "stakeStartTime": "1701388800000",
+                "stakeEndTime": "1704067200000"
+            }
+        ],
+        "total": 12,
+        "pageSize": 10,
+        "current": 1
+    },
+    "retExtInfo": {},
+    "time": 1705000000000
+}
+```

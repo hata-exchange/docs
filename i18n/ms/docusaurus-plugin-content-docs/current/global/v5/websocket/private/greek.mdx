@@ -1,0 +1,53 @@
+---
+title: Greek
+sidebar_label: Greek
+sidebar_position: 5
+---
+
+Langgan strim greeks untuk melihat perubahan pada data greeks anda dalam **masa nyata**. `option` sahaja.
+
+**Topik:** `greeks`
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|id |string |ID mesej|
+|topic |string |Nama topik |
+|creationTime |number |Cap masa data dicipta (ms) |
+|data |array |Object |
+|> baseCoin |string|Syiling asas |
+|> totalDelta |string|Nilai delta |
+|> totalGamma |string|Nilai gamma |
+|> totalVega |string|Nilai vega |
+|> totalTheta |string|Nilai theta |
+
+### Contoh langganan {#subscribe-example}
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "greeks"
+    ]
+}
+```
+
+
+
+### Contoh strim {#stream-example}
+
+```json
+{
+    "id": "592324fa945a30-2603-49a5-b865-21668c29f2a6",
+    "topic": "greeks",
+    "creationTime": 1672364262482,
+    "data": [
+        {
+            "baseCoin": "ETH",
+            "totalDelta": "0.06999986",
+            "totalGamma": "-0.00000001",
+            "totalVega": "-0.00000024",
+            "totalTheta": "0.00001314"
+        }
+    ]
+}
+```

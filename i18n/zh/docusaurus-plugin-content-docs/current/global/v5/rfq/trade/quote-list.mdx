@@ -1,0 +1,114 @@
+---
+title: 获取历史报价
+sidebar_label: 获取历史报价
+sidebar_position: 12
+---
+获取历史报价信息。**每秒最多 50 次请求**  
+:::info
+<ul><li>获取用户发送或接收的报价信息，从数据库查询，有延迟</li>
+<li>同时传递 quoteId 和 quoteLinkId 时，以 quoteId 为准</li>
+<li>同时传递 rfqId 和 rfqLinkId 时，以 rfqId 为准</li>
+<li>根据报价的创建时间倒序排列</li></ul>
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/rfq/quote-list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|rfqId |**false** |string|询价单 ID|
+|quoteId |**false** |string|报价单 ID|
+|quoteLinkId |**false**  |string |报价单自定义 ID；当 traderType 为 `request` 时，此字段无效|
+|traderType |**false**  |string |交易者类型，`quote` 或 `request`，默认为 `quote`<ul><li>`Request`：询价方，查询自己接收到的报价</li><li>`Quote`：报价方，查询自己发布的报价</li></ul>|
+|status |false |string |询价单状态：`Active`、`Canceled`、`PendingFill`、`Filled`、`Expired`、`Failed` |
+|limit |**false** |integer|返回的项目数量，最多 100 项，默认 50 项|
+|cursor |**false** |string|翻页标记，请使用返回的 cursor；签名时使用返回的原始数据，发送请求时进行 URLEncode|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|result |Object ||
+|> cursor |string |翻页标记|
+|> list |Array |报价数据数组|
+|>> rfqId |string |询价单 ID|
+|>> rfqLinkId |string |自定义询价单 ID，客户敏感信息不会公开，仅返回给报价方 |
+|>> quoteId |string |报价单 ID|
+|>> quoteLinkId |string |自定义报价单 ID，客户敏感信息不会公开，仅返回给询价方 |
+|>> expiresAt |string |询价单的过期时间，Unix 时间戳的毫秒格式 |
+|>> deskCode |string |询价方的唯一识别代码，若询价时设置匿名为 `true` 则不可见 |
+|>> anonymous |boolean |是否匿名 |
+|>> status |string |询价单状态：`Active`、`PendingFill`、`Canceled`、`Filled`、`Expired`、`Failed` |
+|>> execQuoteSide |string |执行报价方向，`Buy` 或 `Sell` 。当报价方向为 `Buy` 时，对于 maker，执行方向与 legs 中的方向一致，对于 taker 则相反；反之亦然 |
+|>> createdAt |string |交易创建的时间（毫秒），例如 1650380963 |
+|>> updatedAt |string |交易更新的时间（毫秒），例如 1650380964 |
+|>> quoteBuyList |array of objects |报价 `Buy` 方向 |
+|>>> category |string |产品类型：`spot`、`linear`、`option` |
+|>>> symbol |string |唯一的交易品种 ID|
+|>>> price |string |报价货币中的订单价格|
+|>>> qty |string |交易品种的订单数量 |
+|>>> isHedge |boolean |是否对冲腿 |
+|>> quoteSellList |array of objects |报价 `Sell` 方向 |
+|>>> category |string |产品类型：`spot`、`linear`、`option` |
+|>>> symbol |string |唯一的交易品种 ID|
+|>>> price |string |报价货币中的订单价格|
+|>>> qty |string |交易品种的订单数量 |
+|>>> isHedge |boolean |是否对冲腿 |
+
+### 请求示例
+
+```http
+GET /v5/rfq/quote-list HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676430842094
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "cursor": "",
+        "list": [
+            {
+                "rfqLinkId": "",
+                "rfqId": "175740578143743543930777169307022",
+                "quoteId": "1757405933130044334361923221559805",
+                "quoteLinkId": "",
+                "expiresAt": "1757405993126",
+                "status": "Expired",
+                "deskCode": "test0904",
+                "anonymous": false,
+                "execQuoteSide": "",
+                "quoteBuyList": [
+                    {
+                        "category": "linear",
+                        "symbol": "BTCUSDT",
+                        "price": "113790",
+                        "qty": "0.5",
+                        "isHedge": false
+                    }
+                ],
+                "quoteSellList": [
+                    {
+                        "category": "linear",
+                        "symbol": "BTCUSDT",
+                        "price": "110500",
+                        "qty": "0.5",
+                        "isHedge": false
+                    }
+                ],
+                "createdAt": "1757405933126",
+                "updatedAt": "1757405999156"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1757406548275
+}
+```

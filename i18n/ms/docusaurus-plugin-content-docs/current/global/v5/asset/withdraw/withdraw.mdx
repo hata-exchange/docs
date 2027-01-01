@@ -1,0 +1,94 @@
+---
+title: Pengeluaran
+sidebar_label: Pengeluaran
+sidebar_position: 16
+---
+
+Keluarkan aset daripada akaun Hata anda. Anda boleh membuat pindahan off-chain jika alamat dompet sasaran adalah daripada Hata. Ini bermakna tiada yuran blockchain akan dikenakan.
+
+Ambil perhatian bahawa, walaupun had kadar API bagi endpoint ini ialah 5 req/s, terdapat juga had sekunder: anda hanya boleh membuat satu pengeluaran setiap 10 saat bagi setiap gabungan rantaian/syiling.
+
+:::tip
+* Pastikan anda telah memasukkan alamat dompet anda ke dalam senarai putih <a href="https://hata.io">di sini</a>
+* Permintaan dibuat dengan API key UID induk **sahaja**
+:::
+
+:::info formula
+**feeType=0:**
+* withdrawPercentageFee != 0: _handlingFee = inputAmount / (1 - withdrawPercentageFee) * withdrawPercentageFee + withdrawFee_
+* withdrawPercentageFee = 0: _handlingFee = withdrawFee_
+
+**feeType=1:**
+* withdrawPercentageFee != 0: _handlingFee = withdrawFee + (inputAmount - withdrawFee) * withdrawPercentageFee_
+* withdrawPercentageFee = 0: _handlingFee = withdrawFee_
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/asset/withdraw/create" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|coin |**true** |string |Syiling, huruf besar sahaja |
+|chain |false |string |Rantaian <ul><li>`forceChain`=0 atau 1: medan ini **wajib**</li><li>`forceChain`=2: medan ini boleh null</li></ul> |
+|address |**true** |string |<ul><li>`forceChain`=0 atau 1: isikan alamat dompet, dan pastikan anda menambah alamat dalam [buku alamat](https://hata.io) terlebih dahulu. Sila ambil perhatian bahawa alamat adalah peka huruf besar kecil, jadi gunakan alamat yang sama tepat seperti yang ditambah dalam buku alamat</li><li>`forceChain`=2: isikan UID Hata, dan ia hanya boleh UID akaun **induk** Hata yang lain. Pastikan anda menambah UID dalam [buku alamat](https://hata.io) terlebih dahulu</li></ul> |
+|tag |false |string |Tag <ul><li>**Wajib** jika tag wujud dalam senarai alamat dompet.</li><li>**Nota**: sila jangan tetapkan tag/memo dalam buku alamat jika rantaian tidak menyokong tag</li></ul> |
+|amount |**true** |string |Jumlah pengeluaran |
+|timestamp |**true** |integer |Cap masa semasa (ms). Digunakan untuk mencegah ulangan permintaan pengeluaran (replay) |
+|forceChain |false |integer |Sama ada untuk memaksa pengeluaran on-chain atau tidak<ul><li>`0`(lalai): Jika alamat dihuraikan sebagai alamat dalaman, pindahan dalaman dilakukan (**akaun induk Hata sahaja**)</li><li>`1`: Paksa pengeluaran berlaku secara on-chain</li><li>`2`: Gunakan UID untuk pengeluaran</li></ul>|
+|accountType|**true**|string |Pilih dompet sumber pengeluaran <ul><li>`FUND`: Dompet Pendanaan</li><li>`UTA`: Sistem memindahkan dana ke dompet Pendanaan untuk pengeluaran</li><li>`EARN`: sesetengah syiling mungkin tidak menyokong pengeluaran melalui akaun Jana, sila pindahkannya ke dompet Pendanaan kemudian keluarkan</li><li>`FUND,UTA,EARN`: Untuk pengeluaran gabungan, dana akan ditolak daripada dompet Pendanaan terlebih dahulu. Jika baki tidak mencukupi, jumlah selebihnya akan ditolak daripada dompet UTA dan akaun Jana.</li></ul>|
+|feeType|false|integer |Pilihan yuran pengendalian <ul><li>`0`(lalai): jumlah input ialah jumlah sebenar yang diterima, jadi anda perlu mengira yuran pengendalian secara manual</li><li>`1`: jumlah input bukan jumlah sebenar yang anda terima, sistem akan membantu menolak yuran pengendalian secara automatik</li></ul> |
+|requestId |false |string |ID tersuai, unik secara global, digunakan untuk pengesahan idempoten <ul><li>Gabungan huruf (peka huruf besar kecil) dan nombor, yang boleh terdiri daripada huruf sahaja atau nombor sahaja, dan panjangnya mestilah antara 1 dengan 32 digit</li></ul> |
+|questionnaire |**true** |string |Maklumat Travel Rule sebagai string JSON (maksimum 16,384 bait). Wajib untuk setiap pengeluaran, sama ada ke VASP atau dompet jagaan sendiri. Jika medan lama `transactionPurpose` turut dihantar, medan ini diutamakan. Lihat [Soal selidik](/global/v5/asset/withdraw/questionnaire) |
+|transactionPurpose |false |string |Tujuan transaksi lama. Gunakan `transactionPurpose` di dalam `questionnaire` untuk integrasi baharu |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|id |string|ID pengeluaran |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/withdraw/create HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672196570254
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+Content-Type: application/json
+
+{
+    "coin": "USDT",
+    "chain": "ETH",
+    "address": "0x99ced129603abc771c0dabe935c326ff6c86645d",
+    "amount": "24",
+    "timestamp": 1672196561407,
+    "forceChain": 0,
+    "accountType": "FUND",
+    "questionnaire": "{\"walletType\":1,\"legalType\":\"individual\",\"isSelfWallet\":true,\"firstName\":\"Alex\",\"lastName\":\"Tan\",\"transactionPurpose\":\"Transfer between my own wallets\"}"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "id": "10195"
+    },
+    "retExtInfo": {},
+    "time": 1672196571239
+}
+```

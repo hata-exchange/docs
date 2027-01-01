@@ -1,0 +1,115 @@
+---
+title: 查询空投每日收益记录
+sidebar_label: 查询空投每日收益记录
+sidebar_position: 2
+---
+
+可查询最近 3 个月的历史收益数据。
+
+:::info
+* API key 需要 `理财` 权限
+* 仅返回**已发放**（`status = complete`）的收益记录，未发放、失败及金额为零的记录均不可见。
+* 非理财历史用户调用将直接返回成功状态及空列表。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/hold-to-earn/yield-history" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|timeStart|false|integer|起始时间（Unix 秒）。**不得早于「当前时间 - 3 个月」**，否则返回 `INVALIDARGUMENTS`|
+|timeEnd|false|integer|结束时间（Unix 秒）。要求 `timeStart ≤ timeEnd`|
+|limit|**true**|integer|单页大小，范围：`1` 至 `49`。超出范围返回 `INVALIDARGUMENTS`|
+|cursor|false|string|翻页游标。首次查询不传；后续翻页传入上一次响应中的 `nextCursor`。游标对接入方不透明，**仅作整体返回，不要解析或拼接**|
+
+:::info
+当 `timeStart` 与 `timeEnd` 同时为 `0` 时，自动查询最近 3 个月的数据。
+:::
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|nextCursor|string|下一页游标。空字符串表示已到尾页；翻页时将其原样返回 `cursor` 即可|
+|airdropDailyPnls|array|收益记录列表，按发放日倒序排列（较新在前）|
+|> coinName|string|投资币种名称|
+|> yieldCoinName|string|收益币种名称。跨币种空投时与 `coinName` 不同|
+|> effectiveAmount|string|当日计息本金（已格式化字符串，如 `"10000.00"`）|
+|> pnl|string|当日实际发放收益（已格式化字符串，如 `"0.27397260"`）|
+|> apy|string|该日折算年化收益文案（如 `"10%"`）|
+|> createdAt|integer|收益发放时间（Unix 秒）|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/hold-to-earn/yield-history?timeStart=1739952000&timeEnd=1747728000&limit=20 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "nextCursor": "eyJsYXN0SWQiOjEwMDE5MH0=",
+    "airdropDailyPnls": [
+        {
+            "coinName": "USDE",
+            "yieldCoinName": "USDE",
+            "effectiveAmount": "10000.00",
+            "pnl": "0.27397260",
+            "apy": "10%",
+            "createdAt": 1747641600
+        },
+        {
+            "coinName": "USDE",
+            "yieldCoinName": "USDE",
+            "effectiveAmount": "10000.00",
+            "pnl": "0.27397260",
+            "apy": "10%",
+            "createdAt": 1747555200
+        }
+    ]
+}
+```
+
+### 翻页示例
+
+继续向后翻页时，将上一次响应中的 `nextCursor` 原样返回 `cursor`：
+
+```http
+GET /v5/earn/hold-to-earn/yield-history?limit=20&cursor=eyJsYXN0SWQiOjEwMDE5MH0= HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+当响应中的 `nextCursor` 为空字符串时，表示已到达尾页。

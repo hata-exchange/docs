@@ -1,0 +1,72 @@
+---
+title: 查询爆仓记录
+sidebar_label: 查询爆仓记录
+sidebar_position: 10
+---
+
+:::info
+* 需要身份验证。每个 UID 每秒**最多 10 次请求**。API 密钥需要具备 Earn（理财）权限。
+* 返回杠杆流动性挖矿持仓的历史强制平仓记录。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/liquidity-mining/liquidation-records" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|baseCoin|false|string|按基础币种筛选，例如：`BTC`, `ETH`|
+|quoteCoin|false|string|按计价币种筛选，例如：`USDT`|
+|startTime|false|string|开始时间，毫秒级 Unix 时间戳|
+|endTime|false|string|结束时间，毫秒级 Unix 时间戳|
+|limit|false|integer|每页返回数量。默认：`20`，最大：`50`|
+|cursor|false|string|分页游标。使用上次响应中的 `nextPageCursor`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|records|array|强制平仓记录列表|
+|> baseCoin|string|流动性池的基础币种，例如：`BTC`|
+|> quoteCoin|string|流动性池的计价币种，例如：`USDT`|
+|> baseAmount|string|强制平仓后返还的基础币种金额|
+|> quoteAmount|string|强制平仓后返还的计价币种金额|
+|> liquidationPrice|string|强制平仓价格（基础币种以计价币种计价）|
+|> liquidationTime|string|强制平仓时间，毫秒级 Unix 时间戳|
+|nextPageCursor|string|下一页游标，为空表示无更多数据|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/liquidity-mining/liquidation-records?baseCoin=BTC&limit=20 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "records": [
+            {
+                "baseCoin": "BTC",
+                "quoteCoin": "USDT",
+                "baseAmount": "0.05234",
+                "quoteAmount": "1580.21",
+                "liquidationPrice": "30200.00",
+                "liquidationTime": "1741824000000"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1741824100000
+}
+```

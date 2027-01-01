@@ -1,0 +1,87 @@
+---
+title: 查询USDC合约结算纪录
+sidebar_label: 查询USDC合约结算纪录 (2年)
+sidebar_position: 0.025
+---
+
+查询USDC合约的结算纪录
+
+:::info
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/settlement-record" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型. `linear` |
+|symbol |false |string |合约名称 |
+|startTime |false |integer |开始时间戳 (毫秒) <ul><li>startTime 和 endTime都不传入, 则默认返回最近30天的数据</li><li>startTime 和 endTime都传入的话, 则确保endTime - startTime &lt;= 30天</li><li>若只传startTime，则查询startTime和startTime+30天的数据</li><li>若只传endTime，则查询endTime-30天和endTime的数据</li></ul>|
+|endTime |false |integer |结束时间 (毫秒)|
+|limit |false |integer |每页数量限制. [`1`, `50`]. 默认: `20`|
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|category |string |产品类型|
+|list |array |Object |
+|> symbol |string |合约名称 |
+|> side |string |`Buy`,`Sell` |
+|> size |string |仓位大小 |
+|> sessionAvgPrice |string |结算价格 |
+|> markPrice |string |标记价格 |
+|> realisedPnl |string |已实现盈亏 |
+|> createdTime |string |结算时间 (毫秒) |
+|nextPageCursor |string |游标，用于翻页 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/settlement-record?category=linear HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672284883483
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "nextPageCursor": "116952%3A1%2C116952%3A1",
+        "category": "linear",
+        "list": [
+            {
+                "realisedPnl": "-71.28",
+                "symbol": "BTCPERP",
+                "side": "Buy",
+                "markPrice": "16620",
+                "size": "1.5",
+                "createdTime": "1672214400000",
+                "sessionAvgPrice": "16620"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672284884285
+}
+```

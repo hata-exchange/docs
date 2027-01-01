@@ -1,0 +1,255 @@
+---
+title: 创建策略订单
+sidebar_label: 创建策略订单
+sidebar_position: 1
+---
+
+创建策略订单。支持的策略类型：`chaseOrder`、`twap`、`iceberg`, `pov`。
+
+## 策略类型
+
+### TWAP（时间加权平均价格）
+将大额订单拆分为等量子订单，按固定时间间隔执行，降低市场冲击并使成交均价接近时间加权平均值。
+
+**执行逻辑：** `子订单数量 = 执行时间（秒）÷ 频率`。未成交子订单将重试一次；若仍未成功，则取消并继续执行后续子订单。
+
+请参阅 [TWAP 策略介绍](https://support.hata.io) 了解更多细节。
+
+| 参数 | 限制条件 |
+|:---|:---|
+|总数量（`size`） |必须 ≥ Max(最小名义价值 × 子订单数 ÷ 最新价格 × 1.1, 最小数量 × 子订单数) |
+|执行时间（`duration`） |5 分钟 – 24 小时 |
+|子订单间隔（`interval`） |5 – 120 秒 |
+|子订单数量 |≤ 交易所单笔最大下单量的 50% |
+|随机数量波动 |若启用 `isRandom`，波动范围 ±20% |
+
+---
+
+### 追踪委托（Chase Limit Order）
+持续在最优买一/卖一价格挂出并调整限价单，跟踪市场行情直至订单完全成交、取消或达到最大追踪距离。
+
+**执行逻辑：** 订单价格每秒更新一次。所有追踪委托默认为 **Post Only**（仅挂单成交）。若连续 5 次被 Post Only 条件拒绝，策略将取消。
+
+请参阅 [追踪委托](https://support.hata.io) 了解更多细节。
+
+---
+
+### 冰山委托（Iceberg Order）
+将大额订单拆分为多个较小子订单并依序挂出，每次仅向市场展示一小部分订单量。
+
+**执行逻辑：** 每笔子订单进入订单簿 → 成交后自动挂出下一笔子订单 → 重复直至全部数量成交。
+
+请参阅 [冰山委托](https://support.hata.io) 了解更多细节。
+
+**订单偏好：**
+
+| 偏好 | 执行行为 |
+|:---|:---|
+|`追逐限价单 (Taker)` |买入挂卖一价 / 卖出挂买一价；优先速度 |
+|`追逐限价单` |买入挂买一价 / 卖出挂卖一价；挂单成交 |
+|`追逐限价单 (跟价差)` |与卖一/买一保持固定距离；兼顾速度与成本 |
+|`固定价格` |所有子订单以固定单一价格挂出 |
+
+---
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/strategy/create" />
+
+### 请求参数
+<Tabs groupId="strategy-type">
+<TabItem value="twap" label="TWAP" default>
+    <table border="0.8">
+        <tr>
+            <th>参数</th><th>是否必需</th><th>类型</th><th>说明</th>
+        </tr>
+        <tr>
+            <td>category</td><td><b>true</b></td><td>string</td><td>产品类型。<code>UTA_SPOT</code>（现货）</td>
+        </tr>
+        <tr>
+            <td>symbol</td><td><b>true</b></td><td>string</td><td>交易对名称，例如 <code>BTCMYR</code></td>
+        </tr>
+        <tr>
+            <td>side</td><td><b>true</b></td><td>string</td><td><code>Buy</code>、<code>Sell</code></td>
+        </tr>
+        <tr>
+            <td>size</td><td>false</td><td>string</td><td>总下单数量，"size" 和 "positionValue" <b>二选一</b></td>
+        </tr>
+        <tr>
+            <td>positionValue</td><td>false</td><td>string</td><td>总下单价值，"size" 和 "positionValue" <b>二选一</b></td>
+        </tr>
+        <tr>
+            <td>strategyType</td><td><b>true</b></td><td>string</td><td>策略类型。<code>twap</code></td>
+        </tr>
+        <tr>
+            <td>duration</td><td><b>true</b></td><td>integer</td><td>总执行时间（秒）。范围：[300, 86400]，必须能被 <code>interval</code> 整除</td>
+        </tr>
+        <tr>
+            <td>interval</td><td>false</td><td>integer</td><td>子订单挂出间隔（秒）。<code>5</code>、<code>10</code>、<code>15</code>、<code>30</code>（默认）、<code>60</code>、<code>120</code></td>
+        </tr>
+        <tr>
+            <td>isRandom</td><td>false</td><td>boolean</td><td>随机订单: 是否对每笔子订单数量进行 ±20% 随机化</td>
+        </tr>
+        <tr>
+            <td>triggerPrice</td><td>false</td><td>string</td><td>高级设置（触发价格）: 市场价格达到此值时策略启动</td>
+        </tr>
+        <tr>
+            <td>maxChasePrice</td><td>false</td><td>string</td><td>高级设置（停止价格）: 达到此值时策略终止</td>
+        </tr>
+        <tr>
+            <td>chaseDistance</td><td>false</td><td>string</td><td>高级设置 - 订单类型设置为限价（默认市价）: 与最优买一/卖一的价格距离（绝对值），例如 <code>"0.5"</code>。与 <code>chasePercentE4</code> 互斥；若两者均设置，<code>chaseDistance</code> 优先</td>
+        </tr>
+        <tr>
+            <td>chasePercentE4</td><td>false</td><td>integer</td><td>高级设置 - 订单类型设置为限价（默认市价）: 与最优买一/卖一的价格偏移（基点，1/10000），例如 <code>100</code> = 1%。与 <code>chaseDistance</code> 互斥</td>
+        </tr>
+    </table>
+</TabItem>
+
+<TabItem value="chaseOrder" label="追逐限价单">
+    <table border="0.8">
+        <tr>
+            <th>参数</th><th>是否必需</th><th>类型</th><th>说明</th>
+        </tr>
+        <tr>
+            <td>category</td><td><b>true</b></td><td>string</td><td>产品类型。<code>UTA_SPOT</code>（现货）</td>
+        </tr>
+        <tr>
+            <td>symbol</td><td><b>true</b></td><td>string</td><td>交易对名称，例如 <code>BTCMYR</code></td>
+        </tr>
+        <tr>
+            <td>side</td><td><b>true</b></td><td>string</td><td><code>Buy</code>、<code>Sell</code></td>
+        </tr>
+        <tr>
+            <td>size</td><td>false</td><td>string</td><td>总下单数量，"size" 和 "positionValue" <b>二选一</b></td>
+        </tr>
+        <tr>
+            <td>positionValue</td><td>false</td><td>string</td><td>总下单价值，"size" 和 "positionValue" <b>二选一</b></td>
+        </tr>
+        <tr>
+            <td>strategyType</td><td><b>true</b></td><td>string</td><td>策略类型。<code>chaseOrder</code></td>
+        </tr>
+        <tr>
+            <td>chaseDistance</td><td>false</td><td>string</td><td>追逐价格方式（默认追逐买一卖一价）：与最优买一/卖一的价格距离（绝对值），例如 <code>"0.5"</code>。与 <code>chasePercentE4</code> 互斥；若两者均设置，<code>chaseDistance</code> 优先</td>
+        </tr>
+        <tr>
+            <td>chasePercentE4</td><td>false</td><td>integer</td><td>追逐价格方式（默认追逐买一卖一价）：与最优买一/卖一的价格偏移（基点，1/10000），例如 <code>100</code> = 1%, 范围: [0, 500]。与 <code>chaseDistance</code> 互斥</td>
+        </tr>
+        <tr>
+            <td>triggerPrice</td><td>false</td><td>string</td><td>高级设置（触发价格）。市场价格达到此值时策略启动</td>
+        </tr>
+        <tr>
+            <td>maxChasePrice</td><td>false</td><td>string</td><td>高级设置（最大追逐价格） - 最新成交价达到此值时停止追踪</td>
+        </tr>
+    </table>
+</TabItem>
+
+<TabItem value="iceberg" label="冰山委托">
+    <table border="0.8">
+        <tr>
+            <th>参数</th><th>是否必需</th><th>类型</th><th>说明</th>
+        </tr>
+        <tr>
+            <td>category</td><td><b>true</b></td><td>string</td><td>产品类型。<code>UTA_SPOT</code>（现货）</td>
+        </tr>
+        <tr>
+            <td>symbol</td><td><b>true</b></td><td>string</td><td>交易对名称，例如 <code>BTCMYR</code></td>
+        </tr>
+        <tr>
+            <td>side</td><td><b>true</b></td><td>string</td><td><code>Buy</code>、<code>Sell</code></td>
+        </tr>
+        <tr>
+            <td>size</td><td>false</td><td>string</td><td>总下单数量，"size" 和 "positionValue" <b>二选一</b></td>
+        </tr>
+        <tr>
+            <td>positionValue</td><td>false</td><td>string</td><td>总下单价值，"size" 和 "positionValue" <b>二选一</b></td>
+        </tr>
+        <tr>
+            <td>strategyType</td><td><b>true</b></td><td>string</td><td>策略类型。<code>iceberg</code></td>
+        </tr>
+        <tr>
+            <td>subSize</td><td>false</td><td>string</td><td>每笔子订单数量。与 <code>orderCount</code> 互斥；若两者均设置，<code>subSize</code> 优先</td>
+        </tr>
+        <tr>
+            <td>orderCount</td><td>false</td><td>integer</td><td>子订单笔数。与 <code>subSize</code>或者<code>subPositionValue</code> 互斥</td>
+        </tr>
+        <tr>
+            <td>subPositionValue</td><td>false</td><td>string</td><td>每笔子订单价值。与 <code>orderCount</code> 互斥；若两者均设置，<code>subPositionValue</code> 优先</td>
+        </tr>
+        <tr>
+            <td>postOnly</td><td>false</td><td>integer</td><td>挂单模式。<code>0</code>：Post Only（仅挂单），<code>1</code>：允许吃单</td>
+        </tr>
+        <tr>
+            <td>maxChasePrice</td><td>false</td><td>string</td><td>作为价格限制参数，买入订单仅在价格低于或等于此限制时挂出，价格高于此限制时暂停；卖出订单仅在价格高于或等于此限制时挂出，价格低于此限制时暂停</td>
+        </tr>
+        <tr>
+            <td>limitPrice</td><td>false</td><td>string</td><td><b>挂单偏好: 固定价格</b>，应用于所有子订单的固定限价</td>
+        </tr>
+        <tr>
+            <td>chaseDistance</td><td>false</td><td>string</td><td><b>挂单偏好: 追逐限价单（跟价差）参数，按价差</b>, 与最优买一/卖一的价格距离（绝对值），例如 <code>"0.5"</code>。与 <code>chasePercentE4</code> 互斥；若两者均设置，<code>chaseDistance</code> 优先。<br/><b>挂单偏好: 追逐限价单（Taker）参数</b><code>"-1"</code> 表示以对手方价格立即成交</td>
+        </tr>
+        <tr>
+            <td>chasePercentE4</td><td>false</td><td>integer</td><td><b>挂单偏好: 追逐限价单（跟价差）参数，按比例</b>, 与最优买一/卖一的价格偏移（基点，1/10000），例如 <code>100</code> = 1%，范围: [0, 100]。与 <code>chaseDistance</code> 互斥</td>
+        </tr>
+    </table>
+</TabItem>
+</Tabs>
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|strategyId |string |策略 ID（UUID 格式） |
+|result |string |执行结果。创建成功时为 `null` |
+
+### 请求示例
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/strategy/create HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773711467000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "side": "Buy",
+    "symbol": "BTCMYR",
+    "category": "UTA_SPOT",
+    "size": "0.1",
+    "strategyType": "chaseOrder",
+    "chasePrice": "75967.7",
+    "maxChasePrice": "83564.5",
+    "triggerPrice": "75000.0"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "strategyId": "119b6211-2611-461b-be5e-5ac557099e82",
+        "result": null
+    },
+    "retExtInfo": {},
+    "time": 1773711467052
+}
+```

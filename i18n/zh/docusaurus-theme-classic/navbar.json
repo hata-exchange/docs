@@ -1,0 +1,38 @@
+{
+  "item.label.Hata Malaysia": {
+    "message": "Hata 马来西亚",
+    "description": "Navbar item with label Hata Malaysia"
+  },
+  "item.label.Hata Global": {
+    "message": "Hata 全球站",
+    "description": "Navbar item with label Hata Global"
+  },
+  "item.label.Extras": {
+    "message": "其他",
+    "description": "Navbar item with label Extras"
+  },
+  "item.label.Changelog (Malaysia)": {
+    "message": "更新日志（马来西亚）",
+    "description": "Navbar item with label Changelog (Malaysia)"
+  },
+  "item.label.Changelog (Global)": {
+    "message": "更新日志（全球站）",
+    "description": "Navbar item with label Changelog (Global)"
+  },
+  "item.label.FAQ (Malaysia)": {
+    "message": "常见问题（马来西亚）",
+    "description": "Navbar item with label FAQ (Malaysia)"
+  },
+  "item.label.FAQ (Global)": {
+    "message": "常见问题（全球站）",
+    "description": "Navbar item with label FAQ (Global)"
+  },
+  "item.label.Copy Trading (Malaysia)": {
+    "message": "如何使用API带单（马来西亚）",
+    "description": "Navbar item with label Copy Trading (Malaysia)"
+  },
+  "item.label.Copy Trading (Global)": {
+    "message": "如何使用API带单（全球站）",
+    "description": "Navbar item with label Copy Trading (Global)"
+  }
+}

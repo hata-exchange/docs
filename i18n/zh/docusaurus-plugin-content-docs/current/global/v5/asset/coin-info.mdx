@@ -1,0 +1,112 @@
+---
+title: 查询币种信息
+sidebar_label: 查询币种信息
+sidebar_position: 13.5
+---
+
+获取币种信息，包括链信息，是否可充可提
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/coin/query-info" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|coin |false |string |币种 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|rows |array|Object |
+|> name |integer |币种名称 |
+|> coin |string |币种 |
+|> chains |array |Object |
+|>> chain |string |链名 |
+|>> chainType |string |链类型 |
+|>> confirmation |string |充值上账确认数, 当到达该高度, 资金可用于交易 |
+|>> withdrawFee |string |提现手续费. _如果提现费为空，则表示该币不支持提现_ |
+|>> depositMin |string |最小充值数量 |
+|>> withdrawMin |string |最小提现数量 |
+|>> minAccuracy |string |充提币的最小精度 |
+|>> chainDeposit |string |币链是否可充值. `0`: 暂停. `1`: 正常 |
+|>> chainWithdraw |string |币链是否可提币. `0`: 暂停. `1`: 正常 |
+|>> withdrawPercentageFee|string|提现手续费百分比. 该字段的值是实际数字，即0.022表示为2.2%|
+|>> contractAddress |string |合约地址. `""` 表示没有合约地址|
+|>> safeConfirmNumber |string |风险高度数, 当入金抵达这个高度后, 风险完全解锁, USD等值的资金允许提走|
+|>> withdrawMax |string |该链允许的最大的单笔提币金额, `-1`表示无上限|
+|> remainAmount |string |**废弃**字段, 请忽视|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/coin/query-info?coin=ETH HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672194580887
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "rows": [
+            {
+                "name": "MNT",
+                "coin": "MNT",
+                "remainAmount": "10000000",
+                "chains": [
+                    {
+                        "chainType": "Ethereum",
+                        "confirmation": "6",
+                        "withdrawFee": "3",
+                        "depositMin": "0",
+                        "withdrawMin": "3",
+                        "chain": "ETH",
+                        "chainDeposit": "1",
+                        "chainWithdraw": "1",
+                        "minAccuracy": "8",
+                        "withdrawPercentageFee": "0",
+                        "contractAddress": "0x3c3a81e81dc49a522a592e7622a7e711c06bf354",
+                        "safeConfirmNumber": "65",
+                        "withdrawMax": "10000000"
+                    },
+                    {
+                        "chainType": "Mantle Network",
+                        "confirmation": "100",
+                        "withdrawFee": "0",
+                        "depositMin": "0",
+                        "withdrawMin": "10",
+                        "chain": "MANTLE",
+                        "chainDeposit": "1",
+                        "chainWithdraw": "1",
+                        "minAccuracy": "8",
+                        "withdrawPercentageFee": "0",
+                        "contractAddress": "",
+                        "safeConfirmNumber": "100",
+                        "withdrawMax": "10000000"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1736395486989
+}
+```

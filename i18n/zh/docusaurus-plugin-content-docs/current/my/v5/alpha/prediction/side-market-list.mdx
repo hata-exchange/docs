@@ -1,0 +1,125 @@
+---
+title: 获取市场列表
+sidebar_label: 获取市场列表
+sidebar_position: 14
+---
+
+查询指定赛事下的可用预测市场（子市场）列表，返回所有结果代币的当前价格、流动性及交易状态，用于发现某赛事内可交易的预测结果。
+
+:::info
+- 结果可按 `volume`（交易量）、`liquidity`（流动性）或 `endDate`（结束时间）排序
+- 如需包含关联市场的完整赛事详情，请使用 [获取赛事详情](event-detail)
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/prediction/side-market-list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|eventId |**true** |string |要查询的赛事 ID|
+|sortBy |false |string |排序字段。参考 [predictionSortBy](../../enum#predictionsortby-prediction-market--sort-field)|
+|marketType |false |integer |按市场类型筛选。参考 [predictionMarketType](../../enum#predictionmarkettype-prediction-market--market-type)|
+|limit |false |integer |每页记录数|
+|pageIndex |false |integer |页码，从 `1` 开始|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |子市场记录|
+|> marketId |string |子市场 ID|
+|> eventId |string |父赛事 ID|
+|> marketType |integer |市场类型。参考 [predictionMarketType](../../enum#predictionmarkettype-prediction-market--market-type)|
+|> question |string |市场问题（如「阿根廷能赢得 2026 年世界杯吗？」）|
+|> tokens |array |该市场可交易的结果代币|
+|>> tokenId |string |结果代币 ID|
+|>> outcome |string |结果标签（如 `YES`、`NO` 或队伍名称）|
+|>> price |string |当前价格（0–1 隐含概率）|
+|>> liquidity |string |可用流动性（USDC）|
+|> volume24h |string |24 小时交易量（USDC）|
+|> endDate |integer |市场结算时间戳（UTC 毫秒）|
+|> status |integer |市场状态。`1`=开放，`2`=已关闭，`3`=已结算|
+|total |integer |符合条件的总记录数|
+|pageIndex |integer |当前页码|
+|pageSize |integer |每页记录数|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/prediction/side-market-list HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "eventId": "event_123",
+    "sortBy": "volume",
+    "limit": 20,
+    "pageIndex": 1
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "marketId": "market_001",
+                "eventId": "event_123",
+                "marketType": 1,
+                "question": "Will Argentina win the 2026 FIFA World Cup?",
+                "tokens": [
+                    {
+                        "tokenId": "token_yes_123",
+                        "outcome": "YES",
+                        "price": "0.65",
+                        "liquidity": "100000"
+                    },
+                    {
+                        "tokenId": "token_no_123",
+                        "outcome": "NO",
+                        "price": "0.35",
+                        "liquidity": "95000"
+                    }
+                ],
+                "volume24h": "50000",
+                "endDate": 1750000000000,
+                "status": 1
+            }
+        ],
+        "total": 1,
+        "pageIndex": 1,
+        "pageSize": 20
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

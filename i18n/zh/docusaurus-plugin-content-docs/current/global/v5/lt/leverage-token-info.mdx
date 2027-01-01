@@ -1,0 +1,86 @@
+---
+title: LT全量资产查询
+sidebar_label: LT全量资产查询
+sidebar_position: 1
+---
+查询杠杆代币信息
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-lever-token/info" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|ltCoin |false |string |LT资产名称，例如BTC3L|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |Object |
+|> ltCoin |string |杠杆代币资产简称 |
+|> ltName |string |杠杆代币资产全称 |
+|> maxPurchase |string |单次最大申购金额 |
+|> minPurchase |string |单次最小申购金额 |
+|> maxPurchaseDaily |string |单个自然日最大申购金额 |
+|> maxRedeem |string |单次最大赎回数量 |
+|> minRedeem |string |单次最小赎回数量 |
+|> maxRedeemDaily |string |单个自然日最大赎回数量 |
+|> purchaseFeeRate |string |申购费率 |
+|> redeemFeeRate |string |赎回费率 |
+|> [ltStatus](../enum#ltstatus) |string |目前杠杆代币资产是否可以进行申购赎回|
+|> fundFee |string |每天针对持有杠杆代币资产的用户收取的资金费用 |
+|> fundFeeTime |number |收取资金费用的时间 |
+|> manageFeeRate |string |管理费率|
+|> manageFeeTime |number |收取资金管理费的时间 |
+|> value |string |名义资产规模 |
+|> netValue |string |当前净值 |
+|> total |string |平台申购总量上限 |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-lever-token/info?ltCoin=BTC3L HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "fundFee": "299.70622821",
+                "fundFeeTime": "1672992000000",
+                "ltCoin": "BTC3L",
+                "ltName": "3X Long",
+                "ltStatus": "1",
+                "manageFeeRate": "0.00005",
+                "manageFeeTime": "1673053200000",
+                "maxPurchase": "10000",
+                "maxPurchaseDaily": "200000",
+                "maxRedeem": "14434",
+                "maxRedeemDaily": "2100000",
+                "minPurchase": "100",
+                "minRedeem": "144",
+                "netValue": "0.376482201140738147",
+                "purchaseFeeRate": "0.0005",
+                "redeemFeeRate": "0.0005",
+                "total": "5000000",
+                "value": "49464463114.022994974075443169"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672991427073
+}
+```

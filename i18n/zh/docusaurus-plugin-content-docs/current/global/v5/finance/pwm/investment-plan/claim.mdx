@@ -1,0 +1,57 @@
+---
+title: 领取可提取资金
+sidebar_label: 领取可提取资金
+sidebar_position: 3
+---
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/pwm/investment-plan/claim" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|planId|**true**|string|投资计划ID，须为 `Active` 状态|
+|toAccountType|false|string|目标账户类型，默认 `FUND`|
+|orderLinkId|**true**|string|用户自定义订单ID，最长36字符，用于防重|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|planId|string|投资计划ID|
+|toAccountType|int|到账目标账户类型|
+|status|string|提取状态：`Success`（成功）/ `processing`（处理中）|
+|createdTime|string|提取时间戳（毫秒）|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/pwm/investment-plan/claim HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "planId": "10001",
+    "toAccountType": "FUND",
+    "orderLinkId": "claim-order-001"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "result": {
+        "planId": "10001",
+        "toAccountType": 6,
+        "status": "Success",
+        "createdTime": "1701400000000"
+    }
+}
+```

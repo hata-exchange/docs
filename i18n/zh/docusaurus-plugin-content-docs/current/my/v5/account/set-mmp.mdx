@@ -1,0 +1,49 @@
+---
+title: 设置做市商保护
+sidebar_label: 设置做市商保护
+sidebar_position: 17
+---
+
+做市商保护（MMP）在设置时间内的成交数量达到上限时，可取消现有的 MMP 订单，并暂时拒绝新 MMP 订单。设置前请通过 financial.inst@hata.com 或联络业务经理申请开通。
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/account/mmp-modify" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:-----|:---------|:-----|:-----|
+|baseCoin |**true** |string |基础币种，仅限大写 |
+|window |**true** |string |时间窗口（毫秒）|
+|frozenPeriod |**true** |string |冻结时间（毫秒）；`"0"` 表示保持冻结，直到手动重置 |
+|qtyLimit |**true** |string |成交数量上限；正数，至多两位小数 |
+
+### 响应参数
+无
+
+### 请求示例
+
+```http
+POST /v5/account/mmp-modify HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675833524616
+X-BAPI-RECV-WINDOW: 50000
+Content-Type: application/json
+
+{
+    "baseCoin": "BTC",
+    "window": "5000",
+    "frozenPeriod": "100000",
+    "qtyLimit": "50"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success"
+}
+```

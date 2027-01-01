@@ -1,0 +1,63 @@
+---
+title: Batalkan pesanan
+sidebar_label: Batalkan pesanan
+sidebar_position: 3
+---
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/spread/order/cancel" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|orderId |false |string |ID pesanan kombinasi spread. Salah satu daripada `orderId` atau `orderLinkId` adalah **wajib** |
+|orderLinkId |false |string |ID pesanan tersuai pengguna. Sama ada `orderId` atau `orderLinkId` adalah **wajib** |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|orderId |string |ID pesanan |
+|orderLinkId |string |ID pesanan tersuai pengguna |
+
+:::info
+Perakuan penerimaan permintaan batal pesanan menunjukkan bahawa permintaan telah berjaya diterima. Permintaan ini adalah tak segerak, jadi sila gunakan WebSocket untuk mengesahkan status pesanan.
+:::
+
+### Contoh permintaan {#request-example}
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/spread/order/cancel HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: XXXXXXX
+X-BAPI-TIMESTAMP: 1744090699418
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 48
+
+{
+    "orderLinkId": "1744072052193428476"
+}
+````
+
+</TabItem>
+
+</Tabs>
+
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderId": "4496253b-b55b-4407-8c5c-29629d169caf",
+        "orderLinkId": "1744072052193428476"
+    },
+    "retExtInfo": {},
+    "time": 1744090702715
+}
+```

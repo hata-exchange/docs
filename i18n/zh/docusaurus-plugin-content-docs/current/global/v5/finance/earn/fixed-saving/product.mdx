@@ -1,0 +1,164 @@
+---
+title: 查询产品信息
+sidebar_label: 查询产品信息
+sidebar_position: 0.5
+---
+
+:::info
+无需身份验证。每个IP每秒最多 **50次** 请求。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/fixed-term/product" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|coin|false|string|依币种筛选，例如 `BTC`、`ETH`。若省略则返回所有币种|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|list|array|产品列表|
+|> productId|string|产品ID|
+|> category|string|产品子类型：`FixedTermSaving`、`FundPool`、`FundPoolPremium`|
+|> coin|string|质押币种|
+|> duration|string|固定期限，例如 `1d`、`8h`、`2m`|
+|> status|string|产品状态：`Available`、`SoldOut`、`NotStarted`|
+|> tieredApyList|array|分层APY列表（如适用）|
+|>> min|string|此层最低金额|
+|>> max|string|此层最高金额，`"-1"` 表示无上限|
+|>> apy|string|此层APY|
+|> minStakeAmount|string|最低质押金额|
+|> maxStakeAmount|string|最高质押金额|
+|> precision|integer|币种交易精度|
+|> subscribeStartAt|string|订阅开始时间，毫秒级unix时间戳|
+|> subscribeEndAt|string|订阅结束时间，毫秒级unix时间戳|
+|> allowEarlyRedemption|boolean|是否支持提前赎回|
+|> earlyRedemptionApy|string|提前赎回时适用的折扣APY|
+|> redemptionLimitDuration|string|允许提前赎回前的最短持有时间，例如 `1d`、`8h`、`2m`|
+|> allowAutoReinvest|boolean|是否支持自动续投|
+|> interestCoinApyList|array|多币种奖励APY列表|
+|>> coin|string|奖励币种|
+|>> apy|string|奖励APY|
+|>> expectUnitEarning|string|每单位投资预期奖励（受奖励币种现货价格影响）|
+|>> currentPrice|string|奖励币种当前价格|
+|> isVip|boolean|是否为VIP专属产品|
+|> creditTime|string|预计收益到账时间，毫秒级unix时间戳|
+|> specialUserGroupRequired|boolean|是否限制特定用户群体购买|
+|> specialUserGroupInfo|string|限制用户群体的描述|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/fixed-term/product?coin=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "productId": "427",
+                "category": "FixedTermSaving",
+                "coin": "USDT",
+                "duration": "30d",
+                "status": "Available",
+                "tieredApyList": [],
+                "minStakeAmount": "50",
+                "maxStakeAmount": "10000",
+                "precision": 4,
+                "subscribeStartAt": "1686704400000",
+                "subscribeEndAt": "1909094399000",
+                "allowEarlyRedemption": false,
+                "earlyRedemptionApy": "",
+                "redemptionLimitDuration": "",
+                "allowAutoReinvest": false,
+                "interestCoinApyList": [
+                    {
+                        "coin": "USDT",
+                        "apy": "2.50%",
+                        "expectUnitEarning": "0.002",
+                        "currentPrice": "1.00"
+                    }
+                ],
+                "isVip": false,
+                "creditTime": "1778718600000",
+                "specialUserGroupRequired": false,
+                "specialUserGroupInfo": ""
+            },
+            {
+                "productId": "27",
+                "category": "FundPool",
+                "coin": "USDT",
+                "duration": "3d",
+                "status": "Available",
+                "tieredApyList": [],
+                "minStakeAmount": "100",
+                "maxStakeAmount": "10000",
+                "precision": 4,
+                "subscribeStartAt": "1722448800000",
+                "subscribeEndAt": "0",
+                "allowEarlyRedemption": true,
+                "earlyRedemptionApy": "0.30%",
+                "redemptionLimitDuration": "1d",
+                "allowAutoReinvest": false,
+                "interestCoinApyList": [
+                    {
+                        "coin": "USDT",
+                        "apy": "9.99%",
+                        "expectUnitEarning": "0.0008",
+                        "currentPrice": "1.00"
+                    }
+                ],
+                "isVip": false,
+                "creditTime": "1776391500000",
+                "specialUserGroupRequired": true,
+                "specialUserGroupInfo": "Limited Offer"
+            },
+            {
+                "productId": "12",
+                "category": "FundPoolPremium",
+                "coin": "USDT",
+                "duration": "3d",
+                "status": "Available",
+                "tieredApyList": [],
+                "minStakeAmount": "1",
+                "maxStakeAmount": "300",
+                "precision": 4,
+                "subscribeStartAt": "1751500800000",
+                "subscribeEndAt": "0",
+                "allowEarlyRedemption": false,
+                "earlyRedemptionApy": "",
+                "redemptionLimitDuration": "",
+                "allowAutoReinvest": false,
+                "interestCoinApyList": [
+                    {
+                        "coin": "USDT",
+                        "apy": "19.70%",
+                        "expectUnitEarning": "0.0016",
+                        "currentPrice": "1.00"
+                    }
+                ],
+                "isVip": true,
+                "creditTime": "1776391200000",
+                "specialUserGroupRequired": false,
+                "specialUserGroupInfo": ""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1776067553433
+}
+```

@@ -1,0 +1,173 @@
+---
+title: Sahkan input grid
+sidebar_label: Sahkan input grid
+sidebar_position: 1
+---
+
+Sahkan parameter bot grid spot sebelum penciptaan. Memulangkan julat yang boleh diterima bagi setiap parameter dan kod semakan yang menunjukkan sebarang ralat pengesahan.
+
+:::info
+- **Bila perlu dipanggil:**<br/>
+Sentiasa panggil endpoint ini sebelum [Cipta bot grid spot](./create) untuk memastikan parameter berada dalam batas yang sah.
+
+- **`check_code`:**<br/>
+`SPOT_CHECK_CODE_SUCCESS_UNSPECIFIED` (nilai `0`) bermaksud semua parameter sah. Sebarang nilai lain mengenal pasti parameter tertentu yang berada di luar julat.
+
+- **Had kadar:**<br/>
+100 permintaan sesaat bagi setiap IP.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/grid/validate-input" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----------|:---------|:-----|---------|
+|symbol |**true** |string |Simbol pasangan dagangan, huruf besar sahaja (cth. `BTCUSDT`)|
+|cell_number |**true** |integer |Bilangan selang grid, minimum 2|
+|min_price |**true** |string |Batas bawah julat harga grid (rentetan perpuluhan)|
+|max_price |**true** |string |Batas atas julat harga grid. Mesti lebih besar daripada `min_price` (rentetan perpuluhan)|
+|invest_mode |false |integer |Mod pelaburan: `0` Sebut harga sahaja (lalai), `1` Asas sahaja, `2` Asas + sebut harga|
+|base_investment |false |string |Pelaburan dalam token asas (rentetan perpuluhan). **Wajib** apabila `invest_mode` ialah `1` atau `2`|
+|quote_investment |false |string |Pelaburan dalam token sebut harga (rentetan perpuluhan). **Wajib** apabila `invest_mode` ialah `0` atau `2`|
+|stop_loss |false |string |Henti rugi sebagai harga mutlak (rentetan perpuluhan)|
+|take_profit |false |string |Ambil untung sebagai harga mutlak (rentetan perpuluhan)|
+|entry_price |false |string |Pencetus masuk sebagai harga mutlak (rentetan perpuluhan)|
+|ts_percent |false |string |Nisbah callback henti rugi jejak, julat `[0, 0.99]` (cth. `"0.05"` bermaksud 5%)|
+|enable_trailing |false |boolean |Sama ada untuk mendayakan penjejakan grid. Memerlukan `cell_number >= 5`|
+|limit_up_price |false |string |Harga had atas untuk penjejakan grid (rentetan perpuluhan)|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----------|:-----|---------|
+|status_code |integer |`0` atau `200` = berjaya|
+|debug_msg |string |Mesej nyahpepijat (testnet sahaja)|
+|check_code |string |Kod hasil pengesahan. `SPOT_CHECK_CODE_SUCCESS_UNSPECIFIED` = OK. Lihat jadual kod semakan di bawah|
+|investment |object |Julat yang boleh diterima bagi jumlah pelaburan (`from` / `to`, rentetan perpuluhan)|
+|profit |object |Julat kadar keuntungan setiap grid yang boleh diterima sebagai nisbah perpuluhan (`from` / `to`)|
+|cell_number |object |Julat bilangan grid yang boleh diterima (`from` / `to`)|
+|min_price |object |Julat batas harga bawah yang boleh diterima (`from` / `to`)|
+|max_price |object |Julat batas harga atas yang boleh diterima (`from` / `to`)|
+|stop_loss |object |Julat harga henti rugi yang boleh diterima (`from` / `to`)|
+|take_profit |object |Julat harga ambil untung yang boleh diterima (`from` / `to`)|
+|entry_price |object |Julat harga masuk yang boleh diterima (`from` / `to`)|
+|base_investment |object |Julat pelaburan token asas yang boleh diterima (`from` / `to`)|
+|cell_distance |string |Jarak selang grid dalam unit harga token sebut harga (rentetan perpuluhan)|
+|ts_percent |object |Julat nisbah henti rugi jejak yang boleh diterima (`from` / `to`)|
+|limit_up_price |object |Julat harga had atas penjejakan yang boleh diterima (`from` / `to`)|
+
+#### Nilai kod semakan {#check-code-values}
+
+| check_code | Penerangan |
+|:-----------|:-----------|
+|`SPOT_CHECK_CODE_SUCCESS_UNSPECIFIED` |OK — tiada ralat|
+|`SPOT_CHECK_CODE_LOW_PRICE_TOO_LOW` |`min_price` terlalu rendah|
+|`SPOT_CHECK_CODE_LOW_PRICE_TOO_HIGH` |`min_price` terlalu tinggi|
+|`SPOT_CHECK_CODE_HIGH_PRICE_TOO_LOW` |`max_price` terlalu rendah|
+|`SPOT_CHECK_CODE_HIGH_PRICE_TOO_HIGH` |`max_price` terlalu tinggi|
+|`SPOT_CHECK_CODE_GRID_NO_TOO_LOW` |`cell_number` terlalu sedikit|
+|`SPOT_CHECK_CODE_GRID_NO_TOO_HIGH` |`cell_number` terlalu banyak|
+|`SPOT_CHECK_CODE_INVESTMENT_TOO_LOW` |Pelaburan terlalu rendah|
+|`SPOT_CHECK_CODE_INVESTMENT_TOO_HIGH` |Pelaburan terlalu tinggi|
+|`SPOT_CHECK_CODE_TP_TOO_LOW` |Ambil untung terlalu rendah|
+|`SPOT_CHECK_CODE_TP_TOO_HIGH` |Ambil untung terlalu tinggi|
+|`SPOT_CHECK_CODE_SL_TOO_LOW` |Henti rugi terlalu rendah|
+|`SPOT_CHECK_CODE_SL_TOO_HIGH` |Henti rugi terlalu tinggi|
+|`SPOT_CHECK_CODE_EP_TOO_LOW` |Harga masuk terlalu rendah|
+|`SPOT_CHECK_CODE_EP_TOO_HIGH` |Harga masuk terlalu tinggi|
+|`SPOT_CHECK_CODE_TS_PERCENT_TOO_LOW` |Peratusan henti rugi jejak terlalu rendah|
+|`SPOT_CHECK_CODE_TS_PERCENT_TOO_HIGH` |Peratusan henti rugi jejak terlalu tinggi|
+|`SPOT_CHECK_CODE_TP_TOO_LOW_THAN_MARKET` |Ambil untung terlalu rendah berbanding harga pasaran|
+|`SPOT_CHECK_CODE_SL_TOO_HIGH_THAN_MARKET` |Henti rugi terlalu tinggi berbanding harga pasaran|
+|`SPOT_CHECK_CODE_LIMIT_UP_PRICE_TOO_LOW` |`limit_up_price` terlalu rendah|
+|`SPOT_CHECK_CODE_LIMIT_UP_PRICE_TOO_HIGH` |`limit_up_price` terlalu tinggi|
+|`SPOT_CHECK_CODE_CAN_NOT_ENABLE_TRAILING_UP` |`cell_number < 5`, penjejakan tidak dibenarkan|
+|`SPOT_CHECK_CODE_ENTRY_PRICE_FORBIDDEN_TRAILING_UP` |Harga masuk di luar julat grid, penjejakan tidak dibenarkan|
+|`SPOT_CHECK_CODE_LAST_PRICE_FORBIDDEN_TRAILING_UP` |Harga pasaran di luar julat grid, penjejakan tidak dibenarkan|
+|`SPOT_CHECK_CODE_INVESTMENT_FORBIDDEN_TRAILING_UP` |Pelaburan terlalu kecil untuk penjejakan|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/grid/validate-input HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672222064519
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "symbol": "MNTUSDT",
+    "max_price": "1.2",
+    "min_price": "0.3",
+    "quote_investment": "",
+    "base_investment": "300",
+    "invest_mode": 1,
+    "cell_number": 66,
+    "entry_price": "0.4"
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "status_code": 200,
+        "debug_msg": "",
+        "investment": {
+            "from": "0",
+            "to": "0"
+        },
+        "profit": {
+            "from": "0.0114",
+            "to": "0.0453"
+        },
+        "cell_number": {
+            "from": "2",
+            "to": "562"
+        },
+        "min_price": {
+            "from": "0.1568",
+            "to": "3.92"
+        },
+        "max_price": {
+            "from": "0.3012",
+            "to": "40"
+        },
+        "stop_loss": {
+            "from": "0",
+            "to": "0.3"
+        },
+        "take_profit": {
+            "from": "1.2",
+            "to": ""
+        },
+        "entry_price": {
+            "from": "0.2352",
+            "to": "0.784"
+        },
+        "cell_distance": "0.0136",
+        "check_code": "SPOT_CHECK_CODE_SUCCESS_UNSPECIFIED",
+        "base_investment": {
+            "from": "228.36",
+            "to": "1366590.08"
+        },
+        "ts_percent": {
+            "from": "0.03",
+            "to": "0.99"
+        },
+        "limit_up_price": {
+            "from": "1.2112",
+            "to": "3.9065"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1774513367099
+}
+```

@@ -1,0 +1,70 @@
+---
+title: 确认新的风险限额
+sidebar_label: 确认新的风险限额
+sidebar_position: 14
+---
+仅适用于当用户被标记为仅减仓 (请看[持仓](/global/v5/position#)接口中的isReduceOnly字段) 时, 在用户主动调整风险水位后, 调用该接口来试算调整后的风
+险水平, 若通过(retCode=0), 则系统会移除仅减仓标记, 推荐自行再调用下仓位接口确认`isReduceOnly`字段是否变成false
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/position/confirm-pending-mmr" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型 `linear`, `inverse`|
+|symbol |**true** |string |合约名称|
+
+### 响应参数
+无
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/position/confirm-pending-mmr HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1698051123673
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 53
+
+{
+    "category": "linear",
+    "symbol": "BTCUSDT"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1698051124588
+}
+```

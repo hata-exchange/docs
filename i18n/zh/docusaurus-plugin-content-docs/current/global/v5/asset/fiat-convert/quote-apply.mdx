@@ -1,0 +1,82 @@
+---
+title: 申请报价  
+sidebar_label: 申请报价   
+sidebar_position: 3  
+---  
+:::info  
+仅可使用主账号 UID 的 API 密钥进行请求  
+:::  
+
+### HTTP 请求  
+<APIEndpoint method="POST" url="/v5/fiat/quote-apply" />  
+
+### 请求参数  
+| 参数           | 是否必需 | 类型   | 说明                                |  
+|:---------------|:---------|:-------|-------------------------------------|  
+| fromCoin       | **true** | string | 转换的原币种（卖出的币种）           |  
+| fromCoinType   | **true** | string | 原币种类型，可选值：`fiat` 或 `crypto` |  
+| toCoin         | **true** | string | 转换的目标币种（买入的币种）         |  
+| toCoinType     | **true** | string | 目标币种类型，可选值：`fiat` 或 `crypto` |  
+| requestAmount  | **true** | string | 请求的原币种数量（卖出的数量）       |  
+|requestCoinType |  false |string | 你想要卖出的 coinType，填入 `fiat` 或 `crypto`，默认为 `fiat`|
+
+### 响应参数 {#response-parameters}
+| 参数            | 类型   | 说明                                       |  
+|:----------------|:-------|:------------------------------------------|  
+| quoteTxId       | string | 报价交易 ID，系统生成，用于确认报价         |  
+| exchangeRate    | string | 汇率                                       |  
+| fromCoin        | string | 转换的原币种（卖出的币种）                 |  
+| fromCoinType    | string | 原币种类型，可选值：`fiat` 或 `crypto`     |  
+| toCoin          | string | 转换的目标币种（买入的币种）               |  
+| toCoinType      | string | 目标币种类型，可选值：`fiat` 或 `crypto`   |  
+| fromAmount      | string | 原币种数量（卖出的数量）                   |  
+| toAmount        | string | 目标币种数量（根据汇率买入的数量）         |  
+| expiredTime     | string | 该报价的过期时间（毫秒）                   |  
+
+### 请求示例  
+
+<Tabs groupId="programming-languages">  
+<TabItem value="http" label="HTTP">  
+
+```http  
+POST /v5/fiat/quote-apply HTTP/1.1  
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx  
+X-BAPI-TIMESTAMP: 1720071077014  
+X-BAPI-RECV-WINDOW: 5000  
+X-BAPI-SIGN: XXXXXX  
+Content-Type: application/json  
+Content-Length: 172  
+
+{
+    "fromCoin": "ETH",
+    "fromCoinType": "fiat",
+    "toCoin": "BTC",
+    "toCoinType": "crypto",
+    "requestAmount": "0.1"
+}
+```  
+
+</TabItem>  
+
+</Tabs>  
+
+### 响应示例  
+
+```json  
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "quoteTaxId": "QuoteTaxId123456",
+        "exchangeRate": "1.0",
+        "fromCoin": "ETH",
+        "fromCoinType": "fiat",
+        "toCoin": "BTC",
+        "toCoinType": "crypto",
+        "fromAmount": "0.1",
+        "toAmount": "0.1",
+        "expireTime": "1764561045346"
+    }
+}
+```

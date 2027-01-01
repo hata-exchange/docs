@@ -1,0 +1,146 @@
+---
+title: 获取交易报价
+sidebar_label: 获取交易报价
+sidebar_position: 1
+---
+
+在执行购买或赎回交易前获取价格报价。调用 [执行购买](trade-purchase) 或 [执行赎回](trade-redeem) 前**必须**先调用此接口。
+
+:::info
+- 返回预估接收数量、汇率、平台手续费、Gas 费用及滑点
+- `quoteData` 和 `correctingCode` 必须原样传入执行接口，不得修改
+- 报价在 `expireTime` 后过期，过期后须重新获取
+- `correctingCode` 为 `(quoteData + fromTokenCode + fromTokenAmount + toTokenCode)` 的 MD5 校验码，用于防篡改
+- 代币代码可通过 [获取支付代币列表](pay-token-list)（CEX 代币）及 [获取业务代币列表](biz-token-list)（DEX 代币）获取
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/trade/quote" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|tradeType |**true** |integer |交易类型。`1`: 购买（用支付代币买入链上代币），`2`: 赎回（卖出链上代币换支付代币）|
+|fromTokenCode |**true** |string |源代币代码（`CEX_<id>` 或 `DEX_<id>`）。购买填 CEX 代币（如 USDT 对应 `CEX_1`）；赎回填 DEX 代币（如 `DEX_123`）|
+|fromTokenAmount |**true** |string |支付数量，字符串格式的正小数，须大于 0|
+|toTokenCode |**true** |string |目标代币代码（`CEX_<id>` 或 `DEX_<id>`）。购买填 DEX 代币；赎回填 CEX 代币（如 USDT 对应 `CEX_1`）|
+|quoteMode |false |integer |报价模式。`0`: 自动（默认），`1`: 价格优先，`2`: 成功率优先|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|tradeType |integer |交易类型回显|
+|fromTokenCode |string |源代币代码|
+|fromTokenAmount |string |支付数量|
+|fromTokenAmountUsd |string |支付金额（USD）|
+|toTokenCode |string |目标代币代码|
+|toTokenAmount |string |预估接收数量|
+|toTokenAmountUsd |string |预估接收金额（USD）|
+|minToTokenAmount |string |扣除滑点后最低接收数量|
+|slippage |string |预估滑点（小数），如 `0.005` = 0.5%|
+|gas |string |预估 Gas 费用（原生代币单位）|
+|gasUsd |string |Gas 费用（USD）|
+|platformFee |string |平台手续费|
+|platformFeeUsd |string |平台手续费（USD）|
+|swapRate |string |兑换汇率（每单位 fromToken 可换 toToken 数量）|
+|lossRate |string |含手续费与滑点的预估损耗率|
+|quoteData |string |Base64 编码报价数据。**必须原样传入执行接口，不得修改**|
+|correctingCode |string |数据完整性 MD5 校验码。**必须原样传入执行接口**|
+|quoteMode |integer |实际使用的报价模式|
+|quoteDataId |string |唯一报价 ID，用于幂等性控制|
+|expireTime |integer |报价过期时间（ms），过期后请勿使用该报价执行交易|
+|timestamp |integer |报价时间戳（ms），可用于比较多个报价的新鲜度|
+|chargeAmount |string |收费金额|
+|modeEstimations |array |其他模式的预估数据，供对比参考|
+|> quoteMode |integer |报价模式|
+|> estimatedGas |string |该模式预估 Gas 费用|
+|> estimatedGasUsd |string |该模式预估 Gas 费用（USD）|
+|> estimatedSlippage |string |该模式预估滑点|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/trade/quote HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "tradeType": 1,
+    "fromTokenCode": "CEX_1",
+    "fromTokenAmount": "100",
+    "toTokenCode": "DEX_123",
+    "quoteMode": 0
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "tradeType": 1,
+        "fromTokenCode": "CEX_1",
+        "fromTokenAmount": "100",
+        "fromTokenAmountUsd": "100.00",
+        "toTokenCode": "DEX_123",
+        "toTokenAmount": "12500000",
+        "toTokenAmountUsd": "99.50",
+        "minToTokenAmount": "12375000",
+        "slippage": "0.005",
+        "gas": "0.0003",
+        "gasUsd": "0.30",
+        "platformFee": "0.20",
+        "platformFeeUsd": "0.20",
+        "swapRate": "125000",
+        "lossRate": "0.005",
+        "quoteData": "eyJhbGciOiJIUzI1NiJ9...",
+        "correctingCode": "a1b2c3d4e5f6",
+        "quoteMode": 0,
+        "quoteDataId": "QD_20240101_001",
+        "expireTime": 1704067230000,
+        "modeEstimations": [
+            {
+                "quoteMode": 1,
+                "estimatedGas": "12600000",
+                "estimatedGasUsd": "0.28",
+                "estimatedSlippage": "0.008"
+            },
+            {
+                "quoteMode": 2,
+                "estimatedGas": "12400000",
+                "estimatedGasUsd": "0.35",
+                "estimatedSlippage": "0.003"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

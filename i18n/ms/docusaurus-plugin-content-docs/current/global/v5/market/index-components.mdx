@@ -1,0 +1,130 @@
+---
+title: Dapatkan komponen harga indeks
+sidebar_label: Dapatkan komponen harga indeks
+sidebar_position: 17
+---
+
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/index-price-components" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------|
+|indexName |**true** |string |Nama indeks, seperti `BTCUSDT`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+| indexName| string | Nama indeks (cth., BTCUSDT)|
+| lastPrice| string | Harga terakhir indeks|
+| updateTime| string | Cap masa kemas kini terakhir dalam milisaat |
+| components| array| Senarai komponen yang menyumbang kepada harga indeks |
+|> exchange | string | Nama bursa|
+|> spotPair | string | Pasangan dagangan spot di bursa (cth., BTCUSDT) |
+|> equivalentPrice| string | Harga setara |
+|> multiplier | string | Pengganda yang digunakan untuk harga komponen|
+|> price| string | Harga sebenar |
+|> weight | string | Wajaran dalam pengiraan indeks |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/index-price-components?indexName=1000BTTUSDT HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+<TabItem value="Go" label="Go">
+
+```go
+
+```
+
+</TabItem>
+<TabItem value="java" label="Java">
+
+```java
+
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+  "retCode": 0,
+  "retMsg": "",
+  "result": {
+    "indexName": "1000BTTUSDT",
+    "lastPrice": "0.0006496",
+    "updateTime": "1758182745072",
+    "components": [
+      {
+        "exchange": "GateIO",
+        "spotPair": "BTT_USDT",
+        "equivalentPrice": "0.0006485",
+        "multiplier": "1000",
+        "price": "0.0006485",
+        "weight": "0.1383220862762299"
+      },
+      {
+        "exchange": "Hata",
+        "spotPair": "BTTUSDT",
+        "equivalentPrice": "0.0006502",
+        "multiplier": "1000",
+        "price": "0.0006502",
+        "weight": "0.0407528429737999"
+      },
+      {
+        "exchange": "Bitget",
+        "spotPair": "BTTUSDT",
+        "equivalentPrice": "0.000648",
+        "multiplier": "1000",
+        "price": "0.000648",
+        "weight": "0.1629044859431618"
+      },
+      {
+        "exchange": "BitMart",
+        "spotPair": "BTT_USDT",
+        "equivalentPrice": "0.000649",
+        "multiplier": "1000",
+        "price": "0.000649",
+        "weight": "0.0432327388538453"
+      },
+      {
+        "exchange": "Binance",
+        "spotPair": "BTTCUSDT",
+        "equivalentPrice": "0.00065",
+        "multiplier": "1000",
+        "price": "0.00065",
+        "weight": "0.5322401401714303"
+      },
+      {
+        "exchange": "Mexc",
+        "spotPair": "BTTUSDT",
+        "equivalentPrice": "0.0006517",
+        "multiplier": "1000",
+        "price": "0.0006517",
+        "weight": "0.0825477057815328"
+      }
+    ]
+  },
+  "retExtInfo": {},
+  "time": 1758182745621
+}
+
+```

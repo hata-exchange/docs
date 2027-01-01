@@ -1,0 +1,76 @@
+---
+title: 查询历史资金费率
+sidebar_label: 查询历史资金费率
+sidebar_position: 7
+---
+
+查询资金费率，每个symbol的资金费率产生周期不同。假设资金费率为8小时，当前时间是UTC12点，则返回的是上一个结算即UTC8点产生的资金费率。如要查询symbol的资金费率时间间隔，请查询[可交易产品规格](instrument#)接口
+> **覆盖范围: USDT和USDC永续 / 反向永续**
+
+:::tip 时间入参规则
+- 只传`startTime`会报错
+- 只传`endTime`，则返回endTime往前的200条数据
+- 都不传，返回当前时间的往前200条数据
+:::
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/market/funding/history" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型. `linear`,`inverse`|
+|symbol |**true**|string |合约名称|
+|startTime |false |integer |开始时间戳 (毫秒)|
+|endTime |false |integer |结束时间戳 (毫秒)|
+|limit |false |integer |每页数量限制. [`1`, `200`]. 默认: `200`|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|category |string |产品类型|
+|list |array |Object |
+|> symbol |string |合约名称 |
+|> fundingRate |string |资金费率 |
+|> fundingRateTimestamp |string |资金费率时间戳 (毫秒) |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/funding/history?category=linear&symbol=ETHPERP&limit=1 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "linear",
+        "list": [
+            {
+                "symbol": "ETHPERP",
+                "fundingRate": "0.0001",
+                "fundingRateTimestamp": "1672041600000"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672051897447
+}
+```

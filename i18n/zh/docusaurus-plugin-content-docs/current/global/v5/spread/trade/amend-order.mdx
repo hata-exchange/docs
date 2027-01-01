@@ -1,0 +1,65 @@
+---
+title: 修改价差委托单
+sidebar_label: 修改价差委托单
+sidebar_position: 2
+---
+:::info
+您只能修改那些*未成交*或者*部分成交*的订单。
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/spread/order/amend" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|symbol |**true** |string |价差产品名称|
+|orderId |false |string |价差订单ID. `orderId` 和 `orderLinkId` 必传其中一个 |
+|orderLinkId |false |string |用户自定义订单ID. `orderId` 和 `orderLinkId` 必传其中一个|
+|qty |false |string | 订单数量 <ul><li>`qty`和`price`必须传其中一个</li></ul>|
+|price |false |string |订单价格<ul><li>`qty`和`price`必须传其中一个</li><li>传price="" 表示价格不变, 如果设置price="0" 表示价格将修改为0.</li></ul>|
+
+:::info
+ack仅表示请求被成功接受. 请使用websocket-order推送来确认订单状态
+:::
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|orderId |string |价差订单ID |
+|orderLinkId |string |用户自定义订单ID |
+
+### 请求示例
+
+```http
+POST /v5/spread/order/amend HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1744083949347
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 115
+
+{
+    "symbol": "SOLUSDT_SOL/USDT",
+    "orderLinkId": "1744072052193428475",
+    "price": "14",
+    "qty": "0.2"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderId": "b0e6c938-9731-4122-8552-01e6dc06b303",
+        "orderLinkId": "1744072052193428475"
+    },
+    "retExtInfo": {},
+    "time": 1744083952599
+}
+```

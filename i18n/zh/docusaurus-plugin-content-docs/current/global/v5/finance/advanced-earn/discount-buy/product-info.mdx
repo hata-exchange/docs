@@ -1,0 +1,93 @@
+---
+title: 查询产品信息
+sidebar_label: 查询产品信息
+sidebar_position: 1
+---
+
+:::info
+无需身份验证
+:::
+
+:::note
+仅返回当前可申购的产品。已下线、不在申购窗口内或已售罄的产品不会包含在内。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/advance/product" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|category|**true**|string|产品类别，`DiscountBuy`|
+|coin|false|string|标的资产筛选，例如：`BTC`, `ETH`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|list|array|列表|
+|> category|string|产品类别，`DiscountBuy`|
+|> productId|string|产品 ID|
+|> coin|string|投资币种，例如：`USDT`|
+|> underlyingAsset|string|标的资产，例如：`BTC`, `ETH`|
+|> settlementTime|string|结算时间，毫秒级 Unix 时间戳|
+|> duration|string|产品期限，例如：`7d`|
+|> isVipProduct|bool|是否为 VIP 专属产品|
+|> subscribeStartAt|string|申购开始时间，毫秒级 Unix 时间戳|
+|> subscribeEndAt|string|申购结束时间，毫秒级 Unix 时间戳|
+|> minPurchaseAmount|string|最小单笔申购金额|
+|> remainingAmount|string|产品剩余可申购额度|
+|> orderPrecisionDigital|int|订单金额精度（小数位数）|
+|> expectReceiveAt|string|预计到账时间，毫秒级 Unix 时间戳，等于 `settlementTime` + 15 分钟|
+
+### 请求示例
+
+```http
+GET /v5/earn/advance/product?category=DiscountBuy&coin=BTC HTTP/1.1
+Host: api.hata.io
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "category": "",
+        "list": [
+            {
+                "category": "DiscountBuy",
+                "productId": "7038",
+                "coin": "USDT",
+                "underlyingAsset": "BTC",
+                "settlementTime": "1776240000000",
+                "duration": "1d",
+                "isVipProduct": true,
+                "subscribeStartAt": "1776124800000",
+                "subscribeEndAt": "1776211199000",
+                "minPurchaseAmount": "100",
+                "remainingAmount": "10000000",
+                "orderPrecisionDigital": 4,
+                "expectReceiveAt": "1776240900000"
+            },
+            {
+                "category": "DiscountBuy",
+                "productId": "7037",
+                "coin": "USDT",
+                "underlyingAsset": "BTC",
+                "settlementTime": "1776240000000",
+                "duration": "1d",
+                "isVipProduct": false,
+                "subscribeStartAt": "1776124800000",
+                "subscribeEndAt": "1776211199000",
+                "minPurchaseAmount": "100",
+                "remainingAmount": "9998547.575",
+                "orderPrecisionDigital": 4,
+                "expectReceiveAt": "1776240900000"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1776152654908
+}
+```

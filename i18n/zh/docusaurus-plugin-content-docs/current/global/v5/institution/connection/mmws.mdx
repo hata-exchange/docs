@@ -1,0 +1,50 @@
+---
+title: MMWS 接入指南
+sidebar_label: MMWS
+---
+
+Market Maker WebSocket (MMWS) 是面向做市商与机构客户的专属 WebSocket 接入路径。它为私有频道、交易频道、公共行情频道提供更稳定的入口。
+
+MMWS 的设计重点是连接稳定性。它可以减少非预期断线、降低推送延迟发生率，并避免因频繁重连而导致的握手失败。不过，MMWS 并不保证相较标准 stream.hata.io 具备绝对延迟优势。
+
+## 支持路径
+
+MMWS 支持以下 WebSocket 路径:
+
+| 类型 | 路径 |
+| --- | --- |
+| 私有频道 | `/v5/private` |
+| 交易 | `/v5/trade` |
+| Linear 行情 | `/v5/public/linear` |
+| Inverse 行情 | `/v5/public/inverse` |
+| 现货行情 | `/v5/public/spot` |
+| 期权行情 | `/v5/public/option` |
+| Spread 行情 | `/v5/public/spread` |
+
+使用 Hata 提供的专属 hostname，并保持相同的 WebSocket 路径结构:
+
+```text
+wss://{MMWS hostname}/v5/private
+wss://{MMWS hostname}/v5/trade
+wss://{MMWS hostname}/v5/public/linear
+```
+
+## 接入配置
+
+如需申请 MMWS 接入，请提供将连接至 MMWS 的 IP 地址或 CIDR 范围。Hata 支持最多 10 个 IP 条目或 CIDR 范围用于白名单配置。若您的基础设施可能在固定网段内扩展或轮换，建议使用 CIDR 范围。
+
+审核通过后，Hata 会为您的账户提供私有 MMWS hostname。请对这些 hostname 保密。若 Hata 侦测到通过已分配 hostname 发起的恶意流量，Hata 可能会紧急停用相关 hostname。
+
+## 接入步骤
+
+1. 确认系统需要使用的 WebSocket 路径，包括是否需要 JSON 流或通过 `/v5/trade` 进行下单。
+2. 将源 IP 地址或 CIDR 范围提交给您的 Hata 对接人，用于白名单配置。
+3. 将 stream.hata.io 替换为 Hata 提供的专属 MMWS hostname。
+4. 保持与 stream.hata.io 相同的鉴权、订阅、ping/pong、重连和消息解析逻辑。
+5. 迁移后监控断线频率、推送延迟事件以及重连行为。
+
+## 运维注意事项
+
+- MMWS 是以稳定性为重点的接入路径，并不是保证低延迟的捷径。
+- 不要在已批准的基础设施之外分享已分配的 MMWS hostname。
+- 若源 IP 发生变更，请先更新白名单，再将生产流量路由到专属 hostname。

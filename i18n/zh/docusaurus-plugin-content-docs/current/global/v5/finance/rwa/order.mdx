@@ -1,0 +1,87 @@
+---
+title: 获取订单列表
+sidebar_label: 获取订单列表
+sidebar_position: 4
+---
+
+:::info
+* 单独传入 `orderId` 或 `orderLinkId` 可进行精确查询，其他筛选条件将被忽略。
+* 分页列表查询：`startTime` 默认为 7 天前，`endTime` 默认为当前时间；最早可查询 180 天前的数据。
+* **频率限制：** 10 次/秒（UID）
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/rwa/order" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|orderId|false|string|系统订单 ID，用于精确查询（优先级最高）|
+|orderLinkId|false|string|用户自定义订单 ID，用于精确查询（`orderId` 为空时生效）|
+|orderType|false|string|订单类型筛选：`Stake`、`Redeem`|
+|productId|false|integer|产品 ID 筛选|
+|startTime|false|integer|起始时间戳（Unix 秒）。默认：7 天前；最早：180 天前|
+|endTime|false|integer|结束时间戳（Unix 秒）。默认：当前时间|
+|limit|false|integer|每页记录数。默认：`20`，最大：`50`|
+|cursor|false|string|分页游标。使用上一次响应中的 `nextPageCursor`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|list|array|订单列表|
+|> orderId|string|系统订单 ID|
+|> orderLinkId|string|用户自定义幂等键|
+|> orderType|string|订单类型：`Stake`、`Redeem`|
+|> productId|integer|产品 ID|
+|> coin|string|结算币种|
+|> stakeAmount|string|认购金额（仅 Stake 订单返回）|
+|> redeemShares|string|赎回份额数量（仅 Redeem 订单返回）|
+|> status|string|订单状态：`Processing`（处理中）、`Success`（成功）、`Failed`（失败）|
+|> accountType|string|资金账户：`FUND`、`UNIFIED`|
+|> createdTime|integer|创建时间戳（Unix 秒）|
+|> updatedTime|integer|最后更新时间戳（Unix 秒）|
+|> settledShares|string|最终确认份额数量（仅 Stake 成功订单返回）|
+|> settledAmount|string|最终结算金额（仅 Redeem 成功订单返回）|
+|nextPageCursor|string|下一页游标；空字符串表示已是最后一页|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/rwa/order?orderType=Stake&limit=20 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1710691200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "orderId": "550e8400-e29b-41d4-a716-446655440000",
+                "orderLinkId": "my-stake-001",
+                "orderType": "Stake",
+                "productId": 1001,
+                "coin": "USDC",
+                "stakeAmount": "100",
+                "status": "Success",
+                "accountType": "FUND",
+                "createdTime": 1710691200,
+                "updatedTime": 1710694800,
+                "settledShares": "97.560975"
+            }
+        ],
+        "nextPageCursor": "eyJpZCI6MTIzNDU2fQ=="
+    },
+    "retExtInfo": {},
+    "time": 1710691200000
+}
+```

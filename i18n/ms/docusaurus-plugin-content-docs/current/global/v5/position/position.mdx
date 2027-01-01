@@ -1,0 +1,154 @@
+---
+title: Dapatkan maklumat posisi
+sidebar_label: Dapatkan maklumat posisi
+sidebar_position: 1
+---
+
+Dapatkan data posisi masa nyata, seperti saiz posisi, PnL direalisasikan terkumpul, dsb.
+
+:::info
+**category="inverse"**
+1. Anda boleh mendapatkan semua posisi terbuka dengan `/v5/position/list?category=inverse`;
+2. Tidak boleh mendapatkan berbilang simbol dalam satu permintaan
+3. Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/position/list" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](/global/v5/enum#category) |**true** |string |Jenis produk `linear`, `inverse`, `option`|
+|symbol |false |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja<ul><li>Jika `symbol` dihantar, data dikembalikan tanpa mengira sama ada terdapat posisi atau tidak.</li><li>Jika `symbol`=null dan `settleCoin` ditetapkan, saiz posisi yang lebih besar daripada sifar dikembalikan.</li></ul>|
+|baseCoin |false |string |Syiling asas, huruf besar sahaja. `option` **sahaja**. Mengembalikan semua posisi opsyen jika tidak dihantar|
+|settleCoin |false |string |Syiling penyelesaian<ul><li>`linear`: sama ada `symbol` atau `settleCoin` adalah **wajib**. `symbol` mempunyai keutamaan yang lebih tinggi</li></ul> |
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `200`]. Lalai: `20`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|[category](/global/v5/enum#category) |string  |Jenis produk |
+|nextPageCursor | string  |Rujuk parameter permintaan `cursor` |
+|list|array |Object |
+|> [positionIdx](/global/v5/enum#positionidx) | integer |Indeks posisi, digunakan untuk mengenal pasti posisi dalam mod posisi yang berbeza<ul><li>`0`: Mod sehala</li><li>`1`: Sisi Beli mod dua sisi</li><li>`2`: Sisi Jual mod dua sisi</li> </ul>|
+|> riskId |integer |ID peringkat risiko<br/>_untuk mod margin portfolio, medan ini mengembalikan 0, yang bermaksud peraturan had risiko tidak sah_ |
+|> riskLimitValue |string  | Nilai had risiko, menjadi tidak bermakna apabila peringkat had risiko automatik digunakan<br/>_untuk mod margin portfolio, medan ini mengembalikan 0, yang bermaksud peraturan had risiko tidak sah_ |
+|> symbol |string  |Nama simbol |
+|> side |string  |Sisi posisi. `Buy`: long, `Sell`: short<br/>mengembalikan rentetan kosong `""` untuk posisi kosong|
+|> size |string  |Saiz posisi, sentiasa positif |
+|> avgPrice |string  |Harga masuk purata <ul><li>Untuk USDC Perpetual & Futures, ini menunjukkan harga masuk purata, dan tidak akan berubah dengan penyelesaian sesi 8 jam</li></ul> |
+|> positionValue | string  |Nilai posisi|
+|> autoAddMargin | integer |Sama ada hendak menambah margin secara automatik semasa menggunakan mod margin terasing <ul><li>`0`: false</li><li>`1`: true</li></ul> |
+|> [positionStatus](/global/v5/enum#positionstatus) | String |Status posisi. `Normal`, `Liq`, `Adl` |
+|> leverage | string  |Leveraj posisi<br/>_untuk mod margin portfolio, medan ini mengembalikan "", yang bermaksud peraturan leveraj tidak sah_|
+|> breakEvenPrice| string | Harga pulang modal, Hanya untuk `linear`,`inverse`. <li> breakeven_price = (entry_price * qty - realized_pnl) / (qty - abs(qty) * max(kadar yuran taker, 0.00055))</li>|
+|> markPrice | string  |Harga tanda |
+|> liqPrice | string  |Harga pembubaran posisi <ul><li>Margin terasing: <br/>ini ialah harga sebenar untuk posisi terasing dan silang, dan kekal `""` apabila liqPrice &lt;= minPrice atau liqPrice >= maxPrice</li><li>Margin silang:<br/>ini ialah harga <b>anggaran</b> untuk posisi silang(kerana mod bersepadu mengawal kadar risiko mengikut akaun), dan kekal `""` apabila liqPrice &lt;= minPrice atau liqPrice >= maxPrice</li></ul>_medan ini kosong untuk mod margin portfolio, dan tiada harga pembubaran akan diberikan_|
+|> positionIM | string  |Margin permulaan, nilai yang sama dengan `positionIMByMp`, sila ambil perhatian tentang perubahan ini [Pengiraan Margin Baharu: Pelarasan dan Implikasi](https://support.hata.io)<ul><li>Mod margin portfolio: mengembalikan ""</li></ul> |
+|> positionIMByMp | string  |Margin permulaan yang dikira mengikut harga tanda, nilai yang sama dengan `positionIM`<ul><li>Mod margin portfolio: mengembalikan ""</li></ul>|
+|> positionMM | string  |Margin penyelenggaraan, nilai yang sama dengan `positionMMByMp`<ul><li>Mod margin portfolio: mengembalikan ""</li></ul> |
+|> positionMMByMp | string  |Margin penyelenggaraan yang dikira mengikut harga tanda, nilai yang sama dengan `positionMM`<ul><li>Mod margin portfolio: mengembalikan ""</li></ul> |
+|> takeProfit | string  |Harga ambil untung|
+|> stopLoss | string  |Harga henti rugi|
+|> trailingStop | string  |Henti rugi jejak (jarak daripada harga pasaran)|
+|> sessionAvgPrice | string  |Harga purata sesi kontrak USDC, angka yang sama dengan harga masuk purata yang ditunjukkan dalam UI web |
+|> delta | string  |Delta|
+|> gamma | string  |Gamma|
+|> vega | string  |Vega|
+|> theta | string  |Theta|
+|> netDeltaRatio | string  |Nisbah delta bersih. Delta opsyen dikecualikan daripada pengiraan. Pengiraan: `coinAccountSize = abs(longSize + shortSize)`, `coinBaseSize = max(longSize, abs(shortSize))`, `netDeltaRatio = coinAccountSize / coinBaseSize`. Mengembalikan `""` jika mod delta neutral tidak didayakan. Panggil [POST /v5/account/set-delta-mode](/global/v5/account/set-delta-mode) untuk mendayakan mod delta neutral.|
+|> unrealisedPnl | string  |PnL belum direalisasikan|
+|> curRealisedPnl | string  |PnL direalisasikan untuk posisi pegangan semasa|
+|> cumRealisedPnl | string  |PnL direalisasikan terkumpul <ul><li>Futures & Perpetual: ini ialah P&L direalisasikan terkumpul sepanjang masa</li><li>Opsyen: sentiasa "", tidak bermakna</li></ul>|
+|> [adlRankIndicator](/global/v5/enum#adlrankindicator) |integer |Penunjuk kedudukan nyahleveraj automatik. <a href="https://support.hata.io">Apakah nyahleveraj automatik?</a>|
+|> createdTime | string  |Cap masa kali pertama posisi dicipta pada simbol ini (ms)|
+|> updatedTime | string  |Cap masa posisi dikemas kini (ms)|
+|> openTime| integer  |Cap masa posisi dibuka (ms), lalai: `0`|
+|> seq |long |Jujukan silang, digunakan untuk mengaitkan setiap pemenuhan dan setiap kemas kini posisi<ul><li>Simbol yang berbeza mungkin mempunyai seq yang sama, sila gunakan seq + symbol untuk menyemak keunikan</li><li>Mengembalikan `"-1"` jika simbol tidak pernah didagangkan</li><li>Mengembalikan seq yang dikemas kini oleh transaksi terakhir apabila terdapat tetapan seperti leveraj, had risiko</li></ul>|
+|> isReduceOnly |boolean |Berguna apabila Hata menurunkan had risiko <ul><li>`true`: Hanya dibenarkan mengurangkan posisi. Anda boleh mempertimbangkan beberapa langkah, cth., menurunkan had risiko, mengurangkan leveraj atau mengurangkan posisi, menambah margin, atau membatalkan pesanan; selepas operasi ini, anda boleh memanggil endpoint [sahkan had risiko baharu](/global/v5/position/confirm-mmr#) untuk menyemak sama ada tanda reduceOnly pada posisi anda boleh dibuang</li><li>`false`: Tiada sekatan, dan ini bermaksud posisi anda berada dalam had risiko apabila had risiko dilaraskan secara sistematik</li><li>Hanya bermakna untuk margin terasing & margin silang bagi USDT Perpetual, USDC Perpetual, USDC Futures, Inverse Perpetual dan Inverse Futures, tidak bermakna untuk yang lain</li></ul>|
+|> mmrSysUpdatedTime |string |Berguna apabila Hata menurunkan had risiko <ul><li>Apabila isReduceOnly=`true`: cap masa (ms) apabila MMR akan dilaraskan secara paksa oleh sistem</li>Apabila isReduceOnly=`false`: cap masa apabila MMR telah dilaraskan oleh sistem<ul><li>Cap masa semasa sistem beroperasi dikembalikan, dan jika anda beroperasi secara manual, tiada cap masa</li><li>Kekal `""` secara lalai; jika sebelum ini terdapat pelarasan sistem yang menurunkan had risiko, cap masa operasi sistem tersebut ditunjukkan</li><li>Hanya bermakna untuk margin terasing & margin silang bagi USDT Perpetual, USDC Perpetual, USDC Futures, Inverse Perpetual dan Inverse Futures, tidak bermakna untuk yang lain</li></ul></ul>|
+|> leverageSysUpdatedTime |string |Berguna apabila Hata menurunkan had risiko <ul><li>Apabila isReduceOnly=`true`: cap masa (ms) apabila leveraj akan dilaraskan secara paksa oleh sistem</li>Apabila isReduceOnly=`false`: cap masa apabila leveraj telah dilaraskan oleh sistem<ul><li>Cap masa semasa sistem beroperasi dikembalikan, dan jika anda beroperasi secara manual, tiada cap masa</li><li>Kekal `""` secara lalai; jika sebelum ini terdapat pelarasan sistem yang menurunkan had risiko, cap masa operasi sistem tersebut ditunjukkan</li><li>Hanya bermakna untuk margin terasing & margin silang bagi USDT Perpetual, USDC Perpetual, USDC Futures, Inverse Perpetual dan Inverse Futures, tidak bermakna untuk yang lain</li></ul></ul>|
+|> tpslMode | string  |**Tidak digunakan lagi**, sentiasa "Full"|
+|> bustPrice | string  |**Tidak digunakan lagi**, sentiasa `""`|
+|> positionBalance | string  |**Tidak digunakan lagi**, boleh rujuk medan `positionIM` atau `positionIMByMp`|
+|> tradeMode | integer |**Tidak digunakan lagi**, sentiasa `0`, semak [Dapatkan maklumat akaun](/global/v5/account/account-info) untuk mengetahui mod margin|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/position/list?category=inverse&symbol=BTCUSD HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672280218882
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "positionIdx": 0,
+                "riskId": 1,
+                "riskLimitValue": "150",
+                "symbol": "BTCUSD",
+                "side": "Sell",
+                "size": "300",
+                "avgPrice": "27464.50441675",
+                "positionValue": "0.01092319",
+                "tradeMode": 0,
+                "positionStatus": "Normal",
+                "autoAddMargin": 1,
+                "adlRankIndicator": 2,
+                "leverage": "10",
+                "breakEvenPrice":"93556.73034991",
+                "positionBalance": "0.00139186",
+                "markPrice": "28224.50",
+                "liqPrice": "",
+                "bustPrice": "999999.00",
+                "positionMM": "0.0000015",
+                "positionMMByMp": "0.0000015",
+                "positionIM": "0.00010923",
+                "positionIMByMp": "0.00010923",
+                "tpslMode": "Full",
+                "takeProfit": "0.00",
+                "stopLoss": "0.00",
+                "trailingStop": "0.00",
+                "unrealisedPnl": "-0.00029413",
+                "curRealisedPnl": "0.00013123",
+                "cumRealisedPnl": "-0.00096902",
+                "seq": 5723621632,
+                "isReduceOnly": false,
+                "mmrSysUpdateTime": "",
+                "leverageSysUpdatedTime": "",
+                "sessionAvgPrice": "",
+                "createdTime": "1676538056258",
+                "updatedTime": "1697673600012"
+            }
+        ],
+        "nextPageCursor": "",
+        "category": "inverse"
+    },
+    "retExtInfo": {},
+    "time": 1697684980172
+}
+```

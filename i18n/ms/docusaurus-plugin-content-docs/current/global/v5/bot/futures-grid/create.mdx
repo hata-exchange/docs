@@ -1,0 +1,122 @@
+---
+title: Cipta bot grid
+sidebar_label: Cipta bot grid
+sidebar_position: 2
+---
+
+Cipta bot dagangan grid futures baharu yang membuat pesanan grid secara automatik dalam julat harga yang dinyatakan.
+
+:::info
+- **Prasyarat:**<br/>
+Panggil [Sahkan input grid](./validate-input) sebelum endpoint ini untuk memastikan parameter berada dalam batas yang sah.
+
+- **Mod grid (`grid_mode`):**<br/>
+`1`: Neutral — tiada kecenderungan arah<br/>
+`2`: Long — strategi menaik (bullish)<br/>
+`3`: Short — strategi menurun (bearish)
+
+- **Jenis grid (`grid_type`):**<br/>
+`1`: Aritmetik — perbezaan harga yang sama antara grid<br/>
+`2`: Geometri — nisbah harga yang sama antara grid
+
+- **Jenis TP/SL (`tp_sl_type`):**<br/>
+`1`: Kedua-dua TP dan SL mengikut peratusan<br/>
+`2`: Kedua-dua TP dan SL mengikut harga<br/>
+`3`: TP mengikut harga, SL mengikut peratusan<br/>
+`4`: TP mengikut peratusan, SL mengikut harga
+
+- **Respons `bot_id`:**<br/>
+Dikembalikan apabila berjaya. Gunakan ID ini untuk [Dapatkan butiran](./get-detail) dan [Tutup](./close).
+
+- **`check_code`:**<br/>
+Dikembalikan dalam respons untuk menunjukkan ralat pengesahan tertentu. `FGRID_CHECK_CODE_SUCCESS` = OK.
+
+- **Had kadar:**<br/>
+10 permintaan sesaat bagi setiap UID.
+
+- **Tertakluk kepada sekatan pematuhan dan pengesahan KYC.**
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/fgridbot/create" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----------|:---------|:-----|---------|
+|symbol |**true** |string |Simbol pasangan dagangan, huruf besar sahaja (cth. `BTCUSDT`)|
+|grid_mode |**true** |integer |Arah strategi: `1` Neutral, `2` Long, `3` Short|
+|min_price |**true** |string |Batas harga bawah julat grid (string perpuluhan)|
+|max_price |**true** |string |Batas harga atas julat grid (string perpuluhan)|
+|cell_number |**true** |integer |Bilangan aras grid, minimum 2|
+|leverage |**true** |string |Pengganda leveraj posisi (cth. `"5"` bermaksud 5x). Mestilah >= 1|
+|grid_type |**true** |integer |Jenis jarak grid: `1` Aritmetik, `2` Geometri|
+|total_investment |**true** |string |Pelaburan permulaan dalam mata wang sebut harga (string perpuluhan, cth. `"1000"` untuk 1000 USDT)|
+|take_profit_per |false |string |Ambil untung sebagai peratusan (cth. `"0.2"` bermaksud 20%). Digunakan apabila `tp_sl_type` merangkumi TP berasaskan peratusan|
+|stop_loss_per |false |string |Henti rugi sebagai peratusan (cth. `"0.1"` bermaksud 10%). Digunakan apabila `tp_sl_type` merangkumi SL berasaskan peratusan|
+|take_profit_price |false |string |Harga pencetus ambil untung (string perpuluhan). Digunakan apabila `tp_sl_type` merangkumi TP berasaskan harga|
+|stop_loss_price |false |string |Harga pencetus henti rugi (string perpuluhan). Digunakan apabila `tp_sl_type` merangkumi SL berasaskan harga|
+|tp_sl_type |false |integer |Mod pencetus TP/SL: `1` Kedua-duanya mengikut %, `2` Kedua-duanya mengikut harga, `3` Harga TP+% SL, `4` % TP+harga SL|
+|entry_price |false |string |Harga pencetus masuk pilihan untuk pengaktifan tertangguh (string perpuluhan)|
+|trailing_stop_per |false |string |Keluar henti rugi jejak sebagai peratusan (cth. `"0.05"` bermaksud 5%)|
+|move_up_price |false |string |Harga gerak naik untuk anjakan grid, tidak terpakai apabila "grid_type"=`2`|
+|move_down_price |false |string |Harga gerak turun untuk anjakan grid, tidak terpakai apabila "grid_type"=`2`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----------|:-----|---------|
+|status_code |integer |`0` = berjaya, `421` = pengguna disekat|
+|bot_id |integer |ID bot unik. Gunakan untuk [Dapatkan butiran](./get-detail) dan [Tutup](./close)|
+|check_code |string |Hasil pengesahan. `FGRID_CHECK_CODE_SUCCESS` = OK. Lihat [Sahkan input grid futures](./validate-input) untuk senarai penuh|
+|ban_reason_text |string |Sebab sekatan dalam bahasa setempat pengguna. Dikembalikan hanya apabila `status_code=421`|
+|debug_msg |string |Mesej nyahpepijat (testnet sahaja)|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/fgridbot/create HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "symbol": "BTCUSDT",
+    "grid_mode": 2,
+    "min_price": "230000",
+    "max_price": "800000",
+    "cell_number": 88,
+    "leverage": "6",
+    "grid_type": 2,
+    "total_investment": "950",
+    "entry_price": "370000",
+    "trailing_stop_per": "0.18",
+    "tp_sl_type": 4,
+    "stop_loss_price": "200000",
+    "take_profit_per": "0.28"
+}
+
+
+
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 200,
+        "debug_msg": "",
+        "bot_id": "612330315406398322",
+        "check_code": "FGRID_CHECK_CODE_UNSPECIFIED",
+        "ban_reason_text": ""
+    },
+    "retExtInfo": {},
+    "time": 1774506909426
+}
+```

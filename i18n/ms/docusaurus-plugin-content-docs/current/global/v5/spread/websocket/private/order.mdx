@@ -1,0 +1,125 @@
+---
+title: Pesanan
+sidebar_label: Pesanan
+sidebar_position: 1
+---
+
+Langgan strim pesanan untuk melihat perubahan pada pesanan anda dalam **masa nyata**.
+
+**Topik:** `spread.order`<br/>
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|id |string |ID mesej|
+|topic |string |Nama topik |
+|creationTime |number |Cap masa data dicipta (ms) |
+|data |array |Object |
+|> category|string |Nama kategori, `combination`, `spot_leg`, `future_leg`|
+|> symbol|string |Nama simbol kombo atau leg |
+|> parentOrderId|string |ID pesanan induk leg |
+|> orderId|string |ID pesanan kombo atau leg |
+|> orderLinkId|string |ID pesanan tersuai pengguna bagi kombo |
+|> side|string |Sisi pesanan kombo atau leg, `Buy`, `Sell` |
+|> orderStatus|string |Status pesanan kombo atau leg |
+|> [cancelType](../../../enum#canceltype)|string |Jenis pembatalan |
+|> [rejectReason](../../../enum#rejectreason)|string |Sebab penolakan |
+|> timeInForce|string |Tempoh sah pesanan, `GTC`, `FOK`, `IOC`, `PostOnly` |
+|> price|string |Harga pesanan |
+|> qty|string |Kuantiti pesanan |
+|> avgPrice|string |Purata harga dipenuhi |
+|> leavesQty|string |Baki kuantiti yang belum dilaksanakan |
+|> leavesValue|string |Anggaran nilai yang belum dilaksanakan |
+|> cumExecQty|string |Kuantiti pesanan terkumpul yang dilaksanakan |
+|> cumExecValue|string |Nilai pesanan terkumpul yang dilaksanakan |
+|> cumExecFee|string |Tidak digunakan lagi. Yuran dagangan terkumpul yang telah dilaksanakan |
+|> orderType|string |Jenis pesanan. `Market`,`Limit` |
+|> isLeverage |string |Pada peringkat akaun, jika Margin Spot didayakan, medan spot_leg dalam mesej pelaksanaan menunjukkan 1, kombo ialah "", dan future_leg ialah 0.|
+|> createdTime|string |Cap masa pesanan dicipta (ms) |
+|> updatedTime|string |Cap masa pesanan dikemas kini (ms) |
+|> feeCurrency|string |Tidak digunakan lagi. Mata wang yuran dagangan untuk leg Spot sahaja |
+|> createType|string |Jenis penciptaan pesanan |
+|> closedPnl|string |Untung dan rugi tertutup bagi setiap pesanan penutupan posisi |
+|> cumFeeDetail |json |Butiran yuran dagangan terkumpul yang menggantikan `cumExecFee` dan `feeCurrency`
+
+### Contoh langganan {#subscribe-example}
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "spread.order"
+    ]
+}
+```
+
+### Contoh strim {#stream-example}
+
+```json
+{
+    "topic": "spread.order",
+    "id": "1448939_SOLUSDT_28732003549",
+    "creationTime": 1744170555912,
+    "data": [
+        {
+            "category": "combination",
+            "symbol": "SOLUSDT_SOL/USDT",
+            "parentOrderId": "",
+            "orderId": "aa858ea9-f3a0-40b6-ad57-888d47307345",
+            "orderLinkId": "",
+            "side": "Buy",
+            "orderStatus": "Filled",
+            "cancelType": "UNKNOWN",
+            "rejectReason": "EC_NoError",
+            "timeInForce": "GTC",
+            "price": "14",
+            "qty": "2",
+            "avgPrice": "",
+            "leavesQty": "0",
+            "leavesValue": "",
+            "cumExecQty": "2",
+            "cumExecValue": "",
+            "cumExecFee": "",
+            "orderType": "Limit",
+            "isLeverage": "",
+            "createdTime": "1744170534447",
+            "updatedTime": "1744170555905",
+            "feeCurrency": "",
+            "createType": "CreateByUser",
+            "closedPnl": "",
+            "cumFeeDetail": {
+                "MNT": "0.00242968"
+            }
+        },
+        {
+            "category": "future_leg",
+            "symbol": "SOLUSDT",
+            "parentOrderId": "aa858ea9-f3a0-40b6-ad57-888d47307345",
+            "orderId": "2948d2dc-f8f1-4485-a83d-0bad3dae2c31",
+            "orderLinkId": "",
+            "side": "Buy",
+            "orderStatus": "Filled",
+            "cancelType": "UNKNOWN",
+            "rejectReason": "EC_NoError",
+            "timeInForce": "GTC",
+            "price": "118.2",
+            "qty": "2",
+            "avgPrice": "118.2",
+            "leavesQty": "0",
+            "leavesValue": "0",
+            "cumExecQty": "2",
+            "cumExecValue": "236.4",
+            "cumExecFee": "0.01182",
+            "orderType": "Limit",
+            "isLeverage": "",
+            "createdTime": "1744170534447",
+            "updatedTime": "1744170555910",
+            "feeCurrency": "",
+            "createType": "CreateByFutureSpread",
+            "closedPnl": "0",
+            "cumFeeDetail": {
+                "MNT": "0.00242968"
+            }
+        }
+    ]
+}
+```

@@ -1,0 +1,82 @@
+---
+title: ADL告警
+sidebar_label: ADL告警
+sidebar_position: 11
+---
+
+订阅按组划分保险池 ADL 告警及相关信息
+> **覆盖范围：USDT 永续 / USDT 交割 / USDC 永续 / USDC 交割 / 反向合约**
+
+推送频率: **1秒**
+
+**Topic:**<br/>
+`adlAlert.{coin}`
+
+可用类型为:
+- `adlAlert.USDT` 用于USDT 永续、交割
+- `adlAlert.USDC` 用于USDC 永续、交割
+- `adlAlert.inverse` 用于反向合约
+
+规则详情请参考 [查询ADL告警](/global/v5/market/adl-alert) 
+
+### 响应参数
+| 参数   | 类型 | 说明 |
+|:-------|:-----|----- |
+|list    | array | Object |
+|> c     | string | 保险池所属币种 |
+|> s     | string | 交易对名称 |
+|> b     | string | 保险基金余额，用于判断是否触发 ADL。对于共用保险池，balance 将采用 T+1 刷新机制，并于每日 UTC 时间 00:00 更新。|
+|> mb    | string | 被弃用，并将返回空字符串。最近 8 小时内的保险池最大余额 |
+|> i_pr  | string | 触发 **合约盈亏回撤 ADL** 的盈亏比例阈值 <ul><li>当 symbol 在 8 小时内的盈亏回撤比例大于该值时，触发 ADL</li></ul> |
+|> pr    | string | symbol 在 8 小时内的回撤比例，用于判断 ADL 是否触发或停止 |
+|> adl_tt | string | **合约盈亏回撤 ADL** 的触发阈值 <ul><li>仅当保险池余额大于该值时，8 小时内回撤 n% 的触发条件才会生效</li></ul> |
+|> adl_sr | string | **合约盈亏回撤 ADL** 的停止比例阈值 <ul><li>当 symbol 在 8 小时内的回撤比例小于该值时，ADL 停止</li></ul> |
+
+### 订阅示例
+
+```python
+{"op": "subscribe", "args": ["adlAlert.USDT"]}
+```
+
+### 响应示例
+
+```json
+{
+  "topic": "adlAlert.USDT",
+  "type": "snapshot",
+  "ts": 1757736794000,
+  "data": [
+    {
+      "c": "USDT",
+      "s": "FWOGUSDT",
+      "b": -5421.29889888,
+      "mb": -5421.29889888,
+      "i_pr": -0.3,
+      "pr": 0,
+      "adl_tt": 10000,
+      "adl_sr": -0.25
+    },
+    {
+      "c": "USDT",
+      "s": "ZORAUSDT",
+      "b": 19873.46255153,
+      "mb": 19874.97612833,
+      "i_pr": -0.3,
+      "pr": 0.000174,
+      "adl_tt": 10000,
+      "adl_sr": -0.25
+    },
+    {
+      "c": "USDT",
+      "s": "BERAUSDT",
+      "b": 453.36427074,
+      "mb": 453.36427074,
+      "i_pr": -0.3,
+      "pr": 0.24576,
+      "adl_tt": 10000,
+      "adl_sr": -0.25
+    },
+    ...,
+  ]
+}
+```

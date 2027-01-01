@@ -1,0 +1,62 @@
+---
+title: 撤销借款单
+sidebar_label: 撤销借款单
+sidebar_position: 5
+---
+> 权限: "现货"<br/>
+> 频率: 1次/秒
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/crypto-loan-fixed/borrow-order-cancel" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|orderId |**true** |string |借款单ID|
+
+### 响应参数
+无
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/crypto-loan-fixed/borrow-order-cancel HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1752652457987
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 26
+
+{
+    "orderId": "13009"
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1752652458684
+}
+```

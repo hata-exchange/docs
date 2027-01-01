@@ -1,0 +1,77 @@
+---
+title: 固定利率借款
+sidebar_label: 固定利率借款
+sidebar_position: 14
+---
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/spot-margin-trade/fixedborrow" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|orderCurrency |**true** |string |借款币种 |
+|orderAmount |**true** |string |借款金额 |
+|annualRate |**true** |string |自定义年化利率，例如 `0.02` 表示 2% |
+|term |**true** |string |借款期限。`7`：7天；`14`：14天；`30`：30天；`90`：90天；`180`：180天 |
+|repayType |false |string |`1`：自动还款（默认）。开启「自动还款」后，借款到期时将自动使用 UTA 账户资产还款，避免逾期罚息。`2`：转为活期借款 |
+|strategyType |false |string |成交策略。`PARTIAL`：允许部分成交（默认）；`FULL`：仅全额成交。必须大写，其他值均会被拒绝 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|orderId |string |借款订单 ID |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/spot-margin-trade/fixedborrow HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1692696840996
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "orderCurrency": "BTC",
+    "orderAmount": "0.01",
+    "annualRate": "0.02",
+    "term": "30"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "orderId": "FIXED_BORROW_4563567182f746ec9f73e4357264d8c7187"
+    },
+    "retExtInfo": {},
+    "time": 1775616124837
+}
+```

@@ -1,0 +1,156 @@
+---
+title: Minta sebut harga 
+sidebar_label: Minta sebut harga
+sidebar_position: 2
+---
+Akaun kustodi, seperti copper, fireblock dan lain-lain, **tidak disokong** untuk membuat penukaran
+
+:::info
+* Kebenaran API key: `Convert`
+* Had kadar API: `5 req /s`
+* Dalam Akaun Dagangan Bersepadu, **jumlah sebenar yang dilaksanakan mungkin kurang daripada baki tersedia anda**. Jika anda menghantar permintaan penukaran untuk beberapa mata wang kripto secara serentak, pelaksanaan separa mungkin berlaku. Sila rujuk jumlah sebenar yang dikreditkan.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/asset/covert/get-quote" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|accountType |**true** |string |Jenis dompet `eb_convert_uta`. Hanya menyokong dompet Bersepadu|
+|fromCoinList |**true** |array&lt;string&gt; |Senarai mata wang sumber `["BTC", "XRP", "ETH"]`, sehingga 20 syiling dalam satu transaksi|
+|toCoin |**true** |string |Mata wang sasaran, setiap permintaan menyokong salah satu daripada MNT, USDT atau USDC|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|quoteId |string|ID transaksi sebut harga. ID ini dijana oleh sistem, dan digunakan untuk mengesahkan sebut harga serta menyemak hasil transaksi|
+|result |object||
+|> quoteCreateTime |string|Cap masa sebut harga dicipta|
+|> quoteExpireTime |string|Cap masa sebut harga tamat tempoh, 30 saat|
+|> exchangeCoins |array&lt;object&gt;|Butiran sebut harga|
+|>> fromCoin|string|Mata wang sumber|
+|>> supportConvert|integer|`1`: disokong, `2`: tidak disokong |
+|>> availableBalance|string|Baki yang boleh dikeluarkan|
+|>> baseValue|string|Nilai setara USDT|
+|>> toCoin|string|Mata wang sasaran|
+|>> toAmount|string|Anggaran jumlah diterima|
+|>> exchangeRate|string|Kadar pertukaran|
+|>> feeInfo|object|Maklumat yuran pertukaran|
+|>>> feeCoin|string|Mata wang yuran|
+|>>> amount|string|Yuran|
+|>>> feeRate|string|Kadar yuran|
+|>> taxFeeInfo|object|Maklumat cukai|
+|>>> totalAmount|string|Cukai|
+|>>> feeCoin|string|Syiling cukai|
+|>>> taxFeeItems|array|Item yuran cukai|
+|> totalFeeInfo|object|Butiran jumlah yuran pertukaran|
+|>> feeCoin|string|Mata wang yuran|
+|>> amount|string|Jumlah yuran|
+|>> feeRate|string|Kadar yuran |
+|> totalTaxFeeInfo|object|Maklumat jumlah cukai|
+|>> totalAmount|string|Jumlah cukai|
+|>> feeCoin|string|Syiling cukai|
+|>> taxFeeItems|array|Item yuran cukai|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/covert/get-quote HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1766126592271
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+Content-Length: 97
+
+{
+    "accountType": "eb_convert_uta",
+    "fromCoinList": ["XRP", "SOL"],
+    "toCoin": "USDC"
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "quoteId": "1010075157602510902217555968",
+        "result": {
+            "quoteCreateTime": "1766126593232",
+            "quoteExpireTime": "1766126623231",
+            "exchangeCoins": [
+                {
+                    "fromCoin": "SOL",
+                    "supportConvert": 1,
+                    "availableBalance": "0.000003",
+                    "baseValue": "0.00036837",
+                    "toCoin": "USDC",
+                    "toAmount": "0.00035721396701649",
+                    "exchangeRate": "119.07132233883026",
+                    "feeInfo": {
+                        "feeCoin": "USDC",
+                        "amount": "0.00000729008095952",
+                        "feeRate": "0.02"
+                    },
+                    "taxFeeInfo": {
+                        "totalAmount": "0",
+                        "feeCoin": "",
+                        "taxFeeItems": []
+                    }
+                },
+                {
+                    "fromCoin": "XRP",
+                    "supportConvert": 1,
+                    "availableBalance": "0.0002",
+                    "baseValue": "0.00024536",
+                    "toCoin": "USDC",
+                    "toAmount": "0.000359866676661744",
+                    "exchangeRate": "1.79933338330872",
+                    "feeInfo": {
+                        "feeCoin": "USDC",
+                        "amount": "0.000007344217891056",
+                        "feeRate": "0.02"
+                    },
+                    "taxFeeInfo": {
+                        "totalAmount": "0",
+                        "feeCoin": "",
+                        "taxFeeItems": []
+                    }
+                }
+            ],
+            "totalFeeInfo": {
+                "feeCoin": "USDC",
+                "amount": "0.000014634298850576",
+                "feeRate": "0.02"
+            },
+            "totalTaxFeeInfo": {
+                "totalAmount": "0",
+                "feeCoin": "",
+                "taxFeeItems": []
+            }
+        }
+    },
+    "retExtInfo": {},
+    "time": 1766126593232
+}
+```

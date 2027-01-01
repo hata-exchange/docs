@@ -1,0 +1,103 @@
+---
+title: Dapatkan sejarah pemindahan posisi
+sidebar_label: Dapatkan sejarah pemindahan posisi
+sidebar_position: 13
+---
+Anda boleh mendapatkan data posisi yang dipindahkan menggunakan API key UID induk
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/position/move-history" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |false |string |Jenis produk `linear`, `inverse`, `spot`, `option`|
+|symbol |false |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja|
+|startTime |false |number |Cap masa mula penciptaan pesanan. Selang masa ialah 7 hari|
+|endTime |false |number |Cap masa tamat penciptaan pesanan. Selang masa ialah 7 hari|
+|status |false |string |Status pesanan. `Processing`, `Filled`, `Rejected`|
+|blockTradeId |false |string |ID dagangan blok|
+|limit |false |string |Had saiz data setiap halaman. [`1`, `200`]. Lalai: `20`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array |Object |
+|> blockTradeId |string |ID dagangan blok|
+|> [category](../enum#category) |string |Jenis produk. `linear`, `spot`, `option` |
+|> orderId |string |ID pesanan Hata|
+|> userId |integer |ID pengguna|
+|> symbol |string |Nama simbol|
+|> side |string |Sisi pesanan dari perspektif taker. `Buy`, `Sell`|
+|> price |string |Harga pesanan|
+|> qty |string |Kuantiti pesanan|
+|> execFee |string |Yuran untuk taker atau maker dalam mata wang asas yang dibayar kepada bursa yang melaksanakan dagangan blok|
+|> status |string |Status dagangan blok. `Processing`, `Filled`, `Rejected`|
+|> execId |string |ID dagangan unik daripada bursa|
+|> resultCode |integer |Kod hasil pesanan. `0` bermaksud berjaya|
+|> resultMessage |string |Mesej ralat. `""` apabila resultCode=0|
+|> createdAt |number |Cap masa (ms) semasa pesanan dicipta|
+|> updatedAt |number |Cap masa (ms) semasa pesanan dikemas kini |
+|> rejectParty |string |<ul><li>`""` bermaksud status=`Filled`</li><li>`Taker`, `Maker` apabila status=`Rejected`</li><li>`hata` bermaksud ralat berlaku di pihak Hata</li></ul>  |
+|nextPageCursor |string |Digunakan untuk mendapatkan data halaman seterusnya|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/position/move-history?limit=1&status=Filled HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1697523024244
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "blockTradeId": "1a82e5801af74b67b7ad71ba00a7391a",
+                "category": "option",
+                "orderId": "8e09c5b8-f651-4cec-968d-52764cac11ec",
+                "userId": 592324,
+                "symbol": "BTC-14OCT23-27000-C",
+                "side": "Buy",
+                "price": "6",
+                "qty": "0.99",
+                "execFee": "0",
+                "status": "Filled",
+                "execId": "677ad344-6bb4-4ace-baca-128fcffcaca7",
+                "resultCode": 0,
+                "resultMessage": "",
+                "createdAt": 1697186522865,
+                "updatedAt": 1697186523289,
+                "rejectParty": ""
+            }
+        ],
+        "nextPageCursor": "page_token%3D1241742%26"
+    },
+    "retExtInfo": {},
+    "time": 1697523024386
+}
+```

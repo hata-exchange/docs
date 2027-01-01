@@ -1,0 +1,58 @@
+---
+title: 查询划转流水
+sidebar_label: 查询划转流水
+sidebar_position: 1
+---
+
+:::info
+此接口必须使用基金托管子账号的 API Key 操作。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/pwm/query-fund-transfer-result" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|transferId|false|string|划转请求ID。不传默认返回最近20条（一个月内）未到终态的划转记录，超过时间的记录可能已归档|
+|fromUserId|false|int64|资金划出UID|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|transferId|string|划转ID|
+|status|string|划转状态：`SUCCESS`（划转成功）/ `FAILED`（划转失败）/ `PROCESSING`（划转中）|
+|fromUserId|int64|资金划出UID|
+|toUserId|int64|资金划入UID|
+|amount|string|划转金额|
+|coin|string|币种|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/pwm/query-fund-transfer-result?transferId=4fdf-re-4343-frewr HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "transferId": "4fdf-re-4343-frewr",
+        "status": "SUCCESS",
+        "fromUserId": 1237488,
+        "toUserId": 1237489,
+        "amount": "12.3456",
+        "coin": "USDT"
+    }
+}
+```

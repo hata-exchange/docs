@@ -1,0 +1,111 @@
+---
+title: 创建订单
+sidebar_label: 创建订单
+sidebar_position: 3
+---
+
+:::info
+* 需要身份验证。每秒**最多 5 次请求**。
+* API 密钥需要具备 Earn（理财）权限。
+* 订单采非同步处理。响应成功仅代表订单已被接受，而非已结算。请使用[查询订单信息](./order)来追踪订单状态（Pending → Success）。
+* `orderLinkId` 用于保证幂等性——重复提交相同的 `orderLinkId` 时，系统将返回订单已存在的错误。
+* **申购（Stake）**：必须传入 `smartLeverageStakeExtra`，包含 `initialPrice` 和 `breakevenPrice`。系统将强制执行申购滑点保护：若实际价格与 `initialPrice` 偏差超过 ±5%，订单将失败（错误代码 180030）。
+* **赎回（Redeem）**：必须先通过[查询赎回预估金额](./est-redeem)获取 `estRedeemAmount`。结果在服务端缓存 10 分钟，并在提交赎回订单时进行验证。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/advance/place-order" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|category |**true**|string|产品类型，`SmartLeverage`|
+|productId|**true**|string|产品 ID|
+|orderType|**true**|string|订单类型：`Stake`（申购），`Redeem`（提前赎回）|
+|amount|false|string|订单金额。`Stake` 订单必填|
+|accountType|**true**|string|账户类型：`FUND`（资金账户），`UNIFIED`（统一账户）|
+|coin|**true**|string|币种名称。`Redeem` 订单无需填写|
+|orderLinkId|**true**|string|用户自定义订单 ID（最多 36 个字符）|
+|smartLeverageStakeExtra|false|Object|`orderType=Stake` 时必填|
+|> initialPrice|**true**|string|下单时的标的资产价格，用于滑点保护（±5%）。建议使用[查询产品报价](./product-quote)中的 `currentPrice`|
+|> breakevenPrice|**true**|string|用户选择的损益平衡价格。从[查询产品报价](./product-quote)获取|
+|smartLeverageRedeemExtra|false|Object|`orderType=Redeem` 时必填|
+|> positionId|**true**|string|要赎回的仓位 ID|
+|> estRedeemAmount|**true**|string|预估赎回金额，从查询赎回预估金额 API 获取。服务端缓存 10 分钟|
+|> isSlippageProtected|false|bool|是否启用赎回滑点保护。默认值：`false`。启用后，当实际赎回金额与 `estRedeemAmount` 偏差过大时，赎回订单将失败|
+
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|orderId |string |系统生成的订单 ID |
+|orderLinkId |string |用户自定义订单 ID |
+
+
+---
+
+### 请求示例
+
+**申购（Stake）**
+```http
+POST /v5/earn/advance/place-order HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "SmartLeverage",
+    "productId": "12999",
+    "coin": "USDT",
+    "orderType": "Stake",
+    "amount": "100",
+    "accountType": "FUND",
+    "orderLinkId": "usdt-earn-007",
+    "smartLeverageStakeExtra": {
+        "initialPrice": "68403",
+        "breakevenPrice": "68650"
+    }
+}
+```
+
+**赎回（Redeem）**
+```http
+POST /v5/earn/advance/place-order HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "SmartLeverage",
+    "productId": "12999",
+    "orderType": "Redeem",
+    "accountType": "FUND",
+    "orderLinkId": "usdt-earn-008",
+    "smartLeverageRedeemExtra": {
+        "positionId": "1277",
+        "estRedeemAmount": "77.8469",
+        "isSlippageProtected": true
+    }
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "orderId": "97f198e9-b14b-4703-b4a6-a4aa06ba1499",
+        "orderLinkId": "usdt-earn-004"
+    },
+    "retExtInfo": {},
+    "time": 1773815412459
+}
+```

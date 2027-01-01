@@ -1,0 +1,107 @@
+---
+title: Dapatkan senarai kupon
+sidebar_label: Dapatkan senarai kupon
+sidebar_position: 8
+---
+:::info
+* Pengesahan diperlukan.
+* **Had kadar:** 10 permintaan/s (UID)
+:::
+
+Buat pertanyaan kupon kadar faedah (`interestCards`) pengguna untuk kategori produk yang diberikan.
+
+Kad yang dikembalikan merangkumi semua keadaan: `InUse`, `NotUse`, `Expired` dan `AlreadyUsed`.
+
+Untuk menggunakan kupon semasa membuat pesanan, hantar `awardId` dan `specCode` kupon tersebut dalam medan `interestCard` pada permintaan buat pesanan yang sepadan:
+- `FlexibleSaving` → [Buat pesanan](./create-order)
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/earn/coupons" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----- |:-------|:-----|------ |
+|category|**true**|string|Kategori produk: `FlexibleSaving`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----- |:-----|:---------|
+|interestCards|array|Senarai kupon kadar faedah|
+|> awardId|integer|ID unik kupon|
+|> specCode|string|Kod spesifikasi kupon|
+|> coin|string|Nama syiling, cth. `USDT`, `BTC`|
+|> apy|string|Kadar APY bonus sebagai string perpuluhan, cth. `"0.03"` = 3%|
+|> duration|integer|Tempoh sah kupon (hari)|
+|> claimedAt|integer|Masa tuntutan (saat Unix)|
+|> expireAt|integer|Masa tamat tempoh (saat Unix)|
+|> usedAt|integer|Masa penggunaan (saat Unix); `0` jika belum digunakan|
+|> status|string|Status kupon. `InUse`: sedang digunakan, `NotUse`: telah dituntut tetapi belum digunakan, `Expired`: tamat tempoh tanpa digunakan, `AlreadyUsed`: telah digunakan dan diselesaikan|
+|> currentPnl|string|Faedah bonus terakru setakat ini|
+|> limitPnl|string|Had faedah bonus|
+|> positionEffectiveAmount|string|Amaun prinsipal berkesan untuk pengiraan bonus|
+|> productId|integer|ID produk yang dipautkan; diisi untuk `InUse` / `AlreadyUsed`, `0` untuk yang lain|
+|> category|string|Kategori produk yang boleh menggunakan kupon ini: `FlexibleSaving`|
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/coupons?category=FlexibleSaving HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1759983699446
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "interestCards": [
+            {
+                "awardId": 1001,
+                "specCode": "FS_APY_3PCT_30D",
+                "coin": "USDT",
+                "apy": "0.03",
+                "duration": 30,
+                "claimedAt": 1759900800,
+                "expireAt": 1762492800,
+                "usedAt": 0,
+                "status": "NotUse",
+                "currentPnl": "0",
+                "limitPnl": "100",
+                "positionEffectiveAmount": "0",
+                "productId": 0,
+                "category": "FlexibleSaving"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1759983699446
+}
+```

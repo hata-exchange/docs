@@ -1,0 +1,104 @@
+---
+title: 个人成交
+sidebar_label: 个人成交
+sidebar_position: 2
+---
+
+订阅个人成交的推送
+
+:::tip
+单笔订单可能有多次成交
+:::
+
+**All-In-One Topic:** `execution`<br/>
+**Categorised Topic:** `execution.spot`
+
+:::info
+* All-In-One topic 和 Categorised topic **不能**放在同一个订阅请求里
+* All-In-One topic: 允许您监听所有业务线的websocket更新(现货)
+* Categorised Topic: 您只能监听您指定的那个业务的websocket更新
+:::
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|id |string |消息id|
+|topic |string |Topic名 |
+|creationTime |number |消息数据创建时间 |
+|data |array |Object |
+|> [category](../../enum#category) | string | 产品类型 `spot`|
+|> symbol |string |交易对名称|
+|> isLeverage |string |是否自动借贷. 仅`spot`有效. `0`: 否, 币币交易, `1`: 是, 杠杆交易|
+|> orderId |string |订单ID |
+|> orderLinkId |string |用户自定义订单ID|
+|> side |string |订单方向.买：`Buy`,卖：`Sell` |
+|> orderPrice |string |订单价格|
+|> orderQty |string |订单数量|
+|> leavesQty |string |剩余委托未成交数量|
+|> [orderType](../../enum#ordertype) |string |订单类型. 市价单：`Market`,限价单：`Limit` |
+|> [stopOrderType](../../enum#stopordertype) |string |条件单的订单类型。如果该订单不是条件单，则不会返回任何类型|
+|> execFee |string |交易手续费. 您可以从[这里](../../enum#现货交易手续费币种说明)了解现货手续费币种信息|
+|> execId |string |成交Id |
+|> execPrice |string |成交价格 |
+|> execQty |string |成交数量 |
+|> execPnl |string |每笔平仓成交的盈亏. 该值和[交易日志(统一账户)](../../account/transaction-log)中的"cashFlow"字段一致|
+|> [execType](../../enum#exectype) |string |成交类型|
+|> execValue |string |成交价值|
+|> execTime |string |成交时间（毫秒） |
+|> isMaker |Bool |是否是 Maker 订单,`true` 为 maker 订单，`false` 为 taker 订单 |
+|> feeRate |string |手续费率|
+|> blockTradeId |string |大宗交易的订单 ID ，使用 paradigm 进行大宗交易时生成的 ID |
+|> closedSize |string |平仓数量 |
+|> seq |long |序列号, 用于关联成交和仓位的更新<ul><li>同一时间有多笔成交, seq相同</li><li>不同的币对会存在相同seq, 可以使用seq + symbol来做唯一性识别</li></ul>|
+|> feeCurrency |string |交易费用货币|
+
+### 订阅示例
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "execution"
+    ]
+}
+```
+
+
+
+### 推送示例
+
+```json
+{
+    "id": "592324803b2785-26fa-4214-9963-bdd4727f07be",
+    "topic": "execution",
+    "creationTime": 1672364174455,
+    "data": [
+        {
+            "category": "spot",
+            "symbol": "XRPMYR",
+            "execFee": "0.005061",
+            "execId": "7e2ae69c-4edf-5800-a352-893d52b446aa",
+            "execPrice": "0.3374",
+            "execQty": "25",
+            "execType": "Trade",
+            "execValue": "8.435",
+            "execPnl": "0",
+            "isMaker": false,
+            "feeRate": "0.0006",
+            "blockTradeId": "",
+            "leavesQty": "0",
+            "orderId": "f6e324ff-99c2-4e89-9739-3086e47f9381",
+            "orderLinkId": "",
+            "orderPrice": "0.3207",
+            "orderQty": "25",
+            "orderType": "Market",
+            "stopOrderType": "UNKNOWN",
+            "side": "Sell",
+            "execTime": "1672364174443",
+            "isLeverage": "0",
+            "closedSize": "25",
+            "seq": 4688002127,
+            "feeCurrency": "MYR"
+        }
+    ]
+}
+```

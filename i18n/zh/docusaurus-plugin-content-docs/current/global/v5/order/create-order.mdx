@@ -1,0 +1,152 @@
+---
+title: 创建委托单
+sidebar_label: 创建委托单
+sidebar_position: 1
+---
+本接口提供币币交易，现货杠杆交易，合约以及期权的订单创建
+
+:::info
+- **支持的订单类型 (`orderType`):**<br/>
+限价单: <code>orderType</code>=<i>Limit</i>, 需要指定订单数量和价格.<br/>
+<a href="https://support.hata.io">市价单</a>: <code>orderType</code>=<i>Market</i>, 以Hata市场内最优的价格一直执行到成交. 选择市价单时，price 参数为空。在交易系统中，为了保护市价单产生严重的滑点，Hata 交易系统会将市价单转为限价单进行撮合，如果市场价格转限价时，超过滑点设置的阈值，该笔市场价格订单将会被取消。滑点阈值是指订单价格偏离最新成交价格的百分比，目前阈值设置为：BTC 合约3%，其他合约5%。
+
+- **支持的timeInForce策略:**<br/>
+`GTC` 一直有效至取消<br/>
+`IOC` 立即成交或取消<br/>
+`FOK` 完全成交或取消<br/>
+`PostOnly`: 被动委托类型，如果该订单在提交时会被立即执行成交，它将被**取消**. 这样做的目的是为了保护您的订单在提交的过程中，如果因为场内的价格变化，而撮合系统无法委托该笔订单到订单簿，因此会被取消。针对 PostOnly 订单类型，单笔订单可提交的数量比其他类型的订单更多，请参考该[接口](../market/instrument#)中的`lotSizeFilter > postOnlyMaxOrderQty`参数.<br/>
+`RPI`: 提升零售订单价格流动订单; 指定做市商允许下此类订单; 本身具有post only属性, 但是此订单仅和来自网页或者APP端的订单成交
+
+- **如何创建条件单:**<br/>
+在提交订单时，如果设置了**triggerPrice**，则该订单会自动转为条件单。另外条件单不占用保证金，如果条件单触发后，保证金不足，则该笔订单会被取消。
+
+- **<a href="https://support.hata.io">止盈 / 止损</a>**: 您可以在下单时设置止盈止损。另外，您可以通过[设置止盈止损](../position/trading-stop)接口修改持仓时的止盈止损价格。
+
+- **订单数量**: 订单数量，只支持正数。
+
+- **订单价格**: 下限价单，价格字段**必传**。若您有仓位, 下单价格需要高于强平价. 对于设置价格的步长，请参阅该[接口](../market/instrument#)中的`priceFilter` > `tickSize`.
+
+- **用户自定义订单Id**: 最大长度不超过45个字符且唯一。您可以自定义设置的订单ID(`orderLinkId`)，我们会为您关联到Hata系统的唯一订单ID，并把唯一订单ID在活动委托创建成功后一并返回给您（包括Websocket），您可以使用 Hata 的订单ID 和 orderLinkId 去获取和取消订单，如果在参数输入中同时输入 orderId 和 orderLinkId，Hata 会优先以 orderId 为准来处理对应订单.
+
+- **订单持有上限:**<br/>
+**期货:** 单个账户针对合约可持有每个 symbol 最多可同时持有500个普通活动订单。针对**条件单**，单个账户针对合约可持有每个 symbol 最多同时持有 **10** 个条件单<br/>
+**现货:** 单账户单交易对: 总计支持500个挂单，包括最多持有30个止盈止损委托单和30个条件单委托单<br/>
+**期权:** 单账户单币种维度默认最多可持有50个委托单
+
+- **API限频:**<br/>
+请参见[接口频率限制表](../rate-limit#交易)，如需要提高请求频率，请联系您对应的客户经理或通过点击<a href="https://hata.io">这里</a>提交
+
+- **风控限制提示:**<br/>
+Hata 将针对您的 API 请求进行统计监控，当单日 (UTC 0点 - UTC 24点) 单账号（母账号和子账号整体运算）订单总数超过一定上限，平台将保留提醒、警告，以及进行必要性限制的权利。
+使用API的客户默认接受本条款并负有配合调整的义务。
+
+- **只减仓订单:**<br/>
+如果 reduceOnly=true 且订单数量 > 最大订单数量，则系统会自动拆分为多个订单
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/order/create" />
+
+### 请求参数 {#request-parameters}
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|category |**true** |string |产品类型 `spot`, `linear`, `inverse`, `option`|
+|symbol |**true** |string |合约名称|
+|isLeverage |false |integer |是否走现货杠杆下单. `0`(default): 否，则是币币订单, `1`: 是，则是杠杆订单|
+|side |**true** |string |`Buy`, `Sell`|
+|[orderType](../enum#ordertype) |**true** |string |订单类型. `Market`, `Limit`|
+|qty |**true** |string |订单数量 <ul><li>现货: 可以通过设置`marketUnit`来表示市价单qty的单位, 市价买单默认是`quoteCoin`, 市价卖单默认是`baseCoin`</li><li>期货和期权: 总是以base coin作为qty的单位</li><li>期货: 如果传入`qty`="0"以及`reduceOnly`="true", 则可以平掉对应合约可达单个订单允许的最大qty的仓位, 参照[查询可交易产品的规格信息](../market/instrument#)接口里的字段`maxMktOrderQty`或者`maxOrderQty`</li></ul>|
+|marketUnit |false |string |**现货交易**创建市价单时给入参`qty`指定的单位, 支持orderFilter=Order, tpslOrder 和 StopOrder<ul><li>`baseCoin`: 比如, 买BTCUSDT, 则"qty"的单位是BTC</li><li>`quoteCoin`: 比如, 卖BTCUSDT, 则"qty"的单位是USDT</li></ul>|
+|rpiTakerAccess |false |boolean |`true`: 您的订单可以和RPI报价撮合, `false`: 不能和RPI报价撮合. 请先仔细阅读[RPI Taker](https://hata.io/zh/gb/announcements/)的特性|
+|slippageToleranceType |false |string |市价单滑点容差类型, `TickSize`, `Percent`<ul><li>不支持止盈止损、条件单</li><li><b>TickSize</b>: <br/>限制买单最高价格 = ask1 + <code>slippageTolerance</code> x tickSize; <br/>限制卖单最低价格 = bid1 - <code>slippageTolerance</code> x tickSize</li><li><b>Percent</b>: <br/>限制买单最高价格 = ask1 x (1 + <code>slippageTolerance</code> x 0.01); <br/>限制卖单最低价格 = bid1 x (1 - `slippageTolerance` x 0.01)</li></ul>|
+|slippageTolerance |false |string |滑点容差数值 <ul><li>`TickSize`: 范围是[1, 10000], 仅整数</li><li>`Percent`: 范围是[0.01, 10], 最多2位小数</li></ul>|
+|price |false |string |订单价格. <ul><li>市价单将会忽视该字段</li><li>请通过该[接口](../market/instrument#response-parameters)确认最低价格和精度要求</li><li>如果有持仓, 确保价格优于强平价格</li></ul>|
+|triggerDirection |false |integer |条件单参数. 用于辨别期望的方向. <ul><li>`1`: 当市场价上涨到了`triggerPrice`时触发条件单</li><li>`2`: 当市场价下跌到了`triggerPrice`时触发条件单</li></ul>对`linear`和`inverse`有效|
+|orderFilter |false |string |指定订单品种. `Order`: 普通单,`tpslOrder`: 止盈止损单,`StopOrder`: 条件单. 若不传, 默认`Order`<br/>仅对现货有效|
+|triggerPrice |false |string |<ul><li>对于期货, 是条件单触发价格参数. 若您希望市场价是要上升后触发, 确保:<br/> _triggerPrice > 市场价格_<br/>否则, _triggerPrice < 市场价格_</li><li>对于现货, 这是下止盈止损单或者条件单的触发价格参数</li></ul>|
+|[triggerBy](../enum#triggerby) |false |string |条件单参数. 触发价格类型. `LastPrice`, `IndexPrice`, `MarkPrice`<br/>仅对`linear`和`inverse`有效|
+|orderIv |false |string |隐含波动率. 仅`option`有效. 按照实际值传入, e.g., 对于10%, 则传入0.1. `orderIv`比`price`有更高的优先级 |
+|[timeInForce](../enum#timeinforce) |false |string |<a href="https://support.hata.io">订单执行策略</a><ul><li>市价单，系统直接使用`IOC`</li><li>若不传，默认使用`GTC`</li></ul>|
+|[positionIdx](../enum#positionidx) |false |integer |仓位标识, 用户不同仓位模式. 该字段对于双向持仓模式是**必传**:<ul><li>`0`: 单向持仓</li><li>`1`: 买侧双向持仓</li><li>`2`: 卖侧双向持仓</li></ul>|
+|orderLinkId |false |string |用户自定义订单Id <ul><li>category=`option`时，该参数必传</li></ul>|
+|takeProfit |false |string |止盈价格 <ul><li>支持期货、现货和期权</li></ul> |
+|stopLoss |false |string |止损价格 <ul><li>支持期货、现货和期权</li></ul> |
+|[tpTriggerBy](../enum#triggerby) |false |string |触发止盈的价格类型 <ul><li>`MarkPrice`</li><li>`IndexPrice`</li><li>`LastPrice`(默认)</li></ul><br/>仅对`linear`和`inverse`有效|
+|[slTriggerBy](../enum#triggerby) |false |string |触发止损的价格类型 <ul><li>`MarkPrice`</li><li>`IndexPrice`</li><li>`LastPrice`(默认)</li></ul><br/>仅对`linear`和`inverse`有效|
+|reduceOnly |false |boolean |<a href="https://support.hata.io">什么是只减仓?</a> `true` 将这笔订单设为只减仓 <ul><li>当减仓时, reduceOnly=true**必传**</li><li>只减仓单的止盈止损不生效</li></ul>对`linear`, `inverse`和`option`有效|
+|closeOnTrigger |false |boolean |<a href="https://support.hata.io">什么是触发后平仓委托?</a>此选项可以确保您的止损单被用于减仓（平仓）而非加仓，并且在可用保证金不足的情况下，取消其他委托，腾出保证金以确保平仓委托的执行.<br/>仅对`linear`和`inverse`有效 |
+|[smpType](../enum#smptype) |false |string |Smp执行类型. [什么是SMP?](../smp)|
+|mmp |false |boolean |做市商保护, `true` 表示该订单是做市商保护订单. [什么是做市商保护?](../account/set-mmp)<ul><li>仅`option`有效</li></ul>|
+|tpslMode |false |string |止盈止损模式 <ul><li>`Full`: 全部仓位止盈止损.  此时, tpOrderType或者slOrderType必须传`Market`</li><li>`Partial`: 部分仓位止盈止损(下单时没有size选项, 实际上创建tpsl订单时, 是按照实际成交的数量来生成止盈止损). 支持创建限价止盈止损. 注意: 创建限价止盈止损时, tpslMode**必传**且为Partial</li></ul>仅对`linear`和`inverse`有效|
+|tpLimitPrice |false |string |触发止盈后转换为限价单的价格 <ul><li>`linear` & `inverse`: 仅作用于当tpslMode=Partial以及tpOrderType=Limit时</li><li>现货: 参数必传当创建订单时带了`takeProfit` 和 `tpOrderType=Limit`</li></ul>|
+|slLimitPrice |false |string |触发止损后转换为限价单的价格 <ul><li>`linear` & `inverse`: 仅作用于当tpslMode=Partial以及slOrderType=Limit时</li><li>现货: 参数必传当创建订单时带了`stopLoss` 和 `slOrderType=Limit`</li></ul>|
+|tpOrderType |false |string |止盈触发后的订单类型 <ul>category="linear"或"inverse": `Market`(默认), `Limit`<br/>对于tpslMode=Full, 仅支持tpOrderType=Market<ul><li>现货: <br/>`Market`: 当带了参数"takeProfit", <br/>`Limit`: 当带了参数"takeProfit" 和 "tpLimitPrice" </li></ul></ul>|
+|slOrderType |false |string |止损触发后的订单类型 <ul><li>category="linear"或"inverse": `Market`(默认), `Limit`<br/>对于tpslMode=Full, 仅支持slOrderType=Market</li><li>现货: <br/>`Market`: 当带了参数"stopLoss", <br/>`Limit`: 当带了参数"stopLoss" 和 "slLimitPrice" </li></ul>|
+|bboSideType |false |string |<ul><li>`Queue`: 用orderbook 上与`side`同向的order price挂单 </li><li>`Counterparty`: 用orderbook 上与`side`异向的order price挂单 </li></ul> 对`linear`和`inverse`有效|
+|bboLevel |false |string |`1`,`2`,`3`,`4`,`5` 对`linear`和`inverse`有效|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|orderId |string |订单ID |
+|orderLinkId |string |用户自定义订单ID |
+
+:::info
+ack仅表示请求被成功接受. 请使用websocket-order推送来确认订单状态
+:::
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/order/create HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+// 现货下仅maker单
+{"category":"spot","symbol":"BTCUSDT","side":"Buy","orderType":"Limit","qty":"0.1","price":"15600","timeInForce":"PostOnly","orderLinkId":"spot-test-01","isLeverage":0,"orderFilter":"Order"}
+
+// 杠杆交易单
+{"category":"spot","symbol":"BTCUSDT","side":"Buy","orderType":"Limit","qty":"0.1","price":"15600","timeInForce":"GTC","orderLinkId":"spot-test-limit","isLeverage":1,"orderFilter":"Order"}
+
+// 现货市价单, qty为报价币种金额
+{"category":"spot","symbol":"BTCUSDT","side":"Buy","orderType":"Market","qty":"200","timeInForce":"IOC","orderLinkId":"spot-test-04","isLeverage":0,"orderFilter":"Order"}
+
+// USDT永续开多仓订单 (单向持仓)
+{"category":"linear","symbol":"BTCUSDT","side":"Buy","orderType":"Limit","qty":"1","price":"25000","timeInForce":"GTC","positionIdx":0,"orderLinkId":"usdt-test-01","reduceOnly":false,"takeProfit":"28000","stopLoss":"20000","tpslMode":"Partial","tpOrderType":"Limit","slOrderType":"Limit","tpLimitPrice":"27500","slLimitPrice":"20500"}
+
+// USDT永续平多仓订单 (单向持仓)
+{"category": "linear", "symbol": "BTCUSDT", "side": "Sell", "orderType": "Limit", "qty": "1", "price": "30000", "timeInForce": "GTC", "positionIdx": 0, "orderLinkId": "usdt-test-02", "reduceOnly": true}
+```
+
+</TabItem>
+
+
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderId": "1321003749386327552",
+        "orderLinkId": "spot-test-postonly"
+    },
+    "retExtInfo": {},
+    "time": 1672211918471
+}
+```

@@ -1,0 +1,80 @@
+---
+title: Batalkan pesanan
+sidebar_label: Batalkan pesanan
+sidebar_position: 3
+---
+
+:::info important
+- Anda mesti menyatakan `orderId` atau `orderLinkId` untuk membatalkan pesanan.
+- Jika `orderId` dan `orderLinkId` tidak sepadan, sistem akan memproses `orderId` dahulu.
+- Anda hanya boleh membatalkan pesanan yang **belum dipenuhi** atau **dipenuhi sebahagian**.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/order/cancel" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk. `linear`, `inverse`, `spot`, `option` |
+|symbol |**true** |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja|
+|orderId |false |string |ID pesanan. Sama ada `orderId` atau `orderLinkId` adalah **wajib** |
+|orderLinkId |false |string |ID pesanan tersuai pengguna. Sama ada `orderId` atau `orderLinkId` adalah **wajib** |
+|orderFilter |false |string |Dagangan spot **sahaja**<ul><li>`Order`</li><li>`tpslOrder`</li><li>`StopOrder`</li></ul>Jika tidak dihantar, `Order` digunakan secara lalai|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|orderId |string |ID pesanan |
+|orderLinkId |string |ID pesanan tersuai pengguna |
+
+:::info
+Perakuan penerimaan permintaan batal pesanan menunjukkan bahawa permintaan telah berjaya diterima. Permintaan ini adalah tak segerak, jadi sila gunakan WebSocket untuk mengesahkan status pesanan.
+:::
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/order/cancel HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672217376681
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+  "category": "linear",
+  "symbol": "BTCPERP",
+  "orderLinkId": null,
+  "orderId":"c6f055d9-7f21-4079-913d-e6523a9cfffa"
+}
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderId": "c6f055d9-7f21-4079-913d-e6523a9cfffa",
+        "orderLinkId": "linear-004"
+    },
+    "retExtInfo": {},
+    "time": 1672217377164
+}
+```

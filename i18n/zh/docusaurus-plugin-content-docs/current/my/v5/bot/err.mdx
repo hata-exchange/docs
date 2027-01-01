@@ -1,0 +1,30 @@
+---
+title: 机器人错误码
+sidebar_label: 错误码
+---
+
+Bot API 返回的 HTTP 层级错误码。
+
+## 定投机器人（DCA Bot）
+
+适用端点：[创建](./dca/create)、[关闭](./dca/close)
+
+| error_code | error_msg | 适用端点 |
+|:----------:|:----------|:--------|
+| 400 | Invalid parameters (e.g., duplicated symbols, invalid frequency)（参数无效，例如重复的交易对或无效的频率） | 创建 |
+| 421 | User is banned（用户已被封禁） | 创建 |
+| 503 | Bot cannot be closed currently (investment cycle in progress)（机器人当前无法关闭，投资周期进行中） | 关闭 |
+
+---
+
+## 现货网格机器人（Spot Grid Bot）
+
+适用端点：[创建](./spot-grid/create)、[关闭](./spot-grid/close)、[查询详情](./spot-grid/get-detail)、[验证输入](./spot-grid/validate-input)
+
+| error_code | error_msg | 适用端点 |
+|:----------:|:----------|:--------|
+| 400 | Invalid request parameters（请求参数无效） | 创建、验证输入 |
+| 401 | Insufficient balance（余额不足） | 创建 |
+| 404 | Grid bot not found（找不到网格机器人） | 查询详情 |
+| 405 | Grid cannot be cancelled (already in CANCELLING or COMPLETED state)（网格无法取消，已处于取消中或已完成状态） | 关闭 |
+| 421 | User is banned（用户已被封禁） | 创建 |

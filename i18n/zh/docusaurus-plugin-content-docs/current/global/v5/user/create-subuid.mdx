@@ -1,0 +1,79 @@
+---
+title: 新建子账户
+sidebar_label: 新建子账户
+sidebar_position: 1
+---
+创建新的子账户。需使用<b>母</b>账户的API key。
+
+:::tip
+在调用接口时，使用的API key至少需要拥有以下其中一种权限
+* 母API key: "Account Transfer（资产账户划转）", "Subaccount Transfer（母子账户划转）", "Withdrawal（提币）"
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/user/create-sub-member" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|username |<b>true</b> |string |给新的子账户创建一个用户名。<ul><li>6-16位字符，须同时含有数字和字母。</li><li>不能与已存在或已删除的账户用户名重复。</li></ul>|
+|password |false |string |给新的子账户设置一个密码。<ul><li>8-30位字符，须同时含有数字和大小写字母。</li></ul>|
+|memberType |<b>true</b> |integer |`1`: 普通子账户, `6`: 托管子账户|
+|switch |false |integer |<ul><li> `0`: 关闭快捷登陆 (默认关闭)</li><li>  `1`: 打开快捷登陆.</li></ul>|
+|isUta |false |boolean |**废弃**, 总是创建UTA子账户|
+|note |false |string |设置备注 |
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|uid |string |子账户userId |
+|username |string |给新的子账户创建一个用户名 <ul><li>6-16位字符，须同时含有数字和字母。</li><li>不能与已存在或已删除的账户用户名重复。</li></ul>|
+|memberType |integer |`1`: 普通子账户, `6`: 托管子账户|
+|status |integer |账户状态<ul><li>`1`: 正常</li><li>`2`: 登陆封禁</li><li>`4`: 冻结 </li></ul>|
+|remark |string |设置的备注 |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/user/create-sub-member HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676429344202
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "username": "xxxxx",
+    "memberType": 1,
+    "switch": 1,
+    "note": "test"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "uid": "53888000",
+        "username": "xxxxx",
+        "memberType": 1,
+        "status": 1,
+        "remark": "test"
+    },
+    "retExtInfo": {},
+    "time": 1676429344734
+}
+```

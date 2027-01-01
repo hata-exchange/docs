@@ -1,0 +1,88 @@
+---
+title: Dapatkan jumlah boleh dikeluarkan
+sidebar_label: Dapatkan jumlah boleh dikeluarkan
+sidebar_position: 3
+---
+:::info
+**Bagaimanakah sebahagian dana boleh tertakluk kepada permintaan pengeluaran tertangguh?**
+* **Deposit dalam rantaian**: Jika bilangan pengesahan dalam rantaian belum mencapai tahap kawalan risiko, sebahagian dana akan dibekukan untuk suatu tempoh sehingga dinyahbekukan.
+* **Membeli kripto**: Jika terdapat risiko, dana akan dibekukan untuk tempoh tertentu dan tidak boleh dikeluarkan.
+
+**Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data**
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/withdraw/withdrawable-amount" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|coin |**true** |string |Nama syiling, huruf besar sahaja|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|limitAmountUsd|string |Jumlah yang dibekukan disebabkan risiko, dalam USD |
+|withdrawableAmount|Object | |
+|> SPOT|Object|Dompet spot, ia tidak dikembalikan jika dompet spot dialih keluar |
+|>> coin|string |Nama syiling |
+|>> withdrawableAmount|string|Jumlah yang boleh dikeluarkan |
+|>> availableBalance|string|Baki tersedia |
+|> FUND|Object|Dompet Pendanaan |
+|>> coin|string |Nama syiling |
+|>> withdrawableAmount|string|Jumlah yang boleh dikeluarkan|
+|>> availableBalance|string|Baki tersedia|
+|> UTA|Object|Dompet Bersepadu |
+|>> coin|string |Nama syiling |
+|>> withdrawableAmount|string|Jumlah yang boleh dikeluarkan|
+|>> availableBalance|string|Baki tersedia|
+|> EARN|Object|Akaun Jana, ia tidak dikembalikan apabila syiling tidak menyokong pengeluaran melalui akaun Jana|
+|>> coin|string |Nama syiling |
+|>> withdrawableAmount|string|Jumlah yang boleh dikeluarkan|
+|>> availableBalance|string|Baki tersedia|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/withdraw/withdrawable-amount?coin=MYR HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1677565621998
+X-BAPI-RECV-WINDOW: 50000
+X-BAPI-SIGN: XXXXXX
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "limitAmountUsd": "595051.7",
+        "withdrawableAmount": {
+            "FUND": {
+                "coin": "MYR",
+                "withdrawableAmount": "155805.847",
+                "availableBalance": "155805.847"
+            },
+            "UTA": {
+                "coin": "MYR",
+                "withdrawableAmount": "498751.0882",
+                "availableBalance": "498751.0882"
+            }
+        }
+    },
+    "retExtInfo": {},
+    "time": 1754009688289
+}
+```

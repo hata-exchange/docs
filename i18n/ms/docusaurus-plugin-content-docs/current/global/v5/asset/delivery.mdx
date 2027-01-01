@@ -1,0 +1,92 @@
+---
+title: Dapatkan rekod penyerahan
+sidebar_label: Dapatkan rekod penyerahan (2 tahun)
+sidebar_position: 0.02
+---
+
+Dapatkan rekod penyerahan Futures Inverse, Futures USDC, Futures USDT dan Opsyen, diisih mengikut `deliveryTime` dalam tertib menurun
+
+
+:::info
+* Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/delivery-record" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk `inverse`(futures inverse), `linear`(futures USDT/USDC), `option`|
+|symbol |false |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja |
+|startTime |false |integer |Cap masa mula (ms) <ul><li>Jika startTime dan endTime tidak dihantar, 30 hari dikembalikan secara lalai</li><li>Jika hanya startTime dihantar, julat antara startTime dengan startTime + 30 hari dikembalikan </li><li>Jika hanya endTime dihantar, julat antara endTime - 30 hari dengan endTime dikembalikan</li><li>Jika kedua-duanya dihantar, syaratnya ialah endTime - startTime &lt;= 30 hari</li></ul> |
+|endTime |false |integer |Cap masa tamat (ms) |
+|expDate |false |string |Tarikh luput. `25MAR22`. Lalai: kembalikan semua |
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `50`]. Lalai: `20`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|category |string |Jenis produk|
+|list |array |Object |
+|> deliveryTime |number |Masa penyerahan (ms) |
+|> symbol |string |Nama simbol |
+|> side |string |`Buy`,`Sell` |
+|> position |string |Saiz yang dilaksanakan |
+|> entryPrice |string |Harga masuk purata |
+|> deliveryPrice |string |Harga penyerahan |
+|> strike |string |Harga laksana |
+|> fee |string |Yuran dagangan |
+|> deliveryRpl |string |PnL direalisasi bagi penyerahan |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/delivery-record?expDate=29DEC22&category=option HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672362112944
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "nextPageCursor": "132791%3A0%2C132791%3A0",
+        "category": "option",
+        "list": [
+            {
+                "symbol": "BTC-29DEC22-16000-P",
+                "side": "Buy",
+                "deliveryTime": 1672300800860,
+                "strike": "16000",
+                "fee": "0.00000000",
+                "position": "0.01",
+                "deliveryPrice": "16541.86369547",
+                "deliveryRpl": "3.5"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672362116184
+}
+```

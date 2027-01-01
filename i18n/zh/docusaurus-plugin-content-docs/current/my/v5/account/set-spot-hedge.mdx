@@ -1,0 +1,55 @@
+---
+title: 设置现货对冲
+sidebar_label: 设置现货对冲
+sidebar_position: 13
+---
+您可以开关现货对从功能, 仅限统一账户组合保证金模式下
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/account/set-hedging-mode" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|setHedgingMode |**true** |string |`ON`, `OFF`|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|retCode |integer |Result code |
+|retMsg |string |Result message |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/set-hedging-mode HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1700117968580
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 31
+
+{
+    "setHedgingMode": "OFF"
+}
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "SUCCESS"
+}
+```

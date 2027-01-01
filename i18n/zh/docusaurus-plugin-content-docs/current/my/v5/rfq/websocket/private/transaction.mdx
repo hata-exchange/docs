@@ -1,0 +1,92 @@
+---
+title: 交易频道
+sidebar_label: 交易频道
+sidebar_position: 1
+---
+
+获取用户自己的大宗交易信息。同一大宗交易中的所有 legs 都包含在同一更新中。只要用户作为交易对手方进行大宗交易，数据将被推送。
+
+**主题：** `rfq.open.trades`
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|id |string |消息 ID|
+|topic | string  | 主题名称                                                                                                                              |
+|creationTime | int   | 数据创建时间戳（毫秒）                                                                                                              |
+|data |array |Object |
+| data              | array               |                                                                               |
+| > rfqId           | string              | 询价单 ID                                                                                                                            |
+| > rfqLinkId       | string              | 询价单的自定义 ID，客户的敏感信息，不会向报价方披露，返回 ""。                 |
+| > quoteId         | string              | 报价单 ID                                                                      |
+| > quoteLinkId     | string              | 报价单自定义 ID，客户的敏感信息，不会向询价方披露，返回 ""。                      |
+| > quoteSide       | string              | 已完成询价的返回，执行的报价方向，`buy`（买入） 或 `sell`（卖出）                                                                |
+| > strategyType    | string              | 询价标签                                                                                                                         |
+| > status          | string              | 状态：`Filled`（已成交）、`Failed`（失败）                                                                                                               |
+| > rfqDeskCode     | string              | 询价方的唯一识别码，如果在询价期间设置为匿名，则不可见                |
+| > quoteDeskCode   | string              | 报价方的唯一识别码，如果在报价期间设置为匿名，则不可见            |
+| > createdAt       | string              | 交易创建的时间（毫秒），例如 1650380963                                                                        |
+| > updatedAt       | string              | 交易更新的时间（毫秒），例如 1650380964                                                                        |
+| > legs            | Array of objects    | 组合交易                                                                                                               |
+| >> category       | string              | 类别。有效值包括：`linear`（线性）、`option`（期权） 和 `spot`（现货）                                                                         |
+| >> orderId        | string              | Hata 订单 ID                                                                                                                        |
+| >> symbol         | string              | 交易对名称                                                                                                              |
+| >> side           | string              | 方向，有效值为 `buy`（买入） 和 `sell`（卖出）                                                                                              |
+| >> price          | string              | 执行价格                                                                                                                       |
+| >> qty            | string              | 执行数量                                                                                                                  |
+| >> markPrice      | string              | 交易时的标记价格（合约），现货的标记价格为 indexPrice                                                 |
+| >> execFee        | string              | Taker 或 Maker 支付给交易所的大宗交易手续费（以基础货币计算）。                                        |
+| >> execId         | string              | 交易所生成的唯一交易 ID                                                                                           |
+| >> resultCode     | integer             | 该订单的状态码。"0" 表示成功                                                                                  |
+| >>resultMessage  | string              | 关于 resultCode 的错误信息。如果 resultCode 为 "0"，则 resultMessage 为 ""。                                                            |
+| >> rejectParty    | string              | 如果状态为 `Filled` 则为空。有效值为：`Taker` 或 `Maker`（如果状态为 `Rejected`）；"rejectParty=`hata`" 表示错误发生于 Hata 端。 |
+
+### 订阅示例
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "rfq.open.trades"
+    ]
+}
+```
+
+### 数据流示例
+
+```json
+{
+  "topic": "rfq.open.trades",
+  "creationTime": 1757578749474,
+  "data": [
+    {
+      "rfqId": "1757578410512325974246073709371267",
+      "rfqLinkId": "",
+      "quoteId": "1757578719388835162295211364781592",
+      "quoteLinkId": "",
+      "quoteSide": "Buy",
+      "strategyType": "custom",
+      "status": "Filled",
+      "rfqDeskCode": "1nu9d1",
+      "quoteDeskCode": "test0904",
+      "legs": [
+        {
+          "category": "linear",
+          "symbol": "BTCUSDT",
+          "side": "Buy",
+          "price": "91600",
+          "qty": "1",
+          "orderId": "64fe4108-555e-4361-ae2d-3a8d0c292859",
+          "markPrice": "91741.11",
+          "execFee": "-1.374",
+          "execId": "42b8be1e-36cf-4aba-bb75-4602cc11df37",
+          "resultCode": 0,
+          "resultMessage": "",
+          "rejectParty": ""
+        }
+      ],
+      "createdAt": "1757578749361",
+      "updatedAt": "1757578749464"
+    }
+  ]
+}
+```

@@ -1,0 +1,120 @@
+---
+title: 查询最新行情信息
+sidebar_label: 查询最新行情信息
+sidebar_position: 6
+---
+
+可获取到快照的最新市场价格，最佳买卖价格，以及过去时间内的交易量等.
+> **覆盖范围: 现货**
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/market/tickers" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型. `spot` |
+|[symbol](../enum#symbol) |false |string |交易对名称 |
+
+### 响应参数
+    <table border="0.8">
+        <tr>
+            <th>参数</th><th>类型</th><th>说明</th>
+        </tr>
+        <tr>
+            <td>category</td><td>string</td><td>产品类型</td>
+        </tr>
+        <tr>
+            <td>list</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>交易对名称 </td>
+        </tr>
+        <tr>
+            <td>> bid1Price</td><td>string</td><td>买1价 </td>
+        </tr>
+        <tr>
+            <td>> bid1Size</td><td>string</td><td>买1价的数量 </td>
+        </tr>
+        <tr>
+            <td>> ask1Price</td><td>string</td><td>卖1价 </td>
+        </tr>
+        <tr>
+            <td>> ask1Size</td><td>string</td><td>卖1价的数量 </td>
+        </tr>
+        <tr>
+            <td>> lastPrice</td><td>string</td><td>最新市场成交价 </td>
+        </tr>
+        <tr>
+            <td>> prevPrice24h</td><td>string</td><td>24小时前的整点市价 </td>
+        </tr>
+        <tr>
+            <td>> price24hPcnt</td><td>string</td><td>市场价格相对24h前变化的百分比 </td>
+        </tr>
+        <tr>
+            <td>> highPrice24h</td><td>string</td><td>最近24小时的最高价 </td>
+        </tr>
+        <tr>
+            <td>> lowPrice24h</td><td>string</td><td>最近24小时的最低价 </td>
+        </tr>
+        <tr>
+            <td>> turnover24h</td><td>string</td><td>最近24小时成交额 </td>
+        </tr>
+        <tr>
+            <td>> volume24h</td><td>string</td><td>最近24小时成交量 </td>
+        </tr>
+    </table>
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/tickers?category=spot&symbol=BTCMYR HTTP/1.1
+Host: api-my.hata.io
+```
+
+</TabItem>
+
+
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "spot",
+        "list": [
+            {
+                "symbol": "BTCMYR",
+                "bid1Price": "20517.96",
+                "bid1Size": "2",
+                "ask1Price": "20527.77",
+                "ask1Size": "1.862172",
+                "lastPrice": "20533.13",
+                "prevPrice24h": "20393.48",
+                "price24hPcnt": "0.0068",
+                "highPrice24h": "21128.12",
+                "lowPrice24h": "20318.89",
+                "turnover24h": "243765620.65899866",
+                "volume24h": "11801.27771"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1673859087947
+}
+```

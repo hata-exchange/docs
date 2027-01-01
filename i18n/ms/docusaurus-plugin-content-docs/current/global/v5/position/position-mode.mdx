@@ -1,0 +1,133 @@
+---
+title: Tukar mod posisi
+sidebar_label: Tukar mod posisi
+sidebar_position: 2.8
+---
+Menyokong penukaran mod posisi untuk **USDT perpetual** dan **Inverse futures**. Jika anda berada dalam mod sehala, anda hanya boleh membuka satu posisi pada sisi Beli atau Jual. Jika anda berada dalam mod lindung nilai, anda boleh membuka posisi pada kedua-dua sisi Beli dan Jual secara serentak.
+
+:::tip
+* Keutamaan konfigurasi untuk berkuat kuasa: simbol > syiling > lalai sistem
+* Lalai sistem: mod sehala
+* Jika permintaan dibuat mengikut syiling (settleCoin), semua simbol berdasarkan settleCoin ini yang tidak mempunyai posisi dan pesanan terbuka akan ditukar secara kelompok, dan simbol baharu yang disenaraikan berdasarkan settleCoin ini akan menggunakan mod yang sama seperti yang anda tetapkan.
+:::
+
+### Contoh {#example}
+
+<table class="custom_table">
+    <tr>
+        <th></th><th>Lalai sistem</th><th>syiling</th><th>simbol</th>
+    </tr>
+    <tr>
+        <td>Tetapan awal</td><td>sehala</td><td>tidak pernah dikonfigurasikan</td><td>tidak pernah dikonfigurasikan</td>
+    </tr>
+    <tr>
+        <td>Hasil</td><td colspan="3">Semua pasangan dagangan USDT perpetual berada dalam mod sehala</td>
+    </tr>
+    <tr>
+        <td><b>Perubahan 1</b></td><td>-</td><td>-</td><td>Tetapkan BTCUSDT kepada mod lindung nilai</td>
+    </tr>
+    <tr>
+        <td>Hasil</td><td colspan="3">BTCUSDT bertukar kepada mod lindung nilai, dan semua simbol lain kekal dalam mod sehala</td>
+    </tr>
+    <tr>
+        <td>senaraikan simbol baharu ETHUSDT</td><td colspan="3">ETHUSDT berada dalam mod sehala (mewarisi peraturan lalai) </td>
+    </tr>
+    <tr>
+        <td><b>Perubahan 2</b></td><td>-</td><td>Tetapkan USDT kepada mod lindung nilai</td><td>-</td>
+    </tr>
+    <tr>
+        <td>Hasil</td><td colspan="3">Semua pasangan dagangan semasa tanpa posisi atau pesanan berada dalam mod lindung nilai, dan tiada pelarasan akan dibuat untuk pasangan dagangan yang mempunyai posisi dan pesanan</td>
+    </tr>
+    <tr>
+        <td>senaraikan simbol baharu SOLUSDT</td><td colspan="3">SOLUSDT berada dalam mod lindung nilai (Mewarisi peraturan syiling)</td>
+    </tr>
+    <tr>
+        <td><b>Perubahan 3</b></td><td>-</td><td>-</td><td>Tetapkan ASXUSDT kepada mod sehala</td>
+    </tr>
+    <tr>
+        <td>Hasil yang berkuat kuasa</td><td colspan="3">AXSUSDT berada dalam mod sehala, pasangan dagangan lain tidak berubah</td>
+    </tr>
+    <tr>
+        <td>senaraikan simbol baharu BITUSDT</td><td colspan="3">BITUSDT berada dalam mod lindung nilai (Mewarisi peraturan syiling)</td>
+    </tr>
+</table>
+
+### Keupayaan penukaran mod posisi untuk setiap kontrak {#the-position-switch-ability-for-each-contract}
+<table class="custom_table">
+    <tr>
+        <th></th><th>UTA2.0</th>
+    </tr>
+    <tr>
+        <td>USDT perpetual</td><td><b>Menyokong mod sehala & mod lindung nilai</b></td>
+    </tr>
+    <tr>
+        <td>USDT futures</td><td><b>Menyokong mod sehala & mod lindung nilai</b></td>
+    </tr>
+    <tr>
+        <td>USDC perpetual</td><td><b>Menyokong mod sehala & mod lindung nilai</b></td>
+    </tr>
+    <tr>
+        <td>Inverse perpetual</td><td><b>Menyokong mod sehala & mod lindung nilai</b></td>
+    </tr>
+    <tr>
+        <td>Inverse futures</td><td><b>Menyokong mod sehala & mod lindung nilai</b></td>
+    </tr>
+</table>
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/position/switch-mode" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk `linear`, Kontrak USDT|
+|symbol |false |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja. Sama ada `symbol` atau `coin` adalah **wajib**. `symbol` mempunyai keutamaan yang lebih tinggi |
+|coin |false |string |Syiling, huruf besar sahaja |
+|mode |**true** |integer |Mod posisi. `0`: Tunggal Digabungkan. `3`: Kedua-dua Sisi|
+
+
+---
+
+### Parameter respons {#response-parameters}
+Tiada
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/position/switch-mode HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675249072041
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 87
+
+{
+    "category":"inverse",
+    "symbol":"BTCUSDH23",
+    "coin": null,
+    "mode": 0
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1675249072814
+}
+```

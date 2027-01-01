@@ -1,0 +1,92 @@
+---
+title: 获取盘口
+sidebar_label: 获取盘口
+sidebar_position: 8
+---
+
+查询预测市场结果代币的完整盘口快照（买卖深度）。适合在下大单前预估价格冲击。如仅需当前最优价格，请使用 [获取代币价格](token-price)。
+
+:::info
+- 每次请求最多 20 个代币 ID
+- 返回所有可用数量的价格档位
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/prediction/order-book" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|tokenIds |**true** |array |结果代币 ID 列表，最多 20 个|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|tokenId |string |结果代币 ID|
+|bids |array |买单，按价格降序排列|
+|> price |string |买入价格|
+|> size |string |可用数量（份额）|
+|asks |array |卖单，按价格升序排列|
+|> price |string |卖出价格|
+|> size |string |可用数量（份额）|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/prediction/order-book HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "tokenIds": ["token_yes_123"]
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": [
+        {
+            "tokenId": "token_yes_123",
+            "bids": [
+                {"price": "0.64", "size": "1000"},
+                {"price": "0.63", "size": "2500"}
+            ],
+            "asks": [
+                {"price": "0.66", "size": "800"},
+                {"price": "0.67", "size": "1500"}
+            ]
+        }
+    ],
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

@@ -1,0 +1,94 @@
+---
+title: Minta sebut harga 
+sidebar_label: Minta sebut harga
+sidebar_position: 2
+---
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/asset/exchange/quote-apply" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[accountType](/global/v5/enum#convertaccounttype) |**true** |string |Jenis dompet|
+|fromCoin |**true** |string |Tukar daripada syiling (syiling untuk dijual)|
+|toCoin |**true** |string |Tukar kepada syiling (syiling untuk dibeli)|
+|requestCoin |**true** |string |Syiling permintaan, sama seperti fromCoin <ul><li>Pada masa hadapan, kami mungkin menyokong requestCoin=toCoin</li></ul>|
+|requestAmount |**true** |string |Jumlah syiling permintaan (jumlah yang ingin anda jual)|
+|fromCoinType |false |string |`crypto`|
+|toCoinType |false |string |`crypto`|
+|paramType |false |string |`opFrom`, digunakan terutamanya untuk pengguna broker API|
+|paramValue |false |string |ID broker, digunakan terutamanya untuk pengguna broker API|
+|requestId |false |string |ID permintaan tersuai <ul><li>panjang maksimum 36</li><li>Secara amnya ia tidak diperlukan, tetapi mengisi medan ini memudahkan anda menjejak permintaan sebut harga secara dalaman</li></ul>|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|quoteTxId |string|ID transaksi sebut harga. ID ini dijana oleh sistem, dan digunakan untuk mengesahkan sebut harga serta menyemak hasil transaksi|
+|exchangeRate |string|Kadar pertukaran|
+|fromCoin |string|Syiling asal|
+|fromCoinType |string|Jenis syiling asal. `crypto`|
+|toCoin |string|Syiling sasaran|
+|toCoinType |string|Jenis syiling sasaran. `crypto`|
+|fromAmount |string|Jumlah syiling asal (jumlah untuk dijual)|
+|toAmount |string|Jumlah syiling sasaran (jumlah untuk dibeli mengikut kadar pertukaran)|
+|expiredTime |string|Masa tamat tempoh bagi sebut harga ini (15 saat)|
+|requestId |string|ID permintaan tersuai|
+|extTaxAndFee|array |Medan berkaitan pematuhan. Pada masa ini mengembalikan array kosong, yang mungkin digunakan pada masa hadapan
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/exchange/quote-apply HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1720071077014
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+Content-Length: 172
+
+{
+    "requestId": "test-00002",
+    "fromCoin": "ETH",
+    "toCoin": "BTC",
+    "accountType": "eb_convert_funding",
+    "requestCoin": "ETH",
+    "requestAmount": "0.1",
+    "paramType": "opFrom",
+    "paramValue": "broker-id-001"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "quoteTxId": "10100108106409340067234418688",
+        "exchangeRate": "0.053517914861880000",
+        "fromCoin": "ETH",
+        "fromCoinType": "crypto",
+        "toCoin": "BTC",
+        "toCoinType": "crypto",
+        "fromAmount": "0.1",
+        "toAmount": "0.005351791486188000",
+        "expiredTime": "1720071092225",
+        "requestId": "test-00002",
+        "extTaxAndFee":[]
+    },
+    "retExtInfo": {},
+    "time": 1720071077265
+}
+```

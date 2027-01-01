@@ -1,0 +1,110 @@
+---
+title: Dapatkan jumlah aset ahli
+sidebar_label: Dapatkan jumlah aset ahli
+sidebar_position: 15
+---
+
+Dapatkan jumlah aset merentas semua akaun ahli (akaun induk dan subakaun), dengan penilaian pilihan dalam denominasi syiling.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/total-members-assets" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|coin |false |string |Nama syiling, cth. `BTC`, `MYR`. Jika tidak dinyatakan, lalai kepada `BTC`. Jika dinyatakan, jumlah aset akan disebut dalam syiling ini|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|total |string |Jumlah nilai aset |
+|quoteTotal |string |Jumlah nilai aset dalam syiling sebut harga |
+|stat |integer |Sama ada terdapat pengecualian semasa meminta data hiliran. `0`: normal, bukan sifar: pengecualian berlaku |
+|list |array&lt;object&gt; |Senarai aset akaun |
+|> uid |long |ID pengguna |
+|> isM |boolean |Sama ada ia akaun induk. Hanya dikembalikan apabila akaun tersebut ialah **akaun induk** |
+|> type |integer |Jenis subakaun. Hanya dikembalikan apabila akaun tersebut ialah **subakaun**. `1`: Subakaun biasa, `2`: Subakaun MT4, `3`: Subakaun Bot Dagangan, `4`: Subakaun ketua dagangan salin, `5`: Subakaun pengikut dagangan salin, `6`: Subakaun kustodi, `7`: Subakaun kustodi dana, `8`: Subakaun demo, `9`: Subakaun Copy Pro, `10`: Subakaun ikutan MT5, `11`: Subakaun vendor Jana, `12`: Subakaun dana Jana |
+|> stat |integer |Sama ada terdapat pengecualian semasa meminta data hiliran. `0`: normal, bukan sifar: pengecualian berlaku |
+|> origb |string |Baki asal dalam MYR |
+|> quoteb |string |Baki dalam syiling sebut harga (syiling yang dinyatakan dalam parameter permintaan) |
+|> items |array&lt;object&gt; |Pecahan jenis subakaun |
+|>> type |string |Jenis akaun, cth. `ACCOUNT_TYPE_FUND`, `ACCOUNT_TYPE_UNIFIED` |
+|>> origb |string |Baki asal dalam MYR |
+|>> quoteb |string |Baki dalam syiling sebut harga (syiling yang dinyatakan dalam parameter permintaan) |
+|>> stat |integer |Sama ada terdapat pengecualian semasa meminta data hiliran. `0`: normal, bukan sifar: pengecualian berlaku |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/total-members-assets?coin=BTC HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773230920000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "total": "7369376.9136310276027477088095516543224115696",
+        "stat": 0,
+        "quoteTotal": "126.18796084984636306",
+        "list": [
+            {
+                "origb": "7252396.5385745423203887154762334543224115696",
+                "uid": 1001796602,
+                "isM": true,
+                "stat": 0,
+                "items": [
+                    {
+                        "origb": "7180203.788461284230524983",
+                        "stat": 0,
+                        "type": "ACCOUNT_TYPE_FUND",
+                        "quoteb": "122.948695007898702577"
+                    },
+                    {
+                        "origb": "17.467024256661260423",
+                        "stat": 0,
+                        "type": "ACCOUNT_TYPE_UNIFIED",
+                        "quoteb": "0.000299092881107213"
+                    },
+                    {
+                        "origb": "17920.161",
+                        "stat": 0,
+                        "type": "ACCOUNT_TYPE_CONTRACT",
+                        "quoteb": "0.306782556651556862"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1773230927614
+}
+```

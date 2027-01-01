@@ -1,0 +1,85 @@
+---
+title: 查询价差活动单
+sidebar_label: 查询价差活动单
+sidebar_position: 5
+---
+
+:::info
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/spread/order/realtime" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|symbol |false |string |价差产品名称|
+|baseCoin |false |string |交易币种|
+|orderId |false |string |价差订单ID |
+|orderLinkId |false |string |用户自定义ID |
+|limit |false |integer |每页数量限制. [`1`, `50`]. 默认: `20`|
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array&lt;object&gt; |订单信息 |
+|> symbol|string |价差产品名称 |
+|> orderType|string |订单类型, `Market`, `Limit` |
+|> updatedTime|string |订单更新时间 (毫秒) |
+|> orderId|string |价差订单ID|
+|> orderLinkId|string |用户自定义ID |
+|> side|string |订单方向, `Buy`, `Sell` |
+|> leavesQty|string |剩余未成交数量 |
+|> orderStatus|string |订单状态, `New`, `PartiallyFilled` |
+|> cumExecQty|string |累计成交数量 |
+|> price|string |订单价格 |
+|> qty|string |订单数量|
+|> createdTime|string |订单创建时间 (毫秒) |
+|> timeInForce|string |订单执行策略, `GTC`, `FOK`, `IOC`, `PostOnly` |
+|> baseCoin|string |交易币种 |
+|nextPageCursor |string |游标，用于翻页 |
+
+### 请求示例
+
+```http
+GET /v5/spread/order/realtime HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1744096099520
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "nextPageCursor": "aaaee090-fab3-42ea-aea0-c9fbfe6c4bc4%3A1744096099767%2Caaaee090-fab3-42ea-aea0-c9fbfe6c4bc4%3A1744096099767",
+        "list": [
+            {
+                "symbol": "SOLUSDT_SOL/USDT",
+                "orderType": "Limit",
+                "updatedTime": "1744096099771",
+                "orderLinkId": "",
+                "side": "Buy",
+                "orderId": "aaaee090-fab3-42ea-aea0-c9fbfe6c4bc4",
+                "leavesQty": "0.1",
+                "orderStatus": "New",
+                "cumExecQty": "0",
+                "price": "-4",
+                "qty": "0.1",
+                "createdTime": "1744096099767",
+                "timeInForce": "PostOnly",
+                "baseCoin": "SOL"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1744096103435
+}
+```

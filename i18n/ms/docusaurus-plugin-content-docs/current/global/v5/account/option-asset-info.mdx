@@ -1,0 +1,81 @@
+---
+title: Dapatkan maklumat aset opsyen
+sidebar_label: Dapatkan maklumat aset opsyen
+sidebar_position: 23
+---
+
+Soal maklumat untung rugi aset opsyen bagi setiap syiling di bawah akaun.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/account/option-asset-info" />
+
+### Parameter permintaan {#request-parameters}
+Tiada
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|result |array&lt;object&gt; |Senarai maklumat P&L aset |
+|> coin |string |Nama syiling |
+|> totalDelta |string |Jumlah delta. Hanya termasuk delta daripada **posisi** opsyen |
+|> totalRPL |string |Jumlah P&L direalisasikan |
+|> totalUPL |string |Jumlah P&L belum direalisasikan |
+|> assetIM |string |Margin permulaan aset. Termasuk IM yang digunakan oleh **pesanan terbuka** opsyen |
+|> assetMM |string |Margin penyelenggaraan aset. Termasuk MM yang digunakan oleh **pesanan terbuka** opsyen |
+|> sendTime |number |Cap masa syot kilat (ms) |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/option-asset-info HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773230920000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "result": [
+            {
+                "totalDelta": "0.0118",
+                "assetIM": "0.0000",
+                "totalUPL": "-47.6318",
+                "totalRPL": "-0.2790",
+                "assetMM": "0.0000",
+                "coin": "BTC",
+                "sendTime": 1773230923530
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1773230923533
+}
+```

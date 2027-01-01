@@ -1,0 +1,89 @@
+---
+title: Dapatkan rekod pindahan dalaman
+sidebar_label: Dapatkan rekod pindahan dalaman
+sidebar_position: 2
+---
+
+Dapatkan rekod pindahan dalaman antara [jenis akaun](../../enum#accounttype) yang berbeza di bawah UID yang sama.
+
+:::info
+* Jika startTime dan endTime tidak diberikan, API mengembalikan data dari 7 hari yang lalu secara lalai.
+* Jika hanya startTime diberikan, API mengembalikan rekod dari startTime hingga startTime + 7 hari.
+* Jika hanya endTime diberikan, API mengembalikan rekod dari endTime - 7 hari hingga endTime.
+* Jika kedua-duanya diberikan, julat maksimum yang dibenarkan ialah 7 hari (endTime - startTime ≤ 7 hari).
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/transfer/query-inter-transfer-list" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|transferId |false |string |UUID. Gunakan UUID yang anda jana dalam [createTransfer](create-inter-transfer#response-parameters) |
+|coin |false |string |Syiling, huruf besar sahaja |
+|[status](../../enum#transferstatus) |false |string |Status pindahan |
+|startTime |false |integer |Cap masa mula (ms) _Nota: logik pertanyaan sebenarnya berkuat kuasa pada tahap **saat**_ |
+|endTime |false |integer |Cap masa tamat (ms) _Nota: logik pertanyaan sebenarnya berkuat kuasa pada tahap **saat**_|
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `50`]. Lalai: `20`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array|Object |
+|> transferId |string |ID pindahan |
+|> coin |string |Syiling yang dipindahkan |
+|> amount |string |Jumlah yang dipindahkan |
+|> [fromAccountType](../../enum#accounttype) |string |Jenis akaun asal |
+|> [toAccountType](../../enum#accounttype) |string |Jenis akaun sasaran |
+|> timestamp |string |Cap masa pindahan dicipta (ms) |
+|> [status](../../enum#transferstatus) |string |Status pindahan |
+|nextPageCursor |string|Rujuk parameter permintaan `cursor` |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/transfer/query-inter-transfer-list?coin=MYR&limit=1 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1670988271299
+X-BAPI-RECV-WINDOW: 50000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+    "list": [
+        {
+            "transferId": "selfTransfer_a1091cc7-9364-4b74-8de1-18f02c6f2d5c",
+            "coin": "MYR",
+            "amount": "5000",
+            "fromAccountType": "SPOT",
+            "toAccountType": "UNIFIED",
+            "timestamp": "1667283263000",
+            "status": "SUCCESS"
+        }
+    ],
+    "nextPageCursor": "eyJtaW5JRCI6MTM1ODQ2OCwibWF4SUQiOjEzNTg0Njh9"
+},
+    "retExtInfo": {},
+    "time": 1670988271677
+}
+```

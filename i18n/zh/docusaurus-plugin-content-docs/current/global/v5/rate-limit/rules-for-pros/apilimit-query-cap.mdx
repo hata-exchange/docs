@@ -1,0 +1,72 @@
+---
+title:  查询 Ins level的限频上限和使用量
+sidebar_label:  查询 Ins level的限频上限和使用量
+sidebar_position: 4
+---
+### 查询 Ins level的限频上限和使用量
+> API 限频：每秒 50 次请求<br/>
+
+:::info
+* 查询 Ins 等级的限频上限和使用量
+* 仅允许通过main UID或来自sub-INS的子账户 UID 的API key进行查询
+* 目前已删除的子账户仍会占用限频额度，我们正在优化中。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/apilimit/query-cap" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|list |array |Object|
+|> [bizType](/global/v5/enum#biztype) |string|业务类型 |
+|> totalRate |integer|所有子账号与主账号的 API 限频总使用量 |
+|> insCap |integer|基于 Ins 等级的每秒 API 限频 |
+|> uidCap |integer|基于 UID 等级的每秒 API 限频 |
+
+### 请求示例
+```http
+GET /v5/apilimit/query-cap HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1728460942776
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 2
+```
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "insCap": "30000",
+                "uidCap": "600",
+                "totalRate": "29882",
+                "bizType": "SPOT"
+            },
+            {
+                "insCap": "30000",
+                "uidCap": "600",
+                "totalRate": "29882",
+                "bizType": "OPTIONS"
+            },
+            {
+                "insCap": "40000",
+                "uidCap": "800",
+                "totalRate": "39932",
+                "bizType": "DERIVATIVES"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1758857589872
+}
+```

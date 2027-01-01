@@ -1,0 +1,105 @@
+---
+title: Dapatkan maklumat dagangan untuk analisis
+sidebar_label: Dapatkan maklumat dagangan untuk analisis
+sidebar_position: 26
+---
+
+Soal data analisis **dagangan spot** teragregat bagi sesuatu simbol, termasuk nilai pelaksanaan, kuantiti, yuran dan pecahan harian.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/account/trade-info-for-analysis" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|symbol |**true** |string |Nama simbol, cth. `BTCMYR`, `ETHMYR`|
+|startTime |false |long |Masa mula pertanyaan (ms)|
+|endTime |false |long |Masa tamat pertanyaan (ms)|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|symbolRnl |string |P&L direalisasikan bagi simbol |
+|netExecQty |string |Kuantiti pelaksanaan bersih |
+|sumExecValue |string |Jumlah nilai pelaksanaan |
+|sumExecQty |string |Jumlah kuantiti pelaksanaan |
+|avgBuyExecPrice |string |Harga purata pelaksanaan belian |
+|sumBuyExecValue |string |Jumlah nilai pelaksanaan belian |
+|sumBuyExecQty |string |Jumlah kuantiti pelaksanaan belian |
+|sumBuyExecFee |string |Jumlah yuran pelaksanaan belian |
+|sumBuyOrderQty |string |Jumlah kuantiti pesanan belian |
+|avgSellExecPrice |string |Harga purata pelaksanaan jualan |
+|sumSellExecValue |string |Jumlah nilai pelaksanaan jualan |
+|sumSellExecQty |string |Jumlah kuantiti pelaksanaan jualan |
+|sumSellExecFee |string |Jumlah yuran pelaksanaan jualan |
+|sumSellOrderQty |string |Jumlah kuantiti pesanan jualan |
+|maxMarginVersion |integer |Nombor versi margin maksimum |
+|baseCoin |string |Syiling asas |
+|settleCoin |string |Syiling penyelesaian |
+|sumPriceList |array&lt;object&gt; |Senarai harga teragregat harian |
+|> day |string |Tarikh |
+|> sumBuyExecValue |string |Jumlah nilai pelaksanaan belian harian |
+|> sumSellExecValue |string |Jumlah nilai pelaksanaan jualan harian |
+|> sumExecValue |string |Jumlah nilai pelaksanaan harian |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/trade-info-for-analysis?symbol=ETHMYR HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773230920000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "symbolRnl": "0",
+        "sumBuyExecValue": "0",
+        "sumBuyExecQty": "0",
+        "sumSellExecFee": "0",
+        "netExecQty": "0",
+        "sumExecQty": "0",
+        "settleCoin": "MYR",
+        "sumExecValue": "0",
+        "sumSellExecValue": "0",
+        "sumBuyOrderQty": "0",
+        "sumSellOrderQty": "0",
+        "maxMarginVersion": 0,
+        "avgSellExecPrice": "0",
+        "avgBuyExecPrice": "0",
+        "sumBuyExecFee": "0",
+        "sumSellExecQty": "0",
+        "baseCoin": "ETH"
+    },
+    "retExtInfo": {},
+    "time": 1773230927308
+}
+```

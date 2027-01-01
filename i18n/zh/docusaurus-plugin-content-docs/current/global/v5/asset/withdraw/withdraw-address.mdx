@@ -1,0 +1,95 @@
+---
+title: 查询地址簿提币地址
+sidebar_label: 查询地址簿提币地址
+sidebar_position: 14
+---
+
+查询地址簿中的提币地址
+
+:::tip
+* 查询此端点的apikey必须具备提币权限.
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/withdraw/query-address" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|coin |false |string |币种：<ul><li>当传入 `coin=baseCoin` 时，表示通用地址</li><li>当传入币种名称时，表示此币种的链上地址</li></ul> |  
+|chain |false |string |链名称：<ul><li>仅传入链名称时，返回普通地址和通用地址</li><li>传入链名称 + `coin=baseCoin`时，仅返回该链对应的通用地址</li></ul> |  
+|addressType |false |integer |地址类型:`0`:链上地址类型（普通地址类型和通用地址类型）`1`:内部转账地址类型（"coin" 和 "chain" 参数无效）`2`:链上地址和内部转账地址类型（"coin" 和 "chain" 参数无效）|  
+|limit |false |integer |每页数据大小的限制。范围:[`1`, `50`]。默认值:`50`|  
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|rows |array|Object |  
+|> coin |string |币种 |  
+|> chain |string |链名称 |  
+|> address |string |地址 |  
+|> tag |string |地址标签 |  
+|> remark |string |备注 |  
+|> status |integer |地址状态：`0`:正常`1`:新地址禁止提币 24 小时|  
+|> addressType |integer |地址类型:`0`:链上地址类型（普通地址类型和通用地址类型）`1`:内部转账地址类型`2`:内部转账地址类型和链上地址类型|  
+|> verified |integer |地址是否已验证:`0`:未验证地址`1`:已验证地址|  
+|> createAt |string |地址创建时间 |  
+|nextPageCursor |string |游标，用于分页 |
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/withdraw/query-address HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672194949557
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "rows": [
+            {
+                "coin": "USDT",
+                "chain": "ETH",
+                "address": "0x48101adb67d426cb15e46be5f1d9f6ab25f311ea",
+                "tag": "",
+                "remark": "",
+                "status": 0,
+                "addressType": 0,
+                "verified": 0,
+                "createdAt": "1760951195"
+            },
+            {
+                "coin": "baseCoin",
+                "chain": "ETH",
+                "address": "0x48101adb67d426cb15e46be5f1d9f6ab25f311ea",
+                "tag": "",
+                "remark": "Universal Address",
+                "status": 0,
+                "addressType": 0,
+                "verified": 0,
+                "createdAt": "1760951332"
+            }
+        ],
+        "nextPageCursor": "eyJtaW5JRCI6MTA1MDgsIm1heElEIjoxMDUwOX0="
+    },
+    "retExtInfo": {},
+    "time": 1760960379395
+}
+```

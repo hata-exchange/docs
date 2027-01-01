@@ -1,0 +1,73 @@
+---
+title: 获取现货自动还款模式
+sidebar_label: 获取现货自动还款模式
+sidebar_position: 12
+---
+获取现货自动还款模式
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/get-auto-repay-mode" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency |false| string |币名称，仅限大写. 如果没有指定 `currency` 参数，则返回所有货币自动还款模式。|
+---
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|data |array |Object|
+|> currency | string |币名称，仅限大写. |
+|> autoRepayMode | string |<ul><li>`1`: 开启</li><li>`0`: 关闭</li></ul>|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/get-auto-repay-mode?currency=ETH HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672299806626
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "data": [
+            {
+                "autoRepayMode": "1",
+                "currency": "ETH"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1766977353904
+}
+```

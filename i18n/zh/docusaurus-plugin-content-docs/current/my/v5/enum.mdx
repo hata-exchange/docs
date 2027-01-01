@@ -1,0 +1,629 @@
+---
+title: 枚举定义
+sidebar_label: 枚举定义
+---
+
+### locale
+* `de-DE`
+* `en-US`
+* `es-AR`
+* `es-ES`
+* `es-MX`
+* `fr-FR`
+* `kk-KZ`
+* `id-ID`
+* `uk-UA`
+* `ja-JP`
+* `ru-RU`
+* `th-TH`
+* `pt-BR`
+* `tr-TR`
+* `vi-VN`
+* `zh-TW`
+* `ar-SA`
+* `hi-IN`
+* `fil-PH`
+
+### announcementType
+* `new_crypto`
+* `latest_hata_news`
+* `delistings`
+* `latest_activities`
+* `product_updates`
+* `maintenance_updates`
+* `new_fiat_listings`
+* `other`
+
+### announcementTag
+* `Spot`
+* `Spot Listings`
+* `BTC`
+* `ETH`
+* `Trading Bots`
+* `USDC`
+* `Leveraged Tokens`
+* `USDT`
+* `Margin Trading`
+* `Partnerships`
+* `Launchpad`
+* `Upgrades`
+* `ByVotes`
+* `Delistings`
+* `VIP`
+* `Institutions`
+* `WEB3`
+* `Copy Trading`
+* `Earn`
+* `Hata Savings`
+* `Dual Asset`
+* `Liquidity Mining`
+* `Shark Fin`
+* `Launchpool`
+* `NFT     GrabPic`
+* `Buy Crypto`
+* `P2P Trading`
+* `Fiat Deposit`
+* `Crypto Deposit`
+* `Спот`
+* `Спот лістинги`
+* `Торгові боти`
+* `Токени з кредитним плечем`
+* `Маржинальна торгівля`
+* `Партнерство`
+* `Оновлення`
+* `Делістинги`
+* `Копітрейдинг`
+* `Hata Накопичення`
+* `Бівалютні інвестиції`
+* `Майнінг ліквідності`
+* `Купівля криптовалюти`
+* `P2P торгівля`
+* `Фіатні депозити`
+* `Криптодепозити`
+* `Копитрейдинг`
+* `Торговые боты`
+* `P2P`
+* `Спот листинги`
+* `MT4`
+* `Lucky Draw`
+* `Unified Trading Account`
+* `Єдиний торговий акаунт`
+* `Единый торговый аккаунт`
+* `Институциональный трейдинг`
+* `Інституціональний трейдинг`
+* `Делистинг`
+
+### category
+* `spot`&emsp;现货
+
+### orderStatus
+_活动态_
+* `New`&emsp;订单成功下达
+* `PartiallyFilled`&emsp;部分成交
+* `Untriggered`&emsp;条件单未触发
+
+_终态_
+* `Rejected`&emsp;订单被拒绝
+* `PartiallyFilledCanceled`&emsp;仅现货存在该枚举值, 订单部分成交且已取消
+* `Filled`&emsp;完全成交
+* `Cancelled`
+* `Triggered`&emsp;已触发, 条件单从未触发到变成New的一个中间态
+* `Deactivated`&emsp;统一账户下现货的盈止损单、条件单、OCO订单触发前取消
+
+### timeInForce
+* `GTC`&emsp;一直有效至取消
+* `IOC`&emsp;立即成交或取消
+* `FOK`&emsp;完全成交或取消
+* <a href="https://support.hata.io">PostOnly</a>&emsp;被动委托
+* <a href="https://support.hata.io">RPI(Retail Price Improvement)</a>&emsp;特性:<ul><li><b>独家匹配</b>: 仅匹配非演算法用户；不执行来自 Open API 的订单.</li>
+<ul><li><b>Post-Only 机制</b>: 充当挂单，增加流动性</li></ul>
+<ul><li><b>较低优先顺序</b>: 在相同价格水准的非 RPI 订单之后执行</li></ul>
+<ul><li><b>有限访问</b>: 最初仅针对部分币对的选定做市商.</li></ul>
+<ul><li><b>订单簿更新</b>: 从 API 中排除，但显示在 GUI 上.</li></ul></ul>
+
+### createType
+* `CreateByUser`
+* `CreateByAdminClosing`
+* `CreateByFGridBot`&emsp;网格机器人创建订单
+* `CloseByFGridBot`&emsp;网格机器人平仓
+* `CreateByTWAP`&emsp;TWAP创建订单
+* `CreateByTVSignal`&emsp;TradingView webhook触发订单 - web/app
+* `CreateByMartingaleBot`&emsp;马丁格尔订单
+* `CloseByMartingaleBot`&emsp;马丁格尔平仓
+* `CreateByIceBerg`&emsp;冰山策略订
+* `CreateByArbitrage`&emsp;套利策略下单 - web/app
+* `CreateByBboOrder`&emsp;BBO 订单
+* `CreateByChaseOrder`&emsp;追逐限价订单
+
+### execType
+* `Trade`
+* `ForwardSplitSettle`&emsp;拆股尾差结算
+* `ReverseSplitSettle`&emsp;合股尾差结算
+* `Dividend`&emsp;分红
+* `UNKNOWN`&emsp;不可按此类型查询
+
+### orderType
+* `Market`
+* `Limit`
+* `UNKNOWN`&emsp;不是有效的请求参数值，仅用于部分响应。
+
+### stopOrderType
+* `Stop`&emsp;条件单
+* `tpslOrder`&emsp;现货止盈止损单
+* `OcoOrder`&emsp;现货OCO订单
+* `BidirectionalTpslOrder`&emsp;现货双向止盈止损单
+
+### tickDirection
+* `PlusTick`&emsp;价格上涨
+* `ZeroPlusTick`&emsp;交易的价格与前一笔交易的价格相同，前一笔交易的价格高于前一笔交易的价格
+* `MinusTick`&emsp;价格下跌
+* `ZeroMinusTick`&emsp;交易的价格与前一笔交易的价格相同，前一笔交易的价格低于前一笔交易的价格
+
+### interval
+* `1` `3` `5` `15` `30` `60` `120` `240` `360` `720`&emsp;分钟
+* `D`&emsp;天
+* `W`&emsp;周
+* `M`&emsp;月
+
+### intervalTime
+* `5min` `15min` `30min`&emsp;分钟
+* `1h` `4h`&emsp;小时
+* `1d`&emsp;天
+
+### positionIdx
+* `0`&emsp;单向持仓
+
+### rejectReason
+* `EC_NoError`
+* `EC_Others`
+* `EC_UnknownMessageType`
+* `EC_MissingClOrdID`
+* `EC_MissingOrigClOrdID`
+* `EC_ClOrdIDOrigClOrdIDAreTheSame`
+* `EC_DuplicatedClOrdID`
+* `EC_OrigClOrdIDDoesNotExist`
+* `EC_TooLateToCancel`
+* `EC_UnknownOrderType`
+* `EC_UnknownSide`
+* `EC_UnknownTimeInForce`
+* `EC_WronglyRouted`
+* `EC_MarketOrderPriceIsNotZero`
+* `EC_LimitOrderInvalidPrice`
+* `EC_NoEnoughQtyToFill`
+* `EC_NoImmediateQtyToFill`
+* `EC_PerCancelRequest`
+* `EC_MarketOrderCannotBePostOnly`
+* `EC_PostOnlyWillTakeLiquidity`
+* `EC_CancelReplaceOrder`
+* `EC_InvalidSymbolStatus`
+* `EC_CancelForNoFullFill`
+* `EC_BySelfMatch`
+* `EC_InCallAuctionStatus`&emsp;用于市前订单操作，例如集合竞价第二阶段不允许撤单，当交易服务没有成功拦截撤单请求时，该请求最终会被撮合服务拒绝
+* `EC_QtyCannotBeZero`
+* `EC_MarketOrderNoSupportTIF`
+* `EC_ReachMaxTradeNum`
+* `EC_InvalidPriceScale`
+* `EC_BitIndexInvalid`
+* `EC_StopBySelfMatch`
+* `EC_InvalidSmpType`
+* `EC_CancelByMMP`
+* `EC_InvalidUserType`
+* `EC_InvalidMirrorOid`
+* `EC_InvalidMirrorUid`
+* `EC_EcInvalidQty`
+* `EC_InvalidAmount`
+* `EC_LoadOrderCancel`
+* `EC_MarketQuoteNoSuppSell`
+* `EC_DisorderOrderID`
+* `EC_InvalidBaseValue`
+* `EC_LoadOrderCanMatch`
+* `EC_SecurityStatusFail`
+* `EC_ReachRiskPriceLimit`
+* `EC_OrderNotExist`
+* `EC_CancelByOrderValueZero`
+* `EC_CancelByMatchValueZero`
+* `EC_ReachMarketPriceLimit`
+
+### accountType
+* `UNIFIED`&emsp;统一账户
+* `FUND`&emsp;资金账户
+
+### assetCategory
+* `Easy Earn`&emsp;理财账户子分类
+* `Futures Grid Bot`&emsp;交易机器人账户子分类
+* `Futures Combo Bot`&emsp;交易机器人账户子分类
+* `Futures Martingale Bot`&emsp;交易机器人账户子分类
+* `Copy Trading Classic`&emsp;跟单交易账户子分类
+* `Copy Trading Pro`&emsp;跟单交易账户子分类
+* `trade`&emsp;Alpha 账户子分类 — 现货Alpha代币持仓
+* `farm`&emsp;Alpha 账户子分类 — 现货Alpha挖矿仓位
+* `Predication`&emsp;Predication 账户子分类
+
+### assetAccountType
+* `FundingAccount`&emsp;资金账户
+* `UnifiedTradingAccount`&emsp;统一交易账户
+* `Earn`&emsp;理财账户
+* `TradingBot`&emsp;交易机器人账户
+* `CopyTrading`&emsp;跟单交易账户
+* `CryptoLoans`&emsp;加密借贷账户
+* `CryptoLoans_legacy`&emsp;加密借贷账户（旧版）
+* `PayLater`&emsp;先享后付账户
+* `Launchpool`&emsp;Launchpool 账户
+* `MarginStakedSOL`&emsp;SOL 质押保证金账户
+* `Alpha`&emsp;Alpha 账户
+
+### transferStatus
+* `SUCCESS`
+* `PENDING`
+* `FAILED`
+
+### depositStatus
+* `0`&emsp;未知
+* `1`&emsp;等待确认
+* `2`&emsp;处理中
+* `3`&emsp;成功 (这是一笔入金成功的终态；如果有回滚，则7XXXX这种是终态)
+* `4`&emsp;储值失败
+* `7`&emsp;**区块链回滚处理中**：入金完成入账后发生区块链回滚，目前正在处理中。
+* `70011`&emsp;**入金已回滚**：发生区块链回滚，该笔入金已被撤销。先前已入账的资金已扣回，最终不会完成入账。
+* `70012`&emsp;**回滚审核后入金仍然有效**：虽然发生了区块链回滚，但该笔入金仍被认定为有效。经审核后，确认无需追回或扣除已入账资金。
+* `70013`&emsp;**回滚处理失败**：该笔入金已初步完成入账，但后端系统未能自动处理区块链回滚，等待人工审核。
+* `10011`&emsp;等待加钱到资金池
+* `10012`&emsp;成功加钱到资金池
+
+### withdrawStatus
+* `SecurityCheck`
+* `Pending`
+* `success`
+* `CancelByUser`
+* `Reject`
+* `Fail`
+* `BlockchainConfirmed`
+* `MoreInformationRequired`
+* `Unknown`&emsp;兜底状态, 一般不会出现
+
+### triggerBy
+* `LastPrice`
+* `IndexPrice`
+* `MarkPrice`
+
+### cancelType
+* `CancelByUser`
+* `CancelByAdmin`
+* `CancelBySettle`&emsp;由于交易对下架而取消订单
+* `CancelBySmp`&emsp;由 [SMP](./smp) 触发取消
+* `CancelByDCP`
+* `CancelByOCOTpCanceledBySlTriggered`&emsp;止盈订单因止损触发而被取消
+* `CancelByOCOSlCanceledByTpTriggered`&emsp;止损订单因止盈触发而被取消
+
+### dataRecordingPeriod
+* `5min` `15min` `30min`&emsp;分钟
+* `1h` `4h`&emsp;小时
+* `4d`&emsp;天
+
+### status
+* `Trading`&emsp;线上可交易
+* `Closed`&emsp;已下架
+
+### symbolType
+* `adventure`&emsp;现货
+* `xstocks`&emsp;现货
+
+### marginTrading
+* `none`&emsp;该交易对不支持杠杆交易
+* `both`&emsp;该交易对支持杠杆交易
+* `utaOnly`&emsp;该交易对支持杠杆交易
+* `normalSpotOnly`&emsp;统一账户下该交易对不支持杠杆交易
+
+### copyTrading
+* `none`&emsp;该交易对不支持带单交易
+* `both`&emsp;该交易对支持带单交易
+* `utaOnly`&emsp;该交易对支持带单交易
+* `normalOnly`&emsp;统一账户下该交易对不支持带单交易
+
+### type(uta-translog)
+* `TRANSFER_IN`&emsp;从其他钱包转入到统一钱包
+* `TRANSFER_OUT`&emsp;从统一钱包转出到别的钱包
+* `TRADE`
+* `AIRDROP`
+* `BONUS`&emsp;体验金发放
+* `BONUS_RECOLLECT`&emsp;体验金过期
+* `FEE_REFUND`&emsp;手续费返还
+* `INTEREST`&emsp;借贷产生的利息
+* `CURRENCY_BUY`&emsp;闪兑, 以及系统对借款的清算(统一账户借贷)
+* `CURRENCY_SELL`&emsp;闪兑, 以及系统对借款的清算(统一账户借贷)
+* `DIVIDEND_SETTLEMENT`&emsp;分红结算
+* `FORWARD_SPLIT_SETTLE`&emsp;拆股尾差结算
+* `REVERSE_SPLIT_SETTLE`&emsp;合股尾差结算
+* `BORROWED_AMOUNT_INS_LOAN`&emsp;OTC放款
+* `PRINCIPLE_REPAYMENT_INS_LOAN`&emsp;主动偿还本金
+* `INTEREST_REPAYMENT_INS_LOAN`&emsp;主动偿还利息
+* `AUTO_SOLD_COLLATERAL_INS_LOAN`&emsp;OTC强平卖出抵押品(机构借贷)
+* `AUTO_BUY_LIABILITY_INS_LOAN`&emsp;OTC强平买入借款资产(机构借贷)
+* `AUTO_PRINCIPLE_REPAYMENT_INS_LOAN`&emsp;被动偿还本金
+* `AUTO_INTEREST_REPAYMENT_INS_LOAN`&emsp;被动偿还利息
+* `TRANSFER_IN_INS_LOAN`&emsp;机构借贷强平时自动划入
+* `TRANSFER_OUT_INS_LOAN`&emsp;机构借贷强平时自动划出
+* `SPOT_REPAYMENT_SELL`&emsp;一键还款时的卖出
+* `SPOT_REPAYMENT_BUY`&emsp;一键还款时的买入
+* `TOKENS_SUBSCRIPTION`&emsp;杠杆代币申购
+* `TOKENS_REDEMPTION`&emsp;杠杆代币赎回
+* `AUTO_DEDUCTION`&emsp;资金自动转出 (链回滚)
+* `FLEXIBLE_STAKING_SUBSCRIPTION`&emsp;理财灵活质押申购
+* `FLEXIBLE_STAKING_REDEMPTION`&emsp;理财灵活质押赎回
+* `FIXED_STAKING_SUBSCRIPTION`&emsp;理财固定质押申购
+* `FLEXIBLE_STAKING_REFUND`&emsp;理财灵活质押退款
+* `FIXED_STAKING_REFUND`&emsp;理财固定质押退款
+* `PREMARKET_TRANSFER_OUT`&emsp;盘前交易质押金上账
+* `PREMARKET_DELIVERY_SELL_NEW_COIN`&emsp;盘前交易交割新币
+* `PREMARKET_DELIVERY_BUY_NEW_COIN`&emsp;盘前交易新币种划给买家
+* `PREMARKET_DELIVERY_PLEDGE_PAY_SELLER`&emsp;交割履约-质押款交付
+* `PREMARKET_DELIVERY_PLEDGE_BACK`&emsp;交割履约-退回卖家质押币
+* `PREMARKET_ROLLBACK_PLEDGE_BACK`&emsp;交割违约-退还买家质押款
+* `PREMARKET_ROLLBACK_PLEDGE_PENALTY_TO_BUYER`&emsp;交割违约-违约金划给买家
+* `CUSTODY_NETWORK_FEE`&emsp;fireblocks业务
+* `CUSTODY_SETTLE_FEE`&emsp;fireblocks业务
+* `CUSTODY_LOCK`&emsp;fireblocks / copper 业务
+* `CUSTODY_UNLOCK`&emsp;fireblocks / copper 业务
+* `CUSTODY_UNLOCK_REFUND`&emsp;fireblocks / copper 业务
+* `LOANS_BORROW_FUNDS`&emsp;质押借贷放款
+* `LOANS_PLEDGE_ASSET`&emsp;质押借贷还款
+* `BONUS_TRANSFER_IN`&emsp;卡券金额转入
+* `BONUS_TRANSFER_OUT`&emsp;卡券金额转出
+* `PEF_TRANSFER_IN`&emsp;私募基金申购
+* `PEF_TRANSFER_OUT`&emsp;私募基金赎回
+* `PEF_PROFIT_SHARE`&emsp;私募基金分润
+* `ONCHAINEARN_SUBSCRIPTION`&emsp;链上赚币申购
+* `ONCHAINEARN_REDEMPTION`&emsp;链上赚币赎回
+* `ONCHAINEARN_REFUND`&emsp;链上赚币退款
+* `STRUCTURE_PRODUCT_SUBSCRIPTION`&emsp;结构化产品申购
+* `STRUCTURE_PRODUCT_REFUND`&emsp;结构化产品退款
+* `CLASSIC_WEALTH_MANAGEMENT_SUBSCRIPTION`&emsp;经典财富管理申购
+* `PREMIMUM_WEALTH_MANAGEMENT_SUBSCRIPTION`&emsp;高级财富管理申购
+* `PREMIMUM_WEALTH_MANAGEMENT_REFUND`&emsp;高级财富管理退款
+* `LIQUIDITY_MINING_SUBSCRIPTION`&emsp;流动性挖矿申购
+* `LIQUIDITY_MINING_REFUND`&emsp;流动性挖矿退款
+* `PWM_SUBSCRIPTION`&emsp;私人财富管理申购
+* `PWM_REFUND`&emsp;私人财富管理退款
+* `DEFI_INVESTMENT_SUBSCRIPTION`&emsp;DEFI申购
+* `DEFI_INVESTMENT_REFUND`&emsp;DEFI退款
+* `DEFI_INVESTMENT_REDEMPTION`&emsp;DEFI赎回
+* `INSTITUTION_LOAN_IN`&emsp;借款放款（INS借款）
+* `INSTITUTION_PAYBACK_PRINCIPAL_OUT`&emsp;还本金（INS借款）
+* `INSTITUTION_PAYBACK_INTEREST_OUT`&emsp;还利息（INS借款）
+* `INSTITUTION_EXCHANGE_SELL`&emsp;强平兑换兑换（INS借款）
+* `INSTITUTION_EXCHANGE_BUY`&emsp;强平兑换兑入（INS借款）
+* `INSTITUTION_LIQ_PRINCIPAL_OUT`&emsp;被动还款本金（INS借款）
+* `INSTITUTION_LIQ_INTEREST_OUT`&emsp;被动还利息（INS借款）
+* `INSTITUTION_LOAN_TRANSFER_IN`&emsp;机构借贷强平转入
+* `INSTITUTION_LOAN_TRANSFER_OUT`&emsp;机构借贷强平转出
+* `INSTITUTION_LOAN_WITHOUT_WITHDRAW`&emsp;机构借贷本金转出
+* `INSTITUTION_LOAN_RESERVE_IN`&emsp;机构借贷借款转入
+* `INSTITUTION_LOAN_RESERVE_OUT`&emsp;机构借贷还款
+* `SPREAD_FEE_OUT`&emsp;EU Broker点差收入
+* `PLATFORM_TOKEN_MNT_LIQRECALLEDMMNT`&emsp;MNT回收
+* `PLATFORM_TOKEN_MNT_LIQRETURNEDMNT`&emsp;MNT返回
+* `BORROW`&emsp;手工借币和自动借币
+* `REPAY`&emsp;手工还币和自动还币
+* `CONVERT`&emsp;货币兑换还款
+* `INTEREST_REFUND`&emsp;固定利率利息
+* `EU_FIAT_HEDGE_TRADING_TRADER_IN`&emsp;欧盟站法货币对冲交易流入
+* `EU_FIAT_HEDGE_TRADING_TRADER_OUT`&emsp;欧盟站法货币对冲交易资金流出
+* `BYUSDT_MINT`&emsp;BYUSDT 活期储蓄代币
+* `BYUSDT_REDEMPTION`&emsp;BYUSDT 活期储蓄赎回
+* `BYUSDT_INTEREST`&emsp;BYUSDT 活期储蓄利息
+* `EARNING_REDEMPTION_SELL`&emsp;理财作为保证金强平流水(卖)
+* `EARNING_REDEMPTION_BUY`&emsp;理财作为保证金强平流水(买)
+* `BROKER_ABACCOUNT_FEE`
+* `DBS_CASH_OUT`
+* `DBS_CASH_IN`
+* `DBS_CASH_OUT_TR`
+* `DBS_CASH_IN_TR`
+* `CUSTODY_CASH_RECOVER_TR`
+* `ALPHA_SMALL_TOKEN_REFUND`
+* `TWAP_BUDGET_AIRDROP`
+* `TWAP_BUDGET_RECALL`
+* `FLOATING_TO_FIXED_BORROW`
+* `FLOATING_TO_FIXED_REPAY`
+* `IDN_CONVERT_IN`
+* `IDN_CONVERT_OUT`
+
+
+
+### unifiedMarginStatus
+* `3`&emsp;统一账户1.0
+* `4`&emsp;统一账户1.0 (pro版本)
+* `5`&emsp;统一账户2.0
+* `6`&emsp;统一账户2.0 (pro版本)
+
+### ltStatus
+* `1`&emsp;杠杆代币支持申赎
+* `2`&emsp;杠杆代币支持申购，但无法赎回
+* `3`&emsp;杠杆代币支持赎回，但是无法申购
+* `4`&emsp;杠杆代币无法申赎
+* `5`&emsp;调仓中
+
+### symbol
+_现货_:
+* `BTCUSDT`
+* `ETHUSDC`
+
+### vipLevel
+* No VIP
+* VIP-1
+* VIP-2
+* VIP-3
+* VIP-4
+* VIP-5
+* VIP-Supreme
+* PRO-1
+* PRO-2
+* PRO-3
+* PRO-4
+* PRO-5
+
+### smpType
+* 默认: `None`
+* `CancelMaker`
+* `CancelTaker`
+* `CancelBoth`
+
+### extraFees.feeType
+* `UNKNOWN`
+* `TAX`&emsp;政府税。仅适用于印尼站
+* `CFX`&emsp;印尼外汇税。仅适用于印尼站
+* `WHT`&emsp;欧盟预扣税。仅适用于欧盟站
+* `GST`&emsp;印度商品及服务税。仅适用于 kyc=印度用户
+* `VAT`&emsp;阿联酋增值税。仅适用于 kyc=阿联酋用户
+
+### extraFees.subFeeType
+* `UNKNOWN`
+* `TAX_PNN`&emsp;税费，法定货币转数位货币。仅适用于印尼站
+* `TAX_PPH`&emsp;税费，数位货币转法定货币。仅适用于印尼站
+* `CFX_FIEE`&emsp;印尼外汇税，法定货币转换数位货币。仅适用于印尼站
+* `AUT_WITHHOLDING_TAX`&emsp;EU 网站预扣税。仅适用于欧盟站
+* `IND_GST`&emsp;印度商品及服务税。仅适用于 kyc=印度用户
+* `ARE_VAT`&emsp;阿联酋增值税。仅适用于 kyc=阿联酋用户
+
+### predictionSide (Prediction Market — Trade Direction)
+* `1`&emsp;YES / BUY — buy outcome token shares
+* `2`&emsp;NO / SELL — sell outcome token shares
+
+### predictionOrderType (Prediction Market — Order Type)
+* `1`&emsp;FOK (Fill-or-Kill) — must be fully filled or entirely cancelled. Phase 1 only
+
+### predictionOrderStatus (Prediction Market — Order Status)
+* `1`&emsp;PENDING
+* `2`&emsp;FILLED
+* `3`&emsp;PARTIALLY_FILLED
+* `4`&emsp;CANCELLED
+* `5`&emsp;REJECTED
+
+### predictionPositionResult (Prediction Market — Position Result)
+* `1`&emsp;WIN — event resolved in favour of this token
+* `2`&emsp;LOSE — event resolved against this token
+* `3`&emsp;MANUAL_CLOSE — position closed by user before resolution
+
+### predictionMatchStatus (Prediction Market — Match Status)
+* `1`&emsp;Live — match is in progress
+* `2`&emsp;Upcoming — match has not yet started
+* `3`&emsp;Ended — match has concluded
+
+### predictionMarketType (Prediction Market — Market Type)
+* `1`&emsp;YES/NO binary market — two outcome tokens (YES and NO)
+* `2`&emsp;Multi-outcome market — more than two outcome tokens
+
+### predictionSortBy (Prediction Market — Sort Field)
+* `volume`&emsp;Sort by 24-hour trading volume descending
+* `liquidity`&emsp;Sort by available liquidity descending
+* `endDate`&emsp;Sort by resolution date ascending
+
+### predictionPriceInterval (Prediction Market — Price Interval)
+* `1H`&emsp;1 hour
+* `6H`&emsp;6 hours
+* `1D`&emsp;1 day
+* `1W`&emsp;1 week
+* `1M`&emsp;1 month
+* `ALL`&emsp;Full history
+
+### predictionStageCode (Prediction Market — Stage Code)
+* `Groups`&emsp;Group stage
+* `R32`&emsp;Round of 32
+* `R16`&emsp;Round of 16
+* `QF`&emsp;Quarter-Finals
+* `SF`&emsp;Semi-Finals
+* `Final`&emsp;Final
+
+### predictionEventType (Prediction Market — Event Type)
+* `1`&emsp;FIFA_2026 — 2026 FIFA World Cup
+
+### predictionTimelineStatus (Prediction Market — Timeline Status)
+* `1`&emsp;Done — stage has completed
+* `2`&emsp;Active — stage is currently in progress
+* `3`&emsp;Upcoming — stage has not yet started
+
+### state
+* `scheduled`
+* `ongoing`
+* `completed`
+* `canceled`
+
+### serviceTypes
+* `1`&emsp;交易服务
+* `2`&emsp;交易服务-http
+* `3`&emsp;交易服务-ws下单
+* `4`&emsp;私有推送
+* `5`&emsp;行情
+
+### product
+* `2`&emsp;现货
+
+### maintainType
+* `1`&emsp;计划维护
+* `2`&emsp;临时维护
+* `3`&emsp;系统故障
+
+### env
+* `1`&emsp;实盘
+* `2`&emsp;模拟交易
+
+### bizType
+* `SPOT`
+
+### msg
+* `API limit updated successfully`&emsp;API limit更新成功
+* `Requested limit exceeds maximum allowed per user`&emsp;请求设置limit超出单一用户最大限制
+* `No permission to operate these UIDs`&emsp;针对这些uid没有操作权限
+* `API cap configuration not found`&emsp;未找到 API 上限配置
+* `API cap configuration not found for bizType`&emsp;未找到 bizType 的 API 上限配置
+* `Requested limit would exceed institutional quota`&emsp;设置超出机构最大限频值
+
+### groupId
+* `1`&emsp;主流交易对
+* `2`&emsp;高增长率交易对
+* `3`&emsp;中等流动性交易对
+* `4`&emsp;中等启动区交易对
+* `5`&emsp;长尾资产交易对
+* `6`&emsp;创新区交易对
+* `7`&emsp;盘前交易对
+
+### groupName
+* `G1(Major Coins)`&emsp;G1, 主流交易对
+* `G2(High Growth)`&emsp;G2, 高增长率交易对
+* `G3(Mid-Tier Liquidity)`&emsp;G3, 中等流动性交易对
+* `G4(Mid-Tier Activation)`&emsp;G4, 中等启动区交易对
+* `G5(Long Tail)`&emsp;G5, 长尾资产交易对
+* `Innovation-Zone`&emsp;创新区交易对
+* `Pre-listing`&emsp;盘前交易对
+
+### 现货交易手续费币种说明
+以BTCUSDT为例:
+
+- maker费率是否为正?
+  - TRUE
+      - 方向 = Buy -> 交易币种 (BTC)
+      - 方向 = Sell -> 报价币种 (USDT)
+  - FALSE
+    - 是否是maker单 = TRUE
+        - 方向 = Buy -> 报价币种 (USDT)
+        - 方向 = Sell -> 交易币种 (BTC)
+    - 是否是maker单 = FALSE
+        - 方向 = Buy -> 交易币种 (BTC)
+        - 方向 = Sell -> 报价币种 (USDT)
+
+
+### Advanced-Earn-category
+* `DualAssets`
+
+### Advanced-Earn-Product-Status
+* `Available`
+* `NotAvailable`
+
+### Advanced-Earn-Position-Status
+* `Active`
+* `Redeeming`
+
+### Advanced-Earn-Order-Status
+* `Pending`
+* `Success`
+* `Settled`
+* `Fail`

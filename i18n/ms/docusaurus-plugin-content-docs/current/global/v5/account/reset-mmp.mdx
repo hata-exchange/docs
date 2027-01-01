@@ -1,0 +1,52 @@
+---
+title: Tetapkan semula MMP
+sidebar_label: Tetapkan semula MMP
+sidebar_position: 16
+---
+:::info
+* Setelah mmp dicetuskan, anda boleh menyahbekukan akaun melalui endpoint ini, kemudian `qtyLimit`, `deltaLimit` dan `vegaLimit` akan ditetapkan semula kepada 0.
+* Jika akaun tidak dibekukan, tindakan tetapan semula juga boleh membuang pengumpulan sebelumnya, iaitu `qtyLimit`, `deltaLimit` dan `vegaLimit` akan ditetapkan semula kepada 0.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/account/mmp-reset" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|baseCoin |**true** |string |Syiling asas, huruf besar sahaja|
+
+### Parameter respons {#response-parameters}
+Tiada
+
+### Contoh permintaan {#request-example}
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/mmp-reset HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675842997277
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "baseCoin": "ETH"
+}
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success"
+}
+```

@@ -1,0 +1,70 @@
+---
+title: 增加流动性
+sidebar_label: 增加流动性
+sidebar_position: 2
+---
+
+:::info
+* 需要身份验证。每个 UID 每秒**最多 5 次请求**。API 密钥需要具备 Earn（理财）权限。
+* 订单为非同步处理。成功响应表示订单已被接受，而非已结算。请使用[查询订单信息](./order)追踪订单状态（`Processing` → `Success`）。
+* `orderLinkId` 用于保证幂等性——重复提交相同的 `orderLinkId` 时，系统将返回订单已存在的错误。
+* `quoteAmount` 与 `baseAmount` 至少须提供其中一个。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/liquidity-mining/add-liquidity" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|productId|**true**|string|产品 ID|
+|orderLinkId|**true**|string|用户自定义订单 ID（最多 40 个字符）|
+|quoteAmount|false|string|注入的计价币种金额（例如 USDT）。`quoteAmount` 与 `baseAmount` 至少须提供其中一个|
+|baseAmount|false|string|注入的基础币种金额（例如 BTC）。`quoteAmount` 与 `baseAmount` 至少须提供其中一个|
+|quoteAccountType|false|string|计价币种来源账户：`FUND`、`UNIFIED`。提供 `quoteAmount` 时必填|
+|baseAccountType|false|string|基础币种来源账户：`FUND`、`UNIFIED`。提供 `baseAmount` 时必填|
+|leverage|false|string|杠杆倍数。不提供时默认为 `1`（不使用杠杆）|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|orderId|string|系统生成的订单 ID|
+|orderLinkId|string|用户自定义订单 ID|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/liquidity-mining/add-liquidity HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "productId": "36",
+    "coin": "USDT",
+    "quoteAmount": "200",
+    "quoteAccountType": "FUND",
+    "orderLinkId": "lm-001",
+    "leverage": "2"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "orderId": "5e651d09-6169-4f72-a609-8622ff421d19",
+        "orderLinkId": "lm-001"
+    },
+    "retExtInfo": {},
+    "time": 1775123507299
+}
+```

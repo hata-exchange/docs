@@ -1,0 +1,82 @@
+---
+title: Dapatkan Senarai Sub UID (Tanpa Had)
+sidebar_label: Dapatkan Senarai Sub UID (Tanpa Had)
+sidebar_position: 3.1
+---
+API ini terpakai untuk klien yang mempunyai lebih daripada 10k subakaun. Gunakan **API key pengguna induk** **sahaja**.
+
+:::tip
+API key mesti mempunyai salah satu kebenaran di bawah untuk memanggil endpoint ini.
+* API key induk: "Account Transfer", "Subaccount Transfer", "Withdrawal"
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/user/submembers" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|pageSize |false |string |Saiz data setiap halaman. Memulangkan sehingga 100 rekod bagi setiap permintaan|
+|nextCursor |false |string |Kursor. Gunakan token `nextCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|subMembers |array |Object |
+|> uid |string |ID subpengguna |
+|> username |string |Nama pengguna|
+|> memberType |integer |`1`: subakaun standard, `6`: [subakaun kustodian](https://support.hata.io) |
+|> status |integer |Status akaun pengguna<ul><li>`1`: biasa</li><li>`2`: log masuk dilarang</li><li>`4`: dibekukan </li></ul>|
+|> accountMode |integer |Mod akaun bagi akaun pengguna<ul><li>`3`: UTA1.0</li><li>`4`: UTA1.0 Pro</li><li>`5`: UTA2.0</li><li>`6`: UTA2.0 Pro</li></ul>|
+|> remark |string |Catatan |
+|nextCursor |string |Nilai kursor halaman seterusnya. "0" bermaksud tiada lagi halaman|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/user/submembers?pageSize=1 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676430318405
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "subMembers": [
+            {
+                "uid": "106314365",
+                "username": "xxxx02",
+                "memberType": 1,
+                "status": 1,
+                "remark": "",
+                "accountMode": 5
+            },
+            {
+                "uid": "106279879",
+                "username": "xxxx01",
+                "memberType": 1,
+                "status": 1,
+                "remark": "",
+                "accountMode": 6
+            }
+        ],
+        "nextCursor": "0"
+    },
+    "retExtInfo": {},
+    "time": 1760388041006
+}
+```

@@ -1,0 +1,119 @@
+---
+title: Dapatkan sejarah pesanan
+sidebar_label: Dapatkan sejarah pesanan
+sidebar_position: 6
+---
+:::info
+* orderId & orderLinkId mempunyai keutamaan lebih tinggi daripada startTime & endTime
+* Pesanan yang dibatalkan sepenuhnya disimpan sehingga 24 jam.
+:::
+
+**Pesanan leg tunggal juga boleh didapati dengan "createType"=`CreateByFutureSpread` melalui [Dapatkan Sejarah Pesanan](../../order/order-list)**
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spread/order/history" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|symbol |false |string |Nama simbol kombinasi spread|
+|baseCoin |false |string |Syiling asas|
+|orderId |false |string |ID pesanan kombinasi spread |
+|orderLinkId |false |string |ID pesanan tersuai pengguna |
+|startTime |false |long |Cap masa mula (ms)<ul><li>Jika startTime dan endTime tidak dihantar, 7 hari dikembalikan secara lalai</li><li>Jika hanya startTime dihantar, julat antara startTime dan startTime+7 hari dikembalikan</li><li>Jika hanya endTime dihantar, julat antara endTime-7 hari dan endTime dikembalikan</li><li>Jika kedua-duanya dihantar, peraturannya ialah endTime - startTime &lt;= 7 hari</li></ul>|
+|endTime |false |long |Cap masa tamat (ms)|
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `50`]. Lalai: `20`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list|array&lt;object&gt; |Maklumat pesanan |
+|> symbol|string | Nama simbol kombinasi spread |
+|> orderType|string |Jenis pesanan, `Market`, `Limit`  |
+|> orderLinkId|string |ID pesanan tersuai pengguna  |
+|> orderId|string |ID pesanan kombinasi spread  |
+|> contractType|string |Jenis kombo <ul><li>`FundingRateArb`: kombinasi perpetual & spot</li><li>`CarryTrade`: kombinasi futures & spot</li><li>`FutureSpread`: kombinasi futures dengan tarikh tamat tempoh berbeza</li><li>`PerpBasis`: futures & perpetual</li></ul> |
+|> [cxlRejReason](../../enum#rejectreason)|string |Sebab penolakan |
+|> [orderStatus](../../enum#orderstatus)|string |Status pesanan, `Rejected`, `Cancelled`, `Filled`|
+|> price|string |Harga pesanan |
+|> orderQty|string |Kuantiti pesanan |
+|> timeInForce|string |Tempoh sah pesanan, `GTC`, `FOK`, `IOC`, `PostOnly`  |
+|> baseCoin|string |Syiling asas |
+|> createdAt|string |Cap masa pesanan dicipta (ms) |
+|> updatedAt|string |Cap masa pesanan dikemas kini (ms) |
+|> side|string |Sisi, `Buy`, `Sell` |
+|> leavesQty|string |Baki kuantiti yang belum dilaksanakan. Medan ini tidak bermakna bagi pesanan yang dibatalkan|
+|> settleCoin|string |Syiling penyelesaian |
+|> cumExecQty|string |Kuantiti pesanan terkumpul yang dilaksanakan |
+|> qty|string |Kuantiti pesanan |
+|> leg1Symbol|string |Nama simbol Leg1 |
+|> leg1ProdType|string |Jenis produk Leg1, `Futures`, `Spot`|
+|> leg1OrderId|string |ID pesanan Leg1 |
+|> leg1Side|string |Sisi pesanan Leg1 |
+|> leg2ProdType|string |Jenis produk Leg2, `Futures`, `Spot` |
+|> leg2OrderId|string |ID pesanan Leg2 |
+|> leg2Symbol|string |Nama simbol Leg2 |
+|> leg2Side|string |Sisi pesanan Leg2 |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spread/order/history?orderId=aaaee090-fab3-42ea-aea0-c9fbfe6c4bc4 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1744100522465
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+````
+
+</TabItem>
+
+</Tabs>
+
+### Contoh respons {#response-example}
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "nextPageCursor": "aaaee090-fab3-42ea-aea0-c9fbfe6c4bc4%3A1744096099767%2Caaaee090-fab3-42ea-aea0-c9fbfe6c4bc4%3A1744096099767",
+        "list": [
+            {
+                "symbol": "SOLUSDT_SOL/USDT",
+                "orderType": "Limit",
+                "orderLinkId": "",
+                "orderId": "aaaee090-fab3-42ea-aea0-c9fbfe6c4bc4",
+                "contractType": "FundingRateArb",
+                "orderStatus": "Cancelled",
+                "createdAt": "1744096099767",
+                "price": "-4",
+                "leg2Symbol": "SOLUSDT",
+                "orderQty": "0.1",
+                "timeInForce": "PostOnly",
+                "baseCoin": "SOL",
+                "updatedAt": "1744098396079",
+                "side": "Buy",
+                "leg2Side": "Sell",
+                "leavesQty": "0",
+                "leg1Side": "Buy",
+                "settleCoin": "USDT",
+                "cumExecQty": "0",
+                "qty": "0.1",
+                "leg1OrderId": "82335b0a-b7d9-4ea5-9230-e71271a65100",
+                "leg2OrderId": "1924011967786517249",
+                "leg2ProdType": "Spot",
+                "leg1ProdType": "Futures",
+                "leg1Symbol": "SOLUSDT"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1744102655725
+}
+```

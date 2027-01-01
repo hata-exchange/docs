@@ -1,0 +1,79 @@
+---
+title: 查询账户支持的钱包类型
+sidebar_label: 查询账户支持的钱包类型
+sidebar_position: 5.5
+---
+查询母账户或者子账户下支持的钱包类型
+
+:::tip
+* 使用母账户api key: 您可以查询到母账户以及指定的子账户的钱包类型, 子账户的uid最多单次可查询200个.
+* 使用子账户api key: 仅能查询自身的钱包类型
+:::
+
+:::info最佳实践
+"FUND" - 这个资金钱包, 如果您从未存入或者转入过资金, 该接口返回的数组里将不会呈现该枚举值, 但实际上您的账户总是拥有该钱包.
+* `["SPOT","UNIFIED","FUND","CONTRACT"]` : UMA账户并且资金钱包曾经操作过. (等强制或主动升级到UTA后, 就没有UMA账户的概念了)
+* `["SPOT","UNIFIED","CONTRACT"]` : UMA账户并且资金钱包不曾操作过. (等强制或主动升级到UTA后, 就没有UMA账户的概念了)
+* `["UNIFIED""FUND","CONTRACT"]` : UTA账户并且资金钱包曾经操作过
+* `["UNIFIED","CONTRACT"]` : UTA账户并且资金钱包不曾操作过
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/user/get-member-type" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|memberIds |false |string |<ul><li>不入参时, 仅查询自身</li><li>当使用母账户api key查询子uid时, 母账户的数据总是返回且在数组的第一个</li><li>支持输入多个子uid, 用逗号隔开, 单次查询最多支持200个</li><li>子账户api key查询时, 该入参将会被忽略</li></ul>|
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|accounts |array |Object |
+|> uid |string |母/子 uid |
+|> [accountType](../enum#accounttype) |array |`SPOT`, `CONTRACT`, `FUND`, `OPTION`, `UNIFIED`. 请查阅上面的最佳实践来理解返回的值|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/user/get-member-type HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1686884973961
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "accounts": [
+            {
+                "uid": "24617703",
+                "accountType": [
+                    "SPOT",
+                    "OPTION",
+                    "FUND",
+                    "CONTRACT"
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1686895670002
+}
+```

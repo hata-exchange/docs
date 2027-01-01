@@ -1,0 +1,110 @@
+---
+title: Dapatkan maklumat produk
+sidebar_label: Dapatkan maklumat produk
+sidebar_position: 1
+---
+:::info
+Tidak memerlukan pengesahan.
+:::
+
+[Soalan Lazim Simpanan Hata](https://support.hata.io)
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/earn/product" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|category|**true**|string|`FlexibleSaving`,`OnChain`<br/>**Catatan**: pada masa ini, hanya simpanan fleksibel dan on-chain disokong|
+|coin|false|string|Nama syiling, huruf besar sahaja |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list|array|Object|
+|> category|string |`FlexibleSaving`,`OnChain` |
+|> estimateApr|string |Anggaran APR, cth. `3%`, `4.25%`<br/>**Catatan**: 1)Anggaran APR memberikan pratonton dinamik tentang potensi pulangan anda, yang dikemas kini setiap 10 minit sebagai respons kepada keadaan pasaran. <br/>2) Sila ambil perhatian bahawa ini ialah anggaran dan mungkin berbeza daripada APR sebenar yang akan anda terima.<br/>3) APR ganjaran platform tidak ditunjukkan|
+|> coin|string |Nama syiling|
+|> minStakeAmount|string |Amaun stake minimum |
+|> maxStakeAmount|string |Amaun stake maksimum |
+|> precision|string |Ketepatan amaun |
+|> productId|string |ID produk|
+|> status|string |`Available`, `NotAvailable`|
+|> bonusEvents|Array |Bonus |
+|>> apr|string |APR ganjaran semalam |
+|>> coin|string |Syiling ganjaran |
+|>> announcement|string |Pautan pengumuman |
+|> minRedeemAmount|string |Amaun penebusan minimum. Hanya mempunyai nilai dalam mod Onchain LST (coin != swapCoin) |
+|> maxRedeemAmount|string |Amaun penebusan maksimum. Hanya mempunyai nilai dalam mod Onchain LST (coin != swapCoin) |
+|> duration|string |`Fixed`,`Flexible`. Jenis produk|
+|> term|int |Unit: hari. Hanya apabila duration = `Fixed` untuk OnChain|
+|> swapCoin|string |syiling swap. Hanya mempunyai nilai dalam mod Onchain LST (coin != swapCoin) |
+|> swapCoinPrecision|string |ketepatan syiling swap. Hanya mempunyai nilai dalam mod Onchain LST (coin != swapCoin) |
+|> stakeExchangeRate|string |Anggaran kadar pertukaran stake. Hanya mempunyai nilai dalam mod Onchain LST (coin != swapCoin) |
+|> redeemExchangeRate|string |Anggaran kadar pertukaran penebusan. Hanya mempunyai nilai dalam mod Onchain LST (coin != swapCoin)|
+|> rewardDistributionType|string |`Simple`: Faedah mudah, `Compound`: Faedah kompaun, `Other`: LST. Hanya mempunyai nilai untuk Onchain|
+|> rewardIntervalMinute|int |Kekerapan pengagihan ganjaran (minit) |
+|> redeemProcessingMinute|string |Anggaran minit penebusan|
+|> stakeTime|string |Masa staking on-chain, dalam milisaat|
+|> interestCalculationTime|string |Masa akruan faedah, dalam milisaat|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/product?category=FlexibleSaving&coin=BTC HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "category": "FlexibleSaving",
+                "estimateApr": "3%",
+                "coin": "BTC",
+                "minStakeAmount": "0.001",
+                "maxStakeAmount": "10",
+                "precision": "8",
+                "productId": "430",
+                "status": "Available",
+                "bonusEvents": [],
+                "minRedeemAmount": "",
+                "maxRedeemAmount": "",
+                "duration": "",
+                "term": 0,
+                "swapCoin": "",
+                "swapCoinPrecision": "",
+                "stakeExchangeRate": "",
+                "redeemExchangeRate": "",
+                "rewardDistributionType": "",
+                "rewardIntervalMinute": 0,
+                "redeemProcessingMinute": 0,
+                "stakeTime": "",
+                "interestCalculationTime": ""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1739935669110
+}
+```

@@ -1,0 +1,131 @@
+---
+
+title: 获取指数价格组成 
+sidebar_label: 获取指数价格组成  
+sidebar_position: 17  
+
+---
+
+### HTTP 请求  
+<APIEndpoint method="GET" url="/v5/market/index-price-components" />  
+
+### 请求参数  
+| 参数 | 是否必需 | 类型 | 说明|
+|:-------------|:----------|:-------|:------------------------------|  
+| indexName    | <b>true</b> | string | 指数名称，例如 `BTCUSDT`       |  
+
+### 响应参数
+| 参数 | 类型 | 说明| 
+|:------------------|:-------|:-------------------------------------------------------|  
+| indexName         | string | 指数名称（例如 BTCUSDT）                              |  
+| lastPrice         | string | 指数的最新价格                                        |  
+| updateTime        | string | 最近更新的时间戳，单位为毫秒                         |  
+| components        | array  | 构成指数价格的组成部分列表                             |  
+|> exchange         | string | 交易所名称                            |  
+|> spotPair         | string | 交易所的现货交易对（例如 BTCUSDT）                    |  
+|> equivalentPrice  | string | 等效价格                                    |  
+|> multiplier       | string | 用于计算价格的乘数                                    |  
+|> price            | string | 实际价格                                    |  
+|> weight           | string | 指数计算中的权重                            |  
+
+---
+
+### 请求示例  
+
+<Tabs groupId="programming-languages">  
+<TabItem value="http" label="HTTP">  
+
+```http  
+GET /v5/market/index-price-components?indexName=1000BTTUSDT HTTP/1.1  
+Host: api-my.hata.io  
+```  
+
+</TabItem>  
+<TabItem value="Go" label="Go">  
+
+```go  
+
+```  
+
+</TabItem>  
+<TabItem value="java" label="Java">  
+
+```java  
+
+```  
+
+</TabItem>  
+<TabItem value="Node" label="Node.js">  
+
+```n4js  
+
+```  
+
+</TabItem>  
+</Tabs>  
+
+### 响应示例
+
+```json  
+{  
+  "retCode": 0,  
+  "retMsg": "",  
+  "result": {  
+    "indexName": "1000BTTUSDT",  
+    "lastPrice": "0.0006496",  
+    "updateTime": "1758182745072",  
+    "components": [  
+      {  
+        "exchange": "GateIO",  
+        "spotPair": "BTT_USDT",  
+        "equivalentPrice": "0.0006485",  
+        "multiplier": "1000",  
+        "price": "0.0006485",  
+        "weight": "0.1383220862762299"  
+      },  
+      {  
+        "exchange": "Hata",  
+        "spotPair": "BTTUSDT",  
+        "equivalentPrice": "0.0006502",  
+        "multiplier": "1000",  
+        "price": "0.0006502",  
+        "weight": "0.0407528429737999"  
+      },  
+      {  
+        "exchange": "Bitget",  
+        "spotPair": "BTTUSDT",  
+        "equivalentPrice": "0.000648",  
+        "multiplier": "1000",  
+        "price": "0.000648",  
+        "weight": "0.1629044859431618"  
+      },  
+      {  
+        "exchange": "BitMart",  
+        "spotPair": "BTT_USDT",  
+        "equivalentPrice": "0.000649",  
+        "multiplier": "1000",  
+        "price": "0.000649",  
+        "weight": "0.0432327388538453"  
+      },  
+      {  
+        "exchange": "Binance",  
+        "spotPair": "BTTCUSDT",  
+        "equivalentPrice": "0.00065",  
+        "multiplier": "1000",  
+        "price": "0.00065",  
+        "weight": "0.5322401401714303"  
+      },  
+      {  
+        "exchange": "Mexc",  
+        "spotPair": "BTTUSDT",  
+        "equivalentPrice": "0.0006517",  
+        "multiplier": "1000",  
+        "price": "0.0006517",  
+        "weight": "0.0825477057815328"  
+      }  
+    ]  
+  },  
+  "retExtInfo": {},  
+  "time": 1758182745621  
+}  
+```

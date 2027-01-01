@@ -1,0 +1,456 @@
+---
+title: 查询最新行情信息
+sidebar_label: 查询最新行情信息
+sidebar_position: 6
+---
+
+可获取到快照的最新市场价格，最佳买卖价格，以及过去时间内的交易量等.
+> **覆盖范围: 现货 / USDT永续 / USDT交割 / USDC永续 / USDC交割 / 反向合约 / 期权**
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/market/tickers" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型. `spot`,`linear`,`inverse`,`option` |
+|[symbol](../enum#symbol) |false |string |合约名称 |
+|baseCoin |false |string |交易币种. 仅`option`有效, `baseCoin`和`symbol`必传其中一个 |
+|expDate |false |string |到期日. 举例, 25DEC22. 仅`option`有效|
+
+### 响应参数
+<Tabs groupId="market-category">
+<TabItem value="linear" label="Linear/Inverse" default>
+    <table border="0.8">
+        <tr>
+            <th>参数</th><th>类型</th><th>说明</th>
+        </tr>
+        <tr>
+            <td>category</td><td>string</td><td>产品类型</td>
+        </tr>
+        <tr>
+            <td>list</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>合约名称 </td>
+        </tr>
+        <tr>
+            <td>> lastPrice</td><td>string</td><td>最新市场成交价 </td>
+        </tr>
+        <tr>
+            <td>> indexPrice</td><td>string</td><td>指数价格 </td>
+        </tr>
+        <tr>
+            <td>> markPrice</td><td>string</td><td>标记价格 </td>
+        </tr>
+        <tr>
+            <td>> prevPrice24h</td><td>string</td><td>24小时前的整点市价 </td>
+        </tr>
+        <tr>
+            <td>> price24hPcnt</td><td>string</td><td>市场价格相对24h前变化的百分比 </td>
+        </tr>
+        <tr>
+            <td>> highPrice24h</td><td>string</td><td>最近24小时的最高价 </td>
+        </tr>
+        <tr>
+            <td>> lowPrice24h</td><td>string</td><td>最近24小时的最低价 </td>
+        </tr>
+        <tr>
+            <td>> prevPrice1h</td><td>string</td><td>1小时前的整点市价 </td>
+        </tr>
+        <tr>
+            <td>> openInterest</td><td>string</td><td>未平仓合约的数量（双边和）</td>
+        </tr>
+        <tr>
+            <td>> openInterestValue</td><td>string</td><td>未平仓合约的价值（双边和）</td>
+        </tr>
+        <tr>
+            <td>> singleOpenInterest</td><td>string</td><td>未平仓合约的数量（单边）</td>
+        </tr>
+        <tr>
+            <td>> singleOpenInterestValue</td><td>string</td><td>未平仓合约的价值（单边）</td>
+        </tr>
+        <tr>
+            <td>> turnover24h</td><td>string</td><td>最近24小时成交额 </td>
+        </tr>
+        <tr>
+            <td>> volume24h</td><td>string</td><td>最近24小时成交量 </td>
+        </tr>
+        <tr>
+            <td>> fundingRate</td><td>string</td><td>资金费率 </td>
+        </tr>
+        <tr>
+            <td>> nextFundingTime</td><td>string</td><td>下次结算资金费用的时间 (毫秒) </td>
+        </tr>
+        <tr>
+            <td>> predictedDeliveryPrice</td><td>string</td><td>预计交割价格. 交割前30分钟有值</td>
+        </tr>
+        <tr>
+            <td>> basisRate</td><td>string</td><td>交割合约基差率 </td>
+        </tr>
+        <tr>
+            <td>> basis</td><td>string</td><td>交割合约基差 </td>
+        </tr>
+        <tr>
+            <td>> deliveryFeeRate</td><td>string</td><td>交割费率 </td>
+        </tr>
+        <tr>
+            <td>> deliveryTime</td><td>string</td><td>交割时间戳 (毫秒), 仅适用于交割合约</td>
+        </tr>
+        <tr>
+            <td>> ask1Size</td><td>string</td><td>买1价的数量 </td>
+        </tr>
+        <tr>
+            <td>> bid1Price</td><td>string</td><td>买1价 </td>
+        </tr>
+        <tr>
+            <td>> ask1Price</td><td>string</td><td>卖1价 </td>
+        </tr>
+        <tr>
+            <td>> bid1Size</td><td>string</td><td>买1价的数量 </td>
+        </tr>
+        <tr>
+            <td>> fundingIntervalHour</td><td>string</td><td>资金费率间隔（小时）<ul><li>此数值目前仅支持整数小时</li></ul></td>
+        </tr>
+        <tr>
+            <td>> fundingCap</td><td>string</td><td>资金费率上下限</td>
+        </tr>
+        <tr>
+            <td>> basisRateYear</td><td>string</td><td>年化基准利率<ul><li>仅适用于交割合约;若为永续合约,将返回""</li></ul></td>
+        </tr>
+    </table>
+</TabItem>
+
+<TabItem value="option" label="Option">
+    <table border="0.8">
+        <tr>
+            <th>参数</th><th>类型</th><th>说明</th>
+        </tr>
+        <tr>
+            <td>category</td><td>string</td><td>产品类型</td>
+        </tr>
+        <tr>
+            <td>list</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>合约名称 </td>
+        </tr>
+        <tr>
+            <td>> bid1Price</td><td>string</td><td>买1价 </td>
+        </tr>
+        <tr>
+            <td>> bid1Size</td><td>string</td><td>买1价的数量 </td>
+        </tr>
+        <tr>
+            <td>> bid1Iv</td><td>string</td><td>买1价对应的iv </td>
+        </tr>
+        <tr>
+            <td>> ask1Price</td><td>string</td><td>卖1价 </td>
+        </tr>
+        <tr>
+            <td>> ask1Size</td><td>string</td><td>卖1价的数量 </td>
+        </tr>
+        <tr>
+            <td>> ask1Iv</td><td>string</td><td>卖1价对应的iv </td>
+        </tr>
+        <tr>
+            <td>> lastPrice</td><td>string</td><td>最新市场成交价 </td>
+        </tr>
+        <tr>
+            <td>> highPrice24h</td><td>string</td><td>最近24小时的最高价 </td>
+        </tr>
+        <tr>
+            <td>> lowPrice24h</td><td>string</td><td>最近24小时的最低价 </td>
+        </tr>
+        <tr>
+            <td>> markPrice</td><td>string</td><td>标记价格 </td>
+        </tr>
+        <tr>
+            <td>> indexPrice</td><td>string</td><td>指数价格 </td>
+        </tr>
+        <tr>
+            <td>> markIv</td><td>string</td><td>标记价格对应的iv </td>
+        </tr>
+        <tr>
+            <td>> underlyingPrice</td><td>string</td><td>底层资产的价格 </td>
+        </tr>
+        <tr>
+            <td>> openInterest</td><td>string</td><td>未平仓合约的数量 </td>
+        </tr>
+        <tr>
+            <td>> turnover24h</td><td>string</td><td>最近24小时成交额 </td>
+        </tr>
+        <tr>
+            <td>> volume24h</td><td>string</td><td>最近24小时成交量 </td>
+        </tr>
+        <tr>
+            <td>> totalVolume</td><td>string</td><td>总成交量 </td>
+        </tr>
+        <tr>
+            <td>> totalTurnover</td><td>string</td><td>总成交额 </td>
+        </tr>
+        <tr>
+            <td>> delta</td><td>string</td><td>Delta </td>
+        </tr>
+        <tr>
+            <td>> gamma</td><td>string</td><td>Gamma </td>
+        </tr>
+        <tr>
+            <td>> vega</td><td>string</td><td>Vega </td>
+        </tr>
+        <tr>
+            <td>> theta</td><td>string</td><td>Theta </td>
+        </tr>
+        <tr>
+            <td>> predictedDeliveryPrice</td><td>string</td><td>预估交割价. 交割前30分钟有值 </td>
+        </tr>
+        <tr>
+            <td>> change24h</td><td>string</td><td>过去24小时的变化 </td>
+        </tr>
+    </table>
+</TabItem>
+
+<TabItem value="spot" label="Spot">
+    <table border="0.8">
+        <tr>
+            <th>参数</th><th>类型</th><th>说明</th>
+        </tr>
+        <tr>
+            <td>category</td><td>string</td><td>产品类型</td>
+        </tr>
+        <tr>
+            <td>list</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>合约名称 </td>
+        </tr>
+        <tr>
+            <td>> bid1Price</td><td>string</td><td>买1价 </td>
+        </tr>
+        <tr>
+            <td>> bid1Size</td><td>string</td><td>买1价的数量 </td>
+        </tr>
+        <tr>
+            <td>> ask1Price</td><td>string</td><td>卖1价 </td>
+        </tr>
+        <tr>
+            <td>> ask1Size</td><td>string</td><td>卖1价的数量 </td>
+        </tr>
+        <tr>
+            <td>> lastPrice</td><td>string</td><td>最新市场成交价 </td>
+        </tr>
+        <tr>
+            <td>> prevPrice24h</td><td>string</td><td>24小时前的整点市价 </td>
+        </tr>
+        <tr>
+            <td>> price24hPcnt</td><td>string</td><td>市场价格相对24h前变化的百分比 </td>
+        </tr>
+        <tr>
+            <td>> highPrice24h</td><td>string</td><td>最近24小时的最高价 </td>
+        </tr>
+        <tr>
+            <td>> lowPrice24h</td><td>string</td><td>最近24小时的最低价 </td>
+        </tr>
+        <tr>
+            <td>> turnover24h</td><td>string</td><td>最近24小时成交额 </td>
+        </tr>
+        <tr>
+            <td>> volume24h</td><td>string</td><td>最近24小时成交量 </td>
+        </tr>
+        <tr>
+            <td>> usdIndexPrice</td><td>string</td><td>USD指数价格 <ul><li>用于计算统一账户里资产折算成USD价值的价格</li><li>若币种不属于抵押品币种, 则返回空字符串</li><li>只有那些币对名是"XXX/USDT"或者"XXX/USDC"有值</li></ul></td>
+        </tr>
+    </table>
+</TabItem>
+</Tabs>
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="market-category">
+<TabItem value="inverse" label="Inverse">
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/tickers?category=inverse&symbol=BTCUSD HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+</TabItem>
+
+<TabItem value="option" label="Option">
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/tickers?category=option&symbol=BTC-30DEC22-18000-C HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+</TabItem>
+
+<TabItem value="spot" label="Spot">
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/tickers?category=spot&symbol=BTCUSDT HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+
+</Tabs>
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+<Tabs groupId="market-category">
+<TabItem value="inverse" label="Inverse">
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "inverse",
+        "list": [
+            {
+                "symbol": "BTCUSD",
+                "lastPrice": "16597.00",
+                "indexPrice": "16598.54",
+                "markPrice": "16596.00",
+                "prevPrice24h": "16464.50",
+                "price24hPcnt": "0.008047",
+                "highPrice24h": "30912.50",
+                "lowPrice24h": "15700.00",
+                "prevPrice1h": "16595.50",
+                "openInterest": "373504107",
+                "openInterestValue": "22505.67",
+                "turnover24h": "2352.94950046",
+                "volume24h": "49337318",
+                "fundingRate": "-0.001034",
+                "nextFundingTime": "1672387200000",
+                "predictedDeliveryPrice": "",
+                "basisRate": "",
+                "deliveryFeeRate": "",
+                "deliveryTime": "0",
+                "ask1Size": "1",
+                "bid1Price": "16596.00",
+                "ask1Price": "16597.50",
+                "bid1Size": "1",
+                "basis": ""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672376496682
+}
+```
+</TabItem>
+
+<TabItem value="option" label="Option">
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "option",
+        "list": [
+            {
+                "symbol": "BTC-30DEC22-18000-C",
+                "bid1Price": "0",
+                "bid1Size": "0",
+                "bid1Iv": "0",
+                "ask1Price": "435",
+                "ask1Size": "0.66",
+                "ask1Iv": "5",
+                "lastPrice": "435",
+                "highPrice24h": "435",
+                "lowPrice24h": "165",
+                "markPrice": "0.00000009",
+                "indexPrice": "16600.55",
+                "markIv": "0.7567",
+                "underlyingPrice": "16590.42",
+                "openInterest": "6.3",
+                "turnover24h": "2482.73",
+                "volume24h": "0.15",
+                "totalVolume": "99",
+                "totalTurnover": "1967653",
+                "delta": "0.00000001",
+                "gamma": "0.00000001",
+                "vega": "0.00000004",
+                "theta": "-0.00000152",
+                "predictedDeliveryPrice": "0",
+                "change24h": "86"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672376592395
+}
+```
+</TabItem>
+
+<TabItem value="spot" label="Spot">
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "spot",
+        "list": [
+            {
+                "symbol": "BTCUSDT",
+                "bid1Price": "20517.96",
+                "bid1Size": "2",
+                "ask1Price": "20527.77",
+                "ask1Size": "1.862172",
+                "lastPrice": "20533.13",
+                "prevPrice24h": "20393.48",
+                "price24hPcnt": "0.0068",
+                "highPrice24h": "21128.12",
+                "lowPrice24h": "20318.89",
+                "turnover24h": "243765620.65899866",
+                "volume24h": "11801.27771",
+                "usdIndexPrice": "20784.12009279"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1673859087947
+}
+```
+</TabItem>
+</Tabs>

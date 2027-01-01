@@ -1,0 +1,147 @@
+---
+title: 查询策略订单列表
+sidebar_label: 查询策略订单列表
+sidebar_position: 3
+---
+查询指定策略产生的子订单列表。
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/strategy/order-list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|strategyId |**true** |string |策略 ID |
+|status |false |string |订单状态筛选。`2`：创建成功，`3`：创建失败，`4`：部分成交，`5`：全部成交，`6`：拒绝，`7`：已取消 |
+|symbol |false |string |交易对名称，例如 `BTCUSDT` |
+|strategyType |false |string |策略类型。`twap`、`chaseOrder`、`iceberg`, `pov` |
+|beginTimeE0 |false |int64 |起始时间（Unix 时间戳，秒） |
+|endTimeE0 |false |int64 |结束时间（Unix 时间戳，秒） |
+|pageSize |false |integer |每页数据笔数。默认：`20` |
+|cursor |false |string |分页游标，从上一次响应中返回 |
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|list |array |对象 |
+|> strategyId |string |所属策略 ID |
+|> orderId |string |订单 ID（交易所分配） |
+|> symbol |string |交易对名称 |
+|> side |string |`Buy`、`Sell` |
+|> size |string |订单数量 |
+|> price |string |订单价格 |
+|> status |string |订单状态。`2`：创建成功，`3`：创建失败，`4`：部分成交，`5`：全部成交，`6`：拒绝，`7`：已取消 |
+|> executedSize |string |已成交数量 |
+|> dealTimeE3 |int64 |成交时间（毫秒）。`0` 表示尚未成交 |
+|> parentOrderId |string |父订单 ID。用于补单场景，标识原始订单 |
+|> createdTimeE3 |int64 |订单创建时间（毫秒） |
+|> updatedTimeE3 |int64 |订单最后更新时间（毫秒） |
+|> code |integer |错误码。`0` 表示成功 |
+|> msg |string |错误信息 |
+|> category |string |产品类型 |
+|> positionIdx |integer |持仓方向索引。`0`：单向持仓，`1`：双向持仓多头，`2`：双向持仓空头 |
+|> orderType |integer |订单类型。`1`：市价单，`2`：限价单 |
+|> leverageType |integer |杠杆类型。`0`：普通，`1`：借贷 |
+|> tpPrice |string |订单止盈价格 |
+|> slPrice |string |订单止损价格 |
+|> orderPriceOffset |string |限价单价格偏移百分比 |
+|> positionValue |string |总持仓价值 |
+|> filledPositionValue |string |已成交持仓价值 |
+|nextCursor |string |下一页游标。空字符串表示无更多数据 |
+|prevCursor |string |上一页游标 |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/strategy/order-list?strategyId=119b6211-2611-461b-be5e-5ac557099e82&pageSize=2 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773718074685
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "strategyId": "119b6211-2611-461b-be5e-5ac557099e82",
+                "orderId": "d67e97b1-7a6e-4a89-b9d7-098756e8b86f",
+                "symbol": "BTCUSDT",
+                "side": "Buy",
+                "size": "0.004",
+                "price": "",
+                "status": "3",
+                "executedSize": "0",
+                "dealTimeE3": "0",
+                "parentOrderId": "276a053f-fedf-4834-bbab-d5fc3bc0dc94",
+                "createdTimeE3": "1773713015709",
+                "updatedTimeE3": "1773713020768",
+                "code": 30208,
+                "msg": "Failed to submit order(s). The order price is higher than the maximum buying price.",
+                "category": "UTA_USDT",
+                "positionIdx": 0,
+                "leverageType": 0,
+                "tpPrice": "",
+                "slPrice": "",
+                "orderType": "UNKNOWN",
+                "orderPriceOffset": "0",
+                "positionValue": "",
+                "filledPositionValue": ""
+            },
+            {
+                "strategyId": "119b6211-2611-461b-be5e-5ac557099e82",
+                "orderId": "276a053f-fedf-4834-bbab-d5fc3bc0dc94",
+                "symbol": "BTCUSDT",
+                "side": "Buy",
+                "size": "0.004",
+                "price": "",
+                "status": "7",
+                "executedSize": "0",
+                "dealTimeE3": "0",
+                "parentOrderId": "",
+                "createdTimeE3": "1773713015400",
+                "updatedTimeE3": "1773713015701",
+                "code": 60068,
+                "msg": "",
+                "category": "UTA_USDT",
+                "positionIdx": 0,
+                "leverageType": 0,
+                "tpPrice": "",
+                "slPrice": "",
+                "orderType": "UNKNOWN",
+                "orderPriceOffset": "0",
+                "positionValue": "",
+                "filledPositionValue": ""
+            }
+        ],
+        "nextCursor": "eyJPZmZzZXQiOjIwMzM3MjU5MDU4MjU4NTM0NDAsIlBhZ2VTaXplIjoyLCJycGNDdXJzb3IiOiIifQ==",
+        "prevCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1774590281733
+}
+```

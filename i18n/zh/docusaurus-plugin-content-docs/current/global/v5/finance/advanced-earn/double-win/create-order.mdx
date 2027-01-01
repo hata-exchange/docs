@@ -1,0 +1,136 @@
+---
+title: 创建订单
+sidebar_label: 创建订单
+sidebar_position: 4
+---
+
+:::info
+* API 密钥需要具备 Earn（理财）权限。
+* 订单采非同步处理。响应成功仅代表订单已被接受，而非已结算。请使用[查询订单信息](./order)来追踪订单状态（`Pending` → `Success`）。
+* `orderLinkId` 用于保证幂等性——重复提交相同的 `orderLinkId` 时，系统将返回订单已存在的错误。
+* **申购（Stake）**：必须传入 `doubleWinStakeExtra`。固定区间产品请使用[查询固定产品报价](./product-quote)中的 `leverage`；RFQ 产品请使用[查询自选区间产品报价](./leverage)中的 `leverage`，并传入 `lowerPrice` 和 `upperPrice`。须在报价的 `expireTime` 前完成下单。
+* **赎回（Redeem）**：必须先调用[查询赎回预估金额](./est-redeem)获取 `estRedeemAmount`，再通过 `doubleWinRedeemExtra` 传入。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/advance/place-order" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|category|**true**|string|产品类别，`DoubleWin`|
+|productId|**true**|string|产品 ID|
+|orderType|**true**|string|订单类型：`Stake`（申购），`Redeem`（提前赎回）|
+|amount|false|string|订单金额。`Stake` 订单必填|
+|accountType|**true**|string|账户类型：`FUND`（资金账户），`UNIFIED`（统一账户）。`Redeem` 订单无需填写|
+|coin|**true**|string|币种名称，例如：`USDT`。`Redeem` 订单无需填写|
+|orderLinkId|**true**|string|用户自定义订单 ID（最多 36 个字符，支持英数字及 `_-`）|
+|doubleWinStakeExtra|false|Object|`orderType=Stake` 时必填|
+|> leverage|**true**|string|杠杆倍数，从[查询固定产品报价](./product-quote)或[查询自选区间产品报价](./leverage)获取。最多 2 位小数，不可超过报价返回的最大值|
+|> initialPrice|**true**|string|下单时的标的资产指数价格。建议使用[查询固定产品报价](./product-quote)返回的 `currentPrice`|
+|> lowerPrice|false|string|**仅 RFQ 产品需填写。** 自选价格区间下限，须与[查询自选区间产品报价](./leverage)中使用的值一致|
+|> upperPrice|false|string|**仅 RFQ 产品需填写。** 自选价格区间上限，须与[查询自选区间产品报价](./leverage)中使用的值一致|
+|doubleWinRedeemExtra|false|Object|`orderType=Redeem` 时必填|
+|> positionId|**true**|string|要赎回的仓位 ID，从[查询仓位信息](./position)获取|
+|> estRedeemAmount|**true**|string|预估赎回金额，从[查询赎回预估金额](./est-redeem)获取|
+|> isSlippageProtected|false|bool|是否启用赎回滑点保护。默认值：`false`。启用后，当实际赎回金额与 `estRedeemAmount` 偏差过大时，赎回订单将失败|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|orderId|string|系统生成的订单 ID|
+|orderLinkId|string|用户自定义订单 ID|
+
+---
+
+### 请求示例
+
+**申购（固定区间）**
+```http
+POST /v5/earn/advance/place-order HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "DoubleWin",
+    "productId": "14084",
+    "coin": "USDT",
+    "amount": "150",
+    "orderType": "Stake",
+    "accountType": "FUND",
+    "orderLinkId": "usdt-earn-009",
+    "doubleWinStakeExtra": {
+        "initialPrice": "66445.69",
+        "leverage": "9"
+    }
+}
+```
+
+**申购（RFQ 自选区间）**
+```http
+POST /v5/earn/advance/place-order HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "DoubleWin",
+    "productId": "14092",
+    "coin": "USDT",
+    "amount": "200",
+    "orderType": "Stake",
+    "accountType": "FUND",
+    "orderLinkId": "usdt-earn-010",
+    "doubleWinStakeExtra": {
+        "initialPrice": "66333.94",
+        "lowerPrice": "63000",
+        "upperPrice": "70000",
+        "leverage": "245.18"
+    }
+}
+```
+
+**赎回（Redeem）**
+```http
+POST /v5/earn/advance/place-order HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "DoubleWin",
+    "productId": "14084",
+    "orderType": "Redeem",
+    "orderLinkId": "usdt-redeem-001",
+    "doubleWinRedeemExtra": {
+        "positionId": "2848",
+        "estRedeemAmount": "148.50",
+        "isSlippageProtected": true
+    }
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "orderId": "05184c23-8a98-456c-a2af-0ef1c45116cc",
+        "orderLinkId": "usdt-earn-009"
+    },
+    "retExtInfo": {},
+    "time": 1775107011430
+}
+```
