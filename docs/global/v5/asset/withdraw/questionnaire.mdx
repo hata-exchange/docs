@@ -4,74 +4,105 @@ sidebar_label: Questionnaire
 sidebar_position: 19
 ---
 
-The `questionnaire` field is a JSON string containing Travel Rule counterparty information for [Submit Deposit Originator Info](../deposit/submit-info) and [Withdraw](/global/v5/asset/withdraw). Use lowerCamelCase keys. It takes precedence over legacy withdrawal fields when both are supplied.
+The `questionnaire` field is a JSON string containing Travel Rule information about the counterparty. It is used by [Withdraw](/global/v5/asset/withdraw), where the counterparty is the beneficiary, and by [Submit Deposit Originator Info](../deposit/submit-info), where the counterparty is the originator.
 
 :::info
-The serialized JSON string must not exceed **16,384 bytes**. Country values use **ISO 3166-1 alpha-3** codes (for example, `MYS`); dates use `YYYY-MM-DD`.
+- Maximum length of the serialized JSON string: **16,384 bytes**
+- Use lowerCamelCase keys
+- Country values use **ISO 3166-1 alpha-3** codes, for example `MYS`
+- Dates use `YYYY-MM-DD`
+- `questionnaire` takes precedence over legacy withdrawal fields when both are supplied
 :::
+
+### Required fields at a glance
+
+**Step 1.** Always send `walletType`, `legalType` and `transactionPurpose`, plus one field for the wallet type:
+
+| Wallet | Set | Also send |
+|:-------|:----|:----------|
+|Custodial wallet (exchange or other VASP) |`walletType=0` |`vaspCode` |
+|Unhosted (personal) wallet |`walletType=1` |`isSelfWallet` |
+
+**Step 2.** Add the counterparty's details. The requirements are the same for custodial and unhosted wallets, including the user's own wallet:
+
+| Scenario | Required fields |
+|:---------|:----------------|
+|Individual, withdrawal |`firstName` |
+|Individual, deposit |`firstName`, `poiType`, `poiNumber`, `addressStreet`, `addressPostalCode` |
+|Company, withdrawal |`companyName`, `poiType`, `poiNumber`, `addressStreet`, `addressPostalCode` |
+|Company, deposit |`companyName`, `firstName`, `poiType`, `poiNumber`, `addressStreet`, `addressPostalCode` |
 
 ### Common fields
 
-| Field | Type | Requirement | Description |
-|:------|:-----|:------------|:------------|
-|walletType |integer |Required |`0`: custodial/VASP; `1`: unhosted wallet |
-|vaspCode |string(64) |Required if `walletType=0` |Counterparty code from the [VASP list](./vasp-list); use `others` when not listed |
-|legalType |string |Required |`individual` or `company` |
-|isSelfWallet |boolean |Required if `walletType=1` |Applies to unhosted wallets only. `true`: the user's own wallet; `false`: a wallet owned by another person or company |
-|transactionPurpose |string(512) |Required |Purpose of the transfer |
-|transactionPurposeCategory |string |Optional |Purpose category |
-|transactionPurposeDetail |string |Optional |Purpose detail |
-|transactionPurposeText |string |Optional |Free-text purpose, used when the purpose is "Other" |
-|sameEconomicGroup |string |Optional |Whether both parties belong to the same economic group: `yes` or `no` |
+| Field | Type | Required | Comments |
+|:----- |:-----|:---------|:---------|
+|walletType |integer |**true** |`0`: custodial wallet held with a VASP; `1`: unhosted wallet |
+|vaspCode |string(64) |Conditional |Required when `walletType=0`. Counterparty code from the [VASP list](./vasp-list); use `others` when not listed |
+|isSelfWallet |boolean |Conditional |Required when `walletType=1`. `true`: the user's own wallet; `false`: a wallet owned by another person or company |
+|legalType |string |**true** |`individual` or `company` |
+|transactionPurpose |string(512) |**true** |Purpose of the transfer |
 
-### Individual counterparty
+### Individual
 
-The counterparty is the beneficiary for a withdrawal and the originator for a deposit. Fields below apply when `legalType=individual`.
+Use these fields when `legalType=individual`.
 
-| Field | Type | Withdrawal to VASP | Deposit from VASP | Another person's unhosted wallet | Description |
-|:------|:-----|:-------------------|:------------------|:---------------------------------|:------------|
-|firstName |string(128) |Required |Required |Required |First name |
-|lastName |string(128) |Optional |Optional |Optional |Last name |
-|poiType |string(32) |Optional |Required |Required |Identity document type |
-|poiNumber |string(64) |Optional |Required |Required |Identity document number |
-|poiIssuingCountry |string(10) |Optional |Optional |Required |ISO alpha-3 country code |
-|poiExpiredDate |string(20) |Optional |Optional |Optional |Document expiration date, `YYYY-MM-DD` |
-|city |string(128) |Optional |Optional |Optional |City of residence |
-|state |string(128) |Optional |Optional |Optional |State or province |
-|addressBuilding |string(256) |Optional |Optional |Optional |Building name |
-|country |string(10) |Optional |Optional |Optional |ISO alpha-3 country code |
-|addressStreet |string(256) |Optional |Required |Optional |Street address |
-|addressPostalCode |string(20) |Optional |Required |Optional |Postal code |
-|fullAddress |string(512) |Optional |Optional |Required |Full address |
-|dateOfBirth |string(20) |Optional |Optional |Optional |`YYYY-MM-DD` |
-|placeOfBirth |string(128) |Optional |Optional |Optional |Place of birth |
+| Field | Type | Required | Comments |
+|:----- |:-----|:---------|:---------|
+|firstName |string(128) |**true** |First name |
+|lastName |string(128) |false |Last name |
+|poiType |string(32) |Conditional |Required for deposits. [Identity document type](#identity-document-types) |
+|poiNumber |string(64) |Conditional |Required for deposits. Identity document number |
+|addressStreet |string(256) |Conditional |Required for deposits. Street address |
+|addressPostalCode |string(20) |Conditional |Required for deposits. Postal code |
 
-### Company counterparty
+### Company
 
-Fields below apply when `legalType=company`.
+Use these fields when `legalType=company`.
 
-| Field | Type | Withdrawal to VASP | Deposit from VASP | Another company's unhosted wallet | Description |
-|:------|:-----|:-------------------|:------------------|:----------------------------------|:------------|
-|companyName |string(256) |Required |Required |Required |Registered company name |
-|firstName |string(128) |Optional |Required |Required for deposits |Set to the same value as `companyName`. For withdrawals, `companyName` is used if this field is omitted |
-|representativeFirstName |string(128) |Optional |Optional |Optional |Representative's first name |
-|representativeLastName |string(128) |Optional |Optional |Optional |Representative's last name |
-|poiExpiredDate |string(20) |Optional |Optional |Optional |Expiration date of the company's own document, not the representative's, `YYYY-MM-DD` |
-|city |string(128) |Optional |Optional |Optional |City |
-|state |string(128) |Optional |Optional |Optional |State or province |
-|addressBuilding |string(256) |Optional |Optional |Optional |Building name |
-|country |string(10) |Optional |Optional |Optional |ISO alpha-3 country code |
-|addressStreet |string(256) |Required |Required |Optional |Registered or business street address |
-|addressPostalCode |string(20) |Required |Required |Optional |Postal code |
-|fullAddress |string(512) |Optional |Optional |Required |Full address |
-|dateOfBirth |string(20) |Optional |Optional |Optional |`YYYY-MM-DD` if applicable |
-|placeOfBirth |string(128) |Optional |Optional |Optional |Place of birth if applicable |
+| Field | Type | Required | Comments |
+|:----- |:-----|:---------|:---------|
+|companyName |string(256) |**true** |Registered company name |
+|firstName |string(128) |Conditional |Required for deposits. Set to the same value as `companyName`. For withdrawals, `companyName` is used if this field is omitted |
+|poiType |string(32) |**true** |[Company identifier type](#identity-document-types) |
+|poiNumber |string(64) |**true** |Company identifier number, matching `poiType` |
+|addressStreet |string(256) |**true** |Registered or business street address |
+|addressPostalCode |string(20) |**true** |Postal code |
+
+### Identity document types
+
+Values for `poiType`.
+
+| Applies to | Value | Comments |
+|:-----------|:------|:---------|
+|Individual |`ID_CARD` |ID card |
+|Individual |`PASSPORT` |Passport |
+|Individual |`DRIVERS` |Driving license |
+|Individual |`RESIDENCE_PERMIT` |Residence permit |
+|Individual |`OTHER` |Other document |
+|Company |`RAID` |Registration Authority Identifier. Registration number issued by a registration authority, such as a business registration number |
+|Company |`LEIX` |Legal Entity Identifier. Global identifier issued under GLEIF |
+|Company |`TXID` |Tax Identification Number |
+|Company |`OTHER` |Other identifier |
+
+### Optional fields
+
+| Field | Type | Applies to | Comments |
+|:----- |:-----|:-----------|:---------|
+|poiIssuingCountry |string(10) |Individual |Country that issued the document |
+|poiExpiredDate |string(20) |Individual, company |Document expiration date |
+|country |string(10) |Individual, company |Country of the address |
+|state |string(128) |Individual, company |State or province |
+|city |string(128) |Individual, company |City |
+|addressBuilding |string(256) |Individual, company |Building name |
+|fullAddress |string(512) |Individual, company |Full address |
+|dateOfBirth |string(20) |Individual |Date of birth |
+|placeOfBirth |string(128) |Individual |Place of birth |
 
 ### Examples
 
-These examples show the questionnaire object before serializing it into the API request's `questionnaire` string.
+These examples show the questionnaire object before it is serialized into the `questionnaire` string.
 
-#### Individual — custodial withdrawal
+#### Individual: withdraw to a VASP
 
 ```json
 {
@@ -84,24 +115,37 @@ These examples show the questionnaire object before serializing it into the API 
 }
 ```
 
-#### Individual — another person's unhosted wallet
+#### Individual: withdraw to own unhosted wallet
 
 ```json
 {
   "walletType": 1,
+  "isSelfWallet": true,
   "legalType": "individual",
+  "firstName": "Alex",
+  "lastName": "Tan",
+  "transactionPurpose": "Transfer between my own wallets"
+}
+```
+
+#### Individual: deposit from another person's unhosted wallet
+
+```json
+{
+  "walletType": 1,
   "isSelfWallet": false,
+  "legalType": "individual",
   "firstName": "Alex",
   "lastName": "Tan",
   "poiType": "PASSPORT",
   "poiNumber": "A12345678",
-  "poiIssuingCountry": "MYS",
-  "fullAddress": "10 Example Street, Kuala Lumpur, Malaysia",
-  "transactionPurpose": "Transfer to a family member"
+  "addressStreet": "10 Example Street",
+  "addressPostalCode": "50000",
+  "transactionPurpose": "Transfer from a family member"
 }
 ```
 
-#### Company — custodial withdrawal
+#### Company: withdraw to a VASP
 
 ```json
 {
@@ -109,23 +153,27 @@ These examples show the questionnaire object before serializing it into the API 
   "vaspCode": "others",
   "legalType": "company",
   "companyName": "Example Trading Sdn. Bhd.",
+  "poiType": "RAID",
+  "poiNumber": "202001234567",
   "addressStreet": "10 Example Street",
-  "city": "Kuala Lumpur",
-  "country": "MYS",
   "addressPostalCode": "50000",
   "transactionPurpose": "Business treasury transfer"
 }
 ```
 
-#### Individual — own unhosted wallet
+#### Company: deposit from a VASP
 
 ```json
 {
-  "walletType": 1,
-  "legalType": "individual",
-  "isSelfWallet": true,
-  "firstName": "Alex",
-  "lastName": "Tan",
-  "transactionPurpose": "Transfer between my own wallets"
+  "walletType": 0,
+  "vaspCode": "others",
+  "legalType": "company",
+  "companyName": "Example Trading Sdn. Bhd.",
+  "firstName": "Example Trading Sdn. Bhd.",
+  "poiType": "RAID",
+  "poiNumber": "202001234567",
+  "addressStreet": "10 Example Street",
+  "addressPostalCode": "50000",
+  "transactionPurpose": "Payment for services"
 }
 ```
