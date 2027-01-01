@@ -76,7 +76,7 @@ Untuk membantu mendiagnosis masalah rangkaian lanjutan, anda boleh menambah `cdn
 Untuk permintaan GET: timestamp + API key + recv_window + queryString
 Untuk permintaan POST: timestamp + API key + recv_window + jsonBodyString
 2. Gunakan algoritma <b>HMAC_SHA256</b> atau <b>RSA_SHA256</b> untuk menandatangani rentetan dalam langkah 1, kemudian tukarkannya kepada rentetan HEX huruf kecil bagi HMAC_SHA256, atau base64 bagi RSA_SHA256, untuk mendapatkan nilai rentetan tandatangan anda.
-3. Tambahkan tandatangan anda pada pengepala `X-BAPI-API-KEY` dan hantar permintaan HTTP. Anda boleh merujuk contoh di bawah untuk maklumat lanjut
+3. Tambahkan tandatangan anda pada pengepala `X-BAPI-SIGN` dan hantar permintaan HTTP. Anda boleh merujuk contoh di bawah untuk maklumat lanjut
 
 :::info
 <b>Contoh algoritma tandatangan boleh didapati di sini.</b>

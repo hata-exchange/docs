@@ -76,7 +76,7 @@ To assist in diagnosing advanced network problems, you may consider adding `cdn-
 For GET requests: timestamp + API key + recv_window + queryString
 For POST requests: timestamp + API key + recv_window + jsonBodyString
 2. Use the <b>HMAC_SHA256</b> or <b>RSA_SHA256</b> algorithm to sign the string in step 1, and convert it to a lowercase HEX string for HMAC_SHA256, or base64 for RSA_SHA256 to obtain the string value of your signature.
-3. Add your signature to `X-BAPI-API-KEY` header send the HTTP request. You can refer to examples below for more info
+3. Add your signature to the `X-BAPI-SIGN` header and send the HTTP request. You can refer to examples below for more info
 
 :::info
 <b>Example signature algorithms can be found here.</b>
