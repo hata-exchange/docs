@@ -1,0 +1,69 @@
+---
+title: 查询机构 IP 白名单
+sidebar_label: 查询 IP 白名单
+sidebar_position: 2
+---
+
+:::info
+此接口必须使用主账户 API key 请求。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/ins/whitelist/ip" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|------ |
+|result |array |Object |
+|> name |string |客户名称 |
+|> endpointDomain |string |分配给该客户专用的 hostname |
+|> ipList |array |白名单 IP 地址列表 |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/ins/whitelist/ip HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1779362662315
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": [
+        {
+            "name": "CoinXXX",
+            "endpointDomain": "cabxxx0bnh.hata-aws.com",
+            "ipList": [
+                "13.112.01.101",
+                "35.78.100.1"
+            ]
+        },
+        {
+            "name": "CoinXXX",
+            "endpointDomain": "vgjzztjbx91ajfj.hata.com",
+            "ipList": [
+                "13.112.01.101",
+                "35.78.100.1",
+                "35.78.100.2"
+            ]
+        }
+    ],
+    "time": 1779362854157
+}
+```

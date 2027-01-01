@@ -1,0 +1,63 @@
+---
+title: Serahkan perisytiharan DRB
+sidebar_label: Serahkan perisytiharan DRB
+---
+
+Serahkan perisytiharan DRB (Domestic Ringgit Borrowing) bulan semasa untuk akaun yang disahkan. Bulan perisytiharan ditetapkan oleh pelayan berdasarkan bulan kalendar semasa dalam UTC+8; anda tidak perlu menghantar bulan atau sebarang butiran transaksi.
+
+:::info
+* API key memerlukan kebenaran tulis.
+* Hanya satu perisytiharan direkodkan bagi setiap akaun untuk setiap bulan kalendar (UTC+8). Jika akaun telah membuat perisytiharan untuk bulan semasa, penyerahan baharu tidak menulis gantinya, dan respons mengembalikan nilai yang sudah berkuat kuasa untuk bulan tersebut, yang mungkin berbeza daripada nilai yang anda serahkan.
+* Jangan bergantung pada `retCode=0` semata-mata; pastikan `result` mengandungi `declaredMonth` dan `declarationValue` yang sah.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/asset/travel-rule/fep-declaration/submit" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|declarationValue |**true** |integer |Perisytiharan DRB <ul><li>`1`: Mempunyai pinjaman DRB</li><li>`2`: Tiada pinjaman DRB</li></ul>Sebarang nilai lain akan gagal dalam pengesahan |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|declaredMonth |string |Bulan perisytiharan ini terpakai, dalam UTC+8, format `YYYYMM`, cth. `202612` |
+|declarationValue |integer |Perisytiharan DRB yang berkuat kuasa untuk bulan tersebut <ul><li>`1`: Mempunyai pinjaman DRB</li><li>`2`: Tiada pinjaman DRB</li></ul> |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/travel-rule/fep-declaration/submit HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1796083199000
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+Content-Type: application/json
+
+{
+    "declarationValue": 2
+}
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "declaredMonth": "202612",
+        "declarationValue": 2
+    },
+    "retExtInfo": {},
+    "time": 1796083200000
+}
+```

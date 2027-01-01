@@ -1,0 +1,65 @@
+---
+title: 设置保证金模式(账户)
+sidebar_label: 设置保证金模式(账户)
+sidebar_position: 12
+---
+用户如果不设置，默认按全仓保证金
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/account/set-margin-mode" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|setMarginMode |**true** |string |`ISOLATED_MARGIN`(逐仓保证金模式)<br/>`REGULAR_MARGIN`（全仓保证金模式）<br/>`PORTFOLIO_MARGIN`（组合保证金模式）|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|reasons |array |Object. 若请求提交成功, 则返回空数组 |
+|> reasonCode |string |失败错误码 |
+|> reasonMsg |string |失败错误消息 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/set-margin-mode HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672134396332
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "setMarginMode": "PORTFOLIO_MARGIN"
+}
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 3400045,
+    "retMsg": "Set margin mode failed",
+    "result": {
+        "reasons": [
+            {
+                "reasonCode": "3400000",
+                "reasonMsg": "Equity needs to be equal to or greater than 1000 USDC"
+            }
+        ]
+    }
+}
+```

@@ -1,0 +1,79 @@
+---
+title: 查询不同VIP的杠杆数据
+sidebar_label: 查询不同VIP的杠杆数据
+sidebar_position: 1
+---
+查询**统一账户**下不同VIP等级的杠杆数据
+
+:::info
+不需要鉴权
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/data" />
+
+### 请求参数
+| 参数 |是否必需| 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[vipLevel](../enum#viplevel)|false|string|VIP 等级 |
+|currency|false|string|币种名称 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|vipCoinList|array|Object|
+|> list|array |Object |
+|>> borrowable|boolean |币种是否支持借贷 |
+|>> collateralRatio|string |由于新的阶梯价值率逻辑, 该字段从2025年2月19日开始不再准确。请使用[查询阶梯价值率](tier-collateral-ratio#)|
+|>> currency|string |币种名称 |
+|>> hourlyBorrowRate|string |每小时借贷利率 |
+|>> liquidationOrder|string |强平顺序 |
+|>> marginCollateral|boolean |币种是否支持作为保证金 |
+|>> maxBorrowingAmount|string |最大借贷额度 |
+|> vipLevel|string |VIP 等级 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/data?vipLevel=No VIP&currency=BTC HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "vipCoinList": [
+            {
+                "list": [
+                    {
+                        "borrowable": true,
+                        "collateralRatio": "0.95",
+                        "currency": "BTC",
+                        "hourlyBorrowRate": "0.0000015020640000",
+                        "liquidationOrder": "11",
+                        "marginCollateral": true,
+                        "maxBorrowingAmount": "3"
+                    }
+                ],
+                "vipLevel": "No VIP"
+            }
+        ]
+    }
+}
+```

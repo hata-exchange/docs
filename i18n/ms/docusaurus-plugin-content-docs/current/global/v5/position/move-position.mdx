@@ -1,0 +1,96 @@
+---
+title: Pindahkan posisi
+sidebar_label: Pindahkan posisi
+sidebar_position: 12
+---
+Anda boleh memindahkan posisi antara UID subakaun-induk, induk-subakaun atau subakaun-subakaun apabila perlu
+
+:::info
+* Endpoint ini hanya boleh dipanggil menggunakan API key UID induk
+* UID mestilah dalam hubungan akaun induk-subakaun yang sama
+* Dagangan yang dijana daripada endpoint pemindahan posisi tidak akan dipaparkan dalam dagangan terkini (REST API & WebSocket)
+* Tiada yuran dagangan
+* `fromUid` dan `toUid` kedua-duanya hendaklah Akaun Dagangan Bersepadu, dan perlu berada dalam mod sehala semasa memindahkan posisi
+* Sila ambil perhatian bahawa selepas dilaksanakan, anda akan mendapat entri execType=`MovePosition` daripada [Dapatkan sejarah dagangan](../order/execution#), [Dapatkan PnL ditutup](close-pnl#), dan strim daripada [Pelaksanaan](../websocket/private/execution).
+:::
+
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/position/move-positions" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|fromUid |**true** |string |UID asal <ul><li>Mestilah UTA</li><li>Mestilah dalam mod sehala untuk Futures</li></ul>|
+|toUid |**true** |string |UID destinasi <ul><li>Mestilah UTA</li><li>Mestilah dalam mod sehala untuk Futures</li></ul>|
+|list |**true** |array |Objek. Sehingga 25 kaki bagi setiap permintaan|
+|> [category](../enum#category) |**true** |string |Jenis produk `linear`, `spot`, `option`,`inverse`|
+|> symbol |**true** |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja|
+|> price |**true** |string |Harga dagangan <ul><li>`linear`&`inverse`: harga perlu berada antara [95% daripada harga tanda, 105% daripada harga tanda]</li><li>`spot`&`option`: harga perlu mematuhi peraturan harga daripada [Maklumat instrumen](../market/instrument)</li></ul>|
+|> side |**true** |string |Sisi dagangan `fromUid` <ul><li>Contohnya, `fromUid` mempunyai posisi long, apabila side=`Sell`, maka selepas dilaksanakan, posisi `fromUid` akan dikurangkan atau posisi short akan dibuka bergantung pada input `qty`</li></ul>|
+|> qty |**true** |string |Kuantiti yang dilaksanakan <ul><li>Nilai mesti memenuhi peraturan kuantiti daripada [Maklumat instrumen](../market/instrument), khususnya, category=`linear` boleh memasukkan `maxOrderQty` * 5</li></ul>|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|retCode |integer |Kod hasil. `0` bermaksud permintaan berjaya diterima |
+|retMsg |string |Mesej hasil |
+|result |map |Object|
+|> blockTradeId |string |ID dagangan blok|
+|> status |string |Status. `Processing`, `Rejected`|
+|> rejectParty |string |<ul><li>`""` bermaksud pengesahan awal telah lulus, sila semak status pesanan melalui [Dapatkan sejarah pemindahan posisi](move-position-history#)</li><li>`Taker`, `Maker` apabila status=`Rejected`</li><li>`hata` bermaksud ralat berlaku di pihak Hata</li></ul> |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/position/move-positions HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1697447928051
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "fromUid": "100307601",
+    "toUid": "592324",
+    "list": [
+        {
+            "category": "spot",
+            "symbol": "BTCUSDT",
+            "price": "100",
+            "side": "Sell",
+            "qty": "0.01"
+        }
+    ]
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "blockTradeId": "e9bb926c95f54cf1ba3e315a58b8597b",
+        "status": "Processing",
+        "rejectParty": ""
+    }
+}
+```

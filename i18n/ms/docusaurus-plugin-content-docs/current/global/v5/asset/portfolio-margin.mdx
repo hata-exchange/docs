@@ -1,0 +1,288 @@
+---
+title: Dapatkan maklumat margin portfolio
+sidebar_label: Dapatkan maklumat margin portfolio
+sidebar_position: 14
+---
+
+Dapatkan maklumat baki akaun margin portfolio dan julat P&L aset. Data yang dikembalikan oleh endpoint ini konsisten dengan data yang dipaparkan pada [laman web](https://hata.io).
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/portfolio-margin" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|baseCoin |false |string |Syiling asas, cth. `BTC`, `ETH`. Mengembalikan semua jika tidak dihantar|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|wallet |object |Maklumat dompet |
+|> equity |string |Ekuiti |
+|> cashBalance |string |Baki tunai |
+|> marginBalance |string |Baki margin |
+|> availableBalance |string |Baki tersedia |
+|> accountIM |string |Margin permulaan akaun |
+|> accountMM |string |Margin penyelenggaraan akaun |
+|> accountMMRate |string |Kadar margin penyelenggaraan akaun |
+|> accountIMRate |string |Kadar margin permulaan akaun |
+|assetPnlRange |array |Senarai julat P&L aset |
+|> baseCoin |string |Syiling asas, cth. `BTC` |
+|> totalPnlRanges |object |Julat P&L agregat mengikut jenis kontrak |
+|>> ALL |object |Julat P&L gabungan merentas semua jenis kontrak |
+|>> PERPETUAL |object |Julat P&L bagi posisi perpetual |
+|>> OPTION |object |Julat P&L bagi posisi opsyen |
+|>>> pnlRanges |array |Titik data julat P&L |
+|>>>> priceScale |string |Skala perubahan harga, cth. `-0.1` bermaksud -10% |
+|>>>> pnls |array |Nilai P&L pada skala harga ini |
+|> perpPositionPnlRanges |array |Julat P&L bagi setiap posisi perpetual |
+|>> symbolName |string |Nama simbol |
+|>> position |string |Saiz posisi |
+|>> pnlRanges |array |Titik data julat P&L (struktur sama seperti di atas) |
+|>> sessionAvgPrice |string |Harga purata sesi |
+|>> markPrice |string |Harga tanda |
+|>> orderSize |string |Saiz pesanan terbuka |
+|>> contractType |integer |Jenis kontrak |
+|>> settleCoin |string |Syiling penyelesaian |
+|>> symbolAlias |string |Alias simbol |
+|> optionExpiryDatePnlRanges |array |Julat P&L dikumpulkan mengikut tarikh luput opsyen |
+|>> expiryDateRepresentation |string |Tarikh luput, cth. `25SEP26` |
+|>> pnlRanges |array |Titik data julat P&L. Setiap array `pnls` mengandungi nilai untuk beberapa senario kejutan IV |
+|>> optionPositionPnlRanges |array |Julat P&L bagi setiap posisi opsyen |
+|>>> symbolName |string |Nama simbol opsyen |
+|>>> position |string |Saiz posisi |
+|>>> pnlRanges |array |Titik data julat P&L |
+|>>> sessionAvgPrice |string |Harga purata sesi |
+|>>> markPrice |string |Harga tanda |
+|>>> orderSize |string |Saiz pesanan terbuka |
+|>>> contractType |integer |Jenis kontrak |
+|>>> settleCoin |string |Syiling penyelesaian |
+|> contingency |object |Maklumat margin kontingensi |
+|>> optionContingency |string |Kontingensi opsyen |
+|>> futureDeltaContingency |string |Kontingensi delta futures |
+|>> optionVegaContingency |string |Kontingensi vega opsyen |
+|>> contingencyComponents |string |Jumlah komponen kontingensi |
+|>> usdtUsdcContingency |string |Kontingensi USDT/USDC |
+|>> futureContingency |string |Kontingensi futures |
+|> asset |object |Maklumat margin aset |
+|>> coin |string |Syiling |
+|>> assetIM |string |Margin permulaan aset |
+|>> assetMM |string |Margin penyelenggaraan aset |
+|> maxLossPriceMove |string |Senario pergerakan harga dengan kerugian maksimum |
+|> maxLossIvShock |string |Senario kejutan IV dengan kerugian maksimum |
+|> totalClosePzFee |string |Jumlah yuran tutup posisi |
+|> spotHedgeInfo |object |Maklumat lindung nilai spot |
+|>> hedgeSpotSize |string |Saiz spot lindung nilai |
+|>> walletBalance |string |Baki dompet spot |
+|>> usdIndexPrice |string |Harga indeks USD |
+|>> pnlRanges |array |Titik data julat P&L bagi lindung nilai spot |
+|> maxLossIvShockList |array |Nilai kejutan IV yang sepadan dengan setiap senario skala harga |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/portfolio-margin?baseCoin=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773230920000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "wallet": {
+            "equity": "52197.86892104",
+            "cashBalance": "45391.74423708",
+            "marginBalance": "52145.70917115",
+            "availableBalance": "50893.36062347",
+            "accountIM": "1304.50829757",
+            "accountMM": "1069.93399838",
+            "accountMMRate": "0.0204",
+            "accountIMRate": "0.0249"
+        },
+        "assetPnlRange": [
+            {
+                "baseCoin": "BTC",
+                "totalPnlRanges": {
+                    "ALL": {
+                        "pnlRanges": [
+                            {"priceScale": "-0.1", "pnls": ["-1004.74710000"]},
+                            {"priceScale": "-0.08", "pnls": ["-807.88000000"]},
+                            {"priceScale": "-0.06", "pnls": ["-610.19020000"]},
+                            {"priceScale": "-0.04", "pnls": ["-411.59200000"]},
+                            {"priceScale": "-0.02", "pnls": ["-212.00760000"]},
+                            {"priceScale": "0.0", "pnls": ["-11.36910000"]},
+                            {"priceScale": "0.02", "pnls": ["191.78950000"]},
+                            {"priceScale": "0.04", "pnls": ["396.10080000"]},
+                            {"priceScale": "0.06", "pnls": ["601.59360000"]},
+                            {"priceScale": "0.08", "pnls": ["808.28220000"]},
+                            {"priceScale": "0.1", "pnls": ["1016.16720000"]}
+                        ]
+                    },
+                    "PERPETUAL": {
+                        "pnlRanges": [
+                            {"priceScale": "-0.1", "pnls": ["-972.14482880"]},
+                            {"priceScale": "-0.08", "pnls": ["-777.71586304"]},
+                            {"priceScale": "-0.06", "pnls": ["-583.28689728"]},
+                            {"priceScale": "-0.04", "pnls": ["-388.85793152"]},
+                            {"priceScale": "-0.02", "pnls": ["-194.42896576"]},
+                            {"priceScale": "0.0", "pnls": ["0.00000000"]},
+                            {"priceScale": "0.02", "pnls": ["194.42896576"]},
+                            {"priceScale": "0.04", "pnls": ["388.85793152"]},
+                            {"priceScale": "0.06", "pnls": ["583.28689728"]},
+                            {"priceScale": "0.08", "pnls": ["777.71586304"]},
+                            {"priceScale": "0.1", "pnls": ["972.14482880"]}
+                        ]
+                    },
+                    "OPTION": {
+                        "pnlRanges": [
+                            {"priceScale": "-0.1", "pnls": ["-39.65273684"]},
+                            {"priceScale": "-0.08", "pnls": ["-35.80450518"]},
+                            {"priceScale": "-0.06", "pnls": ["-31.13352117"]},
+                            {"priceScale": "-0.04", "pnls": ["-25.55420042"]},
+                            {"priceScale": "-0.02", "pnls": ["-18.98866670"]},
+                            {"priceScale": "0.0", "pnls": ["-11.36906857"]},
+                            {"priceScale": "0.02", "pnls": ["-2.63944748"]},
+                            {"priceScale": "0.04", "pnls": ["7.24291762"]},
+                            {"priceScale": "0.06", "pnls": ["18.30672359"]},
+                            {"priceScale": "0.08", "pnls": ["30.56641060"]},
+                            {"priceScale": "0.1", "pnls": ["44.02244694"]}
+                        ]
+                    }
+                },
+                "perpPositionPnlRanges": [
+                    {
+                        "symbolName": "BTCUSDT",
+                        "position": "0.038",
+                        "pnlRanges": [
+                            {"priceScale": "-0.1", "pnls": ["-972.14482880"]},
+                            {"priceScale": "-0.08", "pnls": ["-777.71586304"]},
+                            {"priceScale": "-0.06", "pnls": ["-583.28689728"]},
+                            {"priceScale": "-0.04", "pnls": ["-388.85793152"]},
+                            {"priceScale": "-0.02", "pnls": ["-194.42896576"]},
+                            {"priceScale": "0.0", "pnls": ["0.00000000"]},
+                            {"priceScale": "0.02", "pnls": ["194.42896576"]},
+                            {"priceScale": "0.04", "pnls": ["388.85793152"]},
+                            {"priceScale": "0.06", "pnls": ["583.28689728"]},
+                            {"priceScale": "0.08", "pnls": ["777.71586304"]},
+                            {"priceScale": "0.1", "pnls": ["972.14482880"]}
+                        ],
+                        "sessionAvgPrice": "75995.4295",
+                        "markPrice": "255902.31000000",
+                        "orderSize": "0.0",
+                        "contractType": 2,
+                        "settleCoin": "USDT",
+                        "symbolAlias": "BTCUSDT"
+                    }
+                ],
+                "optionExpiryDatePnlRanges": [
+                    {
+                        "expiryDateRepresentation": "25SEP26",
+                        "pnlRanges": [
+                            {"priceScale": "-0.1", "pnls": ["-24.06747339", "-33.15841013", "-39.65273684"]},
+                            {"priceScale": "-0.08", "pnls": ["-18.12509537", "-28.31048642", "-35.80450518"]},
+                            {"priceScale": "-0.06", "pnls": ["-11.36193138", "-22.62748031", "-31.13352117"]},
+                            {"priceScale": "-0.04", "pnls": ["-3.73852526", "-16.04846592", "-25.55420042"]},
+                            {"priceScale": "-0.02", "pnls": ["4.77766694", "-8.52041879", "-18.98866670"]},
+                            {"priceScale": "0.0", "pnls": ["14.21190294", "0.00067229", "-11.36906857"]},
+                            {"priceScale": "0.02", "pnls": ["24.58198339", "9.54902598", "-2.63944748"]},
+                            {"priceScale": "0.04", "pnls": ["35.89827143", "20.14862960", "7.24291762"]},
+                            {"priceScale": "0.06", "pnls": ["48.16388381", "31.81313064", "18.30672359"]},
+                            {"priceScale": "0.08", "pnls": ["61.37503018", "44.54603289", "30.56641060"]},
+                            {"priceScale": "0.1", "pnls": ["75.52147477", "58.34116026", "44.02244694"]}
+                        ],
+                        "optionPositionPnlRanges": [
+                            {
+                                "symbolName": "BTC-25SEP26-80000-C-USDT",
+                                "position": "0.02",
+                                "pnlRanges": [
+                                    {"priceScale": "-0.1", "pnls": ["-24.06747339", "-33.15841013", "-39.65273684"]},
+                                    {"priceScale": "-0.08", "pnls": ["-18.12509537", "-28.31048642", "-35.80450518"]},
+                                    {"priceScale": "-0.06", "pnls": ["-11.36193138", "-22.62748031", "-31.13352117"]},
+                                    {"priceScale": "-0.04", "pnls": ["-3.73852526", "-16.04846592", "-25.55420042"]},
+                                    {"priceScale": "-0.02", "pnls": ["4.77766694", "-8.52041879", "-18.98866670"]},
+                                    {"priceScale": "0.0", "pnls": ["14.21190294", "0.00067229", "-11.36906857"]},
+                                    {"priceScale": "0.02", "pnls": ["24.58198339", "9.54902598", "-2.63944748"]},
+                                    {"priceScale": "0.04", "pnls": ["35.89827143", "20.14862960", "7.24291762"]},
+                                    {"priceScale": "0.06", "pnls": ["48.16388381", "31.81313064", "18.30672359"]},
+                                    {"priceScale": "0.08", "pnls": ["61.37503018", "44.54603289", "30.56641060"]},
+                                    {"priceScale": "0.1", "pnls": ["75.52147477", "58.34116026", "44.02244694"]}
+                                ],
+                                "sessionAvgPrice": "0",
+                                "markPrice": "2608.56395729",
+                                "orderSize": "0.0",
+                                "contractType": 5,
+                                "settleCoin": "USDT"
+                            }
+                        ]
+                    }
+                ],
+                "contingency": {
+                    "optionContingency": "0.00000000",
+                    "futureDeltaContingency": "56.89174177",
+                    "optionVegaContingency": "0.00000000",
+                    "contingencyComponents": "57.69544638",
+                    "usdtUsdcContingency": "0.00000000",
+                    "futureContingency": "0.80370460"
+                },
+                "asset": {
+                    "coin": "BTC",
+                    "assetIM": "1274.8190514137673",
+                    "assetMM": "1062.3492095114727"
+                },
+                "maxLossPriceMove": "-0.1",
+                "maxLossIvShock": "-0.2",
+                "totalClosePzFee": "-0.2",
+                "spotHedgeInfo": {
+                    "hedgeSpotSize": "-0.00100006",
+                    "walletBalance": "-0.00000007",
+                    "usdIndexPrice": "0",
+                    "pnlRanges": [
+                        {"priceScale": "-0.1", "pnls": ["7.05047869"]},
+                        {"priceScale": "-0.08", "pnls": ["5.64038295"]},
+                        {"priceScale": "-0.06", "pnls": ["4.23028721"]},
+                        {"priceScale": "-0.04", "pnls": ["2.82019147"]},
+                        {"priceScale": "-0.02", "pnls": ["1.41009574"]},
+                        {"priceScale": "0.0", "pnls": ["0"]},
+                        {"priceScale": "0.02", "pnls": ["0"]},
+                        {"priceScale": "0.04", "pnls": ["0"]},
+                        {"priceScale": "0.06", "pnls": ["0"]},
+                        {"priceScale": "0.08", "pnls": ["0"]},
+                        {"priceScale": "0.1", "pnls": ["0"]}
+                    ]
+                },
+                "maxLossIvShockList": ["-0.2", "-0.2", "-0.2", "-0.2", "-0.2", "-0.2", "-0.2", "-0.2", "-0.2", "-0.2", "-0.2"]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1774319290506
+}
+```

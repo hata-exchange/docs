@@ -1,0 +1,74 @@
+---
+title: 询价频道
+sidebar_label: 询价频道
+sidebar_position: 2
+---
+获取用户自己发送或接收的询价信息。每当用户自己发送或接收询价时，数据将被推送。
+
+**主题：** `rfq.open.rfqs`
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|id |string |消息 ID|
+| topic             | string              | 主题名称                                                                                                                             |
+| creationTime      | int                 | 数据创建时间戳（毫秒）                                                                                                             |
+| data              | array&lt;object&gt; | 询价数据：返回并获取实时询价信息，与打开的询价保持一致                                                              |
+| > rfqId           | string              | 询价单 ID                                                                                                                            |
+| > rfqLinkId       | string              | 询价单的自定义 ID，客户的敏感信息，不会向报价方披露，返回 ""。               |
+| >counterparties  | Array of strings    | 投标方列表                                                                                                                       |
+| > expiresAt       | string              | 询价单到期时间，Unix 时间戳的毫秒格式                                                     |
+| > strategyType    | string              | 询价标签                                                                                                                         |
+| > status          | string              | 询价单状态：`Active`（活跃）、`Canceled`（已取消）、`PendingFill`（待成交）、`Filled`（已成交）、`Expired`（已过期）、`Failed`（失败）                                              |
+|> acceptOtherQuoteStatus |string |是否接受非 LP 报价. 默认值是 `false`.`false`: 不接受非 LP 报价. `true`: 接受非 LP 报价|
+| > deskCode        | string              | 询价方的唯一识别码，如果在询价期间设置为匿名，则不可见                |
+| > createdAt       | string              | 交易创建的时间（毫秒），例如 1650380963                                                                        |
+| > updatedAt       | string              | 交易更新的时间（毫秒），例如 1650380964                                                                        |
+| > legs            | Array of objects    | 组合交易                                                                                                               |
+| >> category       | string              | 类别。有效值包括：`linear`（线性）、`option`（期权） 和 `spot`（现货）                                                                         |
+| >> symbol         | string              | 交易对名称                                                                                                              |
+| >> side           | string              | 询价方向。有效值为 `buy`（买入） 和 `sell`（卖出）                                                                                      |
+| >> qty            | string              | 合约的订单数量                                                                                                      |
+
+### 订阅示例
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "rfq.open.rfqs"
+    ]
+}
+```
+
+### 数据流示例
+
+```json
+{
+  "topic": "rfq.open.rfqs",
+  "creationTime": 1757482013792,
+  "data": [
+    {
+      "rfqLinkId": "",
+      "rfqId": "1757482013783362721227613524547439",
+      "counterparties": [
+        "test0904"
+      ],
+      "strategyType": "custom",
+      "expiresAt": "1757482613784",
+      "status": "Active",
+      "acceptOtherQuoteStatus":"false",
+      "deskCode": "1nu9d1",
+      "createdAt": "1757482013784",
+      "updatedAt": "1757482013784",
+      "legs": [
+        {
+          "category": "linear",
+          "symbol": "BTCUSDT",
+          "side": "Buy",
+          "qty": "5"
+        }
+      ]
+    }
+  ]
+}
+```

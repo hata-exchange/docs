@@ -1,0 +1,105 @@
+---
+title: 获取体育赛事列表
+sidebar_label: 获取体育赛事列表
+sidebar_position: 15
+---
+
+查询预测市场中的体育赛事列表，支持按赛制类型、赛事状态及时间范围筛选。第一阶段支持 2026 FIFA 世界杯（`eventType=1`）。
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/prediction/sports/match-list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|eventType |**true** |integer |体育赛事类型。参考 [predictionEventType](../../enum#predictioneventtype-prediction-market--event-type)。第一阶段：`1`（FIFA_2026）|
+|status |false |integer |赛事状态筛选。参考 [predictionMatchStatus](../../enum#predictionmatchstatus-prediction-market--match-status)|
+|startTime |false |integer |筛选此时间戳之后开始的赛事（UTC 毫秒）|
+|endTime |false |integer |筛选此时间戳之前开始的赛事（UTC 毫秒）|
+|stageCode |false |string |按赛制阶段筛选。参考 [predictionStageCode](../../enum#predictionstagecode-prediction-market--stage-code)|
+|limit |false |integer |每页记录数|
+|pageIndex |false |integer |页码，从 `1` 开始|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |赛事记录|
+|> matchId |string |比赛 ID|
+|> eventType |integer |体育赛事类型。参考 [predictionEventType](../../enum#predictioneventtype-prediction-market--event-type)|
+|> stageCode |string |赛制阶段。参考 [predictionStageCode](../../enum#predictionstagecode-prediction-market--stage-code)|
+|> homeTeam |string |主队名称|
+|> awayTeam |string |客队名称|
+|> matchTime |integer |比赛开始时间戳（UTC 毫秒）|
+|> status |integer |赛事状态。参考 [predictionMatchStatus](../../enum#predictionmatchstatus-prediction-market--match-status)|
+|> eventId |string |关联的预测赛事 ID（如有开放市场）|
+|total |integer |符合条件的总记录数|
+|pageIndex |integer |当前页码|
+|pageSize |integer |每页记录数|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/prediction/sports/match-list HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "eventType": 1,
+    "status": 2,
+    "limit": 20,
+    "pageIndex": 1
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "matchId": "match_001",
+                "eventType": 1,
+                "stageCode": "Groups",
+                "homeTeam": "Argentina",
+                "awayTeam": "Brazil",
+                "matchTime": 1750000000000,
+                "status": 2,
+                "eventId": "event_123"
+            }
+        ],
+        "total": 1,
+        "pageIndex": 1,
+        "pageSize": 20
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

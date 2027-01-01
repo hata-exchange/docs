@@ -1,0 +1,91 @@
+---
+title: 查询价差产品的规格信息
+sidebar_label: 查询价差产品的规格信息
+sidebar_position: 1
+---
+
+:::caution
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/spread/instrument" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|symbol |false |string |价差产品名称|
+|baseCoin |false |string |交易币种|
+|limit |false |integer |每页数量限制. [`1`, `500`]. 默认: `200`|
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array&lt;object&gt; |规格信息 |
+|> symbol|string |价差产品名称|
+|> contractType|string |价差分类 <ul><li>`FundingRateArb`: 永续 & 现货组合</li><li>`CarryTrade`: 到期合约& 现货组合</li><li>`FutureSpread`: 不同到期日合约组合</li><li>`PerpBasis`: 到期合约& 永续组合</li></ul>|
+|> status|string |价差产品交易状态, `Trading`, `Settling` |
+|> baseCoin|string |交易币种|
+|> quoteCoin|string |报价币种 |
+|> settleCoin|string |结算币种 |
+|> tickSize|string |修改价格的步长|
+|> minPrice|string |订单最小价格|
+|> maxPrice|string |订单最大价格|
+|> lotSize|string |订单数量精度 |
+|> minSize|string |单笔订单最小下单量|
+|> maxSize|string |单笔订单最大下单量|
+|> launchTime|string |发布时间 (ms)|
+|> deliveryTime|string |交割时间 (ms)|
+|> legs|array&lt;object&gt; |单腿信息 |
+|>> symbol|string |单腿合约名称 |
+|>> contractType|string |单腿合约类型, `LinearPerpetual`: 永续合约, `LinearFutures`: 交割合约, `Spot`: 现货|
+|nextPageCursor |string |游标，用于翻页|
+
+### 请求示例
+
+```http
+GET /v5/spread/instrument?limit=1 HTTP/1.1
+Host: api.hata.io
+```
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "symbol": "SOLUSDT_SOL/USDT",
+                "contractType": "FundingRateArb",
+                "status": "Trading",
+                "baseCoin": "SOL",
+                "quoteCoin": "USDT",
+                "settleCoin": "USDT",
+                "tickSize": "0.0001",
+                "minPrice": "-1999.9998",
+                "maxPrice": "1999.9998",
+                "lotSize": "0.1",
+                "minSize": "0.1",
+                "maxSize": "50000",
+                "launchTime": "1743675300000",
+                "deliveryTime": "0",
+                "legs": [
+                    {
+                        "symbol": "SOLUSDT",
+                        "contractType": "LinearPerpetual"
+                    },
+                    {
+                        "symbol": "SOLUSDT",
+                        "contractType": "Spot"
+                    }
+                ]
+            }
+        ],
+        "nextPageCursor": "first%3D100008%26last%3D100008"
+    },
+    "retExtInfo": {},
+    "time": 1744076802479
+}
+```

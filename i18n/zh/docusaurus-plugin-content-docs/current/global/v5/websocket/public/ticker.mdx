@@ -1,0 +1,437 @@
+---
+title: 行情
+sidebar_label: 行情
+sidebar_position: 3
+---
+
+订阅行情数据推送.<br/>
+:::caution
+* 注意，该topic推送delta数据和snapshot数据。如果delta数据中缺失一些字段，表明该字段自上次推送以来没有发生变化。
+* 现货和期权只推送snapshot类型数据
+:::
+推送频率: 期货和期权 - **100ms**, 现货 - **50ms**
+
+**Topic:**<br/>
+`tickers.{symbol}`
+
+### 响应参数
+<Tabs groupId="market-category">
+<TabItem value="linear" label="Linear/Inverse" default>
+    <table border="0.8">
+        <tr>
+            <th>参数</th><th>类型</th><th>说明</th>
+        </tr>
+        <tr>
+            <td>topic</td><td>string</td><td>Topic名称</td>
+        </tr>
+        <tr>
+            <td>type</td><td>string</td><td>数据类型. <code>snapshot</code>,<code>delta</code></td>
+        </tr>
+        <tr>
+            <td>cs</td><td>integer</td><td>撮合版本号</td>
+        </tr>
+        <tr>
+            <td>ts</td><td>number</td><td>行情服务生成数据的时间戳 (毫秒)</td>
+        </tr>
+        <tr>
+            <td>data</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>合约名称 </td>
+        </tr>
+        <tr>
+            <td>> tickDirection</td><td>string</td><td>价格变化方向 </td>
+        </tr>
+        <tr>
+            <td>> price24hPcnt</td><td>string</td><td>市场价格相对24h前变化的百分比 </td>
+        </tr>
+        <tr>
+            <td>> lastPrice</td><td>string</td><td>最新市场成交价 </td>
+        </tr>
+        <tr>
+            <td>> prevPrice24h</td><td>string</td><td>24小时前的整点市价 </td>
+        </tr>
+        <tr>
+            <td>> highPrice24h</td><td>string</td><td>最近24小时的最高价 </td>
+        </tr>
+        <tr>
+            <td>> lowPrice24h</td><td>string</td><td>最近24小时的最低价 </td>
+        </tr>
+        <tr>
+            <td>> prevPrice1h</td><td>string</td><td>1小时前的整点市价 </td>
+        </tr>
+        <tr>
+            <td>> markPrice</td><td>string</td><td>标记价格 </td>
+        </tr>
+        <tr>
+            <td>> indexPrice</td><td>string</td><td>指数价格 </td>
+        </tr>
+        <tr>
+            <td>> openInterest</td><td>string</td><td>未平仓合约的数量（双边和）</td>
+        </tr>
+        <tr>
+            <td>> singleOpenInterest</td><td>string</td><td>未平仓合约的数量（单边）</td>
+        </tr>
+        <tr>
+            <td>> openInterestValue</td><td>string</td><td>未平仓合约的价值（双边和）</td>
+        </tr>
+        <tr>
+            <td>> singleOpenInterestValue</td><td>string</td><td>未平仓合约的价值（单边）</td>
+        </tr>
+        <tr>
+            <td>> turnover24h</td><td>string</td><td>最近24小时成交额 </td>
+        </tr>
+        <tr>
+            <td>> volume24h</td><td>string</td><td>最近24小时成交量 </td>
+        </tr>
+        <tr>
+            <td>> nextFundingTime</td><td>string</td><td>下次结算资金费用的时间戳 (毫秒) </td>
+        </tr>
+        <tr>
+            <td>> fundingRate</td><td>string</td><td>资金费率 </td>
+        </tr>
+        <tr>
+            <td>> bid1Price</td><td>string</td><td>买1价 </td>
+        </tr>
+        <tr>
+            <td>> bid1Size</td><td>string</td><td>买1价的数量 </td>
+        </tr>
+        <tr>
+            <td>> ask1Price</td><td>string</td><td>卖1价 </td>
+        </tr>
+        <tr>
+            <td>> ask1Size</td><td>string</td><td>卖1价的数量 </td>
+        </tr>
+        <tr>
+            <td>> deliveryTime</td><td>datetime</td><td>交割日期时间 (UTC+0), 仅适用于交割合约</td>
+        </tr>
+        <tr>
+            <td>> basisRate</td><td>string</td><td>基差率. <i>反向交割和USDT/USDC交割独有字段</i></td>
+        </tr>
+        <tr>
+            <td>> deliveryFeeRate</td><td>string</td><td>交割费率. <i>反向交割和USDT/USDC交割独有字段</i></td>
+        </tr>
+        <tr>
+            <td>> predictedDeliveryPrice</td><td>string</td><td>预估交割价格. <i>反向交割和USDT/USDC交割独有字段</i></td>
+        </tr>
+        <tr>
+            <td>> preOpenPrice</td><td>string</td><td>盘前合约预估开盘价格 <ul><li>在进入连续竞价后, 该值无意义</li><li>USDT/USDC交割合约, 反向交割合约不输出该字段</li></ul></td>
+        </tr>
+        <tr>
+            <td>> preQty</td><td>string</td><td>盘前合约预估开盘数量 <ul><li>进入连续竞价后, 该值无意义</li><li>USDT/USDC交割合约, 反向交割合约不输出该字段</li></ul></td>
+        </tr>
+        <tr>
+            <td>> <a href="../../enum#curauctionphase">curPreListingPhase</a></td><td>string</td><td>当前盘前交易阶段 <ul><li>USDT/USDC交割合约, 反向交割合约不输出该字段</li></ul></td>
+        </tr>
+        <tr>
+            <td>> fundingIntervalHour</td><td>string</td><td>资金费率间隔（小时）<ul><li>此数值目前仅支持整数小时</li><li>仅适用于永续合约；若为交割合约，不输出该字段</li></ul></td>
+        </tr>
+        <tr>
+            <td>> fundingCap</td><td>string</td><td>资金费率上下限<ul><li>仅适用于永续合约；若为交割合约，不输出该字段</li></ul></td>
+        </tr>
+        <tr>
+            <td>> basisRateYear</td><td>string</td><td>年化基准利率<ul><li>仅适用于交割合约；若为永续合约，不输出该字段</li></ul></td>
+        </tr>
+    </table>
+</TabItem>
+
+
+<TabItem value="option" label="Option">
+    <table border="0.8">
+        <tr>
+            <th>参数</th><th>类型</th><th>说明</th>
+        </tr>
+        <tr>
+            <td>topic</td><td>string</td><td>Topic名称</td>
+        </tr>
+        <tr>
+            <td>id</td><td>string</td><td>消息id</td>
+        </tr>
+        <tr>
+            <td>type</td><td>string</td><td>数据类型. <code>snapshot</code></td>
+        </tr>
+        <tr>
+            <td>ts</td><td>number</td><td>行情服务生成数据的时间戳 (毫秒)</td>
+        </tr>
+        <tr>
+            <td>data</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>合约名称 </td>
+        </tr>
+        <tr>
+            <td>> bidPrice</td><td>string</td><td>买1价 </td>
+        </tr>
+        <tr>
+            <td>> bidSize</td><td>string</td><td>买1价的数量 </td>
+        </tr>
+        <tr>
+            <td>> bidIv</td><td>string</td><td>买1价对应的iv </td>
+        </tr>
+        <tr>
+            <td>> askPrice</td><td>string</td><td>卖1价 </td>
+        </tr>
+        <tr>
+            <td>> askSize</td><td>string</td><td>卖1价的数量 </td>
+        </tr>
+        <tr>
+            <td>> askIv</td><td>string</td><td>卖1价对应的iv </td>
+        </tr>
+        <tr>
+            <td>> lastPrice</td><td>string</td><td>最新市场成交价 </td>
+        </tr>
+        <tr>
+            <td>> highPrice24h</td><td>string</td><td>最近24小时的最高价 </td>
+        </tr>
+        <tr>
+            <td>> lowPrice24h</td><td>string</td><td>最近24小时的最低价 </td>
+        </tr>
+        <tr>
+            <td>> markPrice</td><td>string</td><td>标记价格 </td>
+        </tr>
+        <tr>
+            <td>> indexPrice</td><td>string</td><td>指数价格 </td>
+        </tr>
+        <tr>
+            <td>> markPriceIv</td><td>string</td><td>标记价格对应的iv </td>
+        </tr>
+        <tr>
+            <td>> underlyingPrice</td><td>string</td><td>底层资产的价格 </td>
+        </tr>
+        <tr>
+            <td>> openInterest</td><td>string</td><td>未平仓合约的数量 </td>
+        </tr>
+        <tr>
+            <td>> turnover24h</td><td>string</td><td>最近24小时成交额 </td>
+        </tr>
+        <tr>
+            <td>> volume24h</td><td>string</td><td>最近24小时成交量 </td>
+        </tr>
+        <tr>
+            <td>> totalVolume</td><td>string</td><td>总成交量 </td>
+        </tr>
+        <tr>
+            <td>> totalTurnover</td><td>string</td><td>总成交额 </td>
+        </tr>
+        <tr>
+            <td>> delta</td><td>string</td><td>Delta </td>
+        </tr>
+        <tr>
+            <td>> gamma</td><td>string</td><td>Gamma </td>
+        </tr>
+        <tr>
+            <td>> vega</td><td>string</td><td>Vega </td>
+        </tr>
+        <tr>
+            <td>> theta</td><td>string</td><td>Theta </td>
+        </tr>
+        <tr>
+            <td>> predictedDeliveryPrice</td><td>string</td><td>预估交割价. 交割前30分钟有值 </td>
+        </tr>
+        <tr>
+            <td>> change24h</td><td>string</td><td>过去24小时的变化 </td>
+        </tr>
+    </table>
+</TabItem>
+
+<TabItem value="spot" label="Spot">
+    <table border="0.8">
+        <tr>
+            <th>参数</th><th>类型</th><th>说明</th>
+        </tr>
+        <tr>
+            <td>topic</td><td>string</td><td>Topic名称</td>
+        </tr>
+        <tr>
+            <td>type</td><td>string</td><td>数据类型. <code>snapshot</code></td>
+        </tr>
+        <tr>
+            <td>cs</td><td>integer</td><td>撮合版本号</td>
+        </tr>
+        <tr>
+            <td>ts</td><td>number</td><td>行情服务生成数据的时间戳 (毫秒)</td>
+        </tr>
+        <tr>
+            <td>data</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>合约名称 </td>
+        </tr>
+        <tr>
+            <td>> lastPrice</td><td>string</td><td>最新市场成交价 </td>
+        </tr>
+        <tr>
+            <td>> highPrice24h</td><td>string</td><td>最近24小时的最高价</td>
+        </tr>
+        <tr>
+            <td>> lowPrice24h</td><td>string</td><td>最近24小时的最低价 </td>
+        </tr>
+        <tr>
+            <td>> prevPrice24h</td><td>string</td><td>24小时前的整点市价 </td>
+        </tr>
+        <tr>
+            <td>> volume24h</td><td>string</td><td>最近24小时成交量 </td>
+        </tr>
+        <tr>
+            <td>> turnover24h</td><td>string</td><td>最近24小时成交额 </td>
+        </tr>
+        <tr>
+            <td>> price24hPcnt</td><td>string</td><td>市场价格相对24h前变化的百分比 </td>
+        </tr>
+        <tr>
+            <td>> usdIndexPrice</td><td>string</td><td>USD指数价格 <ul><li>用于计算统一账户里资产折算成USD价值的价格</li><li>若币种不属于抵押品币种, 则返回空字符串</li></ul></td>
+        </tr>
+    </table>
+</TabItem>
+</Tabs>
+
+
+
+
+
+
+
+
+### 响应示例
+
+<Tabs groupId="market-category">
+<TabItem value="linear" label="Linear">
+
+```json
+LinearPerpetual
+{
+  "topic": "tickers.BTCUSDT",
+  "type": "snapshot",
+  "data": {
+    "symbol": "BTCUSDT",
+    "tickDirection": "MinusTick",
+    "price24hPcnt": "-0.158315",
+    "lastPrice": "66666.60",
+    "prevPrice24h": "79206.20",
+    "highPrice24h": "79266.30",
+    "lowPrice24h": "65076.90",
+    "prevPrice1h": "66666.60",
+    "markPrice": "66666.60",
+    "indexPrice": "115418.19",
+    "openInterest": "492373.72",
+    "openInterestValue": "32824881841.75",
+    "turnover24h": "4936790807.6521",
+    "volume24h": "73191.3870",
+    "fundingIntervalHour": "8",
+    "fundingCap": "0.005",
+    "nextFundingTime": "1760342400000",
+    "fundingRate": "-0.005",
+    "bid1Price": "66666.60",
+    "bid1Size": "23789.165",
+    "ask1Price": "66666.70",
+    "ask1Size": "23775.469",
+    "preOpenPrice": "",
+    "preQty": "",
+    "curPreListingPhase": ""
+  },
+  "cs": 9532239429,
+  "ts": 1760325052630
+}
+LinearFutures
+{
+  "topic": "tickers.BTC-26DEC25",
+  "type": "snapshot",
+  "data": {
+    "symbol": "BTC-26DEC25",
+    "tickDirection": "ZeroMinusTick",
+    "price24hPcnt": "0",
+    "lastPrice": "109401.50",
+    "prevPrice24h": "109401.50",
+    "highPrice24h": "109401.50",
+    "lowPrice24h": "109401.50",
+    "prevPrice1h": "109401.50",
+    "markPrice": "121144.63",
+    "indexPrice": "114132.51",
+    "openInterest": "6.622",
+    "openInterestValue": "802219.74",
+    "turnover24h": "0.0000",
+    "volume24h": "0.0000",
+    "deliveryTime": "2025-12-26T08:00:00Z",
+    "basisRate": "0.06129209",
+    "deliveryFeeRate": "0",
+    "predictedDeliveryPrice": "0.00",
+    "basis": "-4730.84",
+    "basisRateYear": "0.30655351",
+    "nextFundingTime": "",
+    "fundingRate": "",
+    "bid1Price": "111254.50",
+    "bid1Size": "0.176",
+    "ask1Price": "131001.00",
+    "ask1Size": "0.580"
+  },
+  "cs": 31337927919,
+  "ts": 1760409119857
+}
+```
+
+</TabItem>
+
+<TabItem value="option" label="Option">
+
+```json
+{
+    "id": "tickers.BTC-6JAN23-17500-C-2480334983-1672917511074",
+    "topic": "tickers.BTC-6JAN23-17500-C",
+    "ts": 1672917511074,
+    "data": {
+        "symbol": "BTC-6JAN23-17500-C",
+        "bidPrice": "0",
+        "bidSize": "0",
+        "bidIv": "0",
+        "askPrice": "10",
+        "askSize": "5.1",
+        "askIv": "0.514",
+        "lastPrice": "10",
+        "highPrice24h": "25",
+        "lowPrice24h": "5",
+        "markPrice": "7.86976724",
+        "indexPrice": "16823.73",
+        "markPriceIv": "0.4896",
+        "underlyingPrice": "16815.1",
+        "openInterest": "49.85",
+        "turnover24h": "446802.8473",
+        "volume24h": "26.55",
+        "totalVolume": "86",
+        "totalTurnover": "1437431",
+        "delta": "0.047831",
+        "gamma": "0.00021453",
+        "vega": "0.81351067",
+        "theta": "-19.9115368",
+        "predictedDeliveryPrice": "0",
+        "change24h": "-0.33333334"
+    },
+    "type": "snapshot"
+}
+```
+
+</TabItem>
+
+<TabItem value="spot" label="Spot">
+
+```json
+{
+    "topic": "tickers.BTCUSDT",
+    "ts": 1673853746003,
+    "type": "snapshot",
+    "cs": 2588407389,
+    "data": {
+        "symbol": "BTCUSDT",
+        "lastPrice": "21109.77",
+        "highPrice24h": "21426.99",
+        "lowPrice24h": "20575",
+        "prevPrice24h": "20704.93",
+        "volume24h": "6780.866843",
+        "turnover24h": "141946527.22907118",
+        "price24hPcnt": "0.0196",
+        "usdIndexPrice": "21120.2400136"
+    }
+}
+```
+
+</TabItem>
+</Tabs>

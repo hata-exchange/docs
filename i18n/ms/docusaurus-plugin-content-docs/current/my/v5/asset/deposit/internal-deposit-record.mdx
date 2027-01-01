@@ -1,0 +1,89 @@
+---
+title: Dapatkan rekod deposit dalaman (off-chain)
+sidebar_label: Dapatkan rekod deposit dalaman (off-chain)
+sidebar_position: 13.05
+---
+Dapatkan rekod deposit dalam platform Hata. Transaksi ini tidak berada pada blockchain.
+
+:::info Peraturan
+* Perbezaan maksimum antara masa mula dengan masa tamat ialah 30 hari
+* Menyokong pemerolehan rekod deposit menggunakan API key ahli induk atau sub
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/deposit/query-internal-record" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|txID |false |string |ID transaksi pindahan dalaman |
+|startTime |false |integer |Masa mula (ms). Nilai lalai: 30 hari sebelum masa semasa |
+|endTime |false |integer |Masa tamat (ms). Nilai lalai: masa semasa |
+|coin |false |string |Nama syiling: contohnya, BTC. Nilai lalai: semua |
+|cursor |false |string |Kursor, digunakan untuk penomboran halaman |
+|limit |false |integer |Bilangan item setiap halaman, [`1`, `50`]. Nilai lalai: 50 |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|rows|array |Object|
+|> id|string|ID|
+|> type|integer|`1`: Deposit dalaman|
+|> coin|string |Syiling deposit |
+|> amount|string|Jumlah deposit|
+|> status|integer |<ul><li>1=Sedang diproses</li><li>2=Berjaya</li><li>3=Deposit gagal</li></ul>|
+|> address|string|Alamat e-mel atau nombor telefon|
+|> createdTime|string|Cap masa deposit dicipta|
+|> fromMemberId |string |UID penghantar |
+|> txID|string|ID transaksi pindahan dalaman|
+|nextPageCursor|string|Maklumat kursor: digunakan untuk penomboran halaman. Nilai lalai: `""`|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/deposit/query-internal-record HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1682099024473
+X-BAPI-RECV-WINDOW: 50000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "rows": [
+            {
+                "id": "1103",
+                "amount": "0.1",
+                "type": 1,
+                "coin": "ETH",
+                "address": "xxxx***@gmail.com",
+                "status": 2,
+                "createdTime": "1705393280",
+                "fromMemberId": "118027304",
+                "txID": "77c37e5c-d9fa-41e5-bd13-c9b59d95"
+            }
+        ],
+        "nextPageCursor": "eyJtaW5JRCI6MTEwMywibWF4SUQiOjExMDN9"
+    },
+    "retExtInfo": {},
+    "time": 1705395632689
+}
+```

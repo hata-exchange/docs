@@ -1,0 +1,182 @@
+---
+title: Panduan integrasi
+sidebar_label: Panduan integrasi
+---
+
+:::tip
+Untuk mengetahui lebih lanjut tentang API V5, sila baca [Pengenalan](intro#).
+:::
+
+:::caution
+Alamat IP yang terletak di AS atau Tanah Besar China disekat dan permintaan kepada API Hata akan mengembalikan ralat 403 Forbidden.
+:::
+
+## Sumber API dan saluran sokongan {#api-resources-and-support-channels}
+* 📌 [Pusat Bantuan](https://support.hata.io)
+
+
+## Pengesahan {#authentication}
+:::info
+Buat API key di laman web [mainnet Hata Global](https://www.hata.io/ms/) atau [testnet](https://testnet.hata.io/ms/) untuk persekitaran yang anda gunakan. Tukar antara Global dan Malaysia di laman web; kedua-dua rantau menggunakan hos API yang sama.
+:::
+
+Endpoint asas REST API:
+
+| Persekitaran | URL |
+|:---|:---|
+| Mainnet | `https://api.hata.io` |
+| Testnet | `https://api-testnet.hata.io` |
+
+Endpoint asas WebSocket:
+
+| Persekitaran | URL |
+|:---|:---|
+| Mainnet | `wss://stream.hata.io` |
+| Testnet | `wss://stream-testnet.hata.io` |
+
+### Pilih jenis API key anda {#select-your-api-key-type}
+**API key dijana sistem**: API key yang dijana oleh sistem Hata beroperasi dengan penyulitan HMAC. Anda akan
+diberikan sepasang kunci awam dan kunci persendirian. Sila anggap pasangan kunci ini sebagai kata laluan dan simpan dengan selamat.
+
+> Ikuti skrip sampel HMAC untuk melengkapkan prosedur penyulitan.
+
+**API key dijana sendiri**: API key yang dijana sendiri beroperasi dengan penyulitan RSA. Anda mesti membuat kunci awam dan kunci persendirian
+anda melalui perisian, kemudian hanya berikan kunci awam kepada Hata; kami tidak akan sekali-kali menyimpan kunci persendirian anda.
+
+> 1. Gunakan api-rsa-generator untuk membuat kunci persendirian dan kunci awam RSA
+> 2. Ikuti skrip sampel RSA untuk melengkapkan prosedur penyulitan.
+
+### Pengepala HTTP untuk endpoint yang memerlukan pengesahan {#http-headers-for-authenticated-endpoints}
+Kunci pengepala HTTP berikut mesti digunakan untuk pengesahan:
+
+* `X-BAPI-API-KEY` - API key
+* `X-BAPI-TIMESTAMP` - Cap masa UTC dalam milisaat
+* `X-BAPI-SIGN` - tandatangan yang diterbitkan daripada parameter permintaan
+* `X-Referer` atau `Referer` - pengepala untuk pengguna broker sahaja
+
+Kami juga menyediakan `X-BAPI-RECV-WINDOW` (unit dalam milisaat dan nilai lalai ialah 5,000) untuk menentukan tempoh sah permintaan HTTP. Ia juga digunakan untuk mencegah serangan ulangan.
+
+`X-BAPI-RECV-WINDOW` yang lebih kecil adalah lebih selamat, tetapi permintaan anda mungkin gagal jika masa penghantaran lebih besar daripada `X-BAPI-RECV-WINDOW` anda.
+
+:::caution
+Sila pastikan parameter cap masa mematuhi **peraturan berikut**:<br/>
+_server_time - recv_window &lt;= timestamp &lt; server_time + 1000_<br/>
+yang bermaksud cap masa anda perlu berada dalam julat: [server_time - recv_window; server_time + 1000)<br/>
+server_time ialah masa pelayan Hata, yang boleh ditanya melalui [endpoint Masa Pelayan](/global/v5/market/time#). Ambil perhatian bahawa anda amat disyorkan menggunakan masa peranti tempatan untuk `timestamp` dan memastikannya sentiasa disegerakkan dengan NTP.
+:::
+
+### Cipta permintaan {#create-a-request}
+
+:::tip
+Untuk membantu mendiagnosis masalah rangkaian lanjutan, anda boleh menambah `cdn-request-id` pada pengepala permintaan anda. Nilainya hendaklah unik bagi setiap permintaan.
+:::
+
+**Langkah asas:**
+1. Kira rentetan yang ingin anda tandatangani seperti berikut:
+Untuk permintaan GET: timestamp + API key + recv_window + queryString
+Untuk permintaan POST: timestamp + API key + recv_window + jsonBodyString
+2. Gunakan algoritma <b>HMAC_SHA256</b> atau <b>RSA_SHA256</b> untuk menandatangani rentetan dalam langkah 1, kemudian tukarkannya kepada rentetan HEX huruf kecil bagi HMAC_SHA256, atau base64 bagi RSA_SHA256, untuk mendapatkan nilai rentetan tandatangan anda.
+3. Tambahkan tandatangan anda pada pengepala `X-BAPI-API-KEY` dan hantar permintaan HTTP. Anda boleh merujuk contoh di bawah untuk maklumat lanjut
+
+:::info
+<b>Contoh algoritma tandatangan boleh didapati di sini.</b>
+:::
+
+> Contoh cara menjana teks biasa untuk disulitkan
+
+<Tabs>
+<TabItem value="GET" label="GET">
+
+```shell
+# rule:
+timestamp+api_key+recv_window+queryString
+
+# example values:
+timestamp = "1658384314791"
+api_key = "XXXXXXXXXX"
+recv_window = "5000"
+queryString = "category=option&symbol=BTC-29JUL22-25000-C"
+
+# resulting string that needs to be signed:
+"1658384314791XXXXXXXXXX5000category=option&symbol=BTC-29JUL22-25000-C"
+
+# resulting example signature for HMAC:
+"410e0f387bafb7afd0f1722c068515e09945610124fa11774da1da857b72f30b"
+```
+
+</TabItem>
+
+<TabItem value="POST" label="POST">
+
+```shell
+# rule:
+timestamp+api_key+recv_window+jsonBodyString
+
+# example values:
+timestamp = 1658385579423
+api_key = XXXXXXXXXX
+recv_window = 5000
+jsonBodyString = {"category": "option"}
+
+# resulting string that needs to be signed:
+1658385579423XXXXXXXXXX5000{"category": "option"}
+
+# resulting example signature for HMAC:
+"f0da71972ce1811c882ca5e3fd1779791fb1fed499bef40e5558e50259acfd66"
+```
+
+</TabItem>
+</Tabs>
+
+> Contoh permintaan HTTP
+
+<Tabs>
+<TabItem value="GET" label="GET">
+
+```http
+GET /v5/order/realtime?category=option&symbol=BTC-29JUL22-25000-C HTTP/1.1
+Host: api.hata.io
+-H 'X-BAPI-SIGN: XXXXXXXXXX' \
+-H 'X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx' \
+-H 'X-BAPI-TIMESTAMP: 1658384431891' \
+-H 'X-BAPI-RECV-WINDOW: 5000'
+```
+
+</TabItem>
+
+<TabItem value="POST" label="POST">
+
+```http
+POST /v5/order/create HTTP/1.1
+Host: api.hata.io
+-H 'X-Referer: XXXXXXXXXX' \ [the header for broker users only]
+-H 'X-BAPI-SIGN: XXXXXXXXXX' \
+-H 'X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx' \
+-H 'X-BAPI-TIMESTAMP: 1658385589135' \
+-H 'X-BAPI-RECV-WINDOW: 5000' \
+-H 'Content-Type: application/json' \
+-d '{"category": "option"}'
+```
+
+</TabItem>
+</Tabs>
+
+## Parameter respons umum {#common-response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|retCode |number |Kod berjaya/ralat |
+|retMsg |string |Mesej berjaya/ralat. `OK`, `success`, `SUCCESS`, `""` menunjukkan respons yang berjaya|
+|result |Object |Hasil data perniagaan|
+|retExtInfo |Object |Maklumat tambahan. Kebiasaannya ialah `{}`|
+|time |number |Cap masa semasa (ms)|
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+    },
+    "retExtInfo": {},
+    "time": 1671017382656
+}
+```

@@ -1,0 +1,93 @@
+---
+title: 查询每小时收益历史
+sidebar_label: 查询每小时收益历史
+sidebar_position: 6
+---
+:::info
+API key需要"理财""权限
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/hourly-yield" />
+
+### 请求参数
+| 参数名称   | 必填    | 类型     | 说明                                                                                     |
+|:-----------|:--------|:---------|-----------------------------------------------------------------------------------------|
+| category   | **true**| string   | `FlexibleSaving`                                                                        |
+| productId  | false   | string   | 产品 ID                                                                                 |
+| startTime  | false   | integer  | 开始时间戳 (ms)。<ul><li>1. 如果未提供 startTime 和 endTime，默认返回最近 7 天的数据。</li><li>2. 如果提供了 startTime 和 endTime，则结束时间与开始时间的差值必须小于或等于 7 天。</li></ul> |
+| endTime    | false   | integer  | 结束时间戳 (ms)                                                                         |
+| limit      | false   | integer  | 每页数据大小限制。范围：[1, 100]。默认值：50                                            |
+| cursor     | false   | string  | 游标，使用返回的 `nextPageCursor` 查询下一页的数据。                                    |
+
+### 响应参数
+| 参数名称              | 类型     | 说明                                                                                     |
+|:----------------------|:---------|-----------------------------------------------------------------------------------------|
+| nextPageCursor        | string   | 游标，用于翻页                                                              |
+| list                  | array    |                                                                                      |
+| > productId           | string   | 产品 ID                                                                                 |
+| > coin                | string   | 币种名称："BTC", "ETH"                                                                  |
+| > id                  | string   | 唯一键（仅在同一用户下保证唯一）                                                        |
+| > amount              | string   | 收益金额                                                                    |
+| >effectiveStakingAmount | string | 有效持仓金额，例如：1000.00                                                             |
+| > status              | string   | 订单状态：`Pending`，`Success`，`Fail`                                                  |
+| > hourlyDate          | string   | 每小时收益时间 (ms)，例如：1755478800000                                                |
+| > createdAt           | string   | 订单创建时间 (ms)，例如：1684738540561                                                  |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/hourly-yield?category=FlexibleSaving HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739937044221
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "productId": "428",
+                "coin": "USDT",
+                "amount": "0.060810502283105022",
+                "effectiveStakingAmount": "1000",
+                "hourlyDate": "1759989600000",
+                "status": "Success",
+                "createdAt": "1759989603000"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1759993045287
+}
+```

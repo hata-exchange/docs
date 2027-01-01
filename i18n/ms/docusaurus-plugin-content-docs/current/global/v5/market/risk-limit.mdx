@@ -1,0 +1,86 @@
+---
+title: Dapatkan had risiko
+sidebar_label: Dapatkan had risiko
+sidebar_position: 13
+---
+
+Tanya parameter margin <a href="https://support.hata.io">had risiko</a>. Maklumat ini juga dipaparkan di laman web <a href="https://hata.io">di sini</a>.
+> **Meliputi: Kontrak USDT / Kontrak USDC / Kontrak Inverse**
+
+:::info
+* category=`linear` mengembalikan set data 15 simbol dalam setiap respons. Sila gunakan parameter `cursor` untuk mendapatkan set data seterusnya.
+* `symbol` menyokong pasangan dagangan berstatus `Trading` dan berstatus `PreLaunch` (<a href="https://support.hata.io">kontrak Pra-Pasaran</a>).
+* Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/risk-limit" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk. `linear`,`inverse` |
+|symbol |false |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja |
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman set data seterusnya|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|category |string |Jenis produk |
+|list |array |Object |
+|> id |integer |ID risiko |
+|> symbol |string |Nama simbol |
+|> riskLimitValue |string |Had posisi |
+|> maintenanceMargin |number |Kadar margin penyelenggaraan |
+|> initialMargin |number |Kadar margin permulaan |
+|> isLowestRisk |integer |`1`: true, `0`: false |
+|> maxLeverage |string |Leveraj maksimum yang dibenarkan |
+|> mmDeduction |string |Nilai potongan margin penyelenggaraan apabila peringkat had risiko berubah |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/risk-limit?category=inverse&symbol=BTCUSD HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "inverse",
+        "list": [
+            {
+                "id": 1,
+                "symbol": "BTCUSD",
+                "riskLimitValue": "150",
+                "maintenanceMargin": "0.5",
+                "initialMargin": "1",
+                "isLowestRisk": 1,
+                "maxLeverage": "100.00",
+                "mmDeduction": ""
+            },
+        ....
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672054488010
+}
+```

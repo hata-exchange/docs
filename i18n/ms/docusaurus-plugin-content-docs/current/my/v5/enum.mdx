@@ -1,0 +1,617 @@
+---
+title: Takrifan enum
+sidebar_label: Takrifan enum
+---
+
+### locale {#locale}
+* `de-DE`
+* `en-US`
+* `es-AR`
+* `es-ES`
+* `es-MX`
+* `fr-FR`
+* `kk-KZ`
+* `id-ID`
+* `uk-UA`
+* `ja-JP`
+* `ru-RU`
+* `th-TH`
+* `pt-BR`
+* `tr-TR`
+* `vi-VN`
+* `zh-TW`
+* `ar-SA`
+* `hi-IN`
+* `fil-PH`
+
+### announcementType {#announcementtype}
+* `new_crypto`
+* `latest_hata_news`
+* `delistings`
+* `latest_activities`
+* `product_updates`
+* `maintenance_updates`
+* `new_fiat_listings`
+* `other`
+
+### announcementTag {#announcementtag}
+* `Spot`
+* `Spot Listings`
+* `BTC`
+* `ETH`
+* `Trading Bots`
+* `USDC`
+* `Leveraged Tokens`
+* `USDT`
+* `Margin Trading`
+* `Partnerships`
+* `Launchpad`
+* `Upgrades`
+* `ByVotes`
+* `Delistings`
+* `VIP`
+* `Institutions`
+* `WEB3`
+* `Copy Trading`
+* `Earn`
+* `Hata Savings`
+* `Dual Asset`
+* `Liquidity Mining`
+* `Shark Fin`
+* `Launchpool`
+* `NFT     GrabPic`
+* `Buy Crypto`
+* `P2P Trading`
+* `Fiat Deposit`
+* `Crypto Deposit`
+* `Спот`
+* `Спот лістинги`
+* `Торгові боти`
+* `Токени з кредитним плечем`
+* `Маржинальна торгівля`
+* `Партнерство`
+* `Оновлення`
+* `Делістинги`
+* `Копітрейдинг`
+* `Hata Накопичення`
+* `Бівалютні інвестиції`
+* `Майнінг ліквідності`
+* `Купівля криптовалюти`
+* `P2P торгівля`
+* `Фіатні депозити`
+* `Криптодепозити`
+* `Копитрейдинг`
+* `Торговые боты`
+* `P2P`
+* `Спот листинги`
+* `MT4`
+* `Lucky Draw`
+* `Unified Trading Account`
+* `Єдиний торговий акаунт`
+* `Единый торговый аккаунт`
+* `Институциональный трейдинг`
+* `Інституціональний трейдинг`
+* `Делистинг`
+
+### category {#category}
+* `spot`
+
+### orderStatus {#orderstatus}
+_open status_
+* `New`&emsp;pesanan telah berjaya dibuat
+* `PartiallyFilled`
+* `Untriggered`&emsp;Pesanan bersyarat telah dicipta
+
+_closed status_
+* `Rejected`
+* `PartiallyFilledCanceled`&emsp;Hanya spot mempunyai status pesanan ini
+* `Filled`
+* `Cancelled`
+* `Triggered`&emsp;keadaan seketika bagi pesanan bersyarat daripada Untriggered kepada New
+* `Deactivated`&emsp;UTA: Pesanan TP/SL spot, pesanan bersyarat dan pesanan OCO dibatalkan sebelum dicetuskan
+
+### timeInForce {#timeinforce}
+- `GTC`&emsp;GoodTillCancel
+- `IOC`&emsp;ImmediateOrCancel
+- `FOK`&emsp;FillOrKill
+- <a href="https://support.hata.io">PostOnly</a>
+- [RPI](https://support.hata.io)&emsp;ciri-ciri:
+  - <b>Pemadanan eksklusif</b>: Hanya dipadankan dengan pengguna bukan algoritma; tiada pelaksanaan terhadap pesanan daripada Open API.
+  - <b>Mekanisme Post-Only</b>: Bertindak sebagai pesanan maker, menambah kecairan
+  - <b>Keutamaan lebih rendah</b>: Dilaksanakan selepas pesanan bukan RPI pada paras harga yang sama.
+  - <b>Akses terhad</b>: Pada peringkat awal untuk pembuat pasaran terpilih merentas beberapa pasangan.
+  - <b>Kemas kini orderbook</b>: Dikecualikan daripada API tetapi dipaparkan pada GUI.
+
+### createType {#createtype}
+* `CreateByUser`
+* `CreateByAdminClosing`
+* `CreateByChaseOrder`&emsp;Pesanan had kejar
+* `CreateByFGridBot`&emsp;Pesanan dicipta melalui bot grid
+* `CloseByFGridBot`&emsp;Pesanan ditutup melalui bot grid
+* `CreateByTWAP`&emsp;Pesanan dicipta oleh TWAP
+* `CreateByMartingaleBot`&emsp;Pesanan dicipta oleh bot Martingale
+* `CloseByMartingaleBot`&emsp;Pesanan ditutup oleh bot Martingale
+* `CreateByIceBerg`&emsp;Pesanan dicipta oleh strategi iceberg
+* `CreateByBboOrder`&emsp;Pesanan BBO
+* `CreateByTVSignal`&emsp;Pesanan dicipta oleh webhook TV - web/aplikasi
+* `CreateByArbitrage`&emsp;Pesanan dicipta oleh arbitraj - web/aplikasi
+
+### execType {#exectype}
+* `Trade`
+* `ForwardSplitSettle`&emsp;Penyelesaian saham pecahan bagi pemecahan saham ke hadapan (forward split)
+* `ReverseSplitSettle`&emsp;Penyelesaian saham pecahan bagi pemecahan saham inverse (reverse split)
+* `Dividend`&emsp;Pengagihan dividen
+* `UNKNOWN`&emsp;Tidak boleh membuat pertanyaan mengikut jenis ini
+
+### orderType {#ordertype}
+* `Market`
+* `Limit`
+* `UNKNOWN`&emsp;bukan nilai parameter permintaan yang sah. Hanya digunakan dalam sesetengah respons.
+
+### stopOrderType {#stopordertype}
+* `Stop`
+* `tpslOrder`&emsp;pesanan TP/SL spot
+* `OcoOrder`&emsp;pesanan OCO spot
+* `BidirectionalTpslOrder`&emsp;Pesanan TP/SL dua arah spot
+
+### tickDirection {#tickdirection}
+* `PlusTick`&emsp;harga naik
+* `ZeroPlusTick`&emsp;dagangan berlaku pada harga yang sama dengan dagangan sebelumnya, yang berlaku pada harga lebih tinggi daripada dagangan yang mendahuluinya
+* `MinusTick`&emsp;harga turun
+* `ZeroMinusTick`&emsp;dagangan berlaku pada harga yang sama dengan dagangan sebelumnya, yang berlaku pada harga lebih rendah daripada dagangan yang mendahuluinya
+
+### interval {#interval}
+* `1` `3` `5` `15` `30` `60` `120` `240` `360` `720`&emsp;minute
+* `D`&emsp;day
+* `W`&emsp;week
+* `M`&emsp;month
+
+### intervalTime {#intervaltime}
+* `5min` `15min` `30min`&emsp;minute
+* `1h` `4h`&emsp;hour
+* `1d`&emsp;day
+
+### positionIdx {#positionidx}
+* `0`&emsp;posisi mod sehala
+
+### rejectReason {#rejectreason}
+* `EC_NoError`
+* `EC_Others`
+* `EC_UnknownMessageType`
+* `EC_MissingClOrdID`
+* `EC_MissingOrigClOrdID`
+* `EC_ClOrdIDOrigClOrdIDAreTheSame`
+* `EC_DuplicatedClOrdID`
+* `EC_OrigClOrdIDDoesNotExist`
+* `EC_TooLateToCancel`
+* `EC_UnknownOrderType`
+* `EC_UnknownSide`
+* `EC_UnknownTimeInForce`
+* `EC_WronglyRouted`
+* `EC_MarketOrderPriceIsNotZero`
+* `EC_LimitOrderInvalidPrice`
+* `EC_NoEnoughQtyToFill`
+* `EC_NoImmediateQtyToFill`&emsp;tiada maker ditemui untuk memenuhi pesanan anda
+* `EC_PerCancelRequest`
+* `EC_MarketOrderCannotBePostOnly`
+* `EC_PostOnlyWillTakeLiquidity`&emsp;pesanan post only anda sepatutnya akan dilaksanakan sebagai taker, oleh itu ia ditolak
+* `EC_CancelReplaceOrder`
+* `EC_InvalidSymbolStatus`
+* `EC_CancelForNoFullFill`
+* `EC_BySelfMatch`
+* `EC_InCallAuctionStatus`&emsp;digunakan untuk operasi pesanan prapasaran, cth. semasa fasa ke-2 lelongan panggilan, pembatalan pesanan tidak dibenarkan; apabila permintaan pembatalan gagal ditolak oleh pelayan dagangan, permintaan itu akhirnya akan ditolak oleh enjin pemadanan
+* `EC_QtyCannotBeZero`
+* `EC_MarketOrderNoSupportTIF`
+* `EC_ReachMaxTradeNum`
+* `EC_InvalidPriceScale`
+* `EC_BitIndexInvalid`
+* `EC_StopBySelfMatch`
+* `EC_InvalidSmpType`
+* `EC_CancelByMMP`
+* `EC_InvalidUserType`
+* `EC_InvalidMirrorOid`
+* `EC_InvalidMirrorUid`
+* `EC_EcInvalidQty`
+* `EC_InvalidAmount`
+* `EC_LoadOrderCancel`
+* `EC_MarketQuoteNoSuppSell`
+* `EC_DisorderOrderID`
+* `EC_InvalidBaseValue`
+* `EC_LoadOrderCanMatch`
+* `EC_SecurityStatusFail`
+* `EC_ReachRiskPriceLimit`
+* `EC_OrderNotExist`
+* `EC_CancelByOrderValueZero`&emsp;pesanan dibatalkan kerana baki nilainya ialah sifar
+* `EC_CancelByMatchValueZero`&emsp;pesanan dibatalkan kerana pesanan yang dipadankan dengannya mempunyai baki nilai sifar
+* `EC_ReachMarketPriceLimit`
+
+### accountType {#accounttype}
+* `UNIFIED`&emsp;Akaun Dagangan Bersepadu
+* `FUND`&emsp;Akaun Pendanaan
+
+### assetCategory {#assetcategory}
+* `Easy Earn`&emsp;Subkategori akaun Jana
+* `Futures Grid Bot`&emsp;Subkategori akaun bot dagangan
+* `Futures Combo Bot`&emsp;Subkategori akaun bot dagangan
+* `Futures Martingale Bot`&emsp;Subkategori akaun bot dagangan
+* `Copy Trading Classic`&emsp;Subkategori akaun dagangan salin
+* `Copy Trading Pro`&emsp;Subkategori akaun dagangan salin
+* `trade`&emsp;Subkategori akaun Alpha — pegangan token alpha spot
+* `farm`&emsp;Subkategori akaun Alpha — posisi farming alpha spot
+* `Predication`&emsp;Subkategori akaun ramalan
+
+### assetAccountType {#assetaccounttype}
+* `FundingAccount`&emsp;Akaun Pendanaan
+* `UnifiedTradingAccount`&emsp;Akaun Dagangan Bersepadu
+* `Earn`&emsp;Akaun Jana
+* `TradingBot`&emsp;Akaun bot dagangan
+* `CopyTrading`&emsp;Akaun dagangan salin
+* `CryptoLoans`&emsp;Akaun pinjaman kripto
+* `CryptoLoans_legacy`&emsp;Akaun pinjaman kripto (legasi)
+* `PayLater`&emsp;Akaun Hata Pay Later
+* `Launchpool`&emsp;Akaun Launchpool
+* `MarginStakedSOL`&emsp;Akaun Margin Staked SOL
+* `Alpha`&emsp;Akaun Alpha
+
+### transferStatus {#transferstatus}
+* `SUCCESS`
+* `PENDING`
+* `FAILED`
+
+### depositStatus {#depositstatus}
+* `0`&emsp;unknown
+* `1`&emsp;toBeConfirmed
+* `2`&emsp;processing
+* `3`&emsp;berjaya (ini ialah status akhir yang dicerminkan oleh status deposit yang dimuktamadkan. Jika pengunduran (rollback) rantaian blok berlaku, deposit akan diberikan status 7XXXX, yang mewakili hasil muktamad bagi kes pengunduran tersebut.)
+* `4`&emsp;deposit gagal
+* `7`&emsp;**Pemprosesan pengunduran**: Pengunduran rantaian blok berlaku selepas deposit telah dikreditkan.
+* `70011`&emsp;**Deposit telah diundurkan**: Pengunduran rantaian blok berlaku, dan deposit telah diterbalikkan. Dana yang dikreditkan telah ditolak, dan tiada kredit akhir yang kekal.
+* `70012`&emsp;**Deposit kekal berjaya selepas semakan pengunduran**: Walaupun pengunduran rantaian blok berlaku, deposit kekal sah. Selepas semakan, diputuskan bahawa tiada penarikan balik atau potongan diperlukan.
+* `70013`&emsp;**Pengunduran deposit gagal**: Deposit pada mulanya telah dikreditkan, tetapi sistem belakang gagal memproses pengunduran rantaian blok secara automatik. Kes ini sedang menunggu semakan manual.
+* `10011`&emsp;menunggu untuk dikreditkan ke kumpulan dana
+* `10012`&emsp;Berjaya dikreditkan ke kumpulan dana
+
+### withdrawStatus {#withdrawstatus}
+* `SecurityCheck`
+* `Pending`
+* `success`
+* `CancelByUser`
+* `Reject`
+* `Fail`
+* `BlockchainConfirmed`
+* `MoreInformationRequired`
+* `Unknown`&emsp;status yang jarang berlaku
+
+### triggerBy {#triggerby}
+* `LastPrice`
+* `IndexPrice`
+* `MarkPrice`
+
+### cancelType {#canceltype}
+* `CancelByUser`
+* `CancelByAdmin`
+* `CancelBySettle`&emsp;dibatalkan kerana penyahsenaraian
+* `CancelBySmp`&emsp;dibatalkan oleh [SMP](./smp)
+* `CancelByDCP`&emsp;dibatalkan akibat pencetusan DCP
+* `CancelByOCOTpCanceledBySlTriggered`&emsp;Pesanan ambil untung dibatalkan disebabkan henti rugi telah dicetuskan
+* `CancelByOCOSlCanceledByTpTriggered`&emsp;Pesanan henti rugi dibatalkan disebabkan ambil untung telah dicetuskan
+
+### dataRecordingPeriod {#datarecordingperiod}
+* `5min` `15min` `30min`&emsp;minute
+* `1h` `4h`&emsp;hour
+* `4d`&emsp;day
+
+### status {#status}
+* `Trading`
+* `Closed`
+
+### symbolType {#symboltype}
+* `adventure`&emsp;spot
+* `xstocks`&emsp;spot
+
+### marginTrading {#margintrading}
+* `none`&emsp;Pasangan dagangan ini tidak menyokong dagangan margin
+* `both`&emsp;Pasangan dagangan ini menyokong dagangan margin
+* `utaOnly`&emsp;Pasangan dagangan ini menyokong dagangan margin
+* `normalSpotOnly`&emsp;Pasangan dagangan ini tidak menyokong dagangan margin untuk akaun UTA
+
+### copyTrading {#copytrading}
+* `none`&emsp;Pasangan dagangan ini tidak menyokong dagangan salin
+* `both`&emsp;Pasangan dagangan ini menyokong dagangan salin
+* `utaOnly`&emsp;Pasangan dagangan ini menyokong dagangan salin
+* `normalOnly`&emsp;Pasangan dagangan ini tidak menyokong dagangan salin untuk akaun UTA
+
+### type(uta-translog) {#typeuta-translog}
+* `TRANSFER_IN`&emsp;Aset yang dipindahkan masuk ke dompet Bersepadu
+* `TRANSFER_OUT`&emsp;Aset yang dipindahkan keluar daripada dompet Bersepadu
+* `TRADE`
+* `AIRDROP`
+* `BONUS`&emsp;Bonus dituntut
+* `BONUS_RECOLLECT`&emsp;Bonus tamat tempoh
+* `FEE_REFUND`&emsp;Yuran dagangan dibayar balik
+* `INTEREST`&emsp;Faedah yang timbul daripada pinjaman
+* `CURRENCY_BUY`&emsp;Penukaran mata wang, dan pembubaran bagi aset pinjaman (pinjaman UTA)
+* `CURRENCY_SELL`&emsp;Penukaran mata wang, dan pembubaran bagi aset pinjaman (pinjaman UTA)
+* `DIVIDEND_SETTLEMENT`&emsp;Penyelesaian dividen
+* `FORWARD_SPLIT_SETTLE`&emsp;Penyelesaian saham pecahan bagi pemecahan saham ke hadapan (forward split)
+* `REVERSE_SPLIT_SETTLE`&emsp;Penyelesaian saham pecahan bagi pemecahan saham inverse (reverse split)
+* `BORROWED_AMOUNT_INS_LOAN`
+* `PRINCIPLE_REPAYMENT_INS_LOAN`
+* `INTEREST_REPAYMENT_INS_LOAN`
+* `AUTO_SOLD_COLLATERAL_INS_LOAN`&emsp;pembubaran bagi aset pinjaman (pinjaman INS)
+* `AUTO_BUY_LIABILITY_INS_LOAN`&emsp;pembubaran bagi aset pinjaman (pinjaman INS)
+* `AUTO_PRINCIPLE_REPAYMENT_INS_LOAN`
+* `AUTO_INTEREST_REPAYMENT_INS_LOAN`
+* `TRANSFER_IN_INS_LOAN`&emsp;Pindahan masuk semasa pembubaran pinjaman OTC
+* `TRANSFER_OUT_INS_LOAN`&emsp;Pindahan keluar semasa pembubaran pinjaman OTC
+* `SPOT_REPAYMENT_SELL`&emsp;Jualan mata wang bayaran balik satu klik
+* `SPOT_REPAYMENT_BUY`&emsp;Belian mata wang bayaran balik satu klik
+* `TOKENS_SUBSCRIPTION`&emsp;Langganan token leveraj spot
+* `TOKENS_REDEMPTION`&emsp;Penebusan token leveraj spot
+* `AUTO_DEDUCTION`&emsp;Aset ditolak secara automatik oleh sistem (pengunduran)
+* `FLEXIBLE_STAKING_SUBSCRIPTION`&emsp;Langganan staking fleksibel Jana
+* `FLEXIBLE_STAKING_REDEMPTION`&emsp;Penebusan staking fleksibel Jana
+* `FIXED_STAKING_SUBSCRIPTION`&emsp;Langganan staking tetap Jana
+* `FLEXIBLE_STAKING_REFUND`&emsp;Bayaran balik staking fleksibel Jana
+* `FIXED_STAKING_REFUND`&emsp;Bayaran balik staking tetap Jana
+* `PREMARKET_TRANSFER_OUT`
+* `PREMARKET_DELIVERY_SELL_NEW_COIN`
+* `PREMARKET_DELIVERY_BUY_NEW_COIN`
+* `PREMARKET_DELIVERY_PLEDGE_PAY_SELLER`
+* `PREMARKET_DELIVERY_PLEDGE_BACK`
+* `PREMARKET_ROLLBACK_PLEDGE_BACK`
+* `PREMARKET_ROLLBACK_PLEDGE_PENALTY_TO_BUYER`
+* `CUSTODY_NETWORK_FEE`&emsp;perniagaan fireblocks
+* `CUSTODY_SETTLE_FEE`&emsp;perniagaan fireblocks
+* `CUSTODY_LOCK`&emsp;perniagaan fireblocks / copper
+* `CUSTODY_UNLOCK`&emsp;perniagaan fireblocks
+* `CUSTODY_UNLOCK_REFUND`&emsp;perniagaan fireblocks
+* `LOANS_BORROW_FUNDS`&emsp;pinjaman kripto
+* `LOANS_PLEDGE_ASSET`&emsp;bayaran balik pinjaman kripto
+* `BONUS_TRANSFER_IN`
+* `BONUS_TRANSFER_OUT`
+* `PEF_TRANSFER_IN`
+* `PEF_TRANSFER_OUT`
+* `PEF_PROFIT_SHARE`
+* `ONCHAINEARN_SUBSCRIPTION`&emsp;pindahan keluar untuk Jana on-chain
+* `ONCHAINEARN_REDEMPTION`&emsp;pindahan masuk untuk Jana on-chain
+* `ONCHAINEARN_REFUND`&emsp;pindahan masuk untuk Jana on-chain yang gagal
+* `STRUCTURE_PRODUCT_SUBSCRIPTION`&emsp;pindahan keluar untuk produk berstruktur
+* `STRUCTURE_PRODUCT_REFUND`&emsp;pindahan masuk untuk produk berstruktur
+* `CLASSIC_WEALTH_MANAGEMENT_SUBSCRIPTION`&emsp;pindahan keluar untuk pengurusan kekayaan klasik
+* `PREMIMUM_WEALTH_MANAGEMENT_SUBSCRIPTION`&emsp;pindahan masuk untuk pengurusan kekayaan klasik
+* `PREMIMUM_WEALTH_MANAGEMENT_REFUND`&emsp;pindahan masuk untuk bayaran balik pengurusan kekayaan klasik
+* `LIQUIDITY_MINING_SUBSCRIPTION`&emsp;pindahan keluar untuk perlombongan kecairan
+* `LIQUIDITY_MINING_REFUND`&emsp;pindahan masuk untuk perlombongan kecairan
+* `PWM_SUBSCRIPTION`&emsp;pindahan keluar untuk PWM
+* `PWM_REFUND`&emsp;pindahan masuk untuk PWM
+* `DEFI_INVESTMENT_SUBSCRIPTION`&emsp;pindahan keluar untuk langganan DEFI
+* `DEFI_INVESTMENT_REFUND`&emsp;pindahan masuk untuk bayaran balik DEFI
+* `DEFI_INVESTMENT_REDEMPTION`&emsp;pindahan masuk untuk penebusan DEFI
+* `INSTITUTION_LOAN_IN`&emsp;Jumlah yang dipinjam (pinjaman INS)
+* `INSTITUTION_PAYBACK_PRINCIPAL_OUT`&emsp;Bayaran balik prinsipal (pinjaman INS)
+* `INSTITUTION_PAYBACK_INTEREST_OUT`&emsp;Bayaran balik faedah (pinjaman INS) 
+* `INSTITUTION_EXCHANGE_SELL`&emsp;Cagaran dijual secara automatik (pinjaman INS)
+* `INSTITUTION_EXCHANGE_BUY`&emsp;Liabiliti dibeli secara automatik (pinjaman INS)
+* `INSTITUTION_LIQ_PRINCIPAL_OUT`&emsp;Bayaran balik prinsipal secara paksa, iaitu pembubaran (pinjaman INS)
+* `INSTITUTION_LIQ_INTEREST_OUT`&emsp;Bayaran balik faedah secara paksa, iaitu pembubaran (pinjaman INS)
+* `INSTITUTION_LOAN_TRANSFER_IN`&emsp;Pindahan masuk (pinjaman INS)
+* `INSTITUTION_LOAN_TRANSFER_OUT`&emsp;Pindahan keluar (pinjaman INS)
+* `INSTITUTION_LOAN_WITHOUT_WITHDRAW`&emsp;Pindahan keluar (pinjaman INS)
+* `INSTITUTION_LOAN_RESERVE_IN`&emsp;Dana rizab masuk (pinjaman INS)
+* `INSTITUTION_LOAN_RESERVE_OUT`&emsp;Dana rizab keluar (pinjaman INS)
+* `SPREAD_FEE_OUT`&emsp;Yuran spread untuk Broker EU
+* `PLATFORM_TOKEN_MNT_LIQRECALLEDMMNT`&emsp;Tarik balik MNT
+* `PLATFORM_TOKEN_MNT_LIQRETURNEDMNT`&emsp;Pulangkan MNT
+* `BORROW`&emsp;Pinjaman manual dan pinjaman automatik
+* `REPAY`&emsp;Bayaran balik pinjaman secara manual dan automatik
+* `CONVERT`&emsp;Bayaran balik melalui penukaran mata wang
+* `BROKER_ABACCOUNT_FEE`&emsp;Potongan yuran AB Broker
+* `EARNING_REDEMPTION_SELL`
+* `EARNING_REDEMPTION_BUY`
+* `DBS_CASH_OUT`
+* `DBS_CASH_IN`
+* `DBS_CASH_OUT_TR`
+* `DBS_CASH_IN_TR`
+* `CUSTODY_CASH_RECOVER_TR`
+* `ALPHA_SMALL_TOKEN_REFUND`
+* `TWAP_BUDGET_AIRDROP`
+* `TWAP_BUDGET_RECALL`
+* `FLOATING_TO_FIXED_BORROW`
+* `FLOATING_TO_FIXED_REPAY`
+* `IDN_CONVERT_IN`
+* `IDN_CONVERT_OUT`
+
+
+
+### unifiedMarginStatus {#unifiedmarginstatus}
+* `3`&emsp;Akaun Dagangan Bersepadu 1.0
+* `4`&emsp;Akaun Dagangan Bersepadu 1.0 (versi pro)
+* `5`&emsp;Akaun Dagangan Bersepadu 2.0
+* `6`&emsp;Akaun Dagangan Bersepadu 2.0 (versi pro)
+
+### symbol {#symbol}
+_Spot_:
+* `BTCUSDT`
+* `ETHUSDC`
+
+### vipLevel {#viplevel}
+* Bukan VIP
+* VIP-1
+* VIP-2
+* VIP-3
+* VIP-4
+* VIP-5
+* VIP-Supreme
+* PRO-1
+* PRO-2
+* PRO-3
+* PRO-4
+* PRO-5
+* PRO-6
+
+### smpType {#smptype}
+* default: `None`
+* `CancelMaker`
+* `CancelTaker`
+* `CancelBoth`
+
+### extraFees.feeType {#extrafeesfeetype}
+* `UNKNOWN`
+* `TAX`&emsp;Cukai kerajaan. Hanya untuk tapak Indonesia
+* `CFX`&emsp;Cukai pertukaran asing Indonesia. Hanya untuk tapak Indonesia
+* `WHT`&emsp;Cukai pegangan EU. Hanya untuk tapak EU
+* `GST`&emsp;Cukai GST India. Hanya untuk pengguna kyc=India
+* `VAT`&emsp;Cukai VAT ARE. Hanya untuk pengguna kyc=ARE
+
+### extraFees.subFeeType {#extrafeessubfeetype}
+* `UNKNOWN`
+* `TAX_PNN`&emsp;Yuran cukai, mata wang fiat kepada mata wang digital. Hanya untuk tapak Indonesia
+* `TAX_PPH`&emsp;Yuran cukai, mata wang digital kepada mata wang fiat. Hanya untuk tapak Indonesia
+* `CFX_FIEE`&emsp;Yuran CFX, mata wang fiat kepada mata wang digital. Hanya untuk tapak Indonesia
+* `AUT_WITHHOLDING_TAX`&emsp;Cukai pegangan tapak EU. Hanya untuk tapak EU
+* `IND_GST`&emsp;Cukai GST India. Hanya untuk pengguna kyc=India
+* `ARE_VAT`&emsp;Cukai VAT ARE. Hanya untuk pengguna kyc=ARE
+
+### predictionSide (Pasaran ramalan — Arah dagangan) {#predictionside-prediction-market--trade-direction}
+* `1`&emsp;YES / BUY — beli syer token hasil
+* `2`&emsp;NO / SELL — jual syer token hasil
+
+### predictionOrderType (Pasaran ramalan — Jenis pesanan) {#predictionordertype-prediction-market--order-type}
+* `1`&emsp;FOK (Fill-or-Kill) — mesti dipenuhi sepenuhnya atau dibatalkan keseluruhannya. Fasa 1 sahaja
+
+### predictionOrderStatus (Pasaran ramalan — Status pesanan) {#predictionorderstatus-prediction-market--order-status}
+* `1`&emsp;PENDING
+* `2`&emsp;FILLED
+* `3`&emsp;PARTIALLY_FILLED
+* `4`&emsp;CANCELLED
+* `5`&emsp;REJECTED
+
+### predictionPositionResult (Pasaran ramalan — Keputusan posisi) {#predictionpositionresult-prediction-market--position-result}
+* `1`&emsp;WIN — acara diputuskan memihak kepada token ini
+* `2`&emsp;LOSE — acara diputuskan tidak memihak kepada token ini
+* `3`&emsp;MANUAL_CLOSE — posisi ditutup oleh pengguna sebelum keputusan
+
+### predictionMatchStatus (Pasaran ramalan — Status perlawanan) {#predictionmatchstatus-prediction-market--match-status}
+* `1`&emsp;Langsung — perlawanan sedang berlangsung
+* `2`&emsp;Akan datang — perlawanan belum bermula
+* `3`&emsp;Tamat — perlawanan telah berakhir
+
+### predictionMarketType (Pasaran ramalan — Jenis pasaran) {#predictionmarkettype-prediction-market--market-type}
+* `1`&emsp;Pasaran binari YES/NO — dua token hasil (YES dan NO)
+* `2`&emsp;Pasaran berbilang hasil — lebih daripada dua token hasil
+
+### predictionSortBy (Pasaran ramalan — Medan isihan) {#predictionsortby-prediction-market--sort-field}
+* `volume`&emsp;Isih mengikut volum dagangan 24 jam secara menurun
+* `liquidity`&emsp;Isih mengikut kecairan tersedia secara menurun
+* `endDate`&emsp;Isih mengikut tarikh keputusan secara menaik
+
+### predictionPriceInterval (Pasaran ramalan — Selang harga) {#predictionpriceinterval-prediction-market--price-interval}
+* `1H`&emsp;1 hour
+* `6H`&emsp;6 hours
+* `1D`&emsp;1 day
+* `1W`&emsp;1 week
+* `1M`&emsp;1 month
+* `ALL`&emsp;Sejarah penuh
+
+### predictionStageCode (Pasaran ramalan — Kod peringkat) {#predictionstagecode-prediction-market--stage-code}
+* `Groups`&emsp;Peringkat kumpulan
+* `R32`&emsp;Pusingan 32
+* `R16`&emsp;Pusingan 16
+* `QF`&emsp;Suku akhir
+* `SF`&emsp;Separuh akhir
+* `Final`&emsp;Akhir
+
+### predictionEventType (Pasaran ramalan — Jenis acara) {#predictioneventtype-prediction-market--event-type}
+* `1`&emsp;FIFA_2026 — Piala Dunia FIFA 2026
+
+### predictionTimelineStatus (Pasaran ramalan — Status garis masa) {#predictiontimelinestatus-prediction-market--timeline-status}
+* `1`&emsp;Selesai — peringkat telah selesai
+* `2`&emsp;Aktif — peringkat sedang berlangsung
+* `3`&emsp;Akan datang — peringkat belum bermula
+
+### state {#state}
+* `scheduled`
+* `ongoing`
+* `completed`
+* `canceled`
+
+### serviceTypes {#servicetypes}
+* `1`&emsp;Perkhidmatan dagangan
+* `2`&emsp;Perkhidmatan dagangan melalui permintaan HTTP
+* `3`&emsp;Perkhidmatan dagangan melalui WebSocket
+* `4`&emsp;Strim WebSocket peribadi
+* `5`&emsp;Perkhidmatan data pasaran
+
+### product {#product}
+* `2`&emsp;Spot
+
+### maintainType {#maintaintype}
+* `1`&emsp;Penyelenggaraan terancang
+* `2`&emsp;Penyelenggaraan sementara
+* `3`&emsp;Insiden
+
+### env {#env}
+* `1`&emsp;Produksi
+* `2`&emsp;Perkhidmatan demo produksi
+
+### bizType {#biztype}
+* `SPOT`
+
+### msg {#msg}
+* `API limit updated successfully`
+* `Requested limit exceeds maximum allowed per user`
+* `No permission to operate these UIDs`
+* `API cap configuration not found`
+* `API cap configuration not found for bizType`
+* `Requested limit would exceed institutional quota`
+
+### groupId {#groupid}
+* `1`&emsp;Syiling utama
+* `2`&emsp;Pertumbuhan tinggi
+* `3`&emsp;Kecairan peringkat pertengahan
+* `4`&emsp;Pengaktifan peringkat pertengahan
+* `5`&emsp;Ekor panjang
+* `6`&emsp;Zon inovasi
+* `7`&emsp;Prapenyenaraian
+
+### groupName {#groupname}
+* `G1(Major Coins)`&emsp;Syiling utama
+* `G2(High Growth)`&emsp;Pertumbuhan tinggi
+* `G3(Mid-Tier Liquidity)`&emsp;Kecairan peringkat pertengahan
+* `G4(Mid-Tier Activation)`&emsp;Pengaktifan peringkat pertengahan
+* `G5(Long Tail)`&emsp;Ekor panjang
+* `Innovation-Zone`&emsp;Zon inovasi
+* `Pre-listing`&emsp;Prapenyenaraian
+
+### Arahan mata wang yuran spot {#spot-fee-currency-instruction}
+dengan contoh BTCUSDT:
+
+- Adakah makerFeeRate positif?
+    - TRUE
+        - Side = Buy -> mata wang asas (BTC)
+        - Side = Sell -> mata wang sebut harga (USDT)
+    - FALSE
+        - IsMakerOrder = TRUE
+            - Side = Buy -> mata wang sebut harga (USDT)
+            - Side = Sell -> mata wang asas (BTC)
+        - IsMakerOrder = FALSE
+            - Side = Buy -> mata wang asas (BTC)
+            - Side = Sell -> mata wang sebut harga (USDT)
+
+### Kategori Jana Lanjutan {#advanced-earn-category}
+* `DualAssets`
+
+### Status produk Jana Lanjutan {#advanced-earn-product-status}
+* `Available`
+* `NotAvailable`
+
+### Status posisi Jana Lanjutan {#advanced-earn-position-status}
+* `Active`
+* `Redeeming`
+
+### Status pesanan Jana Lanjutan {#advanced-earn-order-status}
+* `Pending`
+* `Success`
+* `Settled`
+* `Fail`

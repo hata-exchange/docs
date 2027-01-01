@@ -1,0 +1,78 @@
+---
+title: Dapatkan baki semua syiling
+sidebar_label: Dapatkan baki semua syiling
+sidebar_position: 2
+---
+Anda boleh mendapatkan baki semua syiling bagi semua jenis akaun di bawah akaun induk dan subakaun.
+
+:::note important
+* Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/transfer/query-account-coins-balance" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|memberId|false |string |ID pengguna. Ia <b>wajib</b> apabila anda menggunakan API key induk untuk menyemak baki syiling subakaun |
+|[accountType](../../enum#accounttype)|<b>true</b> |string |Jenis akaun |
+|coin |false |string |Nama syiling, huruf besar sahaja <ul><li>Semua syiling disemak jika tidak dihantar</li><li>Boleh menyemak berbilang syiling, dipisahkan dengan koma. `MYR,ETH`</li></ul>**Nota:** medan ini **wajib** untuk accountType=`UNIFIED`, dan menyokong sehingga 10 syiling bagi setiap permintaan|
+|withBonus |false |integer |`0`(lalai): tidak menyoal bonus. `1`: menyoal bonus  |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|[accountType](../../enum#accounttype) |string |Jenis akaun|
+|memberId |string |UserID|
+|balance |array |Object |
+|> coin |string |Mata wang|
+|> walletBalance |string |Baki dompet|
+|> transferBalance |string |Baki boleh pindah|
+|> bonus |string |Bonus|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/transfer/query-account-coins-balance?accountType=FUND&coin=MYR HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675866354698
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "memberId": "XXXX",
+        "accountType": "FUND",
+        "balance": [
+            {
+                "coin": "MYR",
+                "transferBalance": "0",
+                "walletBalance": "0",
+                "bonus": ""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1675866354913
+}
+```

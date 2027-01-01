@@ -1,0 +1,69 @@
+---
+title: Dapatkan IP senarai putih institusi
+sidebar_label: Dapatkan IP senarai putih
+sidebar_position: 2
+---
+
+:::info
+Endpoint ini mesti diminta menggunakan API key akaun induk.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/ins/whitelist/ip" />
+
+### Parameter permintaan {#request-parameters}
+Tiada
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----- |:-----|------ |
+|result |array |Object |
+|> name |string |Nama klien |
+|> endpointDomain |string |Nama hos khusus yang diperuntukkan secara eksklusif kepada klien ini |
+|> ipList |array |Tatasusunan alamat IP dalam senarai putih |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/ins/whitelist/ip HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1779362662315
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": [
+        {
+            "name": "CoinXXX",
+            "endpointDomain": "cabxxx0bnh.hata-aws.com",
+            "ipList": [
+                "13.112.01.101",
+                "35.78.100.1"
+            ]
+        },
+        {
+            "name": "CoinXXX",
+            "endpointDomain": "vgjzztjbx91ajfj.hata.com",
+            "ipList": [
+                "13.112.01.101",
+                "35.78.100.1",
+                "35.78.100.2"
+            ]
+        }
+    ],
+    "time": 1779362854157
+}
+```

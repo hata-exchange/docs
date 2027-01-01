@@ -1,0 +1,135 @@
+---
+title: Pinda pesanan secara kelompok
+sidebar_label: Pinda pesanan secara kelompok
+sidebar_position: 8
+---
+:::tip
+Endpoint ini membolehkan anda meminda lebih daripada satu pesanan terbuka dalam satu permintaan.
+- Anda boleh mengubah suai pesanan yang **belum dipenuhi** atau **dipenuhi sebahagian**. Pesanan bersyarat tidak disokong.
+- Maksimum 20 pesanan (opsyen), 20 pesanan (inverse), 20 pesanan (linear), 10 pesanan (spot) boleh dipinda bagi setiap permintaan.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/order/amend-batch" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk `linear`, `option`, `spot`, `inverse`|
+|request |**true** |array |Object |
+|> symbol |**true** |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja |
+|> orderId |false |string |ID pesanan. Sama ada `orderId` atau `orderLinkId` adalah wajib |
+|> orderLinkId |false |string |ID pesanan tersuai pengguna. Sama ada `orderId` atau `orderLinkId` adalah wajib |
+|> orderIv |false |string |Volatiliti tersirat. `option` **sahaja**. Hantar nilai sebenar, cth. bagi 10%, 0.1 hendaklah dihantar |
+|> triggerPrice |false |string |<ul><li>Bagi Perps & Futures, ia ialah harga pencetus pesanan bersyarat. Jika anda menjangkakan harga akan naik untuk mencetuskan pesanan bersyarat anda, pastikan:<br/> _triggerPrice > harga pasaran_<br/>Jika tidak, _triggerPrice < harga pasaran_</li><li>Bagi spot, ia ialah harga pencetus tpslOrder atau stopOrder</li></ul>|
+|> qty |false |string |Kuantiti pesanan selepas pengubahsuaian. Jangan hantar jika kuantiti tidak diubah suai|
+|> price |false |string |Harga pesanan selepas pengubahsuaian. Jangan hantar jika harga tidak diubah suai|
+|> tpslMode |false |string |Mod TP/SL <ul><li>`Full`: keseluruhan posisi untuk TP/SL. Oleh itu, tpOrderType atau slOrderType mestilah `Market`</li><li>`Partial`: TP/SL bagi sebahagian posisi. Pesanan had TP/SL disokong. Nota: Semasa mencipta TP/SL had, tpslMode adalah **wajib** dan mestilah `Partial`</li></ul>|
+|> takeProfit |false |string |Harga ambil untung selepas pengubahsuaian. Jika "0" dihantar, ia bermaksud membatalkan ambil untung sedia ada bagi pesanan tersebut. Jangan hantar jika anda tidak mahu mengubah suai ambil untung|
+|> stopLoss |false |string |Harga henti rugi selepas pengubahsuaian. Jika "0" dihantar, ia bermaksud membatalkan henti rugi sedia ada bagi pesanan tersebut. Jangan hantar jika anda tidak mahu mengubah suai henti rugi|
+|> [tpTriggerBy](../enum#triggerby) |false |string |Jenis harga untuk mencetuskan ambil untung. Semasa menetapkan ambil untung, parameter ini adalah **wajib** jika pesanan tiada nilai awal|
+|> [slTriggerBy](../enum#triggerby) |false |string |Jenis harga untuk mencetuskan henti rugi. Semasa menetapkan henti rugi, parameter ini adalah **wajib** jika pesanan tiada nilai awal|
+|> [triggerBy](../enum#triggerby) |false |string |Jenis harga pencetus|
+|> tpLimitPrice |false |string |Harga pesanan had apabila ambil untung dicetuskan. Hanya berfungsi apabila pesanan asal menetapkan TP/SL had separa|
+|> slLimitPrice |false |string |Harga pesanan had apabila henti rugi dicetuskan. Hanya berfungsi apabila pesanan asal menetapkan TP/SL had separa|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|result |Object | |
+|> list |array |Object |
+|>> category |string |Jenis produk |
+|>> symbol |string |Nama simbol |
+|>> orderId |string |ID pesanan |
+|>> orderLinkId |string |ID pesanan tersuai pengguna |
+|retExtInfo |Object | |
+|> list |array |Object |
+|>> code |number |Kod berjaya/ralat |
+|>> msg |string |Mesej berjaya/ralat |
+
+:::info
+Perakuan penerimaan permintaan pinda pesanan menunjukkan bahawa permintaan telah berjaya diterima. Permintaan ini adalah tak segerak, jadi sila gunakan WebSocket untuk mengesahkan status pesanan.
+:::
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/order/amend-batch HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672222935987
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "option",
+    "request": [
+        {
+            "symbol": "ETH-30DEC22-500-C",
+            "qty": null,
+            "price": null,
+            "orderIv": "6.8",
+            "orderId": "b551f227-7059-4fb5-a6a6-699c04dbd2f2"
+        },
+        {
+            "symbol": "ETH-30DEC22-700-C",
+            "qty": null,
+            "price": "650",
+            "orderIv": null,
+            "orderId": "fa6a595f-1a57-483f-b9d3-30e9c8235a52"
+        }
+    ]
+}
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "category": "option",
+                "symbol": "ETH-30DEC22-500-C",
+                "orderId": "b551f227-7059-4fb5-a6a6-699c04dbd2f2",
+                "orderLinkId": ""
+            },
+            {
+                "category": "option",
+                "symbol": "ETH-30DEC22-700-C",
+                "orderId": "fa6a595f-1a57-483f-b9d3-30e9c8235a52",
+                "orderLinkId": ""
+            }
+        ]
+    },
+    "retExtInfo": {
+        "list": [
+            {
+                "code": 0,
+                "msg": "OK"
+            },
+            {
+                "code": 0,
+                "msg": "OK"
+            }
+        ]
+    },
+    "time": 1672222808060
+}
+```

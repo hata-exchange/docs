@@ -1,0 +1,76 @@
+---
+title: Dapatkan orderbook
+sidebar_label: Dapatkan orderbook
+sidebar_position: 2
+---
+
+Semak data kedalaman orderbook spread.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spread/orderbook" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|symbol |**true** |string |Nama simbol kombinasi spread|
+|limit |false |integer |Had saiz bagi setiap bida dan tawaran [`1`, `25`]. Lalai: `1`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|s |string |Nama simbol kombinasi spread|
+|b |array |Bida, pembeli. Diisih mengikut harga dalam tertib menurun |
+|> b[0] |string |Harga bida |
+|> b[1] |string |Saiz bida |
+|a |array |Tawaran, penjual. Diisih mengikut harga dalam tertib menaik |
+|> a[0] |string |Harga tawaran |
+|> a[1] |string |Saiz tawaran |
+|ts |integer |Cap masa (ms) apabila sistem menjana data |
+|u |integer |ID kemas kini. Sentiasa mengikut jujukan. Sepadan dengan `u` dalam [strim orderbook WebSocket](../websocket/public/orderbook) 25 peringkat|
+|seq |integer |Jujukan silang|
+|cts |integer |Cap masa daripada enjin padanan apabila data orderbook ini dihasilkan. Ia boleh dikaitkan dengan `T` daripada [saluran dagangan awam](../websocket/public/trade#)|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spread/orderbook?symbol=SOLUSDT_SOL/USDT&limit=1 HTTP/1.1
+Host: api.hata.io
+````
+
+</TabItem>
+
+</Tabs>
+
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "s": "SOLUSDT_SOL/USDT",
+        "b": [
+            [
+                "21.0000",
+                "0.1"
+            ]
+        ],
+        "a": [
+            [
+                "23.0107",
+                "4.6"
+            ]
+        ],
+        "u": 46977,
+        "ts": 1744077242177,
+        "seq": 213110,
+        "cts": 1744076329043
+    },
+    "retExtInfo": {},
+    "time": 1744077243583
+}
+```

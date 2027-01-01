@@ -1,0 +1,149 @@
+---
+title: 获取兑换记录
+sidebar_label: 获取兑换记录
+sidebar_position: 4
+---
+
+:::info
+* API密钥权限: `Convert`
+* API速率限制: `10 req /s`
+* 您可以查询通过API或网页/应用程序在统一钱包和资金钱包中进行的小额资产兑换记录。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/covert/small-balance-history" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|accountType|false |string |`eb_convert_uta`, `eb_convert_funding`|
+|quoteId |false |string |报价ID，查询时优先级最高|
+|startTime |false |string |起始时间戳（毫秒）|
+|endTime |false |string |结束时间戳（毫秒）|
+|cursor |false |string |页码|
+|size |false |string |每页大小，默认为50，最大为100|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|cursor |string|当前页码|
+|size |string|当前页大小|
+|lastPage |string|最后一页页码|
+|totalCount |string|记录总数|
+|records |array&lt;object&gt;||
+|> accountType |string|`eb_convert_uta`: 统一钱包, `eb_convert_funding`: 资金钱包|
+|> exchangeTxId |string |兑换交易ID|
+|> toCoin |string |目标币种 |
+|> toAmount |string|实际接收的总金额|
+|> subRecords |array&lt;object&gt;|详细信息|
+|>> fromCoin |string|源币种|
+|>> fromAmount |string|源币种金额|
+|>> toCoin |string|目标币种|
+|>> toAmount |string|实际接收金额|
+|>> feeCoin |string|兑换手续费币种|
+|>> feeAmount |string|兑换手续费金额|
+|>> status |string|`init`, `processing`, `success`, `failure`, `partial_fulfillment`|
+|>> taxFeeInfo |object||
+|>>> totalAmount |string|税费金额|
+|>>> feeCoin |string|税费币种|
+|>>> taxFeeItems |array|税费项目|
+|> status |string|`init`, `processing`, `success`, `failure`, `partial_fulfillment`|
+|> createdAt |string|报价创建时间戳|
+|> exchangeSource |string|兑换来源 `small_asset_uta`, `small_asset_funding`|
+|> feeCoin |string|兑换手续费币种|
+|> totalFeeAmount |string|兑换手续费总金额|
+|> totalTaxFeeInfo |object||
+|>> totalAmount |string|税费总金额|
+|>> feeCoin |string|税费币种|
+|>> taxFeeItems |array|税费项目|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/covert/small-balance-history?quoteId=1010075157602517596339322880&accountType=eb_convert_uta HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1766134218672
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "cursor": "1",
+        "size": "50",
+        "lastPage": "1",
+        "totalCount": "1",
+        "records": [
+            {
+                "accountType": "eb_convert_uta",
+                "exchangeTxId": "1010075157602517596339322880",
+                "toCoin": "USDC",
+                "toAmount": "0.000728325793503221",
+                "subRecords": [
+                    {
+                        "fromCoin": "SOL",
+                        "fromAmount": "0.000003",
+                        "toCoin": "USDC",
+                        "toAmount": "0.000363439538230885",
+                        "feeCoin": "USDC",
+                        "feeAmount": "0.000007417133433283",
+                        "status": "success",
+                        "taxFeeInfo": {
+                            "totalAmount": "0",
+                            "feeCoin": "",
+                            "taxFeeItems": []
+                        }
+                    },
+                    {
+                        "fromCoin": "XRP",
+                        "fromAmount": "0.0002",
+                        "toCoin": "USDC",
+                        "toAmount": "0.000364886255272336",
+                        "feeCoin": "USDC",
+                        "feeAmount": "0.000007446658270864",
+                        "status": "success",
+                        "taxFeeInfo": {
+                            "totalAmount": "0",
+                            "feeCoin": "",
+                            "taxFeeItems": []
+                        }
+                    }
+                ],
+                "status": "success",
+                "createdAt": "1766128195000",
+                "exchangeSource": "small_asset_uta",
+                "feeCoin": "USDC",
+                "totalFeeAmount": "0.000014863791704147",
+                "totalTaxFeeInfo": {
+                    "totalAmount": "0",
+                    "feeCoin": "",
+                    "taxFeeItems": []
+                }
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1766129394948
+}
+```

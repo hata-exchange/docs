@@ -1,0 +1,46 @@
+---
+title: Integrasi MMWS
+sidebar_label: MMWS
+---
+
+Market Maker WebSocket (MMWS) ialah laluan akses WebSocket khusus untuk pembuat pasaran dan klien institusi. Ia menyediakan portal yang lebih stabil untuk strim peribadi, dagangan dan data pasaran awam.
+
+MMWS direka untuk kestabilan sambungan. Ia boleh mengurangkan pemutusan sambungan yang tidak dijangka, mengurangkan tolakan yang tertangguh dan mengelakkan kegagalan jabat tangan yang disebabkan oleh percubaan penyambungan semula yang kerap. Ia tidak menjamin kependaman mutlak yang lebih rendah daripada endpoint WebSocket awam biasa.
+
+## Laluan yang disokong {#supported-paths}
+
+MMWS menyokong laluan WebSocket V5 berikut:
+
+| Jenis | Laluan |
+| --- | --- |
+| Strim peribadi | `/v5/private` |
+| Trade | `/v5/trade` |
+| Data pasaran spot | `/v5/public/spot` |
+
+Gunakan nama hos khusus yang disediakan oleh Hata dengan struktur laluan WebSocket yang sama:
+
+```text
+wss://{MMWS hostname}/v5/private
+wss://{MMWS hostname}/v5/trade
+wss://{MMWS hostname}/v5/public/spot
+```
+
+## Persediaan akses {#access-setup}
+
+Untuk memohon akses MMWS, berikan alamat IP atau julat CIDR yang akan bersambung ke MMWS. Hata menyokong sehingga 10 entri IP atau julat CIDR untuk senarai putih. Julat CIDR disyorkan jika infrastruktur anda mungkin berkembang atau bertukar dalam blok rangkaian yang tetap.
+
+Selepas kelulusan, Hata akan menyediakan nama hos MMWS peribadi untuk akaun anda. Pastikan nama hos ini kekal sulit. Jika trafik berniat jahat dikesan melalui nama hos yang diberikan, Hata boleh melumpuhkannya dengan segera.
+
+## Langkah integrasi {#integration-steps}
+
+1. Sahkan laluan WebSocket yang diperlukan oleh sistem anda, termasuk sama ada anda memerlukan strim JSON atau kemasukan pesanan melalui `/v5/trade`.
+2. Hantar alamat IP sumber atau julat CIDR anda kepada wakil Hata anda untuk dimasukkan ke dalam senarai putih.
+3. Gantikan nama hos WebSocket awam dengan nama hos khusus MMWS yang disediakan oleh Hata.
+4. Kekalkan logik pengesahan, langganan, ping/pong, penyambungan semula dan penghuraian mesej yang sama seperti yang digunakan oleh WebSocket API V5 standard.
+5. Pantau kekerapan pemutusan sambungan, kejadian tolakan tertangguh dan tingkah laku penyambungan semula selepas migrasi.
+
+## Nota operasi {#operational-notes}
+
+- MMWS ialah laluan akses yang menumpukan pada kestabilan, bukan jalan pintas kependaman yang dijamin.
+- Jangan kongsi nama hos MMWS yang diberikan di luar infrastruktur anda yang diluluskan.
+- Jika IP sumber anda berubah, kemas kini senarai putih sebelum menghalakan trafik produksi melalui nama hos khusus.

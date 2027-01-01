@@ -1,0 +1,94 @@
+---
+title: 查询 Puzzle 项目列表
+sidebar_label: 查询 Puzzle 项目列表
+sidebar_position: 1
+---
+查询 Spot-X Puzzle 活动（项目）列表。结果按创建时间倒序排列（最新优先），支持游标分页。
+
+:::info
+- 无需鉴权
+- 仅返回主站公开活动
+- `nextPageCursor` 为空字符串时表示已到最后一页
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-x/puzzle/project/list" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|status |**true** |integer |活动阶段筛选。`0`: 即将开始；`1`: 进行中；`2`: 已结束 |
+|projectId |false |string |精确活动代码，用于查询单个项目 |
+|activityCoin |false |string |按活动币种筛选（大小写不敏感），如 `BTC`、`ETH` |
+|cursor |false |string |分页游标，传入上一次响应中的 `nextPageCursor`。首页请求无需传入 |
+|limit |false |integer |每页数量，默认 `10`，最大 `10` |
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |当前页的活动列表 |
+|> projectId |string |唯一活动代码 |
+|> activityCoin |string |活动对应的币种 |
+|> rewardCoin |string |实际发放的奖励币种 |
+|> status |integer |活动状态。`0`: 即将开始；`1`: 进行中；`2`: 已结束 |
+|> startTime |string |活动开始时间，毫秒级 Unix 时间戳 |
+|> endTime |string |活动结束时间，毫秒级 Unix 时间戳 |
+|> totalReward |string |奖励池总量 |
+|> participantCount |string |已报名参与人数 |
+|nextPageCursor |string |下一页游标，为空字符串时表示已到最后一页 |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-x/puzzle/project/list?status=1&limit=10 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 返回示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "projectId": "PUZZLE_BTC_2024Q1",
+                "activityCoin": "BTC",
+                "rewardCoin": "USDT",
+                "status": 1,
+                "startTime": "1704067200000",
+                "endTime": "1706745600000",
+                "totalReward": "50000",
+                "participantCount": "1234"
+            }
+        ],
+        "nextPageCursor": "eyJpZCI6MTIzfQ=="
+    },
+    "retExtInfo": {},
+    "time": 1705000000000
+}
+```

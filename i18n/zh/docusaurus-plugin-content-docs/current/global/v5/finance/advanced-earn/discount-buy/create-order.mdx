@@ -1,0 +1,85 @@
+---
+title: 创建订单
+sidebar_label: 创建订单
+sidebar_position: 3
+---
+
+:::info
+* API 密钥需要具备 Earn（理财）权限。
+* 订单采非同步处理。响应成功仅代表订单已被接受，而非已结算。请使用[查询订单信息](./order)追踪订单状态。
+* `orderLinkId` 用于保证幂等性——重复提交相同的 `orderLinkId` 时，系统将返回订单已存在的错误。
+* 下单前必须先调用[查询产品报价](./product-quote)，并将返回的报价参数传入 `discountBuyExtra`。
+* **仅支持普通 `DiscountBuy` 产品。** 超级折扣购（Ultra Discount Buy）及利息卡（Interest Card）产品不支持此 API。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/advance/place-order" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|category|**true**|string|产品类别，`DiscountBuy`|
+|productId|**true**|string|产品 ID|
+|orderType|**true**|string|固定值：`Stake`|
+|amount|**true**|string|投资金额（USDT），精度由[查询产品信息](./product-info)中的 `orderPrecisionDigital` 决定|
+|coin|**true**|string|投资币种，`USDT`|
+|accountType|**true**|string|扣款账户：`FUND`（资金账户）或 `UNIFIED`（统一交易账户）|
+|orderLinkId|**true**|string|用户自定义订单 ID。最多 40 个字符，仅支持字母、数字及 `_-`|
+|discountBuyExtra|**true**|Object|折扣购报价参数|
+|> initialPrice|**true**|string|下单时标的资产的当前市场价格，建议使用[查询产品报价](./product-quote)中的 `currentPrice`，最多 8 位小数|
+|> purchasePrice|**true**|string|来自[查询产品报价](./product-quote)的锚定买入价，最多 8 位小数|
+|> knockoutPrice|**true**|string|来自[查询产品报价](./product-quote)的敲出价，最多 8 位小数|
+|> knockoutCouponE8|**true**|string|来自[查询产品报价](./product-quote)的年化息率（e8 精度）|
+|> settleType|**true**|string|行权结算方式：`Base` = 收取标的资产（数量 = amount / purchasePrice）；`Quote` = 收取 USDT（金额 = amount / purchasePrice × settlementPrice）。敲出时此参数无效，无论传何值均返还 USDT 本金 + 利息|
+|> instUid|**true**|string|来自[查询产品报价](./product-quote)的做市商机构 ID|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|orderId|string|系统生成的订单 ID|
+|orderLinkId|string|用户自定义订单 ID（原样返回）|
+
+### 请求示例
+
+```http
+POST /v5/earn/advance/place-order HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1776154116919
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "DiscountBuy",
+    "productId": "7037",
+    "orderType": "Stake",
+    "amount": "200",
+    "coin": "USDT",
+    "accountType": "FUND",
+    "orderLinkId": "my-order-001",
+    "discountBuyExtra": {
+        "initialPrice": "74571.32",
+        "purchasePrice": "74019",
+        "knockoutPrice": "76050",
+        "knockoutCouponE8": "1000000",
+        "settleType": "Base",
+        "instUid": "100307526"
+    }
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "orderId": "38f6f5ce-57e2-4d69-b4d3-c39464389ccb",
+        "orderLinkId": "my-order-001"
+    },
+    "retExtInfo": {},
+    "time": 1776154116919
+}
+```

@@ -1,0 +1,83 @@
+---
+title: 无损手工还款
+sidebar_label: 无损手工还款
+sidebar_position: 7
+---
+
+:::info
+* 当传入 `coin` 和 `amount` 时，根据 `repaymentType` 进行以下校验：
+  * `ALL`：若 `amount` 超过总负债，则拒绝请求
+  * `FIXED`：若 `amount` 超过定期负债，则拒绝请求
+  * `FLEXIBLE`：若 `amount` 超过活期负债，则拒绝请求
+* 当传入 `coin` 但未传入 `amount` 时，使用该币种的现货可用余额进行还款：
+  * `FLEXIBLE`：仅偿还该币种的活期负债
+  * `FIXED`：仅偿还该币种的定期负债
+  * `ALL`：偿还该币种的所有负债（先活期，再定期）
+:::
+
+:::note 重要
+1. 还款时，只使用负债币种的现货可用余额. 用户不会转换其他资产进行手动还款。
+2. 若要查看可用于还款的现货可用余额，您可以调用此 API：查询负债币种可还款金额
+3. 每小时04分-05分30秒，禁止还款。计息是按每小时05分那一刻的borrowAmount来进行计息。
+4. 系统先偿还浮动利率债务，然后偿还固定利率债务。
+5. 自2026年3月17日起开始灰度，2026年3月24日全量发布，BYUSDT 可用于还款
+6. 接口结果说明（根据 `repaymentType`）：`FIXED`：异步；`FLEXIBLE`：同步；`ALL`：异步
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/account/no-convert-repay" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|coin |**true** |string |币名称，仅限大写|
+|amount |false |string |还款金额，若未使用 `coin` 作为输入参数，则 `amount` 不作为输入参数|
+|repaymentType |false |string |还款类型。`ALL`：同时偿还定期和活期负债，先还活期再还定期；`FIXED`：仅偿还定期负债；`FLEXIBLE`：仅偿还活期负债。默认值：`FLEXIBLE`|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|result |array |Object |
+|> resultStatus |string |<ul><li>`P`: 处理中</li><li>`SU`: 成功</li><li>`FA`: 失败</li></ul>|
+
+### 请求示例
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/no-convert-repay HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675842997277
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "coin":"BTC",
+    "amount":"0.01"
+}
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "resultStatus": "P"
+    },
+    "retExtInfo": {},
+    "time": 1756295680801
+}
+```

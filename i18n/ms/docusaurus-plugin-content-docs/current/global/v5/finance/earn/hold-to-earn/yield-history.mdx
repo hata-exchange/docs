@@ -1,0 +1,115 @@
+---
+title: Dapatkan rekod PnL harian airdrop
+sidebar_label: Dapatkan rekod PnL harian airdrop
+sidebar_position: 2
+---
+
+Anda boleh membuat pertanyaan sehingga 3 bulan data sejarah.
+
+:::info
+* Kebenaran API key: `Earn`
+* Hanya rekod hasil yang **selesai** (telah diagihkan) dikembalikan. Rekod yang belum selesai, gagal dan beramaun sifar dikecualikan.
+* Pengguna tanpa sejarah Jana akan menerima respons yang berjaya dengan senarai kosong.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/earn/hold-to-earn/yield-history" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----- |:-------|:-----|------ |
+|timeStart|false|integer|Masa mula (saat Unix). Tidak boleh lebih awal daripada masa semasa tolak 3 bulan, jika tidak `INVALIDARGUMENTS` dikembalikan|
+|timeEnd|false|integer|Masa tamat (saat Unix). Memerlukan `timeStart ≤ timeEnd`|
+|limit|**true**|integer|Saiz halaman. Julat: `1` hingga `49`. Mengembalikan `INVALIDARGUMENTS` jika di luar julat|
+|cursor|false|string|Kursor penomboran halaman. Tinggalkan pada permintaan pertama; hantar nilai `nextCursor` daripada respons sebelumnya untuk halaman berikutnya. Anggap kursor sebagai legap — jangan huraikan atau ubah suainya|
+
+:::info
+Apabila kedua-dua `timeStart` dan `timeEnd` ialah `0`, pertanyaan secara lalai merangkumi 3 bulan terakhir.
+:::
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----- |:-----|----- |
+|nextCursor|string|Kursor halaman seterusnya. String kosong menunjukkan halaman terakhir. Hantar semula sebagai `cursor` dalam permintaan seterusnya|
+|airdropDailyPnls|array|Senarai rekod hasil, diisih mengikut tarikh pengagihan, yang terbaharu dahulu|
+|> coinName|string|Nama syiling pelaburan|
+|> yieldCoinName|string|Nama syiling hasil. Berbeza daripada `coinName` untuk airdrop silang syiling|
+|> effectiveAmount|string|Prinsipal berkesan untuk hari itu, cth. `"10000.00"`|
+|> pnl|string|Hasil sebenar yang diagihkan pada hari itu, cth. `"0.27397260"`|
+|> apy|string|Hasil tahunan untuk hari itu, cth. `"10%"`|
+|> createdAt|integer|Masa pengagihan hasil (saat Unix)|
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/hold-to-earn/yield-history?timeStart=1739952000&timeEnd=1747728000&limit=20 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "nextCursor": "eyJsYXN0SWQiOjEwMDE5MH0=",
+    "airdropDailyPnls": [
+        {
+            "coinName": "USDE",
+            "yieldCoinName": "USDE",
+            "effectiveAmount": "10000.00",
+            "pnl": "0.27397260",
+            "apy": "10%",
+            "createdAt": 1747641600
+        },
+        {
+            "coinName": "USDE",
+            "yieldCoinName": "USDE",
+            "effectiveAmount": "10000.00",
+            "pnl": "0.27397260",
+            "apy": "10%",
+            "createdAt": 1747555200
+        }
+    ]
+}
+```
+
+### Contoh penomboran halaman {#pagination-example}
+
+Untuk mendapatkan halaman seterusnya, hantar semula `nextCursor` daripada respons sebelumnya sebagai `cursor`:
+
+```http
+GET /v5/earn/hold-to-earn/yield-history?limit=20&cursor=eyJsYXN0SWQiOjEwMDE5MH0= HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+`nextCursor` yang kosong dalam respons menunjukkan anda telah sampai ke halaman terakhir.

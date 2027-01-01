@@ -1,0 +1,106 @@
+---
+title: RPI Orderbook (深度)
+sidebar_label: RPI Orderbook (深度)
+sidebar_position: 5.5
+---
+
+获取深度数据
+> **覆盖范围: 现货**
+
+* 现货: 最多返回50档的数据.
+
+:::tip
+响应是当前时间的切片数据
+:::
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/market/rpi_orderbook" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |false |string |产品类型. `spot`|
+|symbol |**true** |string |交易对名称，例如“BTCMYR”，仅限大写|
+|limit |**true** |integer |深度限制: [1, 50]|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|s |string |交易对名称 |
+|> b |array |Bid, 买方. `snapshot`数据，是按照价格从大到小 |
+|>> b[0] |string |买方报价 |
+|>> b[1] |string |买方非RPI数量 <ul><li>增量数据的推送当出现size=0时，这意味着该价位的报价单全部成交或者全部撤销</li></ul>|
+|>> b[2] |string |买方RPI数量 <ul><li>当买方RPI与卖方非RPI价格交叉，买方RPI数量失效隐藏</li></ul>|
+|> a |array |Ask, 卖方. `snapshot`数据，是按照价格从小到大 |
+|>> a[0] |string |卖方报价 |
+|>> a[1] |string |卖方非RPI数量 <ul><li>增量数据的推送当出现size=0时，这意味着该价位的报价单全部成交或者全部撤销</li></ul> |
+|>> a[2] |string |卖方RPI数量 <ul><li>当卖方RPI与买方非RPI价格交叉，卖方RPI数量失效隐藏</li></ul>｜
+|ts |integer |行情服务生成数据的时间戳 (毫秒) |
+|u |integer |更新id, 对应[RPI 深度](../websocket/public/orderbook-rpi) 中的 `u`|
+|seq |integer |撮合版本号 <ul><li>该字段可以用于关联不同档位的orderbook, 如果值越小, 则说明数据生成越早</li></ul>|
+|cts |integer |产生此订单簿数据时来自撮合引擎的时间戳. 可用于与[平台成交](../websocket/public/trade#)频道中的`T`进行关联|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/rpi_orderbook?category=spot&symbol=BTCMYR HTTP/1.1
+Host: api-my.hata.io
+```
+
+</TabItem>
+<TabItem value="Go" label="Go">
+
+```go
+```
+
+</TabItem>
+<TabItem value="java" label="Java">
+
+```java
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "s": "BTCMYR",
+        "a": [
+            [
+                "116600.00",
+                "4.428",
+                "0.000"
+            ]
+        ],
+        "b": [
+            [
+                "116599.90",
+                "3.721",
+                "0.000"
+            ]
+        ],
+        "ts": 1758078286128,
+        "u": 28419362,
+        "seq": 454803359210,
+        "cts": 1758078286118
+    },
+    "retExtInfo": {},
+    "time": 1758078286162
+}
+```

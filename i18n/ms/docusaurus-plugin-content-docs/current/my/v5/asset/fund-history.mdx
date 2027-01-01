@@ -1,0 +1,88 @@
+---
+title: Sejarah transaksi akaun Pendanaan
+sidebar_label: Sejarah transaksi akaun Pendanaan
+---
+
+Mengembalikan log transaksi dalam akaun Pendanaan. Endpoint ini menyokong penapisan mengikut jenis transaksi dan julat masa.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/fundinghistory" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|createTimeFrom |false |string |Cap masa mula (saat). Mesti digunakan bersama `createTimeTo`. Selang antara `createTimeFrom` dengan `createTimeTo` tidak boleh melebihi 7 hari. Jika kedua-duanya tidak diberikan, lalainya ialah 7 hari terakhir |
+|createTimeTo |false |string |Cap masa tamat (saat). Mesti digunakan bersama `createTimeFrom`. Selang antara `createTimeFrom` dengan `createTimeTo` tidak boleh melebihi 7 hari. Jika kedua-duanya tidak diberikan, lalainya ialah 7 hari terakhir |
+|limit |false |string |Had saiz data setiap halaman. [`1`, `100`]. Lalai: `10` |
+|cursor |false |string |Kursor, digunakan untuk penomboran halaman |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|nextPageCursor |string |Kursor untuk halaman seterusnya |
+|list |array |Senarai transaksi |
+|> memberId |string |ID ahli |
+|> currency |string |Simbol syiling |
+|> ioDirection |string |Arah. `I`: Masuk, `O`: Keluar |
+|> txnAmt |string |Jumlah transaksi |
+|> afterAmt |string |Baki selepas transaksi |
+|> createTime |string |Masa dicipta (saat Unix) |
+|> showBusiType |string |Jenis perniagaan (kunci setempat) |
+|> showBusiTypeEn |string |Jenis perniagaan dalam bahasa Inggeris |
+|> description |string |Penerangan (kunci setempat) |
+|> descriptionEn |string |Penerangan dalam bahasa Inggeris |
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/fundinghistory?limit=1&cursor=MTM3MTU3OTk= HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739433600000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "nextPageCursor": "MTM3MTU3OTk=",
+        "list": [
+            {
+                "memberId": "290118",
+                "currency": "BTC",
+                "ioDirection": "I",
+                "txnAmt": "0.00003561",
+                "afterAmt": "7.5547230662687035",
+                "createTime": "1772669763",
+                "showBusiType": "fundingAccountRecordEarn",
+                "showBusiTypeEn": "Earn",
+                "description": "fundingAccountRecordFlexSavingInterestDistribution",
+                "descriptionEn": "Easy Earn | Flexible Interest Distribution"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1772699449372
+}
+```

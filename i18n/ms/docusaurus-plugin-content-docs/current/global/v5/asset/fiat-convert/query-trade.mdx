@@ -1,0 +1,75 @@
+---
+title: Dapatkan status penukaran
+sidebar_label: Dapatkan status penukaran
+sidebar_position: 4
+---
+Mengembalikan butiran penukaran ini.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/fiat/trade-query" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|tradeNo |false| string|No. pesanan dagangan, tradeNo atau merchantRequestId mesti diberikan|
+|merchantRequestId|false |string|ID permintaan tersuai, tradeNo atau merchantRequestId mesti diberikan|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|result |object |object|
+|> tradeNo |string|No. pesanan dagangan|
+|> status |string|Status dagangan:<ul><li>processing</li><li>success</li><li>failed</li></ul>|
+|> quoteTxId |string|ID transaksi sebut harga. ID ini dijana oleh sistem, dan digunakan untuk mengesahkan sebut harga|
+|> exchangeRate |string|Kadar pertukaran|
+|> fromCoin |string|Tukar daripada syiling (syiling untuk dijual)|
+|> fromCoinType |string|Jenis syiling asal. `fiat` atau `crypto`|
+|> toCoin |string|Tukar kepada syiling (syiling untuk dibeli)|
+|> toCoinType |string|Jenis syiling sasaran. `fiat` atau `crypto`|
+|> fromAmount |string|Jumlah syiling asal (jumlah untuk dijual)|
+|> toAmount |string|Jumlah syiling sasaran (jumlah untuk dibeli mengikut kadar pertukaran)|
+|> createdAt |string|Masa dagangan dicipta|
+|> subUserId |string|ID subpengguna bagi pengguna di Hata|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/fiat/trade-query?tradeNo=TradeNo123456 HTTP/1.1  
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1720074159814
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "tradeNo": "TradeNo123456",
+        "status": "success",
+        "quoteTaxId": "QuoteTaxId123456",
+        "exchangeRate": "1.0",
+        "fromCoin": "GEL",
+        "fromCoinType": "fiat",
+        "toCoin": "USDT",
+        "toCoinType": "crypto",
+        "fromAmount": "100",
+        "toAmount": "100",
+        "createdAt": "1764558832014",
+        "subUserId": "123456"
+    }
+}
+```

@@ -1,0 +1,107 @@
+---
+title: 获取代币价格列表
+sidebar_label: 获取代币价格列表
+sidebar_position: 7
+---
+
+批量查询链上代币的价格、24 小时涨跌幅、成交量、市值等行情数据。
+
+:::info
+- 单次请求最多查询 20 个代币
+- 代币通过 `chainCode` + `tokenAddress` 组合识别 — 可从 [获取业务代币列表](biz-token-list) 或 [查询资产列表](asset-list) 获取
+- 若需发现新代币，请使用 [获取业务代币列表](biz-token-list)
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/trade/biz-token-price-list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|tokenAddressInfo |**true** |array |代币标识列表，单次最多 20 个|
+|> chainCode |**true** |string |区块链代码，如 `ETH`、`SOL`、`BSC`|
+|> tokenAddress |**true** |string |指定链上的代币合约地址|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|tokenPriceInfoList |array |代币价格信息列表|
+|> chainCode |string |区块链代码|
+|> tokenAddress |string |代币合约地址|
+|> price |string |当前价格（USD）|
+|> change24h |string |24 小时涨跌幅（小数），如 `0.15` = +15%|
+|> vol24h |string |24 小时交易量（USD）|
+|> marketCap |string |市值（USD）|
+|> liquidity |string |总流动性（USD）|
+|> holders |string |持币地址数|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/trade/biz-token-price-list HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "tokenAddressInfo": [
+        {
+            "chainCode": "ETH",
+            "tokenAddress": "0x6982508145454ce325ddbe47a25d4ec3d2311933"
+        },
+        {
+            "chainCode": "SOL",
+            "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        }
+    ]
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "tokenPriceInfoList": [
+            {
+                "chainCode": "ETH",
+                "tokenAddress": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+                "price": "0.00001",
+                "change24h": "0.15",
+                "vol24h": "125000000",
+                "marketCap": "4200000000",
+                "liquidity": "50000000",
+                "holders": "250000"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

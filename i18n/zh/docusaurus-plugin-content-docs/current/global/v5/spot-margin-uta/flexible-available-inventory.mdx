@@ -1,0 +1,75 @@
+---
+title: 查询灵活借贷可借额度
+sidebar_label: 查询灵活借贷可借额度
+sidebar_position: 19
+---
+查询现货杠杆交易中指定币种的灵活借贷可借额度。返回值 = min（平台可出借总额，UTA 用户剩余借币上限，[查询持仓层级](position-tiers)中当前杠杆档位的 `borrowLimit`）。
+
+:::info
+- 仅支持统一账户
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/flexible-available-inventory" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency |**true** |string |币种名称，仅大写。如 `BTC` |
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|currency |string |币种名称 |
+|availableInventory |string |指定币种的可借额度。显示值 = min（平台可出借总额，UTA 用户剩余借币上限，[查询持仓层级](position-tiers)中当前杠杆档位的 `borrowLimit`）|
+|updateTime |string |最后更新时间戳（毫秒）|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/flexible-available-inventory?currency=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1756261353733
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 返回示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "currency": "BTC",
+        "availableInventory": "17.54689892",
+        "updateTime": "1756261353733"
+    },
+    "retExtInfo": {},
+    "time": 1756261353733
+}
+```

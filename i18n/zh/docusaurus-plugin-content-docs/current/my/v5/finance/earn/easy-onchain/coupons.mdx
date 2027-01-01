@@ -1,0 +1,122 @@
+---
+title: 查询优惠券列表
+sidebar_label: 查询优惠券列表
+sidebar_position: 8
+---
+:::info
+* 需要身份验证。
+* **频率限制：** 10 次/秒（UID）
+:::
+
+查询用户在指定产品类别下的利率优惠券（`interestCards`）和双币投资奖励卡（`awardCards`，如体验金/零成本券）。
+
+返回所有状态的卡券：`InUse`（使用中）、`NotUse`（未使用）、`Expired`（已过期）、`AlreadyUsed`（已使用）。
+
+下单时如需使用优惠券，请在对应下单请求的 `interestCard` 字段中传入 `awardId` 和 `specCode`：
+- `FlexibleSaving` → [下单](./create-order)
+- `DualAssets` → 下单
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/coupons" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|category|**true**|string|产品类别：`FlexibleSaving`、`DualAssets`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|interestCards|array|利率优惠券列表|
+|> awardId|integer|优惠券唯一ID|
+|> specCode|string|优惠券规格码|
+|> coin|string|币种名称，如 `USDT`、`BTC`|
+|> apy|string|加成APY（小数字符串），如 `"0.03"` = 3%|
+|> duration|integer|优惠券有效期（天）|
+|> claimedAt|integer|领取时间（Unix秒）|
+|> expireAt|integer|到期时间（Unix秒）|
+|> usedAt|integer|使用时间（Unix秒）；未使用时为 `0`|
+|> status|string|状态。`InUse`：使用中，`NotUse`：未使用，`Expired`：已过期，`AlreadyUsed`：已使用|
+|> currentPnl|string|已累计加成利息|
+|> limitPnl|string|加成利息上限|
+|> positionEffectiveAmount|string|计算加成的有效本金|
+|> productId|integer|关联产品ID；`InUse`/`AlreadyUsed` 时有值，否则为 `0`|
+|> category|string|优惠券适用的产品类别：`FlexibleSaving`、`DualAssets`|
+|awardCards|array|双币投资奖励卡列表（体验金/零成本券）|
+|> awardId|integer|奖励卡唯一ID|
+|> specCode|string|奖励卡规格码|
+|> claimedAt|integer|领取时间（Unix秒）|
+|> usedAt|integer|使用时间（Unix秒）；未使用时为 `0`|
+|> expireAt|integer|到期时间（Unix秒）|
+|> status|string|状态，语义同 `interestCards > status`|
+|> amount|string|体验金/零成本券金额|
+|> limitPnlPercentage|string|收益上限比例，如 `"0.23"` = 23%|
+|> baseCoin|string|标的币种|
+|> quoteCoin|string|计价币种|
+|> direction|integer|双币方向：`1` = 低买（BuyLow），`2` = 高卖（SellHigh）|
+|> category|string|奖励卡适用的产品类别：`FlexibleSaving`、`DualAssets`|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/coupons?category=FlexibleSaving HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1759983699446
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "interestCards": [
+            {
+                "awardId": 1001,
+                "specCode": "FS_APY_3PCT_30D",
+                "coin": "USDT",
+                "apy": "0.03",
+                "duration": 30,
+                "claimedAt": 1759900800,
+                "expireAt": 1762492800,
+                "usedAt": 0,
+                "status": "NotUse",
+                "currentPnl": "0",
+                "limitPnl": "100",
+                "positionEffectiveAmount": "0",
+                "productId": 0,
+                "category": "FlexibleSaving"
+            }
+        ],
+        "awardCards": []
+    },
+    "retExtInfo": {},
+    "time": 1759983699446
+}
+```

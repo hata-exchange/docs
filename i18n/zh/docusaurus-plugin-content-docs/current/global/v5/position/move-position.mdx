@@ -1,0 +1,96 @@
+---
+title: 移仓
+sidebar_label: 移仓
+sidebar_position: 12
+---
+您可以在同一个母子账户体系下移动期货、期权的仓位, 以及现货的币币交易
+
+:::info
+* 该接口仅支持母账户的api key访问
+* 移仓间的UID和调用者的UID必须是同一个母子账户体系
+* 该移仓生成的交易将不会出现在公有行情的成交中(包括Rest API和Websocket)
+* 该操作不会产生手续费
+* `fromUid` 和 `toUid`都必须是统一交易账户, 并且对于期货而言, 仓位需要处于单向模式下
+* 请注意一旦成交, [查询成交纪录](../order/execution#), [查询平仓盈亏](close-pnl#), 以及私有推送[成交](../websocket/private/execution)会返回execType=`MovePosition`的数据
+:::
+
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/position/move-positions" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|fromUid |**true** |string |原UID <ul><li>必须是统一交易账户</li><li>期货仓位必须有处于单向持仓模式</li></ul>|
+|toUid |**true** |string |目标UID <ul><li>必须是统一交易账户</li><li>期货仓位必须有处于单向持仓模式</li></ul>|
+|list |**true** |array |Object. 单次请求最多支持25腿|
+|> [category](../enum#category) |**true** |string |产品类型 `linear`, `spot`, `option`,`inverse`|
+|> symbol |**true** |string |合约名称/币对名|
+|> price |**true** |string |订单价格 <ul><li>`linear`和`inverse`: 价格需要位于[95% * 标记价格, 105% * 标记价格]之间</li><li>`spot`和`option`: 价格需要遵循[查询可交易产品的规格信息](../market/instrument)的价格上下限和精度</li></ul>|
+|> side |**true** |string |是`fromUid`的交易方向 <ul><li>例如, `fromUid`持有多仓, 如果选择side=`Sell`, 则执行后, `fromUid`的多仓会被减仓或者开了空仓取决于`qty`的大小</li></ul>|
+|> qty |**true** |string |交易数量<ul><li>该数字需要满足[查询可交易产品的规格信息](../market/instrument)的qty规则, 特别的, 对于linear, 可以支持5倍的`maxOrderQty`</li></ul>|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|retCode |integer |响应码. `0`表示请求被成功接受 |
+|retMsg |string |响应信息 |
+|result |map |Object|
+|> blockTradeId |string |大宗交易订单ID|
+|> status |string |订单状态. `Processing`, `Rejected`|
+|> rejectParty |string |<ul><li>`""`表示初始校验通过, 需要进一步通过[查询移仓历史](move-position-history#)接口来确认最终状态</li><li>`Taker`, `Maker`: 当status=`Rejected`返回</li><li>`hata`表示处理过程中的错误发生在Hata侧</li></ul> |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/position/move-positions HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1697447928051
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "fromUid": "100307601",
+    "toUid": "592324",
+    "list": [
+        {
+            "category": "spot",
+            "symbol": "BTCUSDT",
+            "price": "100",
+            "side": "Sell",
+            "qty": "0.01"
+        }
+    ]
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "blockTradeId": "e9bb926c95f54cf1ba3e315a58b8597b",
+        "status": "Processing",
+        "rejectParty": ""
+    }
+}
+```

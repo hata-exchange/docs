@@ -1,0 +1,102 @@
+---
+title: 获取支付代币列表
+sidebar_label: 获取支付代币列表
+sidebar_position: 4
+---
+
+查询可用的支付代币（如 USDT、USDC）及其 `CEX_<id>` 代币代码，用于链上交易。
+
+:::info
+- 返回 `CEX_<id>` 格式的代币代码，供 [获取交易报价](trade-quote) 及执行接口使用
+- 每个支付代币通过 `supportChains` 列出支持的链
+- 若需查询可交易的链上代币，请使用 [获取业务代币列表](biz-token-list)
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/trade/pay-token-list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|chainCode |**true** |string |区块链代码，如 `SOL`、`MANTLE`|
+|tokenAddress |**true** |string |指定链上的代币合约地址|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|tokenCode |string |`CEX_<id>` 格式的支付代币代码，用于报价及执行接口|
+|symbol |string |代币符号，如 `USDT`、`USDC`|
+|tokenDecimals |integer |代币小数精度|
+|tokenIconUrlDay |string |代币图标 URL（浅色模式）|
+|tokenIconUrlNight |string |代币图标 URL（深色模式）|
+|limit |string |该支付代币的最大交易金额|
+|supportChains |array |支持的区块链代码列表，如 `["ETH", "BSC", "SOL"]`|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/trade/pay-token-list HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "chainCode": "SOL",
+    "tokenAddress": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": [
+        {
+            "tokenCode": "CEX_1",
+            "symbol": "USDT",
+            "tokenDecimals": 6,
+            "tokenIconUrlDay": "https://example.com/usdt-day.png",
+            "tokenIconUrlNight": "https://example.com/usdt-night.png",
+            "limit": "50000",
+            "supportChains": ["ETH", "BSC", "SOL", "TRX"]
+        },
+        {
+            "tokenCode": "CEX_2",
+            "symbol": "USDC",
+            "tokenDecimals": 6,
+            "tokenIconUrlDay": "https://example.com/usdc-day.png",
+            "tokenIconUrlNight": "https://example.com/usdc-night.png",
+            "limit": "50000",
+            "supportChains": ["ETH", "SOL", "BASE"]
+        }
+    ],
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

@@ -1,0 +1,55 @@
+---
+title: 接受非 LP 报价
+sidebar_label: 接受非 LP 报价
+sidebar_position: 5
+---
+ 接受非 LP 报价 **每秒最多 50 个请求**
+
+:::info
+- 用户确认接受非 LP 报价
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/rfq/accept-other-quote" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|rfqId |**true** |string |询价单ID|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|result |object ||
+|> rfqId |string |询价单ID |
+
+### 请求示例
+
+```http
+POST /v5/rfq/accept-other-quote HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1744083949347
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 115
+
+{
+  "rfqId":"1754364447601610516653123084412812", 
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "rfqId": "1754364447601610516653123084412812"
+    },
+    "retExtInfo": {},
+    "time": 1757405933132
+}
+```

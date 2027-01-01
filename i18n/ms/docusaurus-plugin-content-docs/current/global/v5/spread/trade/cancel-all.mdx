@@ -1,0 +1,72 @@
+---
+title: Batalkan semua pesanan
+sidebar_label: Batalkan semua pesanan
+sidebar_position: 4
+---
+Batalkan semua pesanan terbuka
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/spread/order/cancel-all" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|symbol |false|string |Nama simbol kombinasi spread <ul><li>Apabila simbol dinyatakan, semua pesanan bagi simbol tersebut akan dibatalkan tanpa mengira medan `cancelAll`.</li><li>Apabila simbol tidak dinyatakan dan `cancelAll`=true, semua pesanan, tanpa mengira simbol, akan dibatalkan</li></ul>|
+|cancelAll |false|boolean |`true`, `false`|
+
+:::info
+Perakuan terhadap permintaan batal semua pesanan menunjukkan bahawa permintaan telah berjaya diterima. Permintaan ini tidak segerak, jadi sila gunakan WebSocket untuk mengesahkan status pesanan.
+:::
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array&lt;object&gt; ||
+|> orderId |string |ID pesanan |
+|> orderLinkId |string |ID pesanan tersuai pengguna |
+|success |string |Medan ini boleh diabaikan|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/spread/order/cancel-all HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1744090967121
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 49
+
+{
+    "symbol": null,
+    "cancelAll": true
+}
+````
+
+</TabItem>
+
+</Tabs>
+
+
+### Contoh respons {#response-example}
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "orderId": "11ec47f3-f0a2-4b2a-b302-236f2a2d53a2",
+                "orderLinkId": ""
+            }
+        ],
+        "success": "1"
+    },
+    "retExtInfo": {},
+    "time": 1744090940933
+}
+```

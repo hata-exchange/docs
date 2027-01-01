@@ -1,0 +1,68 @@
+---
+title: 手工借款
+sidebar_label: 手工借款
+sidebar_position: 6
+---
+
+:::info
+通过 OpenAPI 端点借款仅支持浮动利率借款。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/account/borrow" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|coin |**true** |string |币名称，仅限大写|
+|amount |**true** |string |借款金额|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|result |array |Object |
+|> coin |string |币名称，仅限大写|
+|> amount |string |借款金额|
+
+### 请求示例
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/borrow HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675842997277
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "coin":"BTC",
+    "amount":"0.01"
+}
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "coin": "BTC",
+        "amount": "0.01"
+    },
+    "retExtInfo": {},
+    "time": 1756197991955
+}
+```

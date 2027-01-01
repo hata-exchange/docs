@@ -1,0 +1,66 @@
+---
+title: 删除子账户下的API Key
+sidebar_label: 删除子账户下的API Key
+sidebar_position: 9
+---
+
+删除子账户下的api key。使用待删除的子账户api key调用接口或者使用母账户调用删除指定api key
+
+:::tip
+在调用接口时，使用的API key至少需要拥有以下其中一种权限
+* 子API key: "Account Transfer（资产账户划转）", "Subaccount Transfer（母子账户划转）"
+* 母API key: "Account Transfer（资产账户划转）", "Subaccount Transfer（母子账户划转）", "Withdrawal（提币）"
+:::
+
+:::danger
+当心! 用于调用本接口后, 对应的子账户api key会立马失效。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/user/delete-sub-api" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|apikey |false |string |子账户的api key <ul><li>当您要使用母账户来管理子账户的key时, 该字段必传</li><li>如果您是用对应的子账户api key修改本身, 该字段请不要传入, 否则报错</li></ul> |
+
+### 返回参数
+无
+
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/user/delete-sub-api HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676431922953
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+
+{
+
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1676431924719
+}
+```

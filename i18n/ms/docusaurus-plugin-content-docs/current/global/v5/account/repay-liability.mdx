@@ -1,0 +1,72 @@
+---
+title: Bayar balik liabiliti
+sidebar_label: Bayar balik liabiliti
+sidebar_position: 21
+---
+Anda boleh membayar balik liabiliti Akaun Bersepadu secara manual
+> **Kebenaran**: Kontrak USDC<br/>
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/account/quick-repayment" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|coin |false |string |Syiling yang mempunyai liabiliti, huruf besar sahaja <ul><li>Masukkan syiling tertentu: bayar balik liabiliti syiling tersebut sahaja</li><li>Tiada syiling ditetapkan: bayar balik liabiliti semua syiling</li></ul>|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array |Object|
+|> coin |string |Syiling yang digunakan untuk bayaran balik <ul><li>Urutan mata wang yang digunakan untuk membayar balik liabiliti adalah berdasarkan `liquidationOrder` daripada [endpoint ini](../spot-margin-uta/vip-margin)</li></ul>|
+|> repaymentQty |string |Kuantiti bayaran balik|
+
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/quick-repayment HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1701848610019
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 22
+
+{
+    "coin": "USDT"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "SUCCESS",
+    "result": {
+        "list": [
+            {
+                "coin": "BTC",
+                "repaymentQty": "0.10549670"
+            },
+            {
+                "coin": "ETH",
+                "repaymentQty": "2.27768114"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1701848610941
+}
+```

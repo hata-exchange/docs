@@ -1,0 +1,191 @@
+---
+title: 查询ADL告警
+sidebar_label: 查询ADL告警
+sidebar_position: 18
+---
+
+查询按组划分保险池 ADL 告警及相关信息
+> **覆盖范围：USDT 永续 / USDT 交割 / USDC 永续 / USDC 交割 / 反向合约**
+
+:::tip
+响应数据基于每分钟快照
+:::
+
+:::info
+- **ADL 触发与停止条件基于以下三种情况:**
+
+1. **合约盈亏回撤 ADL (基于分组保险池的新机制, 详见用例 1, 2)**
+   - **触发条件**:<br/>
+     `balance` (保险基金余额) > `adlTriggerThreshold` (合约盈亏回撤 ADL 的触发阈值)<br/>
+     且 `pnlRatio` < `insurancePnlRatio` (触发 ADL 的盈亏比例阈值)
+
+     其中:
+     - **pnlRatio**: symbol 在 8 小时内的回撤比例<br/>
+       计算公式: `pnlRatio` = (symbol 当前 PnL - symbol 8h 最大 PnL) / 保险池 8h 最大余额(`maxBalance`)<br/>
+       *注意: symbol 当前 PnL 与 symbol 8h 最大 PnL 的具体数值未在 API 中直接提供*
+     - **保险池 8h 最大余额(`maxBalance`)**: 最近 8 小时内, 该分组保险池的最大余额
+
+   - **停止条件**:
+     `pnlRatio` > `adlStopRatio` (ADL 停止回撤比例阈值)
+
+2. **保险池整体净值 (equity) 亏损触发 ADL (原有机制, 详见用例 3)**
+   - **触发条件**:
+     `balance` (保险基金余额) ≤ 0
+   - **停止条件**:
+     `balance` (保险基金余额) > 0
+
+3. **symbol 在分组保险池中出现过于剧烈的保证金亏损 (可视作保险池整体净值亏损的一种特殊情况)**
+   - 为确保资金池整体安全性, 风控团队可将该币对自分组保险池中移出, 并临时设立为独立保险池
+   - **触发条件**:
+     当亏损的 symbol 被移出所属保险池, 且 `balance` (保险基金余额) ≤ 0 时, 触发 ADL
+   - **停止条件**:
+     `balance` (保险基金余额) > 0
+:::
+
+:::info ADL 示例: 按百分比回撤及保险池余额触发
+
+1. **场景 1: 保险池在 8 小时内未产生大额盈利, 当symbol 亏损超过盈亏比阈值(`insurancePnlRatio`)时，将触发 ADL**
+   - 假设 A、B、C 三个 symbol 共用保险池, 8h 初始 `balance` (保险基金余额) = **1M USDT**
+   - A 持仓发生亏损, 亏损金额 = **350K**
+   - 此时计算:
+     - `pnlRatio` = -35%
+     - `balance` = 1M
+     - `adlTriggerThreshold` = 1 (Hata配置常数)
+     - `insurancePnlRatio` = -0.3 (Hata配置常数)
+   - 条件判断:
+     - `balance` (1M) > `adlTriggerThreshold` (1) 
+     - `pnlRatio` (-0.35) < `insurancePnlRatio` (-0.3) 
+   - → 触发合约盈亏回撤 ADL
+   - 系统依据 **-30% 回撤比例**计算破产价格, 用户需补贴 **50K**, 使 A 的 `pnlRatio` 控制在 -30%
+   - **停止条件**: 若 A 的 `pnlRatio` > `adlStopRatio` (-0.25, Hata配置常数), 则停止 ADL
+
+   **恢复方式**:
+   1. 平台向保险池注资并调整 A 的盈亏值
+   2. 保险池继续承接 A 的仓位, 并通过甩卖赚取维持保证金
+
+---
+
+2. **场景 2: 保险池在 8 小时内产生大额盈利, 但symbol 亏损超过盈亏比阈值(`insurancePnlRatio`)时，仍将触发 ADL**
+   - 假设 A、B、C 三个 symbol 共用保险池, 初始 `balance` = **1M USDT**
+   - A 持仓甩卖获得利润, 使保险池 8h 最大余额 = **2M USDT** (A 的 PnL = +1M)
+   - 随后 A 发生亏损, 亏损金额 = **600K**
+   - 此时计算:
+     - `pnlRatio` = -30%
+     - `balance` = 2M
+     - `adlTriggerThreshold` = 1 (Hata配置常数)
+     - `insurancePnlRatio` = -0.3 (Hata配置常数)
+   - 条件判断:
+     - `balance` (2M) > `adlTriggerThreshold` (1)
+     - `pnlRatio` (-0.30) ≤ `insurancePnlRatio` (-0.3)
+   - → 触发合约盈亏回撤 ADL
+   - 系统依据 **-30% 回撤比例**计算破产价格
+   - **停止条件**: 若 A 的 `pnlRatio` > `adlStopRatio` (-0.25, Hata配置常数), 则停止 ADL
+
+   **恢复方式**:
+   1. 平台向保险池注资并调整 A 的盈亏值
+   2. 保险池继续承接 A 的仓位, 并通过甩卖赚取维持保证金
+
+---
+
+3. **场景 3: 保险池余额归零触发 ADL**
+   - 假设 A、B、C、D 四个 symbol 共用保险池, 初始 `balance` = **1M USDT**
+   - 虽然各 symbol 的 `pnlRatio` 均未达 -30%, 但保险池 `balance` 已降至 0
+   - 条件判断:
+     - `balance` (0) ≤ 0
+   - → 触发保险池整体净值 ADL
+   - 系统依据各 symbol 的盈亏情况进行破产分摊, 计算保险池为 0 时的破产价格
+   - **停止条件**: 若 `balance` > 0, 则停止 ADL
+:::
+
+订阅 [ADL告警](../websocket/public/adl-alert) 以获取更快速的更新
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/market/adlAlert" />
+
+### 请求参数
+| 参数   | 是否必需 | 类型   | 说明 |
+|:-------|:---------|:-------|------|
+|symbol  | false    | string | 合约名称，例如 `BTCUSDT`，仅限大写 |
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|updateTime | string | 数据最近更新的时间戳 (毫秒) |
+|list | array | Object |
+|> coin | string | 保险池所属币种 |
+|> symbol | string | 交易对名称 |
+|> balance | string | 保险基金余额，用于判断是否触发 ADL。对于共用保险池，balance 将采用 T+1 刷新机制，并于每日 UTC 时间 00:00 更新。|
+|> maxBalance | string | 被弃用，并将返回空字符串。最近 8 小时内的保险池最大余额 |
+|> insurancePnlRatio | string | 触发 **合约盈亏回撤 ADL** 的盈亏比例阈值 <ul><li>当 symbol 在 8 小时内的盈亏回撤比例大于该值时，触发 ADL</li></ul> |
+|> pnlRatio | string | symbol 在 8 小时内的回撤比例，用于判断 ADL 是否触发或停止 |
+|> adlTriggerThreshold | string | **合约盈亏回撤 ADL** 的触发阈值 <ul><li>仅当保险池余额大于该值时，8 小时内回撤 n% 的触发条件才会生效</li></ul> |
+|> adlStopRatio | string | **合约盈亏回撤 ADL** 的停止比例阈值 <ul><li>当 symbol 在 8 小时内的回撤比例小于该值时，ADL 停止</li></ul> |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/adlAlert&symbol=BTCUSDT HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+<TabItem value="Go" label="Go">
+
+```go
+
+```
+
+</TabItem>
+<TabItem value="java" label="Java">
+
+```java
+
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "updatedTime": "1757733960000",
+        "list": [
+            {
+                "coin": "USDT",
+                "symbol": "BTCUSDT",
+                "balance": "92203504694.99632",
+                "maxBalance": "92231510324.75948",
+                "insurancePnlRatio": "-0.3",
+                "pnlRatio": "-0.560973",
+                "adlTriggerThreshold": "10000",
+                "adlStopRatio": "-0.25"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1757734022014
+}
+```

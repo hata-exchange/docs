@@ -1,0 +1,51 @@
+---
+title: Pemberitahuan dagangan
+sidebar_label: Pemberitahuan dagangan 
+sidebar_position: 11
+---  
+## Pemberitahuan dagangan {#trade-notify}
+
+### URL webhook {#webhook-url}
+
+- **Webhook_url**: Diberikan dalam API [trade-execute](confirm-quote).
+
+### Kaedah webhook {#webhook-method}
+
+- **Kaedah HTTP**: `POST`
+
+### Pengesahan {#authentication}
+
+- Kongsi **senarai putih IP** antara satu sama lain.
+<!-- - Hata Pay akan menyulitkan panggilan balik melalui **RSA_SHA256**.  
+  - Rakan kongsi boleh memberikan **kunci awam** mereka.  
+  - Data yang ditandatangani akan diletakkan dalam **pengepala respons**.  
+  - Untuk butiran, lihat [Algoritma tandatangan](signature-algorithm). -->
+
+### Pengepala {#headers}
+
+```http
+Content-Type: application/json
+timestamp: xxx
+publicKey: xxx
+```
+
+---
+
+### Badan permintaan {#request-body}
+
+Badan permintaan adalah dalam format **JSON** dengan medan berikut:
+
+| Nama medan   | Jenis   | Penerangan                                                                                   |
+|-------------|--------|-----------------------------------------------------------------------------------------------|
+| `tradeNo`   | string | Nombor pesanan dagangan                                                                            |
+| `status`    | string | Status dagangan: `processing`, `success` atau `failed`                                            |
+| `quoteTxId` | string | ID transaksi sebut harga. Dijana oleh sistem, digunakan untuk mengesahkan sebut harga                             |
+| `exchangeRate` | string | Kadar pertukaran                                                                            |
+| `fromCoin`  | string | Tukar daripada syiling (syiling untuk dijual)                                                              |
+| `fromCoinType` | string | Jenis syiling bagi `fromCoin`, sama ada `fiat` atau `crypto`                                       |
+| `toCoin`    | string | Tukar kepada syiling (syiling untuk dibeli)                                                                 |
+| `toCoinType` | string | Jenis syiling bagi `toCoin`, sama ada `fiat` atau `crypto`                                           |
+| `fromAmount` | string | Jumlah syiling asal (jumlah untuk dijual)                                                          |
+| `toAmount`  | string | Jumlah syiling sasaran (jumlah untuk dibeli mengikut kadar pertukaran)                                 |
+| `createdAt` | string | Masa dagangan dicipta                                                                            |
+```

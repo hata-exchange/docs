@@ -1,0 +1,57 @@
+---
+title: 杠杆无忧报价
+sidebar_label: 杠杆无忧报价
+sidebar_position: 2
+---
+### WebSocket 公共频道网址
+
+- **主网：**<br/>
+Earn: `wss://stream.hata.io/v5/public/fp`<br/>
+
+- **测试网：**<br/>
+Earn: `wss://stream.hata.io/v5/public/fp`<br/>
+
+### 说明
+* 当价格或报价参数变化时实时推送
+* 即使无任何更新，每 30 秒定期推送
+
+### 频道：`earn.smartleverage.offers`
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|topic | string  | 频道名称 |
+|data |array |列表 |
+| > p | string | 产品 ID |
+| > b | string | 损益平衡价格 |
+| > e | string | 报价到期时间 |
+| > m | string| 当前报价下的最大单笔订单金额 |
+| > c | string | 标的资产的当前市场价格 |
+
+
+### 订阅示例
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "earn.dualassets.offers"
+    ]
+}
+```
+
+### 推送示例
+
+```json
+{
+    "topic": "earn.smartleverage.offers",
+    "data": [
+        {
+            "p": "13010",
+            "b": "553.849143",
+            "e": "1775040711994",
+            "m": "784",
+            "c": "615.1"
+        }
+    ]
+}
+```

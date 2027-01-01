@@ -1,0 +1,81 @@
+---
+title: 查询期权资产信息
+sidebar_label: 查询期权资产信息
+sidebar_position: 23
+---
+
+查询账户下各币种的期权资产盈亏信息。
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/account/option-asset-info" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|result |array&lt;object&gt; |资产盈亏信息列表 |
+|> coin |string |币种 |
+|> totalDelta |string |总Delta。仅包含期权**持仓**的总Delta |
+|> totalRPL |string |总已实现盈亏 |
+|> totalUPL |string |总未实现盈亏 |
+|> assetIM |string |资产初始保证金。包含期权**挂单**所占用的IM |
+|> assetMM |string |资产维持保证金。包含期权**挂单**所占用的MM |
+|> sendTime |number |快照时间戳（毫秒） |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/option-asset-info HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773230920000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "result": [
+            {
+                "totalDelta": "0.0118",
+                "assetIM": "0.0000",
+                "totalUPL": "-47.6318",
+                "totalRPL": "-0.2790",
+                "assetMM": "0.0000",
+                "coin": "BTC",
+                "sendTime": 1773230923530
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1773230923533
+}
+```

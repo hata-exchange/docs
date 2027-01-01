@@ -1,0 +1,76 @@
+---
+title: Dapatkan maklumat DCP
+sidebar_label: Dapatkan maklumat DCP
+sidebar_position: 8.1
+---
+
+Soal konfigurasi DCP akaun. Sebelum memanggil antara muka ini, sila pastikan anda telah memohon konfigurasi DCP akaun UTA dengan pengurus akaun anda
+
+* Hanya akaun induk / subakaun yang dikonfigurasikan boleh menyoal maklumat daripada API ini. Akaun lain yang memanggil API ini sentiasa menerima hasil kosong.
+
+* Jika anda hanya memohon pengaktifan dagangan Spot untuk DCP, data kontrak dan opsyen tidak akan dikembalikan.
+
+:::info
+* Menyokong USDT Perpetual, USDT Futures, USDC Perpetual, USDC Futures, Inverse Perpetual, Inverse Futures [DERIVATIVES]<br/>Spot [SPOT]<br/>Opsyen [OPTIONS]
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/account/query-dcp-info" />
+
+### Parameter permintaan {#request-parameters}
+Tiada
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|dcpInfos |array&lt;object&gt; |Konfigurasi DCP bagi setiap produk |
+|> product |string |`SPOT`, `DERIVATIVES`, `OPTIONS`|
+|> dcpStatus |string |Status [Disconnected-CancelAll-Prevention](../order/dcp): `ON`|
+|> timeWindow |string |Tetingkap masa pencetus DCP yang dipratetapkan oleh pengguna. Antara [3, 300] saat, lalai: 10 saat|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/query-dcp-info HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1717065530867
+X-BAPI-RECV-WINDOW: 5000
+```
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+// it means my account enables Spot and Deriviatvies on the backend
+// Options is not enabled with DCP
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "dcpInfos": [
+            {
+                "product": "SPOT",
+                "dcpStatus": "ON",
+                "timeWindow": "10"
+            },
+            {
+                "product": "DERIVATIVES",
+                "dcpStatus": "ON",
+                "timeWindow": "10"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1717065531697
+}
+```

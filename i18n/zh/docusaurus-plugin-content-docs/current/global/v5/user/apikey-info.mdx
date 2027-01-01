@@ -1,0 +1,147 @@
+---
+title: 查询API Key相关信息
+sidebar_label: 查询API Key相关信息
+sidebar_position: 5
+---
+获取API key的相关信息。使用待查询的api key调用接口。适用于母、子账户的api key。
+
+:::tip
+任意权限可以访问该接口
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/user/query-api" />
+
+### 请求参数
+无
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|id |string |唯一id. 内部使用|
+|note |string |备注 |
+|apiKey |string |Api key |
+|readOnly |integer |`0`：可读可写. `1`：只读 |
+|secret |string |总是"" |
+|permissions |Object |权限类型 |
+|> ContractTrade |array |USDT合约、币本位合约交易的权限 `Order`, `Position` |
+|> Spot |array |现货交易的权限 `SpotTrade` |
+|> Wallet |array |钱包的权限 `AccountTransfer`, `SubMemberTransfer`(母账户), `SubMemberTransferList`(子账户), `Withdraw`(母账户)|
+|> Options |array |USDC合约和期权 `OptionsTrade` |
+|> Derivatives |array |`DerivativesTrade` |
+|> Exchange |array |兑换的权限 `ExchangeHistory`|
+|> Earn |array |理财产品的权限 `Earn`|
+|> FiatConvertBroker |array |数法兑换权限(仅支持经纪商) `FiatConvertBrokerOrder` |
+|> Affiliate |array |代理商权限. 仅代理商可以拥有此权限, 否则总是`[]` |
+|> BlockTrade |array |大宗交易的权限. 不支持子账户，总是[]|
+|ips |array |绑定的IP|
+|type |integer |Api key类型. `1`：个人使用, `2`：绑定到第三方应用 |
+|deadlineDay |integer |API key失效的倒数日. 针对那些未绑定IP的api key或者修改过密码的账户 |
+|expiredAt |datetime |API key的过期日. 针对那些未绑定IP的api key或者修改过密码的账户|
+|createdAt |datetime |API key的创建日 |
+|uta |integer |API Key所属的账户是否为统一交易账户. `1`：统一交易账户 |
+|userID |integer |用户 ID |
+|inviterID |integer |邀请人 ID（邀请该账号加入平台的账号的UID） |
+|[vipLevel](../enum#viplevel) |string |VIP用户等级 |
+|mktMakerLevel |string |market maker等级 |
+|affiliateID |integer |代理商Id. `0`: 表示无任何代理绑定关系 |
+|rsaPublicKey |string |RSA公钥 |
+|isMaster |boolean |是否为主账户下的api key |
+|parentUid |string |主账户uid. 如果是主账户本身调用, 则返回`"0"` |
+|kycLevel |string |个人账户的kyc等级. `LEVEL_DEFAULT`, `LEVEL_1`， `LEVEL_2` |
+|kycRegion |string |个人账户的kyc地区 |
+|unified |integer |该字段**已废弃**|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/user/query-api HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676430842094
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "id": "2208369",
+        "note": "testnet",
+        "apiKey": "XXXXXXXX",
+        "readOnly": 1,
+        "secret": "",
+        "permissions": {
+            "ContractTrade": [
+                "Order",
+                "Position"
+            ],
+            "Spot": [
+                "SpotTrade"
+            ],
+            "Wallet": [
+                "AccountTransfer",
+                "SubMemberTransfer"
+            ],
+            "Options": [],
+            "Derivatives": [
+                "DerivativesTrade"
+            ],
+            "CopyTrading": [],
+            "BlockTrade": [],
+            "Exchange": [
+                "ExchangeHistory"
+            ],
+            "Affiliate": [],
+            "Earn": [
+                "Earn"
+            ],
+            "FiatConvertBroker": [
+                "FiatConvertBrokerOrder"
+            ]
+        },
+        "ips": [
+            "18.181.170.164",
+            "13.212.45.47",
+            "13.212.45.48"
+        ],
+        "type": 1,
+        "deadlineDay": -2,
+        "expiredAt": "1970-01-01T00:00:00Z",
+        "createdAt": "2025-10-13T03:20:45Z",
+        "unified": 0,
+        "uta": 1,
+        "userID": 1448939,
+        "inviterID": 0,
+        "vipLevel": "PRO-1",
+        "mktMakerLevel": "0",
+        "affiliateID": 0,
+        "rsaPublicKey": "",
+        "isMaster": true,
+        "parentUid": "0",
+        "kycLevel": "LEVEL_1",
+        "kycRegion": "MYS",
+        "userIDInt64": "0",
+        "inviterIDInt64": "0",
+        "affiliateIDInt64": "0"
+    },
+    "retExtInfo": {},
+    "time": 1776149990532
+}
+```

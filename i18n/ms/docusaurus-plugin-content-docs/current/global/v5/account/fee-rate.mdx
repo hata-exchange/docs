@@ -1,0 +1,68 @@
+---
+title: Dapatkan kadar yuran
+sidebar_label: Dapatkan kadar yuran
+sidebar_position: 7
+---
+Dapatkan kadar yuran dagangan.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/account/fee-rate" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|category |**true** |string |Jenis produk. `spot`, `linear`, `inverse`, `option`|
+|symbol |false |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja. Sah untuk `linear`, `inverse`, `spot`|
+|baseCoin |false |string |Syiling asas, huruf besar sahaja. `SOL`, `BTC`, `ETH`. Sah untuk `option`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|category |string |Jenis produk. `spot`, `option`. _Derivatif tidak mempunyai medan ini_  |
+|list |array |Object |
+|> symbol |string |Nama simbol. Kekal `""` untuk Opsyen|
+|> baseCoin |string |Syiling asas. `SOL`, `BTC`, `ETH` <ul><li>Spot dan Derivatif tidak mempunyai medan ini</li></ul>|
+|> takerFeeRate |string |Kadar yuran taker|
+|> makerFeeRate |string |Kadar yuran maker|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/fee-rate?symbol=ETHUSDT HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676360412362
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "symbol": "ETHUSDT",
+                "takerFeeRate": "0.0006",
+                "makerFeeRate": "0.0001"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1676360412576
+}
+```

@@ -1,0 +1,100 @@
+---
+title: 询价
+sidebar_label: 询价
+sidebar_position: 1
+---
+创建询价单 **每秒最多 50 次请求**
+:::info
+- 仅支持 UTA2.0 账户
+- 仅支持全仓与组合保证金模式
+- 不支持模拟用户 
+- 不能选择自己作为报价方
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/rfq/create-rfq" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|counterparties |**true** |Array of deskCode |希望接收询价的报价方列表,可通过 `/v5/rfq/config`获取|
+|rfqLinkId |false |string |自定义询价单 ID： <ul><li>长度应介于 1-32 位 </li> <li>字母（区分大小写）与数字的组合，可以是纯字母或纯数字 </li> <li>指定 rfqLinkId 仅检查最近 3 个月的数据 </li><li>非终端状态仅能保证在 24 小时内的唯一性，而终端状态不保证唯一性 </li></ul>|
+|anonymous |false |boolean |是否为匿名询价，`true` 表示匿名询价，`false` 表示公开询价，默认值为 `false` ，当为 `true` 时，即使交易执行后，身份也不会透露给报价方。当 `anonymous` 为 `true` 时，[获取询价单](/my/v5/rfq/trade/rfq-list) 返回的 `deskCode` 为空字符串|
+|strategyType |false |string |策略类型，若为自定义询价，strategyType 为 `custom`，若为系统提供的产品，则为组合类型；默认为 `custom`；非自定义组合具有费率优化，目前为 50%；LP 之间的交易费率目前为 30%|
+|list |true |array of objects |组合交易清单 <ul><li>通过 <a href="/zh/my/v5/rfq/trade/rfq-config">rfq配置信息</a> 确认所提供的最大腿数 (`maxLegs`)</li><li>所有组合的 basecoin 和 settleCoin 必须相同</li><li>同类型下的 symbol 必须唯一</li></ul>|
+|> category |true |string |产品类型：统一账户：`spot`, `linear`, `option` |
+|> symbol |true |string |交易交易对名称，合约结算前 30 分钟不允许询价 |
+|> side |true |string |询价交易方向：`Buy` , `Sell` |
+|> qty |true |string |交易数量，超过仓位的Size，则反向开仓 |
+|hedge |false |array of objects |Delta Hedge 腿对象（单个对象，非数组）；整个 `hedge` 对象均为可选，不填则本笔 RFQ 无 hedge 腿|
+|> category |**true** |string |产品类型，初期仅支持 `linear`（永续合约 / 线性交割期货）|
+|> symbol |**true** |string |对冲交易对名称，如 `BTCUSDT`（永续）或 `BTC-27JUN25`（线性交割期货）。底层资产须与主策略腿（`list`）一致，不支持跨资产对冲|
+|> side |**true** |string |询价单交易方向：`Buy`, `Sell`|
+|> qty |**true** |string |交易数量，超过仓位的 Size，则反向开仓|
+|> price |false |string |Taker 期望的 Delta Hedge 执行价格，仅作为参考透传给做市商；Maker 可在 `create-quote` 中覆盖此价格。价格校验复用主网现有衍生品限价逻辑，超限自动修正|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|result |array |订单 ID |
+|list |array&lt;object&gt; ||
+|> rfqId |string |询价单 ID |
+|> rfqLinkId |string |自定义询价单 ID |
+|> status |string |询价单状态： `Active` `Canceled` `Filled` `Expired` `Failed` |
+|> expiresAt |string |询价单的到期时间，为 Unix 时间戳的毫秒格式 |
+|> deskCode |string |询价方唯一识别码 |
+
+### 请求示例
+
+```http
+POST /v5/rfq/create-rfq HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1744083949347
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 115
+
+{
+    "counterparties": ["SPMAKERTEST"],
+    "rfqLinkId": "V2-Integration-Test-RFQ",
+    "anonymous": false,
+    "strategyType": "custom",
+    "list": [
+        {
+            "category": "option",
+            "symbol": "BTC-25JUL25-100000-C",
+            "side": "Buy",
+            "qty": "100"
+        }
+    ],
+    "hedge": [
+        {
+            "category": "linear",
+            "symbol": "BTCUSDT",
+            "side": "Sell",
+            "qty": "46",
+            "price": "121500.0"
+        }
+    ]
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "rfqId": "17526315514105706281",
+        "rfqLinkId": "rfq00993",
+        "status": "Active",
+        "expiresAt": "1752632151414",
+        "deskCode": "LP2"
+    },
+    "retExtInfo": {},
+    "time": 1752631551419
+}
+```

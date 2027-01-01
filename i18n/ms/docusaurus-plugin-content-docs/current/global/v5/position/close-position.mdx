@@ -1,0 +1,108 @@
+---
+title: Dapatkan posisi opsyen ditutup
+sidebar_label: Dapatkan posisi opsyen ditutup (6 bulan)
+sidebar_position: 11
+---
+Dapatkan posisi opsyen ditutup pengguna, disusun mengikut `closeTime` dalam tertib menurun.
+
+:::info
+* Pengguna hanya boleh mendapatkan posisi opsyen yang ditutup dalam 6 bulan lepas.
+* Yuran dan harga dipaparkan dengan sifar di hujung sehingga 8 tempat perpuluhan.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/position/get-closed-positions" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |`option` |
+|symbol |false |string |Nama simbol|
+|startTime |false |integer |Cap masa mula (ms) <ul><li>Jika startTime dan endTime tidak dihantar, 1 hari dikembalikan secara lalai</li><li>Jika hanya startTime dihantar, julat antara startTime dan startTime+1 hari dikembalikan</li><li>Jika hanya endTime dihantar, julat antara endTime-1 hari dan endTime dikembalikan</li><li>Jika kedua-duanya dihantar, peraturannya ialah endTime - startTime &lt;= 7 hari</li></ul>|
+|endTime |false |integer |Cap masa tamat (ms)|
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `100`]. Lalai: `50`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+| [category](../enum#category) | string  | Jenis produk |
+|list |array |Object |
+|> symbol |string |Nama simbol |
+|> side |string |`Buy`, `Sell` |
+|> totalOpenFee |string |Jumlah yuran pembukaan |
+|> deliveryFee |string |Yuran penyerahan |
+|> totalCloseFee |string |Jumlah yuran penutupan |
+|> qty |string |Kuantiti pesanan |
+|> closeTime |integer |Masa ditutup (ms) |
+|> avgExitPrice |string |Harga keluar purata |
+|> deliveryPrice |string |Harga penyerahan |
+|> openTime |integer |Masa dibuka (ms) |
+|> avgEntryPrice |string |Harga masuk purata |
+|> totalPnl |string |Jumlah PnL |
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/position/get-closed-positions?category=option&limit=1 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672284128523
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "nextPageCursor": "1749726002161%3A0%2C1749715220240%3A1",
+        "category": "option",
+        "list": [
+            {
+                "symbol": "BTC-12JUN25-104019-C-USDT",
+                "side": "Sell",
+                "totalOpenFee": "0.94506647",
+                "deliveryFee": "0.32184533",
+                "totalCloseFee": "0.00000000",
+                "qty": "0.02",
+                "closeTime": 1749726002161,
+                "avgExitPrice": "107281.77405000",
+                "deliveryPrice": "107281.77405031",
+                "openTime": 1749722990063,
+                "avgEntryPrice": "3371.50000000",
+                "totalPnl": "0.90760719"
+            },
+            {
+                "symbol": "BTC-12JUN25-104000-C-USDT",
+                "side": "Buy",
+                "totalOpenFee": "0.86379999",
+                "deliveryFee": "0.32287622",
+                "totalCloseFee": "0.00000000",
+                "qty": "0.02",
+                "closeTime": 1749715220240,
+                "avgExitPrice": "107625.40470150",
+                "deliveryPrice": "107625.40470159",
+                "openTime": 1749710568608,
+                "avgEntryPrice": "3946.50000000",
+                "totalPnl": "-7.60858218"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1749736532193
+}
+```

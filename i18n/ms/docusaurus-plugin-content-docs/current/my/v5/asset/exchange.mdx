@@ -1,0 +1,83 @@
+---
+title: Dapatkan rekod pertukaran syiling
+sidebar_label: Dapatkan rekod pertukaran syiling
+sidebar_position: 0.01
+---
+
+Dapatkan rekod pertukaran syiling.
+
+:::info
+Kadangkala terdapat kelewatan 5 saat
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/exchange/order-record" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|fromCoin |false |string |Mata wang asal penukaran, huruf besar sahaja. cth.`BTC` |
+|toCoin |false |string |Mata wang sasaran penukaran, huruf besar sahaja. cth.,`MYR` |
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `50`]. Lalai: `10`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|nextPageCursor |string|Rujuk parameter permintaan `cursor` |
+|orderBody |array |Object |
+|> fromCoin |string |Mata wang asal penukaran |
+|> fromAmount |string |Jumlah asal penukaran |
+|> toCoin |string |Mata wang sasaran penukaran |
+|> toAmount |string |Jumlah sasaran penukaran |
+|> exchangeRate |string |Kadar pertukaran |
+|> createdTime |string |Cap masa pertukaran dicipta (saat) |
+|> exchangeTxId |string |ID transaksi penukaran |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/exchange/order-record?limit=10 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672990462492
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderBody": [
+            {
+                "fromCoin": "BTC",
+                "fromAmount": "0.100000000000000000",
+                "toCoin": "ETH",
+                "toAmount": "1.385866230000000000",
+                "exchangeRate": "13.858662380000000000",
+                "createdTime": "1672197760",
+                "exchangeTxId": "145102533285208544812654440448"
+            }
+        ],
+        "nextPageCursor": "173341:1672197760"
+    },
+    "retExtInfo": {},
+    "time": 1672990464021
+}
+```

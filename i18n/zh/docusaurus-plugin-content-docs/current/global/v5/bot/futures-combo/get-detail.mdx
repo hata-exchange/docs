@@ -1,0 +1,181 @@
+---
+title: 查询拼盘机器人详情
+sidebar_label: 查询拼盘机器人详情
+sidebar_position: 3
+---
+
+查询指定合约拼盘机器人的完整详情，包括配置、当前状态、盈亏指标、投资拼盘仓位、保证金余额及时间戳。
+
+:::info
+- **`bot_id`：**<br/>
+从[创建合约拼盘机器人](./create)响应中获取。
+
+- **盈亏字段：**<br/>
+`total_pnl` 为累计总盈亏。`realized_pnl` 和 `unrealized_pnl` 为细分数据。`funding_fee` 为净资金费。`total_pnl_per` 和 `roi` 以百分比表示收益率。
+
+- **频率限制：**<br/>
+每个 UID 每秒最多 10 次请求。
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/fcombobot/detail" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----------|:---------|:-----|------|
+|bot_id |**true** |string |要查询的机器人 ID|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----------|:-----|------|
+|status_code |integer |`0` = 成功，非零 = 错误|
+|debug_msg |string |调试信息（仅测试网）|
+|detail |object |拼盘机器人详情对象（详见下方）|
+|> bot_id |string |唯一拼盘机器人 ID|
+|> bot_mode |string |策略方向：`Unspecified`、`Long`、`Short`、`Mix`|
+|> bot_display_status |string |UI 显示状态：`Unspecified`、`Initializing`、`Awaiting activation`、`Running`、`Cancelling`、`Completed`|
+|> bot_name |string |机器人显示名称（逗号分隔的交易对列表）|
+|> leverage |string |仓位杠杆倍数（例如 `"5"` 表示 5 倍）|
+|> total_margin |string |总保证金（含追加投资，小数字符串）|
+|> equity |string |当前净值（报价币种，小数字符串）|
+|> total_pnl |string |累计总盈亏（报价币种，小数字符串）|
+|> total_pnl_per |string |总盈亏占总保证金的百分比（例如 `"0.0505"` 表示 5.05%）|
+|> roi |string |投资回报率百分比|
+|> total_apr |string |总年化收益率百分比（例如 `"0.365"` 表示 36.5% APR）|
+|> realized_pnl |string |累计已实现盈亏（小数字符串）|
+|> unrealized_pnl |string |基于标记价格的未实现盈亏（小数字符串）|
+|> total_exec_fee |string |累计交易手续费（小数字符串）|
+|> funding_fee |string |累计资金费（小数字符串，正值 = 收入，负值 = 支出）|
+|> total_position_value |string |总仓位价值（报价币种，小数字符串）|
+|> margin_balance |string |保证金余额（报价币种，小数字符串）|
+|> available_balance |string |可用（空闲）余额（报价币种，小数字符串）|
+|> imr |string |初始保证金率（小数比例，例如 `"0.1"` = 10%）|
+|> mmr |string |维持保证金率（小数比例，例如 `"0.005"` = 0.5%）|
+|> symbol_settings |array&lt;object&gt; |各交易对投资拼盘配置|
+|>> symbol |string |交易对名称（例如 `BTCUSDT`）|
+|>> base_token |string |基础币种（例如 `BTC`）|
+|>> quote_token |string |报价币种（例如 `USDT`）|
+|>> target_position_percent |string |目标仓位权重百分比|
+|>> side |string |仓位方向：`Long`、`Short`|
+|>> symbol_id |integer |内部交易对 ID|
+|> adjust_position_mode |string |再平衡触发模式：`Unspecified`、`Time-based rebalancing`、`Percentage-based rebalancing`、`Time or percentage (whichever triggers first)`、`Manual rebalancing by user`、`Rebalancing on settings modification`、`Rebalancing on transfer`|
+|> adjust_position_percent |string |再平衡偏离阈值百分比|
+|> adjust_position_time_interval |integer |再平衡时间间隔（秒）|
+|> adjusted_position_num |string |已执行的仓位再平衡总次数|
+|> last_adjust_position_time |string |最后一次再平衡时间戳（Unix 秒）|
+|> sl_percent |string |止损百分比（例如 `"0.2"` 表示 20%）|
+|> tp_percent |string |止盈百分比（例如 `"0.5"` 表示 50%）|
+|> trailing_stop_percent |string |移动止损回拨百分比（例如 `"0.05"` 表示 5%）|
+|> stop_type |string |停止原因：`Unspecified`、`Init failure`、`User stopped`、`Liquidation`、`Symbol delisted`、`Stop-loss triggered`、`System stopped`、`User banned`、`Take-profit triggered`、`Insufficient order balance`、`Reduce-only`、`Bankruptcy price breach`、`Trailing stop`、`OI limit`、`Compliance clearance`、`ADL (Auto-Deleveraging)`|
+|> close_code |string |UI 关闭代码：`Unspecified`、`Failed initiation`、`Canceled manually by user`、`Canceled automatically (other)`、`Canceled by take-profit trigger`、`Canceled by stop-loss trigger`、`Canceled by liquidation`、`DCA reached max investment`、`User account banned`、`Neutral grid hit top price`、`Neutral grid hit bottom price`、`Martingale round take-profit triggered`、`Symbol delisted`、`Negative arbitrage`、`Trailing stop exit`、`OI limit`、`Compliance clearance`、`ADL (Auto-Deleveraging)`|
+|> exit_equity |string |退出时净值（小数字符串）|
+|> sl_exit_equity |string |止损退出时净值（小数字符串）|
+|> tp_exit_equity |string |止盈退出时净值（小数字符串）|
+|> midway_transfer |string |中途保证金转入金额（小数字符串）|
+|> settlement_assets |string |关闭时资产结算详情|
+|> follow_num |integer |跟单此机器人的用户数量|
+|> used_reward_amount |string |已使用的凭证/奖励总金额|
+|> used_reward_id |string |首个使用的保险凭证 ID|
+|> total_bonus |string |总奖励金额|
+|> run_time_duration |string |运行时长（秒）|
+|> create_time |string |机器人创建时间戳（Unix 秒）|
+|> end_time |string |机器人结束时间戳（Unix 秒），运行中返回 `0`|
+|> last_modify_setting_time |string |最后一次设置修改时间戳（Unix 秒）|
+|> ws_token |string |用于实时更新的 WebSocket 令牌|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/fcombobot/detail HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "bot_id": "612324421335537259"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 0,
+        "debug_msg": "",
+        "detail": {
+            "bot_id": "612324421335537259",
+            "bot_mode": "BOT_MODE_MIX",
+            "bot_display_status": "BOT_DISPLAY_STATUS_COMPLETED",
+            "leverage": "5",
+            "total_margin": "500",
+            "total_pnl": "-3.7543",
+            "total_pnl_per": "-0.0075",
+            "equity": "496.24",
+            "roi": "",
+            "total_apr": "",
+            "adjusted_position_num": "0",
+            "last_adjust_position_time": "1774503406",
+            "create_time": "1774503396",
+            "end_time": "1774503410",
+            "close_code": "BOT_CLOSE_CODE_CANCELED_MANUALLY",
+            "ws_token": "",
+            "symbol_settings": [
+                {
+                    "symbol": "BTCUSDT",
+                    "base_token": "BTC",
+                    "quote_token": "USDT",
+                    "target_position_percent": "0.5",
+                    "side": "SIDE_LONG",
+                    "symbol_id": 5
+                },
+                {
+                    "symbol": "ETHUSDT",
+                    "base_token": "ETH",
+                    "quote_token": "USDT",
+                    "target_position_percent": "0.5",
+                    "side": "SIDE_SHORT",
+                    "symbol_id": 6
+                }
+            ],
+            "sl_percent": "0.2",
+            "tp_percent": "0.5",
+            "total_position_value": "0",
+            "margin_balance": "0",
+            "available_balance": "0",
+            "imr": "0",
+            "mmr": "0",
+            "funding_fee": "0",
+            "adjust_position_mode": "ADJUST_POSITION_MODE_TIME_OR_PERCENT",
+            "adjust_position_percent": "0.05",
+            "adjust_position_time_interval": 3600,
+            "bot_name": "BTC ETH",
+            "run_time_duration": "15",
+            "settlement_assets": "496.24566099 USDT",
+            "stop_type": "BOT_STOP_TYPE_BY_USER",
+            "follow_num": 0,
+            "used_reward_amount": "",
+            "used_reward_id": "0",
+            "total_bonus": "0",
+            "realized_pnl": "-3.7543",
+            "unrealized_pnl": "0",
+            "total_exec_fee": "0.7061",
+            "last_modify_setting_time": "0",
+            "midway_transfer": "0",
+            "exit_equity": "0",
+            "trailing_stop_percent": "0",
+            "sl_exit_equity": "0",
+            "tp_exit_equity": "0"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1774503836793
+}
+```

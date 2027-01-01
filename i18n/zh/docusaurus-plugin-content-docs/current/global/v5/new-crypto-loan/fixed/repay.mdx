@@ -1,0 +1,68 @@
+---
+title: 还款
+sidebar_label: 还款
+sidebar_position: 11
+---
+> 权限: "现货"<br/>
+> 频率: 1次/秒
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/crypto-loan-fixed/fully-repay" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|loanId |false |string |借款合同ID. `loanId` 和 `loanCurrency`必须传其中一个|
+|loanCurrency |false |string |借款币种. `loanId` 和 `loanCurrency`必须传其中一个|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|repayId |string |还款订单ID|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/crypto-loan-fixed/fully-repay HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1752656296791
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 50
+
+{
+    "loanId": "570",
+    "loanCurrency": "ETH"
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "repayId": "1771"
+    },
+    "retExtInfo": {},
+    "time": 1752569614549
+}
+```

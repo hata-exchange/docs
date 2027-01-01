@@ -1,0 +1,92 @@
+---
+title: Dapatkan syiling berbaki kecil
+sidebar_label: Dapatkan syiling berbaki kecil
+sidebar_position: 1
+slug: /global/v5/asset/convert-small-balance/small-balance-coins
+---
+Dapatkan syiling berbaki kecil dengan nilai setara USDT kurang daripada 10 USDT, dan pastikan jumlah keseluruhan bagi setiap transaksi penukaran adalah antara 1.0e-8 dengan 200 USDT.
+
+:::info
+* Kebenaran API key: `Convert`
+* Had kadar API: `10 req /s`
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/covert/small-balance-list" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|accountType |**true** |string |Jenis dompet `eb_convert_uta`. Hanya menyokong dompet Bersepadu|
+|fromCoin |false |string |Mata wang sumber|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|smallAssetCoins |array&lt;object&gt;|Maklumat baki kecil |
+|> fromCoin |string|Mata wang sumber |
+|> supportConvert |integer |`1`: disokong, `2`: tidak disokong |
+|> availableBalance |string |Baki tersedia, nilai ini mungkin lebih besar daripada baki sebenar yang boleh anda tukar|
+|> baseValue |string |Nilai setara USDT|
+|> toAmount |string |**Abaikan**, medan simpanan |
+|> exchangeRate|string |**Abaikan**, medan simpanan|
+|> feeInfo |null |**Abaikan**, medan simpanan|
+|> taxFeeInfo |null |**Abaikan**, medan simpanan|
+|supportToCoins |array |`["MNT","USDT","USDC"]`|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/covert/small-balance-list?fromCoin=XRP&accountType=eb_convert_uta HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1766125546001
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "smallAssetCoins": [
+            {
+                "fromCoin": "XRP",
+                "supportConvert": 1,
+                "availableBalance": "0.0002",
+                "baseValue": "0.00036554008",
+                "toCoin": "",
+                "toAmount": "",
+                "exchangeRate": "",
+                "feeInfo": null,
+                "taxFeeInfo": null
+            }
+        ],
+        "supportToCoins": [
+            "MNT",
+            "USDT",
+            "USDC"
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1766125546274
+}
+```

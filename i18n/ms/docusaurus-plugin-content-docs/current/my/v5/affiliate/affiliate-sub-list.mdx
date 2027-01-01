@@ -1,0 +1,106 @@
+---
+title: Dapatkan senarai sub-rakan gabungan bagi rakan gabungan
+sidebar_label: Dapatkan senarai sub-rakan gabungan bagi rakan gabungan
+sidebar_position: 3
+---
+
+Untuk menggunakan endpoint ini, anda perlu mempunyai akaun rakan gabungan dan hanya menandakan kebenaran "affiliate" semasa mencipta API key.<br/>
+Laman rakan gabungan: https://hata.io
+
+:::tip
+* Gunakan UID induk sahaja
+* API key hanya boleh mempunyai kebenaran "Affiliate"
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/affiliate/affiliate-sub-list" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+|size |false |integer |Had saiz data setiap halaman. [`0`, `100`]. Lalai: `0`|
+|startDate |false |string |Tarikh mula tempoh pertanyaan, format `YYYY-MM-DD`. Julat antara "startDate" dengan "endTime" tidak boleh melebihi 3 bulan|
+|endDate |false |string |Tarikh tamat tempoh pertanyaan, format `YYYY-MM-DD`. "startDate" dan "endDate" mesti sama ada kedua-duanya diberikan atau kedua-duanya ditinggalkan. Jika kedua-duanya ditinggalkan, data T-1 dikembalikan secara lalai|
+|subAffId |false |integer |ID sub-rakan gabungan untuk carian tepat. Hantar `0` atau tinggalkan untuk mengembalikan semua sub-rakan gabungan tanpa penapisan|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array |Object |
+|> subAffId |string |ID sub-rakan gabungan |
+|> userId |string |UID sub-rakan gabungan |
+|> name |string |Nama samaran akaun sub-rakan gabungan |
+|> email |string |Alamat e-mel sub-rakan gabungan (sebahagiannya disembunyikan) |
+|> commissionsVol |json |Jumlah komisen bagi setiap mata wang untuk julat tarikh yang ditanya (aset kripto yang tersedia (cth. BTC, ETH, MNT))|
+|> commissionsForMyr |string |Jumlah keseluruhan komisen yang ditukar kepada MYR untuk julat tarikh yang ditanya|
+|> becameAffTime |string |Masa pengguna ini menjadi sub-rakan gabungan, format `YYYY-MM-DD HH:mm:ss` (UTC)|
+|> startDate |string |Masa mula pertanyaan yang dipulangkan semula daripada parameter permintaan, format `YYYY-MM-DD HH:mm:ss`|
+|> endDate |string |Masa tamat pertanyaan yang dipulangkan semula daripada parameter permintaan, format `YYYY-MM-DD HH:mm:ss`|
+|nextPageCursor |string |Rujuk parameter permintaan `cursor`|
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/affiliate/affiliate-sub-list?cursor=&size=100&startDate=2024-01-01&endDate=2024-01-31 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1706745600000
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: xxxxxx
+Content-Type: application/json
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "subAffId": "10001",
+                "userId": "123456789",
+                "name": "sub_affiliate_nick",
+                "email": "sub***@example.com",
+                "commissionsVol": {
+                    "BTC": "0.005",
+                    "ETH": "0.2",
+                    "MNT": "40.0"
+                },
+                "commissionsForMyr": "550.00",
+                "becameAffTime": "2023-06-01 10:00:00",
+                "startDate": "2024-01-01 00:00:00",
+                "endDate": "2024-01-31 23:59:59"
+            }
+        ],
+        "nextPageCursor": "eyJsYXN0SWQiOiIxMDAwMSJ9"
+    },
+    "retExtInfo": {},
+    "time": 1706745600000
+}
+```

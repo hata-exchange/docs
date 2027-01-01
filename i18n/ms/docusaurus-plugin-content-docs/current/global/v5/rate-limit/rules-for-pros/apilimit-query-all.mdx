@@ -1,0 +1,87 @@
+---
+title: Dapatkan semua had kadar
+sidebar_label: Dapatkan semua had kadar
+sidebar_position: 5
+---
+
+> Had kadar API: 50 permintaan setiap saat
+
+:::info
+* Dapatkan semua had kadar peringkat UID anda, termasuk semua akaun induk dan subakaun.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/apilimit/query-all" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|limit |false |string |Had saiz data setiap halaman. [`1`, `1000`]. Lalai: `1000`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+|uids |false|string|Berbilang UID merentas akaun induk yang berbeza, dipisahkan dengan koma. Mengembalikan semua akaun induk dan subakaun secara lalai|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor`|
+|list |array |Object|
+|> uids |string|Berbilang UID dipisahkan dengan koma|
+|> [bizType](/global/v5/enum#biztype) |string|Jenis perniagaan |
+|> rate |integer|Had kadar API setiap saat |
+
+### Contoh permintaan {#request-example}
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/apilimit/query-all HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1728460942776
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 2
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+
+### Contoh respons {#response-example}
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "uids": "104270393,1674166,1190923,101446030",
+                "bizType": "SPOT",
+                "rate": 223
+            },
+            {
+                "uids": "104074050,104394193,104126066",
+                "bizType": "OPTIONS",
+                "rate": 223
+            },
+            {
+                "uids": "104154966,103803484,103995540,100445068",
+                "bizType": "DERIVATIVES",
+                "rate": 298
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1758857701702
+}
+```

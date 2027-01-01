@@ -1,0 +1,95 @@
+---
+title: 查询仓位信息
+sidebar_label: 查询仓位信息
+sidebar_position: 5
+---
+
+:::info
+* API 密钥需要具备 Earn（理财）权限。
+* 仅返回活跃仓位，已结算的仓位不返回。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/advance/position" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|category|**true**|string|产品类别，`DoubleWin`|
+|productId|false|string|按产品 ID 筛选|
+|coin|false|string|按标的资产筛选，例如：`BTC`, `ETH`|
+|limit|false|int|每页返回数量。默认：20，最大：20|
+|cursor|false|string|分页游标。使用上次响应中的 `nextPageCursor`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|category|string|产品类别，`DoubleWin`|
+|nextPageCursor|string|下一页游标，为空字符串表示无更多数据|
+|list|array|列表|
+|> positionId|string|仓位 ID|
+|> productId|string|产品 ID|
+|> category|string|产品类别|
+|> investCoin|string|投资币种，例如：`USDT`|
+|> underlyingAsset|string|标的资产，例如：`BTC`, `ETH`|
+|> amount|string|仓位金额，单位为 `investCoin`|
+|> leverage|string|杠杆倍数|
+|> initialPrice|string|建仓时的标的资产指数价格|
+|> lowerPrice|string|价格区间下限|
+|> upperPrice|string|价格区间上限|
+|> duration|string|产品期限，例如：`1d`, `3d`|
+|> settlementTime|string|结算时间，毫秒级 Unix 时间戳|
+|> createdTime|string|仓位创建时间，毫秒级 Unix 时间戳|
+|> status|string|`Active`：持仓中；`Redeeming`：提前赎回进行中|
+|> redeemable|bool|是否可立即赎回。若存在待处理的赎回订单，或距结算时间不足 30 分钟，则为 `false`|
+|> accountType|string|申购账户：`FUND`（资金账户），`UNIFIED`（统一账户）|
+|> orderId|string|申购订单 ID|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/advance/position?category=DoubleWin&productId=20001 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672280218882
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "category": "DoubleWin",
+        "list": [
+            {
+                "positionId": "2848",
+                "productId": "14084",
+                "category": "DoubleWin",
+                "investCoin": "USDT",
+                "underlyingAsset": "BTC",
+                "amount": "150",
+                "leverage": "9.3309793178843419",
+                "initialPrice": "66445.69",
+                "lowerPrice": "66245.69",
+                "upperPrice": "66645.69",
+                "duration": "1d",
+                "settlementTime": "1775203200000",
+                "createdTime": "1775107014000",
+                "status": "Active",
+                "redeemable": true,
+                "accountType": "FUND",
+                "orderId": "05184c23-8a98-456c-a2af-0ef1c45116cc"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1775107714828
+}
+```

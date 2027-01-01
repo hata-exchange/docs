@@ -1,0 +1,109 @@
+---
+title: Dapatkan posisi yang di-stake
+sidebar_label: Dapatkan posisi yang di-stake
+sidebar_position: 4
+---
+:::info
+API key memerlukan kebenaran "Earn"
+:::
+
+:::note
+Untuk simpanan fleksibel, posisi yang telah ditebus sepenuhnya juga dikembalikan dalam respons
+Untuk Onchain, hanya posisi aktif akan dikembalikan dalam respons
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/earn/position" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|category|**true**|string|`OnChain`|
+|productId|false|string|ID produk|
+|coin|false|string|Nama syiling|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list|array|Object|
+|> coin|string |Nama syiling |
+|> productId|string |ID produk|
+|> amount|string |Jumlah amaun yang di-stake|
+|> totalPnl|string |Mengembalikan keuntungan posisi semasa. Hanya mempunyai nilai dalam mod Onchain bukan LST|
+|> claimableYield|string |Hasil terakru setiap jam dan diagihkan pada 00:30 UTC setiap hari. Jika anda unstake aset anda sebelum pengagihan hasil, sebarang hasil yang belum diagihkan akan dikreditkan ke akaun anda bersama-sama prinsipal anda. Produk Onchain tidak mengembalikan nilai|
+|> id|string |ID posisi. Hanya untuk Onchain|
+|> status|string |`Processing`,`Active`. Hanya untuk Onchain|
+|> orderId|string |ID pesanan. Hanya untuk Onchain|
+|> estimateRedeemTime|string |Anggaran masa penebusan, dalam milisaat. Hanya untuk Onchain|
+|> estimateStakeTime|string |Anggaran masa stake, dalam milisaat. Hanya untuk Onchain|
+|> estimateInterestCalculationTime|string |Anggaran masa akruan faedah, dalam milisaat. Hanya untuk Onchain |
+|> settlementTime|string |Masa penyelesaian, dalam milisaat. Hanya mempunyai nilai untuk produk Onchain `Fixed`|
+|> autoReinvest|string |Status pelaburan semula automatik. `Enable`: didayakan, `Disable`: dinyahdayakan. Lihat [Ubah suai posisi](modify-position.mdx)|
+|> availableAmount|string |Amaun yang boleh ditebus|
+|> freezeDetails|array |Senarai butiran pembekuan|
+|>> amount|string |Amaun dibekukan|
+|>> description|string |Sebab pembekuan|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/position?category=OnChain&coin=BTC HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739944576277
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "coin": "BTC",
+                "productId": "8",
+                "amount": "0.1",
+                "totalPnl": "0.000027397260273973",
+                "claimableYield": "0",
+                "id": "326",
+                "status": "Active",
+                "orderId": "1a5a8945-e042-4dd5-a93f-c0f0577377ad",
+                "estimateRedeemTime": "",
+                "estimateStakeTime": "",
+                "estimateInterestCalculationTime": "1744243200000",
+                "settlementTime": "1744675200000",
+                "autoReinvest": "Enable",
+                "availableAmount": "4900",
+                "freezeDetails": [
+                    {
+                        "amount": "100",
+                        "description": "Locked in Fixed-Rate Loan"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1739944577575
+}
+```

@@ -1,0 +1,49 @@
+---
+title: Tetapkan MMP
+sidebar_label: Tetapkan MMP
+sidebar_position: 17
+---
+
+Perlindungan Pembuat Pasaran (MMP) boleh membatalkan pesanan MMP sedia ada dan menolak pesanan baharu buat sementara waktu apabila kuantiti pelaksanaan yang dikonfigurasi dicapai. Hubungi Hata di financial.inst@hata.com atau pengurus pembangunan perniagaan anda untuk memohon MMP sebelum mengkonfigurasinya.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/account/mmp-modify" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----------|:---------|:-----|:---------|
+|baseCoin |**true** |string |Syiling asas, huruf besar sahaja |
+|window |**true** |string |Tetingkap masa (ms) |
+|frozenPeriod |**true** |string |Tempoh pembekuan (ms); `"0"` kekal dibekukan sehingga ditetapkan semula secara manual |
+|qtyLimit |**true** |string |Had kuantiti pelaksanaan, nilai positif dengan maksimum dua tempat perpuluhan |
+
+### Parameter respons {#response-parameters}
+Tiada
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/account/mmp-modify HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675833524616
+X-BAPI-RECV-WINDOW: 50000
+Content-Type: application/json
+
+{
+    "baseCoin": "BTC",
+    "window": "5000",
+    "frozenPeriod": "100000",
+    "qtyLimit": "50"
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success"
+}
+```

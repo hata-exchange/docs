@@ -1,0 +1,111 @@
+---
+title: 查询 Launchpool 用户操作记录
+sidebar_label: 查询 Launchpool 用户操作记录
+sidebar_position: 2
+---
+查询当前用户的 Launchpool 质押操作记录（质押、赎回、利息等）。
+
+:::info
+- 需要鉴权
+- `startTime` 和 `endTime` 必须同时传入（要么都传，要么都不传）
+- 所有筛选字段均为可选；不传任何字段时返回全部记录
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/spot-x/launchpool/user/activity-log" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|stakeCoin |false |string |按质押币种筛选，如 `USDT` |
+|type |false |integer |按操作类型筛选。`0`: PLEDGE（手动质押）；`1`: REDEEM（手动赎回）；`2`: INTEREST（奖励发放）；`3`: AUTO_REDEEM（到期自动还本）；`4`: LOAN_PLEDGE（杠杆质押）；`5`: LOAN_REDEEM（手动杠杆赎回）；`6`: LOAN_AUTO_REDEEM（杠杆到期自动赎回）；`7`: LOAN_RISKRATE_AUTO_REDEEM（杠杆强平）；`8`: RISK_USER_AUTO_REDEEM（风控强制赎回，非杠杆）；`9`: LOAN_RISK_USER_AUTO_REDEEM（风控强制赎回，杠杆）；`10`: EARN_REWARD（理财产品奖励） |
+|status |false |integer |按记录状态筛选。`0`: 处理中；`1`: 成功；`2`: 失败 |
+|startTime |false |string |查询开始时间，13 位毫秒级 Unix 时间戳字符串。必须与 `endTime` 同时传入 |
+|endTime |false |string |查询结束时间，13 位毫秒级 Unix 时间戳字符串。必须与 `startTime` 同时传入 |
+|pageSize |false |integer |每页记录数，默认 `10`，最大 `10` |
+|current |false |integer |页码（从 1 开始），默认 `1`，最大 `100` |
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |当前页的操作记录 |
+|> stakeCoin |string |质押或赎回的币种 |
+|> rewardCoin |string |该操作关联的奖励币种 |
+|> amount |string |操作金额 |
+|> type |integer |操作类型代码，详见请求参数 `type` 说明 |
+|> status |integer |记录状态。`0`: 处理中；`1`: 成功；`2`: 失败 |
+|> createdTime |string |记录创建时间，毫秒级 Unix 时间戳 |
+|> orderId |string |唯一订单/操作标识符 |
+|total |integer |符合筛选条件的记录总数 |
+|pageSize |integer |本次响应使用的每页条数 |
+|current |integer |当前页码 |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/spot-x/launchpool/user/activity-log HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1705000000000
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+Content-Type: application/json
+
+{
+    "stakeCoin": "USDT",
+    "type": 0,
+    "status": 1,
+    "pageSize": 10,
+    "current": 1
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 返回示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "stakeCoin": "USDT",
+                "rewardCoin": "BTC",
+                "amount": "1000",
+                "type": 0,
+                "status": 1,
+                "createdTime": "1704067200000",
+                "orderId": "ORDER_123456"
+            }
+        ],
+        "total": 25,
+        "pageSize": 10,
+        "current": 1
+    },
+    "retExtInfo": {},
+    "time": 1705000000000
+}
+```

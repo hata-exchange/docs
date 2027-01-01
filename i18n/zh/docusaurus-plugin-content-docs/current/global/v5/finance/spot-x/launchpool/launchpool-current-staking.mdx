@@ -1,0 +1,96 @@
+---
+title: 查询 Launchpool 当前质押仓位
+sidebar_label: 查询 Launchpool 当前质押仓位
+sidebar_position: 3
+---
+查询当前用户在所有进行中 Launchpool 活动中的有效质押仓位，包含 USD 计价的资产组合摘要及各仓位详情。
+
+:::info
+- 需要鉴权
+- 最多返回 **30** 条仓位记录，涵盖所有有效质押仓位，无需分页
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-x/launchpool/user/current-staking" />
+
+### 请求参数
+无请求参数。
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|totalInvestmentUsd |string |所有有效质押仓位的 USD 总价值 |
+|totalEarningsUsd |string |所有仓位累计收益的 USD 总额 |
+|todayEarningsUsd |string |今日所有仓位的 USD 收益合计 |
+|list |array |各仓位质押详情，最多 30 条 |
+|> stakeCoin |string |该仓位质押的币种 |
+|> rewardCoin |string |该仓位获得奖励的币种 |
+|> stakeAmount |string |当前质押总量 |
+|> totalReward |string |截至目前的累计奖励 |
+|> autoRedeemDate |string |自动赎回时间，毫秒级 Unix 时间戳。到期后本金将自动返还。未设置时为空字符串 |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-x/launchpool/user/current-staking HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1705000000000
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 返回示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "totalInvestmentUsd": "15000.00",
+        "totalEarningsUsd": "120.50",
+        "todayEarningsUsd": "8.20",
+        "list": [
+            {
+                "stakeCoin": "USDT",
+                "rewardCoin": "BTC",
+                "stakeAmount": "10000",
+                "totalReward": "0.00120",
+                "autoRedeemDate": "1706745600000"
+            },
+            {
+                "stakeCoin": "MNT",
+                "rewardCoin": "BTC",
+                "stakeAmount": "50000",
+                "totalReward": "0.00050",
+                "autoRedeemDate": "1706745600000"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1705000000000
+}
+```

@@ -1,0 +1,115 @@
+---
+title: Dapatkan maklumat pengguna rakan gabungan
+sidebar_label: Dapatkan maklumat pengguna rakan gabungan
+sidebar_position: 2
+---
+
+Untuk menggunakan endpoint ini, anda perlu mempunyai akaun rakan gabungan dan hanya menandakan kebenaran "affiliate" semasa mencipta API key.<br/>
+Laman rakan gabungan: https://hata.io
+
+:::tip
+* Gunakan UID induk sahaja
+* API key hanya boleh mempunyai kebenaran "Affiliate"
+* Volum transaksi dan jumlah deposit ialah jumlah keseluruhan yang dilakukan oleh pengguna di Hata, dan tiada kaitan dengan penyelesaian komisen. Sebarang data volum transaksi berkaitan penyelesaian komisen adalah tertakluk kepada Portal Rakan Gabungan.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/user/aff-customer-info" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|uid |**true** |string |UID akaun induk bagi klien rakan gabungan|
+|coin |false |string |Jenis syiling untuk penapisan, cth., `USDT`|
+|business |false |string |Penapis barisan perniagaan. `1`: Derivatif, `2`: Spot, `3`: Jana, `4`: USDC, `5`: Opsyen|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|uid |string |UID|
+|vipLevel |string |Peringkat VIP. Nilai biasa: `0` (Bukan VIP), `1`, `2`, `3`, `4`, `99` (VVIP)|
+|takerVol30Day |string |Volum taker dalam 30 hari terakhir (USDT). Semua medan volum di bawah termasuk volum Derivatif, Opsyen dan Spot|
+|makerVol30Day |string |Volum maker dalam 30 hari terakhir (USDT)|
+|tradeVol30Day |string |Jumlah volum dagangan dalam 30 hari terakhir (USDT)|
+|depositAmount30Day |string |Jumlah deposit dalam 30 hari terakhir (USDT), dikemas kini setiap 5 minit|
+|takerVol365Day |string |Volum taker sepanjang masa sejak menjadi klien rakan gabungan (USDT)|
+|makerVol365Day |string |Volum maker sepanjang masa sejak menjadi klien rakan gabungan (USDT)|
+|tradeVol365Day |string |Jumlah volum dagangan sepanjang masa sejak menjadi klien rakan gabungan (USDT)|
+|depositAmount365Day |string |Jumlah keseluruhan deposit sepanjang masa sejak menjadi klien rakan gabungan (USDT). Termasuk semua jenis deposit tanpa mengira akaun atau perniagaan|
+|totalWalletBalance |string |Julat baki dompet <ul><li>`1`: kurang daripada 100 USDT</li><li>`2`: [100, 250) USDT</li><li>`3`: [250, 500) USDT</li><li>`4`: >= 500 USDT</li></ul>|
+|depositUpdateTime |string |Cap masa UTC (ms) bagi kemas kini data deposit terkini|
+|volUpdateTime |string |Cap masa UTC (ms) bagi kemas kini data volum dagangan terkini|
+|KycLevel |integer |Tahap KYC. `0`: Tiada KYC, `1`: KYC Tahap 1, `2`: KYC Tahap 2|
+|commissions30Day |object |Pecahan komisen mengikut syiling bagi 30 hari terakhir (cth., BTC, ETH, USDT)|
+|commissions365Day |object |Pecahan komisen mengikut syiling bagi 365 hari terakhir (cth., BTC, ETH, USDT)|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/user/aff-customer-info?uid=1513500 HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1685596324209
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: xxxxxx
+Content-Type: application/json
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "uid": "1087997",
+        "takerVol30Day": "17061.64983",
+        "makerVol30Day": "10756.454142",
+        "tradeVol30Day": "27818.103972",
+        "depositAmount30Day": "0",
+        "takerVol365Day": "1183752.53919162",
+        "makerVol365Day": "44349.42819772",
+        "tradeVol365Day": "1228101.96738934",
+        "depositAmount365Day": "0",
+        "totalWalletBalance": "4",
+        "depositUpdateTime": "2026-02-04 00:00:00",
+        "vipLevel": "5",
+        "volUpdateTime": "2026-02-04 00:00:00",
+        "KycLevel": 0,
+        "commissions30Day": {
+            "BTC": "",
+            "ETH": "",
+            "MNT": "2.14012088",
+            "USDC": "",
+            "USDT": "17.0461748"
+        },
+        "commissions365Day": {
+            "BTC": "0.00012928",
+            "ETH": "0.00099384",
+            "MNT": "95.72886531",
+            "USDC": "2.81382591",
+            "USDT": "130.48078429"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1770197061282
+}
+```

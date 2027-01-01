@@ -1,0 +1,66 @@
+---
+title: 设置杠杆
+sidebar_label: 设置杠杆
+sidebar_position: 2
+---
+:::info
+根据风险限额, 杠杆影响最大可开数量, 即杠杆越大, 最大可开仓数量越小, 反之亦然。[了解更多](https://support.hata.io)
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/position/set-leverage" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型 `linear`, `inverse`|
+|symbol |**true** |string |合约名称|
+|buyLeverage |**true** |string |[`1`, 最大杠杆数] <ul><li>单仓: `buyLeverage` 必须等于`sellLeverage`</li><li>双仓: <br/>逐仓保证金: `buyLeverage`可以与`sellLeverage`不相等; <br/>全仓保证金: `buyLeverage` 必须等于`sellLeverage`</li></ul> |
+|sellLeverage |**true** |string |[`1`, 最大杠杆数] |
+
+
+---
+
+### 响应参数
+无
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/position/set-leverage HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672281605082
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "linear",
+    "symbol": "BTCUSDT",
+    "buyLeverage": "6",
+    "sellLeverage": "6"
+
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1672281607343
+}
+```

@@ -1,0 +1,39 @@
+---
+
+title: 基本工作流程  
+sidebar_label: 基本工作流程  
+sidebar_position: 1  
+
+---
+
+**基本概念**
+
+1. **报价请求（RFQs）** - 报价请求是由询价方发送给报价方的文件，包含一个或多个产品及其数量，询价方希望进行交易。
+2. **报价单** - 报价单是报价方针对询价单所提供的报价。
+3. **交易** - 当询价方接受并执行报价方的报价时，交易即完成。
+
+**基本工作流程**
+
+1. 询价方创建报价请求（RFQ），并选择希望接收RFQ的报价方。
+2. 不同的报价方针对此询价发送报价。
+3. 询价方选择执行最佳报价以生成交易。Blocktrade接收交易并进行结算。
+4. 询价方和报价方收到交易执行确认。
+5. 交易详情会发布在公开市场数据频道（不包含交易方信息）。
+
+**询价方视角（OpenAPI）**  
+1. 询价方使用 [/v5/rfq/create-rfq](../rfq/trade/create-rfq#) 创建询价。询价方可以通过 [/v5/market/instruments-info](../market/instrument#) 查询可询价的产品信息，并通过 [/v5/rfq/config query](../rfq/trade/rfq-config#) 选择报价方信息。
+2. 询价方可以随时通过 [/v5/rfq/cancel-rfq](../rfq/trade/cancel-rfq#) 取消有效的询价。
+3. 询价方可以通过 [/v5/rfq/accept-other-quote](../rfq/trade/accept-other-quote#) 接受非 LP 的场外报价，以扩大报价来源。
+4. 报价方（若为询价方选定的报价方之一）将在 [rfq.open.rfqs](../rfq/websocket/private/inquiry#) 推送频道接收到询价信息，并可进行相应报价。
+5. 询价方在 [rfq.open.quotes](../rfq/websocket/private/quote#) 推送频道接收到报价信息后，可以选择最佳报价并通过 [/v5/rfq/execute-quote](../rfq/trade/execute-quote#) 执行报价。
+6. 询价方将在 [rfq.open.trades](../rfq/websocket/private/transaction#) 和 [rfq.open.rfqs](../rfq/websocket/private/inquiry#) 推送频道收到交易成功执行的确认。
+7. 询价方也会在 [rfq.open.public.trades](../rfq/websocket/public/public-transaction#) 推送频道收到此及其他大宗交易的确认。
+
+**报价方视角（OpenAPI）**  
+1. 当新的报价请求发出且报价方为选定的报价方之一时，报价方将在 [rfq.open.rfqs](../rfq/websocket/private/inquiry#) 推送频道收到此请求信息。
+2. 报价方创建报价并通过 [/v5/rfq/create-quote](../rfq/trade/create-quote#) 发送。
+3. 报价方可以随时通过 [/v5/rfq/cancel-quote](../rfq/trade/cancel-quote#) 取消有效的报价。
+4. 询价方选择执行最佳报价。
+5. 报价方通过 [rfq.open.quotes](../rfq/websocket/private/quote#) 推送频道接收其报价的状态更新。
+6. 报价方将在 [rfq.open.trades](../rfq/websocket/private/transaction#) 和 [rfq.open.quotes](../rfq/websocket/private/quote#) 推送频道收到其报价成功执行的确认。
+7. 报价方也会在 [rfq.open.public.trades](../rfq/websocket/public/public-transaction#) 推送频道收到此交易及其他大宗交易的确认。

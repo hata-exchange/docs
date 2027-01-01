@@ -1,0 +1,64 @@
+---
+title: 确认报价
+sidebar_label: 确认报价
+sidebar_position: 4
+---
+:::info  
+1. 兑换是异步的；请通过调用查询结果 API 确认最终状态  
+2. 请确保在报价过期之前确认报价
+:::  
+
+### HTTP 请求  
+<APIEndpoint method="POST" url="/v5/fiat/trade-execute" />  
+
+### 请求参数  
+| 参数               | 是否必需 | 类型   | 说明 |  
+|:-------------------|:---------|:-------|------|  
+| quoteTxId          | **true** | string | 报价交易 ID，来源于 [申请报价](quote-apply#response-parameters) |  
+| subUserId          | **true**    | string | 用户在 Hata 平台的子用户 ID |  
+| webhookUrl         | false    | string | 当订单成功或失败时调用的 API URL（最多 256 个字符） |  
+| merchantRequestId  | false    | string | 自定义请求 ID（最大长度为 36）<ul><li>通常无需填写，但如果填写此字段，便于内部跟踪报价请求</li></ul> |  
+
+### 响应参数  
+| 参数               | 类型     | 说明 |  
+|:-------------------|:---------|------|  
+| tradeNo            | string   | 交易订单号|  
+| merchantRequestId  | string   | 自定义请求 ID |  
+
+### 请求示例  
+
+<Tabs groupId="programming-languages">  
+<TabItem value="http" label="HTTP">  
+
+```http  
+POST /v5/fiat/trade-execute HTTP/1.1  
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX  
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx  
+X-BAPI-TIMESTAMP: 1720071899789  
+X-BAPI-RECV-WINDOW: 5000  
+Content-Type: application/json  
+Content-Length: 52  
+
+{
+    "quoteTxId": "QuoteTaxId123456",
+    "subUserId":"43456"
+}
+```  
+
+</TabItem>  
+
+</Tabs>  
+
+### 响应示例  
+
+```json  
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "tradeNo": "TradeNo123456",
+        "merchantRequestId": ""
+    }
+}
+```

@@ -1,0 +1,102 @@
+---
+title: 资产总览
+sidebar_label: 资产总览
+sidebar_position: 4
+---
+
+查询母账户或指定子账户在不同账户类型及产品分类下的总资产及持仓明细。
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/asset-overview" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|memberId |false |string |用户ID。使用母账号 API Key 查询子账户资产时，该字段必传 |
+|valuationCurrency |false |string |折算币种（法币）。不传默认折算为 `USD` |
+|[accountType](../../enum#assetaccounttype) |false |string |账户类型。不传默认查询所有账户 |
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|totalEquity |string |所有账户的总权益，以用户计价币种计算 |
+|list |array |账户持仓列表 |
+|> [accountType](../../enum#assetaccounttype) |string |账户类型 |
+|> totalEquity |string |该账户的总权益 |
+|> valuationCurrency |string |该账户的计价币种 |
+|> snapshotTime |string |数据快照时间，Unix 时间戳（毫秒） |
+|> coinDetail |array |币种持仓明细。适用于无子分类的账户 |
+|>> coin |string |币种名称 |
+|>> equity |string |币种权益金额 |
+|> categories |array |含子分类的账户明细（如 `Earn`、`TradingBot`、`UnifiedTradingAccount`）。`UnifiedTradingAccount` 仅有 `crypto` 分类 |
+|>> [category](../../enum#assetcategory) |string |子分类名称 |
+|>> equity |string |该子分类的总权益 |
+|>> coinDetail |array |该子分类下的币种持仓明细 |
+|>>> coin |string |币种名称 |
+|>>> equity |string |币种权益金额 |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/asset-overview HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739433600000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "totalEquity": "1500",
+        "list": [
+            {
+                "accountType": "FundingAccount",
+                "totalEquity": "500",
+                "valuationCurrency": "USD",
+                "snapshotTime": "1772449024908",
+                "coinDetail": [{ "coin": "BTC", "equity": "0.005" }]
+            },
+            {
+                "accountType": "UnifiedTradingAccount",
+                "totalEquity": "1000",
+                "valuationCurrency": "USD",
+                "snapshotTime": "1772449024908",
+                "categories": [{
+                    "category": "crypto",
+                    "equity": "1000",
+                    "coinDetail": [{ "coin": "BTC", "equity": "0.01" }]
+                }]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1772449024908
+}
+```

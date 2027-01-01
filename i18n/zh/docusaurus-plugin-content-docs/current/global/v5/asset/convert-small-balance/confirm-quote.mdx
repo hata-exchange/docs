@@ -1,0 +1,70 @@
+---
+title: 确认报价
+sidebar_label: 确认报价
+sidebar_position: 3
+---
+:::info
+* API密钥权限: `Convert`
+* API速率限制: `5 req /s`
+* 兑换为异步操作；请通过调用 [获取兑换记录](exchange-history#) 查询最终状态。
+* 请确保在报价过期之前确认报价。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/asset/covert/small-balance-execute" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|quoteId |**true** |string |来自 [请求报价](request-quote#response-parameters) 的报价ID|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|quoteId |string|报价ID|
+|exchangeTxId |string|兑换ID，与 `quoteId` 值相同|
+|submitTime |string|提交时间戳|
+|status |string|`init`, `processing`, `success`, `failure`, `partial_fulfillment`|
+|msg |string|默认为 `""`|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/covert/small-balance-execute HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1766128195297
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+Content-Length: 49
+
+{
+    "quoteId": "1010075157602517596339322880"
+}
+```
+
+</TabItem>
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "quoteId": "1010075157602517596339322880",
+        "exchangeTxId": "1010075157602517596339322880",
+        "submitTime": "1766128195512",
+        "status": "processing",
+        "msg": ""
+    },
+    "retExtInfo": {},
+    "time": 1766128195512
+}
+```

@@ -1,0 +1,53 @@
+---
+title: 重置市商保护冻结
+sidebar_label: 重置市商保护冻结
+sidebar_position: 19
+---
+
+:::info
+* 一旦mmp被触发, 您的账户可以调用该接口进行主动解冻, 解冻后, `qtyLimit`、`deltaLimit` 和 `vegaLimit` 就重置为0.
+* 若账户没有被冻结, 该重置接口能够清除之前的交易, 即不计算重置前发生的总数量和净交易delta, `qtyLimit`、`deltaLimit` 和 `vegaLimit` 就重置为0.
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/account/mmp-reset" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|baseCoin |**true** |string |交易币种|
+
+### 响应参数
+无
+
+### 请求示例
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/mmp-reset HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675842997277
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "baseCoin": "ETH"
+}
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success"
+}
+```

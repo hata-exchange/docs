@@ -1,0 +1,88 @@
+---
+title: 编辑投资计划状态和基金配置
+sidebar_label: 编辑投资计划状态和基金配置
+sidebar_position: 5
+---
+
+:::info
+1. 仅在投资计划状态为 **`Init`**、**`PendingSubscription`** 或 **`Active`** 时，才能修改基金配置（`updateFunds`）。
+2. 状态为 **`Deleted`** 或 **`Closed`** 的投资计划不允许添加基金。
+3. 添加或更新的基金必须处于 **`PendingSubscribe`**（待申购）状态。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/pwm/asset-manager/manage-investment-plan" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|planId|**true**|string|投资计划ID|
+|updateStatus|false|string|更新投资计划状态，可选值：`Closed` / `Deleted`，不传则不修改状态|
+|updateFunds|false|array|更新的基金列表。若有对应 `fundId` 则更新 amount；若没有则添加新基金。最多10条，若包含重复 `fundId` 直接报错|
+|> fundId|**true**|string|基金ID|
+|> amount|**true**|string|配置金额（本位币）|
+|reqLinkId|**true**|string|用户自定义请求ID，最长36字符，用于防重|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|planId|string|投资计划ID|
+|status|string|当前计划状态：`PendingSubscription`（待申购）/ `Active`（运行中）/ `Closed`（已关闭）/ `Deleted`（已删除）|
+|updatedTime|string|状态更新时间戳（毫秒）|
+|updateFunds|array|更新后投资计划绑定的基金信息|
+|> fundId|string|基金ID|
+|> amount|string|配置金额（本位币）|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/pwm/asset-manager/manage-investment-plan HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "planId": "10088",
+    "updateStatus": "Closed",
+    "updateFunds": [
+        {
+            "fundId": "430",
+            "amount": "100000"
+        },
+        {
+            "fundId": "2005",
+            "amount": "270000"
+        }
+    ],
+    "reqLinkId": "manage-plan-001"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "planId": "10088",
+        "status": "Closed",
+        "updateFunds": [
+            {
+                "fundId": "430",
+                "amount": "100000"
+            },
+            {
+                "fundId": "2005",
+                "amount": "270000"
+            }
+        ],
+        "updatedTime": "1701700000000"
+    }
+}
+```

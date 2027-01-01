@@ -1,0 +1,97 @@
+---
+title: Gambaran keseluruhan aset
+sidebar_label: Gambaran keseluruhan aset
+sidebar_position: 4
+---
+
+Soal jumlah aset dan butiran pegangan aset akaun induk atau satu subakaun merentas akaun dan kategori produk yang berbeza.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/asset-overview" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|memberId |false |string |ID pengguna. Apabila menggunakan API key induk untuk menyoal aset subakaun, medan ini wajib |
+|valuationCurrency |false |string |Mata wang fiat untuk penilaian. Lalai kepada `USD` jika tidak dihantar |
+|[accountType](../../enum#assetaccounttype) |false |string |Jenis akaun.  Mengembalikan semua jika tidak dihantar |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|totalEquity |string |Jumlah ekuiti merentas semua akaun, dinilai dalam mata wang penilaian pengguna |
+|list |array |Senarai pegangan akaun |
+|> [accountType](../../enum#assetaccounttype) |string |Jenis akaun |
+|> totalEquity |string |Jumlah ekuiti akaun ini |
+|> valuationCurrency |string |Mata wang penilaian bagi akaun ini |
+|> snapshotTime |string |Masa syot kilat data, cap masa Unix (ms) |
+|> coinDetail |array |Pegangan peringkat syiling. Dikembalikan untuk akaun tanpa subkategori |
+|>> coin |string |Nama syiling |
+|>> equity |string |Jumlah ekuiti syiling |
+|> categories |array |Pecahan subkategori bagi akaun dengan subkategori produk (cth. `Earn`, `TradingBot`, `UnifiedTradingAccount`). Bagi `UnifiedTradingAccount`, kategorinya ialah `crypto` |
+|>> [category](../../enum#assetcategory) |string |Nama subkategori |
+|>> equity |string |Jumlah ekuiti subkategori ini |
+|>> coinDetail |array |Pegangan peringkat syiling dalam subkategori ini |
+|>>> coin |string |Nama syiling |
+|>>> equity |string |Jumlah ekuiti syiling |
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/asset-overview HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739433600000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "totalEquity": "1500",
+        "list": [
+            {
+                "accountType": "FundingAccount",
+                "totalEquity": "500",
+                "valuationCurrency": "USD",
+                "snapshotTime": "1772449024908",
+                "coinDetail": [{ "coin": "BTC", "equity": "0.005" }]
+            },
+            {
+                "accountType": "UnifiedTradingAccount",
+                "totalEquity": "1000",
+                "valuationCurrency": "USD",
+                "snapshotTime": "1772449024908",
+                "categories": [{
+                    "category": "crypto",
+                    "equity": "1000",
+                    "coinDetail": [{ "coin": "BTC", "equity": "0.01" }]
+                }]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1772449024908
+}
+```

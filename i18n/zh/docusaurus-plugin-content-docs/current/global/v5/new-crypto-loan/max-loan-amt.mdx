@@ -1,0 +1,92 @@
+---
+title: 获取最大可借
+sidebar_label: 获取最大可借
+sidebar_position: 5
+---
+
+> 权限: "现货"<br/>
+> 频率: 5次/秒
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/crypto-loan-common/max-loan" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency |**true** |string |借款币种|
+|collateralList |false |array&lt;object&gt; ||
+|> amount |**true** |string |抵押品金额. 仅检查资金钱包可用|
+|> ccy |**true** |string |抵押品币种. 当要传入"collateralList"时, `amount` & `ccy`两个参数必填|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|currency |string |借款币种|
+|maxLoan |string |根据已抵押数额, 以及入参时是否新增抵押, 计算出最多可借金额|
+|notionalUsd |string |美元价值|
+|remainingQuota |string |该账户(母子账户共享)在平台上**剩余**可借额度|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/crypto-loan-common/max-loan HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1768532512103
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 208
+
+{
+    "currency": "BTC",
+    "collateralList": [
+        {
+            "ccy": "XRP",
+            "amount": "1000"
+        },
+        {
+            "ccy": "USDT",
+            "amount": "1000"
+        }
+    ]
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "currency": "BTC",
+        "maxLoan": "0.1722",
+        "notionalUsd": "16456.06",
+        "remainingQuota": "9999999.9421"
+    },
+    "retExtInfo": {},
+    "time": 1768533990031
+}
+```

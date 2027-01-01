@@ -1,0 +1,86 @@
+---
+title: 手工还款
+sidebar_label: 手工还款
+sidebar_position: 7.1
+---
+
+:::info
+* 当传入 `coin` 和 `amount` 时，根据 `repaymentType` 进行以下校验：
+  * `ALL`：若 `amount` 超过总负债，则拒绝请求
+  * `FIXED`：若 `amount` 超过定期负债，则拒绝请求
+  * `FLEXIBLE`：若 `amount` 超过活期负债，则拒绝请求
+* 当传入 `coin` 但未传入 `amount` 时：
+  * `FLEXIBLE`：仅偿还该币种的活期负债
+  * `FIXED`：仅偿还该币种的定期负债
+  * `ALL`：偿还该币种的所有负债（先活期，再定期）
+* 当 `coin` 和 `amount` 均未传入时，`repaymentType` 只能选择 `ALL`，则偿还所有负债，否则拒绝请求。
+:::
+
+:::note 重要
+1. 还款时，优先使用负债币种的现货可用余额，不足的部分，将会按照[清算顺序](https://hata.io)兑币还款
+2. 如果您只想使用现货可用余额还款，而不想触发货币转换还款，请参阅 [无损手工还款](../account/no-convert-repay)
+3. 每小时04分-05分30秒，禁止还款。计息是按每小时05分那一刻的borrowAmount来进行计息。
+4. 系统先偿还浮动利率债务，然后偿还固定利率债务。
+5. 自2026年3月17日起开始灰度，2026年3月24日全量发布，BYUSDT 可用于还款
+6. MNT 暂时不会被用于还款, 亦不支持通过货币转换还款(convert-repay)来偿还 MNT 负债. 不过, 您仍可使用 [无损手工还款](/my/v5/account/no-convert-repay)以现有余额偿还 MNT 借款
+7. 自2026年2月10日08:00 UTC起，UTA贷款人工还款机制将进行更新，采用抵押品费率或债务币种费率中较高者计算代币转换还款手续费，并引入单笔代币转换限额30万美元（代币兑换总额必须少于 30 万美元等值金额），以加强稳定性和风险控制。详情请参阅【UTA贷款人工还款更新】(https://hata.io/zh/my/announcements/)
+8. 接口结果说明（根据 `repaymentType`）：`FIXED`：异步；`FLEXIBLE`：同步；`ALL`：异步
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/account/repay" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|coin |false |string |币名称，仅限大写|
+|amount |false |string |还款金额，若未使用 `coin` 作为输入参数，则 `amount` 不作为输入参数|
+|repaymentType |false |string |还款类型。`ALL`：同时偿还定期和活期负债，先还活期再还定期；`FIXED`：仅偿还定期负债；`FLEXIBLE`：仅偿还活期负债。默认值：`FLEXIBLE`|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|result |array |Object |
+|> resultStatus |string |<ul><li>`P`: 处理中</li><li>`SU`: 成功</li><li>`FA`: 失败</li></ul>|
+
+### 请求示例
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/repay HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675842997277
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "coin":"BTC",
+    "amount":"0.01"
+}
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "resultStatus": "P"
+    },
+    "retExtInfo": {},
+    "time": 1756295680801
+}
+```

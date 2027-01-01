@@ -1,0 +1,63 @@
+---
+title: 平台成交
+sidebar_label: 平台成交
+sidebar_position: 2
+---
+
+订阅Hata平台上价差交易最近成交的推送.<br/>
+从用户订阅开始, 实时推送增量交易历史, 有成交数据就推送.
+
+推送频率: **real-time**
+
+**Topic:**<br/>
+`publicTrade.{symbol}`<br/>
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|topic |string |Topic名 |
+|type |string |数据类型. `snapshot`|
+|ts |number |行情服务生成数据的时间戳 (毫秒) |
+|data |array |Object. 如有多条, 则数组中的元素按照匹配时间升序排序 |
+|> T |number |成交时间戳 (毫秒) |
+|> s |array |合约名称  |
+|> S |string |吃单方向. `Buy`,`Sell` |
+|> v |string |成交数量 |
+|> p |string |成交价格 |
+|> [L](../../../enum#tickdirection) |string |价格变化的方向. _期权没有该字段_ |
+|> i |string |成交Id |
+|> seq |integer |撮合版本号|
+
+### 订阅示例
+
+```http
+{
+    "op": "subscribe",
+    "id": "test-001-perp",
+    "args": [
+        "publicTrade.SOLUSDT_SOL/USDT"
+    ]
+}
+```
+
+### 推送示例
+
+```json
+{
+    "topic": "publicTrade.SOLUSDT_SOL/USDT",
+    "ts": 1744170142723,
+    "type": "snapshot",
+    "data": [
+        {
+            "T": 1744170142720,
+            "s": "SOLUSDT_SOL/USDT",
+            "S": "Sell",
+            "v": "2.5",
+            "p": "19.3928",
+            "L": "MinusTick",
+            "i": "31d0fc58-933b-57b3-8378-f73da06da843",
+            "seq": 1783284617
+        }
+    ]
+}
+```

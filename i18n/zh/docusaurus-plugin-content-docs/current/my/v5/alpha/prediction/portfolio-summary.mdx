@@ -1,0 +1,79 @@
+---
+title: 获取资产概览
+sidebar_label: 获取资产概览
+sidebar_position: 13
+---
+
+查询已登录用户的预测市场资产概览，包含持仓总市值、最大盈利及胜率统计。
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/prediction/portfolio-summary" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|eventType |false |integer |按赛事类型筛选。参考 [predictionEventType](../../enum#predictioneventtype-prediction-market--event-type)|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|positionValue |string |所有开仓持仓的当前总市值（USDC）|
+|positionValueUsd |string |所有开仓持仓的当前总市值（USD）|
+|biggestWin |string |单笔最大已实现盈利（USDC）|
+|winRate |string |胜率（小数比率，如 `"0.67"` = 67%）|
+|winCount |integer |盈利平仓持仓数量|
+|lossCount |integer |亏损平仓持仓数量|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/prediction/portfolio-summary HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "positionValue": "580.00",
+        "positionValueUsd": "580.00",
+        "biggestWin": "120.00",
+        "winRate": "0.67",
+        "winCount": 10,
+        "lossCount": 5
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

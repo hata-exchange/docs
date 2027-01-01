@@ -1,0 +1,119 @@
+---
+title: 手动增加或减少保证金
+sidebar_label: 手动增加或减少保证金
+sidebar_position: 4.6
+---
+
+手动增加或减少保证金，仅适用于**逐仓**保证金模式
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/position/add-margin" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型 `linear`, `inverse`|
+|symbol |**true** |string |合约名称 |
+|margin |**true** |string |增加或减少的保证金金额. 增加, 则为正数, 比如`10`; 减少, 则为负数, 比如`-10`. 最多支持4位小数 |
+|[positionIdx](../enum#positionidx) |false |integer |仓位标识，用于标识不同仓位, 双向持仓模式下，该字段**必传**<ul><li>`0`: 单向持仓模式</li><li>`1`: 买侧双向持仓模式</li><li>`2`: 卖侧双向持仓模式</li></ul>|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|[category](../enum#category) |string  |产品类型 |
+|symbol |string  |合约名称 |
+|[positionIdx](../enum#positionidx) | integer |仓位标识符, 用于在不同仓位模式下标识仓位|
+|riskId |integer |风险限额ID，参见[风险限额](/global/v5/market/risk-limit#)接口|
+|riskLimitValue |string  | 当前风险限额ID对应的持仓限制量|
+|size |string  |当前仓位的合约数量 |
+|avgPrice |string  |当前仓位的平均入场价格 |
+|liqPrice | string  |仓位强平价格 |
+|bustPrice | string  |仓位破产价格|
+|markPrice | string  |最新标记价格 |
+|positionValue | string  |仓位的价值|
+|leverage | string  |当前仓位的杠杆|
+|autoAddMargin | integer |是否自动追加保证金. `0`: 否, `1`: 是|
+|[positionStatus](../enum#positionstatus) | String |仓位状态. `Normal`, `Liq`, `Adl` |
+|positionIM | string  |仓位起始保证金 |
+|positionMM | string  |仓位维持保证金|
+|takeProfit | string  |止盈价格|
+|stopLoss | string  |止损价格|
+|trailingStop | string  |追踪止损（与当前价格的距离）|
+|unrealisedPnl | string  |未结盈亏|
+|cumRealisedPnl | string  |累计已结盈亏|
+|createdTime | string  |仓位创建时间|
+|updatedTime | string  |仓位数据更新时间|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/position/add-margin HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1684234363665
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 97
+
+{
+    "category": "inverse",
+    "symbol": "ETHUSD",
+    "margin": "0.01",
+    "positionIdx": 0
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "inverse",
+        "symbol": "ETHUSD",
+        "positionIdx": 0,
+        "riskId": 11,
+        "riskLimitValue": "500",
+        "size": "200",
+        "positionValue": "0.11033265",
+        "avgPrice": "1812.70004844",
+        "liqPrice": "1550.80",
+        "bustPrice": "1544.20",
+        "markPrice": "1812.90",
+        "leverage": "12",
+        "autoAddMargin": 0,
+        "positionStatus": "Normal",
+        "positionIM": "0.01926611",
+        "positionMM": "0",
+        "unrealisedPnl": "0.00001217",
+        "cumRealisedPnl": "-0.04618929",
+        "stopLoss": "0.00",
+        "takeProfit": "0.00",
+        "trailingStop": "0.00",
+        "createdTime": "1672737740039",
+        "updatedTime": "1684234363788"
+    },
+    "retExtInfo": {},
+    "time": 1684234363789
+}
+```

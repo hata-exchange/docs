@@ -1,0 +1,84 @@
+---
+title: 查询邀请码
+sidebar_label: 查询邀请码
+sidebar_position: 11
+---
+查询当前用户持有的邀请码及其对应站点的邀请注册链接。
+
+:::info
+- 子账号将返回母账号的邀请码
+- 仅返回有效期内（未过期）的邀请码
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/user/invitation/code" />
+
+### 请求参数
+无请求参数。用户身份从 API Key 中获取。
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|referralCodes |array |用户持有的邀请码列表 |
+|> referralCode |string |邀请码字符串 |
+|> referralLink |string |对应站点的邀请注册链接。URL 结构：`https://{domain}/{lang}/invite/?ref={referralCode}` |
+|> scene |integer |邀请码场景类型。`1`: 代理商（Affiliate）；`2`: 好友（Friend） |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/user/invitation/code HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1753286400000
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 返回示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "referralCodes": [
+            {
+                "referralCode": "AFFIL001",
+                "referralLink": "https://hata.io",
+                "scene": 1
+            },
+            {
+                "referralCode": "FRIEND01",
+                "referralLink": "https://hata.io",
+                "scene": 2
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1753286400000
+}
+```

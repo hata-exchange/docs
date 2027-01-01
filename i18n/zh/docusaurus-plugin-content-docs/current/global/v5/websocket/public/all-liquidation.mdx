@@ -1,0 +1,49 @@
+---
+title: 完整强平推送
+sidebar_label: 完整强平推送
+sidebar_position: 5
+---
+
+订阅Hata平台上的强平推送
+> **覆盖范围: USDT永续 / USDT交割 / USDC永续 / USDC交割 / 反向合约**
+
+推送频率: **500毫秒**
+
+**Topic:**<br/>
+`allLiquidation.{symbol}` e.g., allLiquidation.BTCUSDT
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|topic |string |Topic名 |
+|type |string |数据类型. `snapshot` |
+|ts |number |行情服务生成数据的时间戳 (毫秒) |
+|data |Object | |
+|> T |number |数据更新时间戳 (毫秒) |
+|> s |string |合约名称 |
+|> S |string |被平的仓位方向. `Buy`,`Sell` <ul><li>如果您收到一条Buy的推送更新, 则表明有一个多仓被强平了</li></ul> |
+|> v |string |成交数量 |
+|> p |string |破产价格 |
+
+### 订阅示例
+
+
+
+### 消息示例
+
+```json
+{
+    "topic": "allLiquidation.ROSEUSDT",
+    "type": "snapshot",
+    "ts": 1739502303204,
+    "data": [
+        {
+            "T": 1739502302929,
+            "s": "ROSEUSDT",
+            "S": "Sell",
+            "v": "20000",
+            "p": "0.04499"
+        }
+    ]
+}
+```

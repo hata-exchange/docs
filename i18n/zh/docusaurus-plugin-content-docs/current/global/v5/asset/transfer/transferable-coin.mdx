@@ -1,0 +1,59 @@
+---
+title: 账户类型间可划转的币种
+sidebar_label: 账户类型间可划转的币种
+sidebar_position: 0.5
+---
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/transfer/query-transfer-coin-list" />
+
+### HTTP 请求
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[fromAccountType](../../enum#accounttype) |**true** |string |划出账户类型 |
+|[toAccountType](../../enum#accounttype) |**true** |string |划入账户类型 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array|币种数组 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/transfer/query-transfer-coin-list?fromAccountType=UNIFIED&toAccountType=CONTRACT HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672144322595
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            "BTC",
+            "ETH"
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672144322954
+}
+```

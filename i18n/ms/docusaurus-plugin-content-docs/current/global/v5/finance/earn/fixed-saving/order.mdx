@@ -1,0 +1,105 @@
+---
+title: Dapatkan senarai pesanan
+sidebar_label: Dapatkan senarai pesanan
+sidebar_position: 4
+---
+
+Kebenaran API key: `Earn`<br/>
+Had kadar API: 10 permintaan / saat
+
+:::info
+* Hantar `orderId` sahaja untuk mendapatkan satu pesanan. Tinggalkannya untuk membuat pertanyaan senarai pesanan penuh dengan penapis pilihan.
+* Untuk pesanan `Stake`, `startTime`/`endTime` menapis berdasarkan masa pembuatan pesanan. Untuk pesanan `Redeem`, penapis digunakan pada masa penyelesaian.
+* Apabila `productId` dihantar, `category` adalah wajib.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/earn/fixed-term/order" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----- |:-------|:-----|------ |
+|orderType|false|string|Tapis mengikut jenis pesanan: `Stake`, `Redeem`, `Reinvest`. Mengembalikan semua jenis jika ditinggalkan|
+|productId|false|string|Tapis mengikut ID produk. Memerlukan `category` apabila dihantar|
+|category|false|string|Subjenis produk: `FixedTermSaving`, `FundPool`, `FundPoolPremium`. Wajib apabila `productId` dihantar|
+|orderId|false|string|ID pesanan sistem untuk carian satu pesanan|
+|startTime|false|integer|Cap masa mula dalam ms|
+|endTime|false|integer|Cap masa tamat dalam ms|
+|limit|false|integer|Bilangan item setiap halaman. Lalai: `20`, Maks: `50`|
+|cursor|false|string|Kursor penomboran halaman. Gunakan `nextPageCursor` daripada respons sebelumnya|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----- |:-----|:---------|
+|list|array|Senarai pesanan|
+|> orderId|string|ID pesanan yang dijana sistem|
+|> orderLinkId|string|ID idempoten tersuai pengguna|
+|> orderType|string|Jenis pesanan: `Stake`, `Redeem`, `Reinvest`|
+|> status|string|Status pesanan: `Processing`, `Active`, `Complete`, `Failed`|
+|> productId|string|ID produk|
+|> category|string|Subjenis produk: `FixedTermSaving`, `FundPool`, `FundPoolPremium`|
+|> coin|string|Syiling|
+|> amount|string|Amaun pesanan|
+|> duration|string|Tempoh jangka tetap, cth. `1d`, `8h`, `2m`|
+|> accountType|string|Jenis akaun: `FUND`, `UNIFIED`. Pesanan penebusan sentiasa menunjukkan `FUND`|
+|> settlementTime|string|Masa penyelesaian, cap masa unix dalam ms|
+|> createdAt|string|Masa pembuatan pesanan, cap masa unix dalam ms|
+|> yieldInfoList|array|Senarai maklumat hasil. Diisi selepas penyelesaian|
+|>> coin|string|Syiling hasil|
+|>> amount|string|Amaun hasil|
+|>> status|string|Status hasil: `Pending`, `Distributed`, `Fail`, `ReinvestSuccess`|
+|>> createdAt|string|Masa pembuatan rekod hasil, cap masa unix dalam ms|
+|>> apy|string|APY yang digunakan untuk hasil ini|
+|nextPageCursor|string|Kursor untuk halaman seterusnya. String kosong bermaksud tiada lagi data|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+GET /v5/earn/fixed-term/order?productId=546&category=FixedTermSaving HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "orderId": "6f2530d6-46b9-41f9-880a-4addbd152398",
+                "orderLinkId": "",
+                "orderType": "Redeem",
+                "status": "Complete",
+                "productId": "546",
+                "category": "FixedTermSaving",
+                "coin": "USDT",
+                "amount": "100.056",
+                "duration": "1d",
+                "accountType": "UNIFIED",
+                "settlementTime": "1750811400000",
+                "createdAt": "1750648976000",
+                "yieldInfoList": [
+                    {
+                        "coin": "USDT",
+                        "amount": "0.0063",
+                        "status": "Distributed",
+                        "createdAt": "1750811401000",
+                        "apy": "2.33%"
+                    }
+                ]
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1776070828622
+}
+```

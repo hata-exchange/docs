@@ -1,0 +1,59 @@
+---
+title: Dapatkan baki
+sidebar_label: Dapatkan baki
+sidebar_position: 7
+---
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/fiat/balance-query" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|currency|false |string|Kod mata wang fiat (ISO 4217). Jika diabaikan, semua baki fiat didapatkan|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|result |object |object|
+|> totalBalance |string|Jumlah baki|
+|> balance |string|Baki tersedia|
+|> frozenBalance |string|Baki dibekukan|
+|> currency |string|Mata wang|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/fiat/balance-query HTTP/1.1  
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1720074159814
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": [
+        {
+            "currency": "GEL",
+            "totalBalance": "100000",
+            "balance": "100000",
+            "frozenBalance": "0"
+        }
+    ]
+}
+```

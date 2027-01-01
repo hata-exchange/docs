@@ -1,0 +1,68 @@
+---
+title: Tetapkan leveraj
+sidebar_label: Tetapkan leveraj
+sidebar_position: 2
+---
+:::info
+Mengikut had risiko, leveraj mempengaruhi nilai posisi maksimum yang boleh dibuka, 
+iaitu, semakin tinggi leveraj, semakin kecil nilai posisi maksimum yang boleh dibuka, 
+dan sebaliknya. [Ketahui lebih lanjut](https://support.hata.io)
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/position/set-leverage" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk `linear`, `inverse`|
+|symbol |**true** |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja|
+|buyLeverage |**true** |string |[`1`, leveraj maksimum] <ul><li>mod sehala: `buyLeverage` mesti sama dengan `sellLeverage`</li><li>Mod lindung nilai: <br/>margin terasing: `buyLeverage` dan `sellLeverage` boleh berbeza; <br/>margin silang: `buyLeverage` mesti sama dengan `sellLeverage`</li></ul> |
+|sellLeverage |**true** |string |[`1`, leveraj maksimum]|
+
+
+---
+
+### Parameter respons {#response-parameters}
+Tiada
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/position/set-leverage HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672281605082
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "linear",
+    "symbol": "BTCUSDT",
+    "buyLeverage": "6",
+    "sellLeverage": "6"
+
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1672281607343
+}
+```

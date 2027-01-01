@@ -1,0 +1,81 @@
+---
+title: Pengenalan
+sidebar_label: Pengenalan
+---
+
+## Gambaran keseluruhan {#overview}
+API V5 membawa keseragaman dan kecekapan kepada barisan produk Hata dengan menyatukan Spot, Derivatif dan Opsyen dalam satu
+set spesifikasi.
+
+## Liputan API semasa {#current-api-coverage}
+<span class="blocky_table">
+
+<table class="custom_table">
+    <tr>
+        <th rowSpan="2" align="center">Versi OpenAPI</th><th rowSpan="2">Jenis akaun</th><th colSpan="3">Linear</th><th colSpan="2">Inverse</th><th rowSpan="2">Spot</th><th rowSpan="2">Opsyen</th>
+    </tr>
+    <tr>
+        <td><b>USDT Perpetual</b></td><td><b>USDC Perpetual</b></td><td><b>USDT Futures</b></td><td><b>Perpetual</b></td><td><b>Futures</b></td>
+    </tr>
+    <tr>
+        <td align="center">V5</td><td>Akaun dagangan bersepadu</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td>
+    </tr>
+</table>
+
+</span>
+
+## Naik taraf utama {#key-upgrades}
+### Penyelarasan barisan produk {#product-lines-alignment}
+V5 menyatukan API pelbagai produk dagangan menjadi satu, membolehkan pengguna mendagangkan kontrak Spot,
+Derivatif dan Opsyen dengan satu API sahaja dengan membezakan transaksi melalui parameter pesanan yang berbeza.
+Oleh itu, anda tidak perlu bertukar antara pelbagai antara muka semasa membina produk yang berbeza – tanpa mengira
+tugas seperti pengurusan pesanan atau pertanyaan data dompet – kerana API yang sama boleh digunakan untuk membuat permintaan dan mengembalikan hasil.
+
+Kamus global dalam V5 ditakrifkan secara unik untuk mengelakkan keadaan apabila istilah berbeza digunakan bagi tujuan yang sama,
+atau apabila satu istilah mempunyai pelbagai rujukan. Ini memudahkan proses penyelesaian masalah bagi pengguna.
+
+Contohnya, semasa mencipta pesanan dengan `POST /v5/order/create`, pengguna boleh menetapkan `category=spot/linear/inverse/option` untuk mencipta
+berbilang pesanan merentas produk yang berbeza.
+
+### Tingkatkan kecekapan modal {#enhance-capital-efficiency}
+V5 membolehkan pengguna menaik taraf akaun kepada akaun bersepadu, yang membenarkan perkongsian dan penggunaan silang
+dana merentas kontrak Spot, USDT Perpetual, USDC Perpetual dan Opsyen. Pengguna juga boleh mengimbangi untung dan rugi
+merentas posisi yang berbeza, sekali gus meningkatkan lagi kecekapan modal.
+
+### Pinjaman Akaun Bersepadu {#unified-account-borrowing}
+API V5 menyokong pinjaman merentas mod akaun bersepadu. Pengguna boleh mencagarkan berbilang aset sebagai cagaran untuk memperoleh margin
+bagi dagangan merentas produk yang berbeza.
+
+_Contohnya_: Pedagang Alice membuka posisi kontrak BTCUSDT yang diselesaikan dalam USDT sedangkan dia hanya memegang aset BTC. Jika
+kerugian terapung berlaku, hutang akan direkodkan dan faedah akan dikenakan setiap jam.
+
+### Mod margin portfolio {#portfolio-margin-mode}
+Akaun Bersepadu kini menyokong margin gabungan antara Inverse Perpetual, Inverse Futures, USDT Perpetual, USDC Perpetual, USDC Futures dan Opsyen.
+
+### Piawaian penamaan antara muka API {#api-interface-naming-standard}
+API V5 menawarkan takrifan laluan yang lebih jelas untuk meningkatkan kejelasan dan mengurangkan kekaburan. Versi baharu ini membahagikan laluan
+API kepada modul data pasaran, pengurusan pesanan, pengurusan posisi, pengurusan akaun, pengurusan aset dan banyak lagi.
+
+> &#123;host&#125;/&#123;version&#125;/&#123;product&#125;/&#123;module&#125;<br/>
+Contoh: api.hata.io/v5/market/recent-trade
+
+|Segmen alamat  | Penerangan |
+|:----- |-------|
+|v5/market/|Carta lilin, orderbook, ticker, data transaksi platform, peraturan kewangan asas, peraturan kawalan risiko|
+|v5/order/|Pengurusan pesanan|
+|v5/position/|Pengurusan posisi|
+|v5/account/|Operasi akaun tunggal sahaja – akaun pendanaan bersepadu, kadar dan sebagainya.|
+|v5/asset/|Operasi merentas berbilang akaun – pengurusan aset, pengurusan dana dan sebagainya.|
+|v5/spot-lever-token/|Dapatkan sebut harga Token Berleveraj di Spot, serta laksanakan fungsi pembelian dan penebusan|
+|v5/spot-margin-trade/|Urus dagangan margin di Spot|
+
+### Pembatalan pesanan mengikut mata wang penyelesaian {#cancellation-of-orders-by-settlement-currency}
+Pengguna boleh membatalkan semua pesanan Derivatif yang diselesaikan dalam mata wang yang sama dengan `settleCoin`.
+
+### Penambahan antara muka dana insurans {#addition-of-insurance-fund-interface}
+Penambahan antara muka ini membolehkan pertanyaan tentang kolam insurans, yang boleh digunakan oleh pengguna untuk menyemak sebarang kemas kini
+dana insurans di platform Hata.
+
+### Penambahbaikan kebolehbacaan dokumentasi API {#readability-improvements-to-api-documentation}
+Dokumentasi API telah disemak semula dan dibaca pruf untuk meningkatkan kejelasan dan mengurangkan kekeliruan. Mana-mana bahagian
+dokumentasi terdahulu yang tidak jelas telah disemak semula untuk memberikan penjelasan yang lebih baik.

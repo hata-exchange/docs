@@ -1,0 +1,91 @@
+---
+title: Dapatkan Subakaun Kustodian Dana
+sidebar_label: Dapatkan Subakaun Kustodian Dana
+sidebar_position: 3.2
+---
+Klien institusi boleh menyemak subakaun kustodian dana.
+
+:::tip
+API key mesti mempunyai salah satu kebenaran di bawah untuk memanggil endpoint ini.
+* API key induk: "Account Transfer", "Subaccount Transfer", "Withdrawal"
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/user/escrow_sub_members" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|pageSize |false |string |Saiz data setiap halaman. Memulangkan sehingga 100 rekod bagi setiap permintaan|
+|nextCursor |false |string |Kursor. Gunakan token `nextCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|subMembers |array |Object |
+|> uid |string |userId subpengguna |
+|> username |string |Nama pengguna|
+|> memberType |integer |`12`: Akaun kustodian dana |
+|> status |integer |Status akaun.<ul><li>`1`: biasa</li><li>`2`: log masuk dilarang</li><li>`4`: dibekukan </li></ul>|
+|> accountMode |integer |Mod akaun.<ul><li>`3`: akaun UTA </li></ul>|
+|> remark |string |Catatan |
+|nextCursor |string |Nilai kursor halaman seterusnya. "0" bermaksud tiada lagi halaman|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/user/escrow_sub_members?pageSize=2 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739763787703
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "subMembers": [
+            {
+                "uid": "104274894",
+                "username": "Private_Wealth_Management",
+                "memberType": 12,
+                "status": 1,
+                "remark": "earn fund",
+                "accountMode": 3
+            },
+            {
+                "uid": "104274884",
+                "username": "Private_Wealth_Management",
+                "memberType": 12,
+                "status": 1,
+                "remark": "earn fund",
+                "accountMode": 3
+            }
+        ],
+        "nextCursor": "344"
+    },
+    "retExtInfo": {},
+    "time": 1739763788699
+}
+```

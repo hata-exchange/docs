@@ -1,0 +1,112 @@
+---
+title: Dapatkan senarai pasangan dagangan
+sidebar_label: Dapatkan senarai pasangan dagangan
+sidebar_position: 1
+---
+
+Dapatkan senarai syiling yang boleh anda tukar daripada/kepada.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/fiat/query-coin-list" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|side |false |string |`0`: beli, beli kripto jual fiat; `1`: jual, jual kripto beli fiat|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|fiats |array|Senarai mata wang fiat |
+|> coin |string|Kod mata wang fiat |
+|> fullName |string |Nama penuh mata wang fiat |
+|> icon |string |URL ikon syiling |
+|> iconNight |string |URL ikon syiling (mod gelap)|
+|> precision |integer |Kejituan fiat|
+|> disable|boolean |`true`: syiling dilumpuhkan, `false`: syiling dibenarkan|
+|> singleFromMinLimit |string |Bagi sisi beli, jumlah minimum fiatCoin setiap transaksi|
+|> singleFromMaxLimit |string |Bagi sisi beli, jumlah maksimum fiatCoin setiap transaksi|
+|cryptos |array |Senarai syiling kripto |
+|> coin |string|Kod mata wang fiat |
+|> fullName |string |Nama penuh mata wang fiat |
+|> icon |string |URL ikon syiling |
+|> iconNight |string |URL ikon syiling (mod gelap)|
+|> precision |integer |Kejituan fiat|
+|> disable|boolean |`true`: syiling dilumpuhkan, `false`: syiling dibenarkan|
+|> singleFromMinLimit |string |Bagi sisi jual, jumlah minimum cryptoCoin setiap transaksi|
+|> singleFromMaxLimit |string |Bagi sisi jual, jumlah maksimum cryptoCoin setiap transaksi|
+
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/fiat/query-coin-list?side=0 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1720064061248
+X-BAPI-RECV-WINDOW: 5000
+```
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "fiats": [
+            {
+                "coin": "GEL",
+                "fullName": "Georgian Lari",
+                "icon": "https://s1.hata.io/common-static/fiat-admin/2023-5-4/Tyoe=GEL.svg",
+                "iconNight": "https://s1.hata.io/common-static/fiat-admin/2023-5-4/Tyoe=GEL.svg",
+                "precision": 2,
+                "disable": false,
+                "singleFromMinLimit": "10",
+                "singleFromMaxLimit": "100000"
+            }
+        ],
+        "cryptos": [
+            {
+                "coin": "USDT",
+                "fullName": "Tether USDT",
+                "icon": "https://s1.hata.io/common-static/fiat-admin/2024-8-5/8e50959d5f3e45bebf522e0cad456439_1726814031848.svg",
+                "iconNight": "https://s1.hata.io/common-static/fiat-admin/2024-8-5/8e50959d5f3e45bebf522e0cad456439_1726814031848.svg",
+                "precision": 4,
+                "disable": false,
+                "singleFromMinLimit": "10",
+                "singleFromMaxLimit": "10000"
+            },
+            {
+                "coin": "BTC",
+                "fullName": "Bitcoin",
+                "icon": "https://s1.hata.io/common-static/fiat-admin/20d09e76a0ab401f80bd545ae874c6a3_48x48.svg",
+                "iconNight": "https://s1.hata.io/common-static/fiat-admin/20d09e76a0ab401f80bd545ae874c6a3_48x48.svg",
+                "precision": 8,
+                "disable": false,
+                "singleFromMinLimit": "0.0001",
+                "singleFromMaxLimit": "1"
+            },
+            {
+                "coin": "ETH",
+                "fullName": "Ethereum",
+                "icon": "https://s1.hata.io/common-static/fiat-admin/40b217058a474e17b5d88653b039055c_48x48.svg",
+                "iconNight": "https://s1.hata.io/common-static/fiat-admin/40b217058a474e17b5d88653b039055c_48x48.svg",
+                "precision": 8,
+                "disable": false,
+                "singleFromMinLimit": "0.002",
+                "singleFromMaxLimit": "5"
+            }
+        ]
+    }
+}
+```

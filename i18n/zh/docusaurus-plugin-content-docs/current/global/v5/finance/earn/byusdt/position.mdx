@@ -1,0 +1,57 @@
+---
+title: 查询持仓信息
+sidebar_label: 查询持仓信息
+sidebar_position: 4
+---
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/token/position" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|coin|**true**|string|代币币种。目前仅支持 `BYUSDT`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|totalAmount|string|byUSDT 持仓总量|
+|totalYield|string|累计已获得的收益总额|
+|yesterdayYield|string|昨日收益|
+|aprE8|integer|基础年化利率（e8 精度）。除以 10^8 可得实际利率|
+|bonusAprE8|integer|加成年化利率（e8 精度，符合条件的用户才返回）。除以 10^8 可得实际利率|
+|bonusMaxAmount|string|可享受加成年化利率的最大本金上限|
+|hasQuota|boolean|是否有剩余可铸造额度|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/token/position?coin=BYUSDT HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "totalAmount": "696",
+        "totalYield": "0",
+        "yesterdayYield": "0",
+        "aprE8": "60000000",
+        "bonusAprE8": "0",
+        "bonusMaxAmount": "",
+        "hasQuota": true
+    },
+    "retExtInfo": {},
+    "time": 1775180113373
+}
+```

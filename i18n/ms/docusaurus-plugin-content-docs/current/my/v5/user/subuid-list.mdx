@@ -1,0 +1,79 @@
+---
+title: Dapatkan Senarai Sub UID (Terhad)
+sidebar_label: Dapatkan Senarai Sub UID (Terhad)
+sidebar_position: 3
+---
+Dapatkan maksimum 1,000 sub UID akaun induk; sila gunakan [Dapatkan Senarai Sub UID (Tanpa Had)](./page-subuid) jika anda mempunyai lebih banyak subakaun. Gunakan **API key pengguna induk** **sahaja**.
+
+:::tip
+API key mesti mempunyai salah satu kebenaran di bawah untuk memanggil endpoint ini.
+* API key induk: "Account Transfer", "Subaccount Transfer", "Withdrawal"
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/user/query-sub-members" />
+
+### Parameter permintaan {#request-parameters}
+Tiada
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|subMembers |array |Object |
+|> uid |string |ID subpengguna |
+|> username |string |Nama pengguna|
+|> memberType |integer |`1`: subakaun biasa, `6`: subakaun kustodian |
+|> status |integer |Status akaun pengguna<ul><li>`1`: biasa</li><li>`2`: log masuk dilarang</li><li>`4`: dibekukan </li></ul>|
+|> accountMode |integer |Mod akaun bagi akaun pengguna<ul><li>`3`: UTA1.0</li><li>`4`: UTA1.0 Pro</li><li>`5`: UTA2.0</li><li>`6`: UTA2.0 Pro</li></ul>|
+|> remark |string |Catatan |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/user/query-sub-members HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676430318405
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "subMembers": [
+            {
+                "uid": "106314365",
+                "username": "xxxx02",
+                "memberType": 1,
+                "status": 1,
+                "remark": "",
+                "accountMode": 5
+            },
+            {
+                "uid": "106279879",
+                "username": "xxxx01",
+                "memberType": 1,
+                "status": 1,
+                "remark": "",
+                "accountMode": 6
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1760388036728
+}
+```

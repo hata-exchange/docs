@@ -1,0 +1,80 @@
+---
+title: Dapatkan Nisbah Cagaran Berperingkat
+sidebar_label: Dapatkan Nisbah Cagaran Berperingkat
+sidebar_position: 2
+---
+Nisbah cagaran berperingkat pinjaman UTA
+
+:::info
+Tidak memerlukan pengesahan.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/collateral" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|currency|false|string|Nama syiling, huruf besar sahaja |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list|array|Object|
+|> currency|string |Nama syiling |
+|> collateralRatioList|array |Object |
+|>> maxQty|string |Had atas (dalam syiling) bagi julat peringkat, `""` bermaksud infiniti positif|
+|>> minQty|string |had bawah (dalam syiling) bagi julat peringkat|
+|>> collateralRatio|string |Nisbah cagaran|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/collateral?currency=BTC HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "currency": "BTC",
+                "collateralRatioList": [
+                    {
+                        "minQty": "0",
+                        "maxQty": "1000000",
+                        "collateralRatio": "0.85"
+                    },
+                    {
+                        "minQty": "1000000",
+                        "maxQty": "",
+                        "collateralRatio": "0"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": "{}",
+    "time": 1739848984945
+}
+```

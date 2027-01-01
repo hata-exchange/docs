@@ -1,0 +1,86 @@
+---
+title: 设置现货自动还款模式
+sidebar_label: 设置现货自动还款模式
+sidebar_position: 11
+---
+设置现货自动还款模式
+
+:::info
+1. 若未指定`currency`参数，则所有币种均启用自动还款。
+2. 如果将某币种的`autoRepayMode`设置为 1，系统将每小时 0 分钟和 30 分钟自动以该币种进行非资产转换还款。
+3. 无损还款金额为该货币的现货可用余额与该货币的负债中的较小者。
+4. 如果你错过了0分和30分的自动还款批量，你可以手动调接口进行还款。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/spot-margin-trade/set-auto-repay-mode" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency |false| string |币名称，仅限大写. 若未指定`currency`参数，则所有币种均启用自动还款。|
+|autoRepayMode |**true**| string |<ul><li>`1`: 开启</li><li>`0`: 关闭</li></ul>|
+
+---
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|data |array |Object|
+|> currency | string |币名称，仅限大写. |
+|> autoRepayMode | string |<ul><li>`1`: 开启</li><li>`0`: 关闭</li></ul>|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/spot-margin-trade/set-auto-repay-mode HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672299806626
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "currency": "ETH",
+    "autoRepayMode":"1"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "data": [
+            {
+                "currency": "ETH",
+                "autoRepayMode": "1"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1766976677678
+}
+```

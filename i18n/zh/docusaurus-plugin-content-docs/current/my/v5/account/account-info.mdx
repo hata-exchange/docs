@@ -1,0 +1,65 @@
+---
+title: 查询账户配置
+sidebar_label: 查询账户配置
+sidebar_position: 4
+---
+该接口可以查询统一账户的保证金模式, 当前账户模式等配置
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/account/info" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|[unifiedMarginStatus](../enum#unifiedmarginstatus) |integer |账户状态类型|
+|marginMode |string |`ISOLATED_MARGIN`(逐仓保证金)<br/>`REGULAR_MARGIN`（全仓保证金）<br/>`PORTFOLIO_MARGIN`（组合保证金）|
+|isMasterTrader |boolean |是否为带单账户. `true`, `false` |
+|spotHedgingStatus |string |是否开启现货对冲. `ON`, `OFF` |
+|updatedTime |string |账户数据更新的时间，毫秒时间戳|
+|dcpStatus |string |**废弃**字段, 总是`OFF`. 请使用[查询DCP配置](dcp-info#)|
+|timeWindow |integer |**废弃**字段, 总是`0`. 请使用[查询DCP配置](dcp-info#)|
+|smpGroup |integer |**废弃**字段, 总是`0`. 请调用[查询SMP组ID](smp-group#) |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/info HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672129307221
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "marginMode": "REGULAR_MARGIN",
+        "updatedTime": "1697078946000",
+        "unifiedMarginStatus": 4,
+        "dcpStatus": "OFF",
+        "timeWindow": 10,
+        "smpGroup": 0,
+        "isMasterTrader": false,
+        "spotHedgingStatus": "OFF"
+    }
+}
+```

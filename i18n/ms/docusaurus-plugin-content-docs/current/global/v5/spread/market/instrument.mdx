@@ -1,0 +1,100 @@
+---
+title: Dapatkan maklumat instrumen
+sidebar_label: Dapatkan maklumat instrumen
+sidebar_position: 1
+---
+
+Semak spesifikasi instrumen bagi kombinasi spread.
+
+:::info
+* Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spread/instrument" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|symbol |false |string |Nama simbol kombinasi spread|
+|baseCoin |false |string |Syiling asas, huruf besar sahaja|
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `500`]. Lalai: `200`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list|array&lt;object&gt; |maklumat instrumen |
+|> symbol|string |Nama simbol kombinasi spread|
+|> contractType|string |Jenis produk <ul><li>`FundingRateArb`: kombinasi perpetual & spot</li><li>`CarryTrade`: kombinasi futures & spot</li><li>`FutureSpread`: kombinasi futures dengan tarikh tamat tempoh berbeza</li><li>`PerpBasis`: futures & perpetual</li></ul>|
+|> status|string |Status spread. `Trading`, `Settling` |
+|> baseCoin|string |Syiling asas |
+|> quoteCoin|string |Syiling sebut harga |
+|> settleCoin|string |Syiling penyelesaian |
+|> tickSize|string |Langkah untuk menaikkan/menurunkan harga pesanan |
+|> minPrice|string |Harga pesanan min. |
+|> maxPrice|string |Harga pesanan maks. |
+|> lotSize|string |Ketepatan kuantiti pesanan |
+|> minSize|string |Kuantiti pesanan min. |
+|> maxSize|string |Kuantiti pesanan maks. |
+|> launchTime|string |Cap masa pelancaran (ms) |
+|> deliveryTime|string |Cap masa penyerahan (ms) |
+|> legs|array&lt;object&gt; |Maklumat leg |
+|>> symbol|string |Nama simbol leg |
+|>> contractType|string |Jenis kontrak leg. `LinearPerpetual`, `LinearFutures`, `Spot`|
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spread/instrument?limit=1 HTTP/1.1
+Host: api.hata.io
+````
+
+</TabItem>
+
+</Tabs>
+
+### Contoh respons {#response-example}
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "symbol": "SOLUSDT_SOL/USDT",
+                "contractType": "FundingRateArb",
+                "status": "Trading",
+                "baseCoin": "SOL",
+                "quoteCoin": "USDT",
+                "settleCoin": "USDT",
+                "tickSize": "0.0001",
+                "minPrice": "-1999.9998",
+                "maxPrice": "1999.9998",
+                "lotSize": "0.1",
+                "minSize": "0.1",
+                "maxSize": "50000",
+                "launchTime": "1743675300000",
+                "deliveryTime": "0",
+                "legs": [
+                    {
+                        "symbol": "SOLUSDT",
+                        "contractType": "LinearPerpetual"
+                    },
+                    {
+                        "symbol": "SOLUSDT",
+                        "contractType": "Spot"
+                    }
+                ]
+            }
+        ],
+        "nextPageCursor": "first%3D100008%26last%3D100008"
+    },
+    "retExtInfo": {},
+    "time": 1744076802479
+}
+```

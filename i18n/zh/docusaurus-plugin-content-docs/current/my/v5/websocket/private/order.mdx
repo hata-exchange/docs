@@ -1,0 +1,150 @@
+---
+title: 订单
+sidebar_label: 订单
+sidebar_position: 3
+---
+
+订阅订单数据推送
+
+**All-In-One Topic:** `order`<br/>
+**Categorised Topic:** `order.spot`
+
+:::info
+* All-In-One topic 和 Categorised topic **不能**放在同一个订阅请求里
+* All-In-One topic: 允许您监听所有业务线的websocket更新(现货)
+* Categorised Topic: 您只能监听您指定的那个业务的websocket更新
+:::
+
+:::tip
+当您提交了撤单请求后, 恰巧此时订单被撮合了, 那么您可能会接收到两条orderStatus=`Filled`的消息推送。常见的情况是, 一条消息里包含 "orderStatus=Filled, rejectReason=EC_NoError", 然后另一条消息包含"orderStatus=Filled, cancelType=CancelByUser, rejectReason=EC_OrigClOrdIDDoesNotExist"。
+前者表示订单成交了, 后者表示由于订单已成交, 导致对应的撤单请求被拒绝了。
+:::
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|id |string |消息id|
+|topic |string |Topic名 |
+|creationTime |number |消息数据创建时间 |
+|data |array |Object |
+|> category |string |产品类型 `spot`|
+|> orderId  |string |订单ID |
+|> orderLinkId |string |用户自定义ID |
+|> parentOrderLinkId |string |表示关联到的母订单, 用于关联附带的止盈(Take Profit)与止损(Stop Loss)订单. <ul><li>对止盈或止损订单进行[修改](../../order/amend-order#)不会改变parentOrderLinkId</li></ul> |
+|> isLeverage |string |是否借贷. 仅`spot`有效<ul><li>`0`: 否, 币币交易</li><li> `1`: 是, 杠杆交易</li></ul>|
+|> blockTradeId  |string |大宗交易订单Id |
+|> symbol |string |交易对名称 |
+|> price |string |订单价格 |
+|> brokerOrderPrice |string |EU流动性经纪商专有字段|
+|> qty |string |订单数量 |
+|> side |string |方向. `Buy`,`Sell`|
+|> [positionIdx](../../enum#positionidx) |integer |仓位标识。用户不同仓位模式|
+|> [orderStatus](../../enum#orderstatus) |string |订单状态 |
+|> [cancelType](../../enum#canceltype) |string |订单被取消类型|
+|> [rejectReason](../../enum#rejectreason) |string |拒绝原因|
+|> avgPrice |string |订单平均成交价格. 对于不存在avg price的场景, 总返回`""`|
+|> leavesQty |string |订单剩余未成交的数量|
+|> leavesValue |string |订单剩余未成交的价值|
+|> cumExecQty |string |订单累计成交数量 |
+|> cumExecValue |string |订单累计成交价值 |
+|> cumExecFee |string |<ul><li>`spot`: 已弃用. 用`cumFeeDetail`替代.</li><li>升级到统一账户后, 您可以使用[成交](execution)频道中的`execFee`字段来获取每次成交的手续费</li></ul> |
+|> closedPnl |string |平仓单盈亏, 部分平仓时, 减去了平摊的开仓手续费和期间产生的资金费以及平仓手续费. 该数据和查询平仓盈亏接口里的"closedPnl"保持一致|
+|> feeCurrency |string |已弃用. 现货交易的手续费币种. 可以从[这里](../../enum#现货交易手续费币种说明)了解现货交易的手续费币种规则 |
+|> [timeInForce](../../enum#timeinforce) |string |执行策略 |
+|> [orderType](../../enum#ordertype) |string |订单类型. `Market`,`Limit`. 对于止盈止损单, 则表示为触发后的订单类型 |
+|> [stopOrderType](../../enum#stopordertype) |string |条件单类型 |
+|> ocoTriggerBy |string |现货OCO订单的触发类型.`OcoTriggerByUnknown`, `OcoTriggerByTp`, `OcoTriggerBySl`|
+|> orderIv |string |隐含波动率 |
+|> marketUnit |string |现货交易时给入参`qty`选择的单位. `baseCoin`, `quoteCoin` |
+|> slippageToleranceType |string |市价单滑点容差类型, `TickSize`, `Percent`, `UNKNOWN`(默认值)|
+|> slippageTolerance |string |滑点容差数值|
+|> triggerPrice |string |触发价格 |
+|> takeProfit |string |止盈价格 |
+|> stopLoss |string |止损价格 |
+|> tpLimitPrice |string |触发止盈后转换为限价单的价格 |
+|> slLimitPrice |string |触发止损后转换为限价单的价格 |
+|> [tpTriggerBy](../../enum#triggerby) |string |触发止盈的价格类型 |
+|> [slTriggerBy](../../enum#triggerby) |string |触发止损的价格类型 |
+|> triggerDirection |integer |触发方向. `1`: 上涨, `2`: 下跌 |
+|> [triggerBy](../../enum#triggerby) |string |触发价格的触发类型 |
+|> lastPriceOnCreated |string |下单时的市场价格 |
+|> reduceOnly |boolean |只减仓. `true`表明这是只减仓单 |
+|> closeOnTrigger |boolean |触发后平仓委托. <a href="https://support.hata.io">什么是触发后平仓委托?</a> |
+|> [smpType](../../enum#smptype) |string |SMP执行类型|
+|> smpGroup |string |所属Smp组ID. 如果uid不属于任何组, 则默认为`"0"` |
+|> smpOrderId |string |触发此SMP执行的交易对手的 orderID|
+|> createdTime |string |创建订单的时间戳 (毫秒) |
+|> updatedTime |string |订单更新的时间戳 (毫秒) |
+|> cumFeeDetail |json |<ul><li>`spot`: 累积交易费详情, 替代`cumExecFee`</li></ul>` |
+|> rpiTakerAccess |boolean |订单的交易对手方是否为RPI订单。`true`: 交易对手方为RPI订单, `false`: 交易对手方非RPI订单。|
+|> rpiMatchedQty |string |与RPI订单作为交易对手方的累计成交数量。|
+
+### 订阅示例
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "order"
+    ]
+}
+```
+
+
+
+### 推送示例
+
+```json
+{
+    "id": "5923240c6880ab-c59f-420b-9adb-3639adc9dd90",
+    "topic": "order",
+    "creationTime": 1672364262474,
+    "data": [
+        {
+            "symbol": "ETH-30DEC22-1400-C",
+            "orderId": "5cf98598-39a7-459e-97bf-76ca765ee020",
+            "side": "Sell",
+            "orderType": "Market",
+            "cancelType": "UNKNOWN",
+            "price": "72.5",
+            "qty": "1",
+            "orderIv": "",
+            "timeInForce": "IOC",
+            "orderStatus": "Filled",
+            "orderLinkId": "",
+            "lastPriceOnCreated": "",
+            "reduceOnly": false,
+            "leavesQty": "",
+            "leavesValue": "",
+            "cumExecQty": "1",
+            "cumExecValue": "75",
+            "closedPnl": "0",
+            "avgPrice": "75",
+            "blockTradeId": "",
+            "positionIdx": 0,
+            "cumExecFee": "0.358635",
+            "createdTime": "1672364262444",
+            "updatedTime": "1672364262457",
+            "rejectReason": "EC_NoError",
+            "stopOrderType": "",
+            "triggerPrice": "",
+            "takeProfit": "",
+            "stopLoss": "",
+            "tpTriggerBy": "",
+            "slTriggerBy": "",
+            "tpLimitPrice": "",
+            "slLimitPrice": "",
+            "triggerDirection": 0,
+            "triggerBy": "",
+            "closeOnTrigger": false,
+            "category": "spot",
+            "smpType": "None",
+            "smpGroup": "0",
+            "smpOrderId": "",
+            "feeCurrency": "",
+            "cumFeeDetail": {
+                "MNT": "0.00242968"
+            }
+        }
+    ]
+}
+```

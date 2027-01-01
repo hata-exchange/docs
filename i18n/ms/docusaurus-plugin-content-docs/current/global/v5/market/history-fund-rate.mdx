@@ -1,0 +1,78 @@
+---
+title: Dapatkan sejarah kadar pendanaan
+sidebar_label: Dapatkan sejarah kadar pendanaan
+sidebar_position: 7
+---
+
+Tanya kadar pendanaan lampau. Setiap simbol mempunyai selang pendanaan yang berbeza. Contohnya, jika selang ialah 8 jam dan masa semasa ialah UTC 12, maka ia mengembalikan kadar pendanaan terakhir, yang diselesaikan pada UTC 8.
+
+Untuk menanyakan selang kadar pendanaan, sila rujuk endpoint [instruments-info](instrument).
+> **Meliputi: USDT dan USDC perpetual / Inverse perpetual**
+
+:::info
+- Menghantar `startTime` sahaja akan mengembalikan ralat.
+- Menghantar `endTime` sahaja akan mengembalikan 200 rekod sehingga `endTime`.
+- Jika kedua-duanya tidak dihantar, 200 rekod sehingga masa semasa akan dikembalikan.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/funding/history" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk. `linear`,`inverse`|
+|symbol |**true**|string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja|
+|startTime |false |integer |Cap masa mula (ms)|
+|endTime |false |integer |Cap masa tamat (ms)|
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `200`]. Lalai: `200`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|category |string |Jenis produk|
+|list |array |Object |
+|> symbol |string |Nama simbol |
+|> fundingRate |string |Kadar pendanaan |
+|> fundingRateTimestamp |string |Cap masa kadar pendanaan (ms) |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/funding/history?category=linear&symbol=ETHPERP&limit=1 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "linear",
+        "list": [
+            {
+                "symbol": "ETHPERP",
+                "fundingRate": "0.0001",
+                "fundingRateTimestamp": "1672041600000"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672051897447
+}
+```

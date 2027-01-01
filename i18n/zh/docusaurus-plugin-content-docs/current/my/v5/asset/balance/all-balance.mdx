@@ -1,0 +1,84 @@
+---
+title: 查询账户所有币种余额
+sidebar_label: 查询账户所有币种余额
+sidebar_position: 0.2
+---
+支持查询母账户的各个账户类型的币种余额，以及母账户下各子账户的各个账户类型的币种余额。
+
+:::note important
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/transfer/query-account-coins-balance" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|memberId|false|string |用户ID. 当使用母账号api key查询子账户的币种余额时，该字段<b>必传</b> |
+|[accountType](../../enum#accounttype)|<b>true</b> |string |账户类型 |
+|coin |false |string |币种类型, 支持传入多个币种 <br/>**注意:** 对于accountType=UNIFIED, coin参数是**必传**字段, 并且最多支持单次查询10个币种|
+|withBonus|false |integer |是否查询体验金. `0`(默认)：不查询; `1`：查询|
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|[accountType](../../enum#accounttype) |string |账户类型|
+|memberId |string |用户ID|
+|balance |Object ||
+|> coin |string |币种类型|
+|> walletBalance |string |钱包余额|
+|> transferBalance |string |可划余额|
+|> bonus |string |体验金|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/transfer/query-account-coins-balance?accountType=FUND&coin=USDC HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675866354698
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "memberId": "533285",
+        "accountType": "FUND",
+        "balance": [
+            {
+                "coin": "USDT",
+                "transferBalance": "1010",
+                "walletBalance": "1010",
+                "bonus": ""
+            },
+            {
+                "coin": "USDC",
+                "transferBalance": "0",
+                "walletBalance": "0",
+                "bonus": ""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1675865290069
+}
+```

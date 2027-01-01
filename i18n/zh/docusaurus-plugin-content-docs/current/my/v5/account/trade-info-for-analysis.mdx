@@ -1,0 +1,105 @@
+---
+title: 查询交易分析信息
+sidebar_label: 查询交易分析信息
+sidebar_position: 26
+---
+
+查询指定交易对的**现货交易**分析数据，包括成交金额、数量、手续费及每日明细。
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/account/trade-info-for-analysis" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|symbol |**true** |string |交易对，如 `BTCUSDT`、`ETHUSDT`|
+|startTime |false |long |查询开始时间（毫秒时间戳）|
+|endTime |false |long |查询结束时间（毫秒时间戳）|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|symbolRnl |string |交易对已实现盈亏 |
+|netExecQty |string |净成交数量 |
+|sumExecValue |string |总成交金额 |
+|sumExecQty |string |总成交数量 |
+|avgBuyExecPrice |string |平均买入成交价 |
+|sumBuyExecValue |string |买入总成交金额 |
+|sumBuyExecQty |string |买入总成交数量 |
+|sumBuyExecFee |string |买入总手续费 |
+|sumBuyOrderQty |string |买入总委托数量 |
+|avgSellExecPrice |string |平均卖出成交价 |
+|sumSellExecValue |string |卖出总成交金额 |
+|sumSellExecQty |string |卖出总成交数量 |
+|sumSellExecFee |string |卖出总手续费 |
+|sumSellOrderQty |string |卖出总委托数量 |
+|maxMarginVersion |integer |最大保证金版本号 |
+|baseCoin |string |基础币种 |
+|settleCoin |string |结算币种 |
+|sumPriceList |array&lt;object&gt; |每日汇总价格列表 |
+|> day |string |日期 |
+|> sumBuyExecValue |string |当日买入总成交金额 |
+|> sumSellExecValue |string |当日卖出总成交金额 |
+|> sumExecValue |string |当日总成交金额 |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/trade-info-for-analysis?symbol=ETHUSDT HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773230920000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "symbolRnl": "0",
+        "sumBuyExecValue": "0",
+        "sumBuyExecQty": "0",
+        "sumSellExecFee": "0",
+        "netExecQty": "0",
+        "sumExecQty": "0",
+        "settleCoin": "USDT",
+        "sumExecValue": "0",
+        "sumSellExecValue": "0",
+        "sumBuyOrderQty": "0",
+        "sumSellOrderQty": "0",
+        "maxMarginVersion": 0,
+        "avgSellExecPrice": "0",
+        "avgBuyExecPrice": "0",
+        "sumBuyExecFee": "0",
+        "sumSellExecQty": "0",
+        "baseCoin": "ETH"
+    },
+    "retExtInfo": {},
+    "time": 1773230927308
+}
+```

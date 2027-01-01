@@ -1,0 +1,107 @@
+---
+title: 查询订单信息
+sidebar_label: 查询订单信息
+sidebar_position: 6
+---
+
+:::info
+* API 密钥需要具备 Earn（理财）权限。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/advance/order" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|category|**true**|string|产品类别，`DoubleWin`|
+|productId|false|string|按产品 ID 筛选|
+|orderId|false|string|按订单 ID 筛选|
+|orderLinkId|false|string|按用户自定义订单 ID 筛选|
+|startTime|false|string|开始时间（订单创建时间），毫秒级 Unix 时间戳|
+|endTime|false|string|结束时间，毫秒级 Unix 时间戳|
+|limit|false|int|每页返回数量。默认：20，最大：20|
+|cursor|false|string|分页游标。使用上次响应中的 `nextPageCursor`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|category|string|产品类别，`DoubleWin`|
+|nextPageCursor|string|下一页游标，为空字符串表示无更多数据|
+|list|array|列表|
+|> orderId|string|订单 ID|
+|> orderLinkId|string|用户自定义订单 ID|
+|> productId|string|产品 ID|
+|> category|string|产品类别|
+|> orderType|string|`Stake`：申购；`Redeem`：提前赎回|
+|> investCoin|string|投资币种，例如：`USDT`|
+|> amount|string|订单金额|
+|> underlyingAsset|string|标的资产，例如：`BTC`, `ETH`|
+|> leverage|string|杠杆倍数|
+|> initialPrice|string|下单时的标的资产指数价格|
+|> lowerPrice|string|价格区间下限|
+|> upperPrice|string|价格区间上限|
+|> duration|string|产品期限，例如：`1d`, `3d`|
+|> settlementTime|string|结算时间，毫秒级 Unix 时间戳|
+|> createdTime|string|订单创建时间，毫秒级 Unix 时间戳|
+|> updatedTime|string|订单最后更新时间，毫秒级 Unix 时间戳|
+|> status|string|`Pending`：确认中；`Success`：订单成功，已创建仓位；`Settled`：已结算（到期结算或提前赎回完成）；`Fail`：订单失败|
+|> settlementPrice|string|结算价格。仅在 `status=Settled` 时有值|
+|> pnl|string|盈亏金额。仅在 `status=Settled` 时有值|
+|> refundStatus|string|退款状态。仅在 `status=Fail` 时有效：`Processing`（退款处理中），`Processed`（退款完成）|
+|> accountType|string|申购账户：`FUND`（资金账户），`UNIFIED`（统一账户）|
+|> toAccountType|string|结算到账账户。仅在 `status=Settled` 或 `status=Fail` 时有值|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/advance/order?category=DoubleWin&orderId=97f198e9-b14b-4703-b4a6-a4aa06ba1499 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672280218882
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "category": "DoubleWin",
+        "list": [
+            {
+                "orderId": "05184c23-8a98-456c-a2af-0ef1c45116cc",
+                "orderLinkId": "usdt-earn-009",
+                "productId": "14084",
+                "category": "DoubleWin",
+                "orderType": "Stake",
+                "investCoin": "USDT",
+                "amount": "150",
+                "underlyingAsset": "BTC",
+                "initialPrice": "66445.69",
+                "lowerPrice": "66245.69",
+                "upperPrice": "66645.69",
+                "leverage": "9.3309793178843419",
+                "settlementTime": "1775203200000",
+                "duration": "1d",
+                "createdTime": "1775107011000",
+                "updatedTime": "1775107011000",
+                "status": "Success",
+                "settlementPrice": "",
+                "pnl": "",
+                "refundStatus": "",
+                "accountType": "FUND",
+                "toAccountType": ""
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1775107200953
+}
+```

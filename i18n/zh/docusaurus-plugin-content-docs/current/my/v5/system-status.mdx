@@ -1,0 +1,186 @@
+---
+title: 取得系统状态
+sidebar_label: 取得系统状态
+---
+大型平台维护或服务故障时取得系统状态
+
+:::info
+请注意，目前有些情况下, 服务发布导致短暂停顿（持续时间少于 10 秒）或 WebSocket 中断（用户可立即重连），此类情况不会在此通知。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/system/status" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|id |false |string |Id, 唯一标识 |
+|[state](enum#state) |false |string |系统的状态|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |Object |
+|> id |string |Id, 唯一标识 |
+|> title |string |系统维​​护说明的标题 |
+|> [state](enum#state) |string |系统的状态 |
+|> begin |string |系统维​​护的开始时间，Unix时间戳记的毫秒数格式 |
+|> end |string |交易全面开放的时间，Unix时间戳记的毫秒数格式。在维护完成前，是预期结束时间；维护完成后，会变更为实际结束时间 |
+|> href |string |系统维​​护详情的超级连结,若无返回值，默认值为空 |
+|> [serviceTypes](enum#servicetypes) |array&lt;int&gt; |服务类型 |
+|> [product](enum#product) |array&lt;int&gt; |产品 |
+|> uidSuffix|array&lt;int&gt; |维护期间受影响的UID尾号 |
+|> [maintainType](enum#maintaintype) |string |维护类型 |
+|> [env](enum#env) |string |环境 |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/system/status HTTP/1.1
+Host: api-my.hata.io
+```
+
+</TabItem>
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "id": "4d95b2a0-587f-11f0-bcc9-56f28c94d6ea",
+                "title": "t06",
+                "state": "completed",
+                "begin": "1751596902000",
+                "end": "1751597011000",
+                "href": "",
+                "serviceTypes": [
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "product": [
+                    1,
+                    2
+                ],
+                "uidSuffix": [],
+                "maintainType": 1,
+                "env": 1
+            },
+            {
+                "id": "19bb6f82-587f-11f0-bcc9-56f28c94d6ea",
+                "title": "t05",
+                "state": "completed",
+                "begin": "1751254200000",
+                "end": "1751254500000",
+                "href": "",
+                "serviceTypes": [
+                    1,
+                    4
+                ],
+                "product": [
+                    1
+                ],
+                "uidSuffix": [],
+                "maintainType": 3,
+                "env": 1
+            },
+            {
+                "id": "25f4bc8c-533c-11f0-bcc9-56f28c94d6ea",
+                "title": "t04",
+                "state": "completed",
+                "begin": "1751017967000",
+                "end": "1751018096000",
+                "href": "",
+                "serviceTypes": [
+                    2
+                ],
+                "product": [
+                    2
+                ],
+                "uidSuffix": [],
+                "maintainType": 1,
+                "env": 1
+            },
+            {
+                "id": "679a9c5f-533b-11f0-bcc9-56f28c94d6ea",
+                "title": "t03",
+                "state": "completed",
+                "begin": "1751017532000",
+                "end": "1751017658000",
+                "href": "",
+                "serviceTypes": [
+                    5,
+                    4
+                ],
+                "product": [
+                    1,
+                    2
+                ],
+                "uidSuffix": [],
+                "maintainType": 2,
+                "env": 1
+            },
+            {
+                "id": "c8990f96-5332-11f0-8fd3-c241b123dd9e",
+                "title": "t02",
+                "state": "completed",
+                "begin": "1751013817000",
+                "end": "1751013890000",
+                "href": "",
+                "serviceTypes": [
+                    5,
+                    4,
+                    3,
+                    2,
+                    1
+                ],
+                "product": [
+                    4,
+                    3,
+                    2,
+                    1
+                ],
+                "uidSuffix": [],
+                "maintainType": 2,
+                "env": 1
+            },
+            {
+                "id": "f9d6842d-5331-11f0-8fd3-c241b123dd9e",
+                "title": "t01",
+                "state": "completed",
+                "begin": "1751012688000",
+                "end": "1751012760000",
+                "href": "",
+                "serviceTypes": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "product": [
+                    1,
+                    2,
+                    3,
+                    4
+                ],
+                "uidSuffix": [],
+                "maintainType": 3,
+                "env": 2
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1751858399649
+}
+```

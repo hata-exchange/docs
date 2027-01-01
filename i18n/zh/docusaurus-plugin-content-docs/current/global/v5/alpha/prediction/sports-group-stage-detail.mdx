@@ -1,0 +1,124 @@
+---
+title: 获取小组赛详情
+sidebar_label: 获取小组赛详情
+sidebar_position: 17
+---
+
+查询体育预测赛事的小组赛积分榜及赛程详情，返回所有小组的球队排名（积分、净胜球、胜/平/负）及关联比赛列表。
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/prediction/sports/group-stage-detail" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|eventType |**true** |integer |体育赛事类型。参考 [predictionEventType](../../enum#predictioneventtype-prediction-market--event-type)。第一阶段：`1`（FIFA_2026）|
+|groupName |false |string |按小组名称筛选（如 `A`、`B`……`L`，适用于 FIFA 2026）|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|groups |array |小组赛数据|
+|> groupName |string |小组标识（如 `A`）|
+|> standings |array |该小组球队积分榜，按排名升序|
+|>> rank |integer |小组内当前排名|
+|>> teamName |string |球队名称|
+|>> played |integer |已参赛场数|
+|>> won |integer |胜场数|
+|>> drawn |integer |平场数|
+|>> lost |integer |负场数|
+|>> goalsFor |integer |进球数|
+|>> goalsAgainst |integer |失球数|
+|>> goalDifference |integer |净胜球（进球数 − 失球数）|
+|>> points |integer |总积分|
+|> matches |array |该小组的比赛列表|
+|>> matchId |string |比赛 ID|
+|>> homeTeam |string |主队名称|
+|>> awayTeam |string |客队名称|
+|>> matchTime |integer |比赛开始时间戳（UTC 毫秒）|
+|>> status |integer |赛事状态。参考 [predictionMatchStatus](../../enum#predictionmatchstatus-prediction-market--match-status)|
+|>> homeScore |integer |主队得分（未开始为 `-1`）|
+|>> awayScore |integer |客队得分（未开始为 `-1`）|
+|>> eventId |string |关联的预测赛事 ID（如有开放市场）|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/prediction/sports/group-stage-detail HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "eventType": 1,
+    "groupName": "A"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "groups": [
+            {
+                "groupName": "A",
+                "standings": [
+                    {
+                        "rank": 1,
+                        "teamName": "Argentina",
+                        "played": 3,
+                        "won": 3,
+                        "drawn": 0,
+                        "lost": 0,
+                        "goalsFor": 7,
+                        "goalsAgainst": 1,
+                        "goalDifference": 6,
+                        "points": 9
+                    }
+                ],
+                "matches": [
+                    {
+                        "matchId": "match_001",
+                        "homeTeam": "Argentina",
+                        "awayTeam": "Brazil",
+                        "matchTime": 1750000000000,
+                        "status": 3,
+                        "homeScore": 2,
+                        "awayScore": 0,
+                        "eventId": "event_123"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

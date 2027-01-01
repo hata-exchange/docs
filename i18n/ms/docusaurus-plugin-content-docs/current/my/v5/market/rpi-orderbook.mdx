@@ -1,0 +1,108 @@
+---
+title: Dapatkan orderbook RPI
+sidebar_label: Dapatkan orderbook RPI
+sidebar_position: 5.5
+---
+
+Tanya data kedalaman orderbook.
+> **Meliputi: Spot**
+
+* Kontrak: data orderbook RPI 50 peringkat
+* Spot: data orderbook RPI 50 peringkat
+
+:::info
+* Respons adalah dalam format syot kilat.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/rpi_orderbook" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |false |string |Jenis produk. `spot` |
+|symbol |**true** |string |Nama simbol, seperti `BTCMYR`, huruf besar sahaja|
+|limit |**true** |integer |Had saiz bagi setiap bida dan tawaran: [1, 50]|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|s |string |Nama simbol |
+|> b |array |Bida. Untuk strim `snapshot`. Diisih mengikut harga dalam tertib menurun  |
+|>> b[0] |string |Harga bida |
+|>> b[1] |string |Saiz bida bukan RPI <ul><li>Data delta mempunyai size=0, yang bermaksud semua sebut harga bagi harga ini telah dipenuhi atau dibatalkan</li></ul>|
+|>> b[2] |string |Saiz bida RPI <ul><li>Apabila pesanan RPI bida bersilang dengan harga tawaran bukan RPI, kuantiti RPI bida tersebut menjadi tidak sah dan disembunyikan</li></ul>|
+|> a |array |Tawaran. Untuk strim `snapshot`. Diisih mengikut harga dalam tertib menaik  |
+|>> a[0] |string |Harga tawaran |
+|>> a[1] |string |Saiz tawaran bukan RPI <ul><li>Data delta mempunyai size=0, yang bermaksud semua sebut harga bagi harga ini telah dipenuhi atau dibatalkan</li></ul> |
+|>> a[2] |string |Saiz tawaran RPI <ul><li>Apabila pesanan RPI tawaran bersilang dengan harga bida bukan RPI, kuantiti RPI tawaran tersebut menjadi tidak sah dan disembunyikan</li></ul>|
+|ts |integer |Cap masa (ms) apabila sistem menjana data |
+|u |integer |ID kemas kini, sentiasa mengikut jujukan dan sepadan dengan `u` dalam [strim orderbook RPI WebSocket](../websocket/public/orderbook-rpi) 50 peringkat|
+|seq |integer |Jujukan silang <ul><li>Anda boleh menggunakan medan ini untuk membandingkan data orderbook pada peringkat yang berbeza; seq yang lebih kecil bermaksud data tersebut dijana lebih awal. </li></ul>|
+|cts |integer |Cap masa daripada enjin padanan apabila data orderbook ini dihasilkan. Ia boleh dikaitkan dengan `T` daripada [saluran dagangan awam](../websocket/public/trade#)|
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/rpi_orderbook?category=spot&symbol=BTCMYR HTTP/1.1
+Host: api-my.hata.io
+```
+
+</TabItem>
+
+<TabItem value="Go" label="Go">
+
+```go
+```
+
+</TabItem>
+<TabItem value="java" label="Java">
+
+```java
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "s": "BTCMYR",
+        "a": [
+            [
+                "116600.00",
+                "4.428",
+                "0.000"
+            ]
+        ],
+        "b": [
+            [
+                "116599.90",
+                "3.721",
+                "0.000"
+            ]
+        ],
+        "ts": 1758078286128,
+        "u": 28419362,
+        "seq": 454803359210,
+        "cts": 1758078286118
+    },
+    "retExtInfo": {},
+    "time": 1758078286162
+}
+```

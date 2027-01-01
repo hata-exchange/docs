@@ -1,0 +1,61 @@
+---
+title: Dapatkan syiling yang boleh dipindahkan
+sidebar_label: Dapatkan syiling yang boleh dipindahkan
+sidebar_position: 5
+---
+
+Dapatkan senarai syiling yang boleh dipindahkan antara setiap [jenis akaun](../../enum#accounttype)
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/transfer/query-transfer-coin-list" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[fromAccountType](../../enum#accounttype) |**true** |string |Jenis akaun asal |
+|[toAccountType](../../enum#accounttype) |**true** |string |Jenis akaun sasaran |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array|Senarai syiling (sebagai string) |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/transfer/query-transfer-coin-list?fromAccountType=UNIFIED&toAccountType=CONTRACT HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672144322595
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            "BTC",
+            "ETH"
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672144322954
+}
+```

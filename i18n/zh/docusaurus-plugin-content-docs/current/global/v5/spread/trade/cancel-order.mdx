@@ -1,0 +1,55 @@
+---
+title: 撤销价差委托单
+sidebar_label: 撤销价差委托单
+sidebar_position: 3
+---
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/spread/order/cancel" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|orderId |false |string |价差订单ID. `orderId` 和 `orderLinkId` 必传其中一个 |
+|orderLinkId |false |string |用户自定义ID. `orderId` 和 `orderLinkId` 必传其中一个 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|orderId |string |价差订单ID |
+|orderLinkId |string |用户自定义ID|
+
+:::info
+ack仅表示请求被成功接受. 请使用websocket-order推送来确认订单状态
+:::
+
+### 请求示例
+```http
+POST /v5/spread/order/cancel HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: XXXXXXX
+X-BAPI-TIMESTAMP: 1744090699418
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 48
+
+{
+    "orderLinkId": "1744072052193428476"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderId": "4496253b-b55b-4407-8c5c-29629d169caf",
+        "orderLinkId": "1744072052193428476"
+    },
+    "retExtInfo": {},
+    "time": 1744090702715
+}
+```

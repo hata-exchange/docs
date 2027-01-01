@@ -1,0 +1,350 @@
+---
+title: Cipta Pesanan Strategi
+sidebar_label: Cipta Pesanan Strategi
+sidebar_position: 1
+---
+
+Cipta pesanan strategi. Jenis strategi yang disokong: `chaseOrder`, `twap`, `iceberg`, `pov`.
+
+## Jenis strategi {#strategy-types}
+
+### TWAP (Harga Purata Berwajaran Masa) {#twap-time-weighted-average-price}
+Membahagikan pesanan besar kepada subpesanan bersaiz sama yang dilaksanakan pada selang masa tetap, meminimumkan kesan pasaran dan mencapai harga yang hampir dengan purata berwajaran masa.
+
+**Logik pelaksanaan:** `Number of sub-orders = Running Time (seconds) ÷ Frequency`. Subpesanan yang gagal dipenuhi akan dicuba semula sekali; jika tidak berjaya, subpesanan dibatalkan dan strategi diteruskan.
+
+Sila rujuk [Pengenalan kepada Strategi TWAP](https://support.hata.io) untuk butiran lanjut.
+
+| Parameter | Kekangan |
+|:---|:---|
+|Jumlah kuantiti (`size`) |Mesti ≥ Max(MinNotional × subOrders ÷ LastPrice × 1.1, MinSize × subOrders) |
+|Masa berjalan (`duration`) |5 minit – 24 jam |
+|Selang subpesanan (`interval`) |5 – 120 seconds |
+|Kuantiti subpesanan |≤ 50% daripada saiz maksimum pesanan tunggal di bursa (Perpetual/Futures) |
+|Variasi kuantiti rawak |±20% jika `isRandom` didayakan |
+
+---
+
+### Pesanan Chase (Pesanan Had Chase) {#chase-order-chase-limit-order}
+Membuat dan melaraskan pesanan had secara berterusan pada harga bida/tawaran terbaik untuk menjejaki pergerakan pasaran sehingga pesanan dipenuhi sepenuhnya, dibatalkan atau mencapai jarak kejaran maksimum.
+
+**Logik pelaksanaan:** Harga pesanan dikemas kini setiap saat. Semua Pesanan Had Chase adalah **Post Only** secara lalai (pelaksanaan maker). Jika pesanan ditolak oleh syarat Post Only 5 kali berturut-turut, strategi dibatalkan.
+
+Sila rujuk [Pesanan Had Chase](https://support.hata.io) untuk butiran lanjut.
+
+---
+
+### Pesanan Iceberg {#iceberg-order}
+Membahagikan pesanan besar kepada beberapa subpesanan yang lebih kecil dan dibuat secara berturutan, dengan hanya mendedahkan sebahagian kecil daripada jumlah saiz pesanan kepada pasaran pada satu-satu masa.
+
+**Logik pelaksanaan:** Setiap subpesanan memasuki orderbook → setelah dipenuhi, subpesanan seterusnya dibuat secara automatik → berulang sehingga kuantiti penuh dilaksanakan.
+
+Sila rujuk [Pesanan Iceberg](https://support.hata.io) untuk butiran lanjut.
+
+**Keutamaan pesanan:**
+
+| Keutamaan | Tingkah laku pelaksanaan |
+|:---|:---|
+|`Chase Limit (Taker)` |Beli pada Ask1 / Jual pada Bid1; mengutamakan kelajuan |
+|`Chase Limit` |Beli pada Bid1 / Jual pada Ask1; pelaksanaan maker |
+|`Chase Limit (offset)` |Jarak tetap daripada Ask1/Bid1; mengimbangi kelajuan dan kos |
+|`Fixed Prices` |Semua subpesanan dibuat pada satu harga tetap |
+
+---
+
+### Pesanan POV (Peratusan Volum) {#pov-order-percentage-of-volume}
+Menyertai volum pasaran pada kadar tetap, dengan menentukan saiz setiap subpesanan secara dinamik sebagai peratusan aktiviti dagangan yang diperhatikan atau kedalaman orderbook untuk meminimumkan kesan pasaran.
+
+**Logik pelaksanaan:** Pada setiap `interval`, strategi mengambil sampel aktiviti pasaran berdasarkan mod yang dipilih → mengira kuantiti subpesanan menggunakan `participationRate` → membuat pesanan → berulang sehingga `maxQty` (`size`) dicapai atau `maxDuration` (`duration`) tamat. Menetapkan `interval` kepada `0` akan melaksanakan sekali dengan serta-merta (mod OneTime).
+
+**Nota:** POV menyokong Perpetual sahaja (`UTA_USDT`, `UTA_USDC`, `UTA_INVERSE`, `UTA_INVERSE_FUTURE`, `UTA_USDT_FUTURE`). Spot tidak disokong. Apabila `interval` > `0`, sekurang-kurangnya satu daripada `size` atau `duration` mesti diberikan.
+
+**Mod pelaksanaan (`povParams.mode`):**
+
+| Mod | Jenis pesanan | Rujukan volum |
+|:---|:---|:---|
+|`TradedVolume` |Pesanan pasaran |Volum dagangan sejarah sepanjang `referenceWindow` saat; julat: [60, 14400] |
+|`OppositeSideLiquidity` |Had taker pada bida/tawaran terbaik |Kedalaman orderbook sisi bertentangan; peringkat Top-N melalui `depthReference` [1, 10] |
+|`SameSideLiquidity` |Had Post-Only pada bida/tawaran terbaik |Kedalaman orderbook sisi sama; peringkat Top-N melalui `depthReference` [1, 10]; pelaksanaan maker sahaja |
+
+---
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/strategy/create" />
+
+### Parameter permintaan {#request-parameters}
+<Tabs groupId="strategy-type">
+<TabItem value="twap" label="TWAP" default>
+    <table border="0.8">
+        <tr>
+            <th>Parameter</th><th>Wajib</th><th>Jenis</th><th>Keterangan</th>
+        </tr>
+        <tr>
+            <td>category</td><td><b>true</b></td><td>string</td><td>Jenis produk. <code>UTA_USDT</code>(Perpetual USDT), <code>UTA_USDC</code>(Perpetual USDC), <code>UTA_SPOT</code>(Spot), <code>UTA_INVERSE</code>(Perpetual Inverse), <code>UTA_INVERSE_FUTURE</code>(Futures Inverse), <code>UTA_USDT_FUTURE</code>(Futures USDT)</td>
+        </tr>
+        <tr>
+            <td>symbol</td><td><b>true</b></td><td>string</td><td>Nama simbol, cth. <code>BTCUSDT</code></td>
+        </tr>
+        <tr>
+            <td>side</td><td><b>true</b></td><td>string</td><td><code>Buy</code>, <code>Sell</code></td>
+        </tr>
+        <tr>
+            <td>size</td><td>false</td><td>string</td><td>Jumlah kuantiti pesanan (syiling). Salah satu daripada "size" atau "positionValue" <b>diperlukan</b></td>
+        </tr>
+        <tr>
+            <td>positionValue</td><td>false</td><td>string</td><td>Jumlah kuantiti pesanan (nilai). Salah satu daripada "size" atau "positionValue" <b>diperlukan</b></td>
+        </tr>
+        <tr>
+            <td>strategyType</td><td><b>true</b></td><td>string</td><td>Jenis strategi. <code>twap</code></td>
+        </tr>
+        <tr>
+            <td>duration</td><td><b>true</b></td><td>integer</td><td>Jumlah tempoh pelaksanaan dalam saat. Julat: [300, 86400]. Mesti boleh dibahagi dengan <code>interval</code></td>
+        </tr>
+        <tr>
+            <td>reduceOnly</td><td>false</td><td>boolean</td><td>Pesanan kurangkan sahaja, mesti ditetapkan kepada <code>true</code> semasa mengurangkan posisi. <code>true</code>, <code>false</code></td>
+        </tr>
+        <tr>
+            <td>positionIdx</td><td>false</td><td>integer</td><td>Indeks posisi. <code>0</code>: mod sehala, <code>1</code>: sisi beli dalam mod lindung nilai, <code>2</code>: sisi jual dalam mod lindung nilai. <b>Wajib</b> untuk mod lindung nilai</td>
+        </tr>
+        <tr>
+            <td>leverageType</td><td>false</td><td>integer</td><td>Jenis leveraj spot. <code>0</code>: biasa, <code>1</code>: pinjam untuk berdagang (<code>UTA_SPOT</code> sahaja)</td>
+        </tr>
+        <tr>
+            <td>interval</td><td>false</td><td>integer</td><td>Selang penempatan subpesanan dalam saat. <code>5</code>, <code>10</code>, <code>15</code>, <code>30</code>(lalai), <code>60</code>, <code>120</code></td>
+        </tr>
+        <tr>
+            <td>isRandom</td><td>false</td><td>boolean</td><td>Sama ada untuk merawakkan kuantiti setiap subpesanan sebanyak ±20%</td>
+        </tr>
+        <tr>
+            <td>triggerPrice</td><td>false</td><td>string</td><td>Tetapan lanjutan (Harga pencetus): Strategi diaktifkan apabila harga pasaran mencapai nilai ini</td>
+        </tr>
+        <tr>
+            <td>maxChasePrice</td><td>false</td><td>string</td><td>Tetapan lanjutan (Harga Henti): Strategi ditamatkan apabila harga dagangan terakhir mencapai nilai ini</td>
+        </tr>
+        <tr>
+            <td>chaseDistance</td><td>false</td><td>string</td><td>Tetapan lanjutan - ordertype=Limit (lalai: market): Jarak harga daripada bida/tawaran terbaik (nilai mutlak), cth. <code>"0.5"</code>. Saling eksklusif dengan <code>chasePercentE4</code>; <code>chaseDistance</code> diutamakan jika kedua-duanya ditetapkan</td>
+        </tr>
+        <tr>
+            <td>chasePercentE4</td><td>false</td><td>integer</td><td>Tetapan lanjutan - ordertype=Limit (lalai: market): Ofset harga daripada bida/tawaran terbaik dalam mata asas (1/10000), cth. <code>100</code> = 1%. Saling eksklusif dengan <code>chaseDistance</code></td>
+        </tr>
+    </table>
+</TabItem>
+
+<TabItem value="chaseOrder" label="Chase Order">
+    <table border="0.8">
+        <tr>
+            <th>Parameter</th><th>Wajib</th><th>Jenis</th><th>Keterangan</th>
+        </tr>
+        <tr>
+            <td>category</td><td><b>true</b></td><td>string</td><td>Jenis produk. <code>UTA_USDT</code>(Perpetual USDT), <code>UTA_USDC</code>(Perpetual USDC), <code>UTA_SPOT</code>(Spot), <code>UTA_INVERSE</code>(Perpetual Inverse), <code>UTA_INVERSE_FUTURE</code>(Futures Inverse), <code>UTA_USDT_FUTURE</code>(Futures USDT)</td>
+        </tr>
+        <tr>
+            <td>symbol</td><td><b>true</b></td><td>string</td><td>Nama simbol, cth. <code>BTCUSDT</code></td>
+        </tr>
+        <tr>
+            <td>side</td><td><b>true</b></td><td>string</td><td><code>Buy</code>, <code>Sell</code></td>
+        </tr>
+        <tr>
+            <td>size</td><td>false</td><td>string</td><td>Jumlah kuantiti pesanan (syiling). Salah satu daripada "size" atau "positionValue" <b>diperlukan</b></td>
+        </tr>
+        <tr>
+            <td>positionValue</td><td>false</td><td>string</td><td>Jumlah kuantiti pesanan (nilai). Salah satu daripada "size" atau "positionValue" <b>diperlukan</b></td>
+        </tr>
+        <tr>
+            <td>strategyType</td><td><b>true</b></td><td>string</td><td>Jenis strategi. <code>chaseOrder</code></td>
+        </tr>
+        <tr>
+            <td>reduceOnly</td><td>false</td><td>boolean</td><td>Pesanan kurangkan sahaja, mesti ditetapkan kepada <code>true</code> semasa mengurangkan posisi. <code>true</code>, <code>false</code></td>
+        </tr>
+        <tr>
+            <td>positionIdx</td><td>false</td><td>integer</td><td>Indeks posisi. <code>0</code>: mod sehala, <code>1</code>: sisi beli dalam mod lindung nilai, <code>2</code>: sisi jual dalam mod lindung nilai. <b>Wajib</b> untuk mod lindung nilai</td>
+        </tr>
+        <tr>
+            <td>leverageType</td><td>false</td><td>integer</td><td>Jenis leveraj spot. <code>0</code>: biasa, <code>1</code>: pinjam untuk berdagang (<code>UTA_SPOT</code> sahaja)</td>
+        </tr>
+        <tr>
+            <td>chaseDistance</td><td>false</td><td>string</td><td>Jarak harga daripada bida/tawaran terbaik (nilai mutlak), cth. <code>"0.5"</code>. Saling eksklusif dengan <code>chasePercentE4</code>; <code>chaseDistance</code> diutamakan jika kedua-duanya ditetapkan</td>
+        </tr>
+        <tr>
+            <td>chasePercentE4</td><td>false</td><td>integer</td><td>Ofset harga daripada bida/tawaran terbaik dalam mata asas (1/10000), cth. <code>100</code> = 1%, julat: [0, 500]. Saling eksklusif dengan <code>chaseDistance</code></td>
+        </tr>
+        <tr>
+            <td>triggerPrice</td><td>false</td><td>string</td><td>Tetapan lanjutan (Harga pencetus): Strategi diaktifkan apabila harga pasaran mencapai nilai ini</td>
+        </tr>
+        <tr>
+            <td>maxChasePrice</td><td>false</td><td>string</td><td>Tetapan lanjutan (Harga kejaran maksimum): Kejaran dihentikan apabila harga dagangan terakhir mencapai nilai ini</td>
+        </tr>
+    </table>
+</TabItem>
+
+<TabItem value="iceberg" label="Iceberg">
+    <table border="0.8">
+        <tr>
+            <th>Parameter</th><th>Wajib</th><th>Jenis</th><th>Keterangan</th>
+        </tr>
+        <tr>
+            <td>category</td><td><b>true</b></td><td>string</td><td>Jenis produk. <code>UTA_USDT</code>(Perpetual USDT), <code>UTA_USDC</code>(Perpetual USDC), <code>UTA_SPOT</code>(Spot), <code>UTA_INVERSE</code>(Perpetual Inverse), <code>UTA_INVERSE_FUTURE</code>(Futures Inverse), <code>UTA_USDT_FUTURE</code>(Futures USDT)</td>
+        </tr>
+        <tr>
+            <td>symbol</td><td><b>true</b></td><td>string</td><td>Nama simbol, cth. <code>BTCUSDT</code></td>
+        </tr>
+        <tr>
+            <td>side</td><td><b>true</b></td><td>string</td><td><code>Buy</code>, <code>Sell</code></td>
+        </tr>
+        <tr>
+            <td>size</td><td>false</td><td>string</td><td>Jumlah kuantiti pesanan (syiling). Salah satu daripada "size" atau "positionValue" <b>diperlukan</b></td>
+        </tr>
+        <tr>
+            <td>positionValue</td><td>false</td><td>string</td><td>Jumlah kuantiti pesanan (nilai). Salah satu daripada "size" atau "positionValue" <b>diperlukan</b></td>
+        </tr>
+        <tr>
+            <td>strategyType</td><td><b>true</b></td><td>string</td><td>Jenis strategi. <code>iceberg</code></td>
+        </tr>
+        <tr>
+            <td>reduceOnly</td><td>false</td><td>boolean</td><td>Pesanan kurangkan sahaja, mesti ditetapkan kepada <code>true</code> semasa mengurangkan posisi. <code>true</code>, <code>false</code></td>
+        </tr>
+        <tr>
+            <td>positionIdx</td><td>false</td><td>integer</td><td>Indeks posisi. <code>0</code>: mod sehala, <code>1</code>: sisi beli dalam mod lindung nilai, <code>2</code>: sisi jual dalam mod lindung nilai. <b>Wajib</b> untuk mod lindung nilai</td>
+        </tr>
+        <tr>
+            <td>leverageType</td><td>false</td><td>integer</td><td>Jenis leveraj spot. <code>0</code>: biasa, <code>1</code>: pinjam untuk berdagang (<code>UTA_SPOT</code> sahaja)</td>
+        </tr>
+        <tr>
+            <td>subSize</td><td>false</td><td>string</td><td>Kuantiti bagi setiap subpesanan. Saling eksklusif dengan <code>orderCount</code>; <code>subSize</code> diutamakan jika kedua-duanya ditetapkan</td>
+        </tr>
+        <tr>
+            <td>orderCount</td><td>false</td><td>integer</td><td>Bilangan subpesanan. Saling eksklusif dengan <code>subSize</code> atau <code>subPositionValue</code></td>
+        </tr>
+        <tr>
+            <td>subPositionValue</td><td>false</td><td>string</td><td>Nilai pesanan bagi setiap subpesanan. Saling eksklusif dengan <code>orderCount</code>; <code>subPositionValue</code> diutamakan jika kedua-duanya ditetapkan</td>
+        </tr>
+        <tr>
+            <td>postOnly</td><td>false</td><td>integer</td><td>Mod maker sahaja. <code>0</code>: post-only (maker sahaja), <code>1</code>: taker dibenarkan</td>
+        </tr>
+        <tr>
+            <td>maxChasePrice</td><td>false</td><td>string</td><td>Parameter had harga. Pesanan beli hanya dibuat apabila harga berada pada atau di bawah had ini dan dijeda jika harga naik melebihi had tersebut. Pesanan jual hanya dibuat apabila harga berada pada atau di atas had ini dan dijeda jika harga jatuh di bawah had tersebut</td>
+        </tr>
+         <tr>
+            <td>limitPrice</td><td>false</td><td>string</td><td><b>Keutamaan pesanan: Harga Had</b>, harga had yang digunakan untuk semua subpesanan</td>
+        </tr>
+        <tr>
+            <td>chaseDistance</td><td>false</td><td>string</td><td><b>Keutamaan pesanan: Had Chase (ofset)</b>, Jarak harga daripada bida/tawaran terbaik (nilai mutlak), cth. <code>"0.5"</code>. Saling eksklusif dengan <code>chasePercentE4</code>; <code>chaseDistance</code> diutamakan jika kedua-duanya ditetapkan. <br/><b>Keutamaan pesanan: Had Chase (Taker)</b>, <code>"-1"</code> bermaksud dipenuhi serta-merta pada harga pihak lawan</td>
+        </tr>
+        <tr>
+            <td>chasePercentE4</td><td>false</td><td>integer</td><td><b>Keutamaan pesanan: Had Chase (ofset)</b>, Ofset harga daripada bida/tawaran terbaik dalam mata asas (1/10000), cth. <code>100</code> = 1%, julat: [0, 100]. Saling eksklusif dengan <code>chaseDistance</code></td>
+        </tr>
+    </table>
+</TabItem>
+<TabItem value="pov" label="POV">
+    <table border="0.8">
+        <tr>
+            <th>Parameter</th><th>Wajib</th><th>Jenis</th><th>Keterangan</th>
+        </tr>
+        <tr>
+            <td>category</td><td><b>true</b></td><td>string</td><td>Jenis produk. <code>UTA_USDT</code>(Perpetual USDT), <code>UTA_USDC</code>(Perpetual USDC), <code>UTA_INVERSE</code>(Perpetual Inverse), <code>UTA_INVERSE_FUTURE</code>(Futures Inverse), <code>UTA_USDT_FUTURE</code>(Futures USDT)</td>
+        </tr>
+         <tr>
+            <td>strategyType</td><td><b>true</b></td><td>string</td><td>Jenis strategi. <code>pov</code></td>
+        </tr>
+        <tr>
+            <td>symbol</td><td><b>true</b></td><td>string</td><td>Nama simbol, cth. <code>BTCUSDT</code></td>
+        </tr>
+        <tr>
+            <td>side</td><td><b>true</b></td><td>string</td><td><code>Buy</code>, <code>Sell</code></td>
+        </tr>
+        <tr>
+            <td>size</td><td>false</td><td>string</td><td>Jumlah kuantiti pesanan (syiling). <b>Wajib</b> salah satu daripada "size" atau "duration"</td>
+        </tr>
+        <tr>
+            <td>duration</td><td>false</td><td>integer</td><td>Jumlah tempoh pelaksanaan dalam saat. Julat: [900, 86400]. <b>Wajib</b> salah satu daripada "size" atau "duration"</td>
+        </tr>
+        <tr>
+            <td>interval</td><td>false</td><td>integer</td><td>Selang penempatan subpesanan dalam saat. "0": pelaksanaan sekali sahaja, jika tidak, julat: [5, 3600]</td>
+        </tr>
+        <tr>
+            <td>reduceOnly</td><td>false</td><td>boolean</td><td>Pesanan kurangkan sahaja, mesti ditetapkan kepada <code>true</code> semasa mengurangkan posisi. <code>true</code>, <code>false</code></td>
+        </tr>
+        <tr>
+            <td>positionIdx</td><td>false</td><td>integer</td><td>Indeks posisi. <code>0</code>: mod sehala, <code>1</code>: sisi beli dalam mod lindung nilai, <code>2</code>: sisi jual dalam mod lindung nilai. <b>Wajib</b> untuk mod lindung nilai</td>
+        </tr>
+        <tr>
+            <td>povParams</td><td><b>true</b></td><td>object</td><td>Objek parameter</td>
+        </tr>
+        <tr>
+            <td>> mode</td><td><b>true</b></td><td>string</td><td>Mod pelaksanaan, <code>TradedVolume</code>: membuat pesanan pasaran berdasarkan volum sejarah<br/><code>OppositeSideLiquidity</code>: membuat pesanan had taker pada BBO berdasarkan kedalaman pihak lawan, <code>SameSideLiquidity</code>: membuat pesanan post-only pada BBO berdasarkan sisi pesanan</td>
+        </tr>
+        <tr>
+            <td>> participationRate</td><td><b>true</b></td><td>string</td><td>Kadar penyertaan, julat: [1, 100], menyokong 1 tempat perpuluhan. cth., <code>"25.1"</code>=25.1%</td>
+        </tr>
+        <tr>
+            <td>> referenceWindow</td><td>false</td><td>string</td><td><b>Wajib</b> apabila "mode"=<code>TradedVolume</code>, tetingkap rujukan untuk volum dagangan sejarah, julat: [60, 14400]</td>
+        </tr>
+        <tr>
+            <td>> depthReference</td><td>false</td><td>integer</td><td><b>Wajib</b> apabila "mode"=<code>OppositeSideLiquidity</code> atau <code>SameSideLiquidity</code>, kedalaman rujukan, julat: [1, 10]</td>
+        </tr>
+    </table>
+</TabItem>
+</Tabs>
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----- |:-----|----- |
+|strategyId |string |ID strategi (format UUID) |
+|result |string |Hasil pelaksanaan. `null` jika penciptaan berjaya |
+
+### Contoh permintaan {#request-example}
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/strategy/create HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773711467000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "side": "Buy",
+    "symbol": "BTCUSDT",
+    "reduceOnly": false,
+    "category": "UTA_USDT",
+    "size": "0.1",
+    "positionIdx": 1,
+    "strategyType": "chaseOrder",
+    "chasePrice": "75967.7",
+    "maxChasePrice": "83564.5",
+    "triggerPrice": "75000.0"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "strategyId": "119b6211-2611-461b-be5e-5ac557099e82",
+        "result": null
+    },
+    "retExtInfo": {},
+    "time": 1773711467052
+}
+```

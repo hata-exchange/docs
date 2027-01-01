@@ -1,0 +1,47 @@
+---
+title: Dapatkan Kuantiti Maksimum
+sidebar_label: Dapatkan Kuantiti Maksimum
+sidebar_position: 8
+---
+
+Semak kuantiti pesanan maksimum bagi simbol yang diberikan.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spread/max-qty" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|symbol |**true** |string |Nama simbol spread|
+|side |**true** |string |Sisi pesanan. `1`: Beli, `2`: Jual|
+|orderPrice |**true** |string |Harga pesanan|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|ab |string |Kuantiti pesanan maksimum|
+
+### Contoh permintaan {#request-example}
+
+```http
+GET /v5/spread/max-qty?symbol=SOLUSDT_SOL/USDT&side=1&orderPrice=50000 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1773230920000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+### Contoh respons {#response-example}
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "ab": "1992.55199490"
+    },
+    "retExtInfo": {},
+    "time": 1774318807656
+}
+```

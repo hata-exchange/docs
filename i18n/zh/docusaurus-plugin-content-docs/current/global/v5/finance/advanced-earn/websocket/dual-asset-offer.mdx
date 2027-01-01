@@ -1,0 +1,106 @@
+---
+title: 双币投资报价
+sidebar_label: 双币投资报价
+sidebar_position: 1
+---
+### WebSocket URL
+
+- **主网 (Mainnet):**<br/>
+理财 (Earn): `wss://stream.hata.io/v5/public/fp`<br/>
+
+- **测试网 (Testnet):**<br/>
+理财 (Earn): `wss://stream.hata.io/v5/public/fp`<br/>
+
+### 描述 (Desc)
+* 订阅 `earn.dualassets.offers` 主题，以接收所有上线双币投资产品的实时报价更新。
+
+* 推播范围：**所有上线产品报价的完整快照**
+
+* 建议使用方式：
+
+    1. 使用 [获取产品报价](../dual-asset/product-quote) 以获取初始报价
+    2. 订阅 WebSocket 主题以获取实时更新
+    3. 下单时，请使用来自 WebSocket 的最新 selectPrice 与 apyE8
+    4. 若 WebSocket 断线，请改用 REST 接口 (fallback)
+
+### 主题 (Topic): `earn.dualassets.offers`
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|topic | string  | 主题名称 |
+|data |array |列表 |
+| > p | int64 | 产品 ID |
+| > c | string | 当前价格 |
+| > b | array of objects | 低买价格列表 |
+| >> s | string | 所选价格 |
+| >> a | int64 | 年化收益率，e8 精度 |
+| >> m | string | 该价位的最大投资金额 |
+| >> x |string|报价过期时间，Unix 时间戳 (毫秒)|
+| > s | array of objects | 高卖价格列表 |
+| >> s | string | 所选价格 |
+| >> a | int64 | 年化收益率，e8 精度 |
+| >> m | string |该价位的最大投资金额 |
+| >> x |string|报价过期时间，Unix 时间戳 (毫秒)|
+
+
+### 订阅示例
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "earn.dualassets.offers"
+    ]
+}
+```
+
+### 推播示例
+
+```json
+{
+  "topic": "earn.dualassets.offers",
+  "data": [
+    {
+      "p": "36352",
+      "c": "74168.46",
+      "b": [
+        {
+          "s": "74142",
+          "a": "979209000",
+          "m": "2000",
+          "x": "1773825237781"
+        }
+      ],
+      "s": [
+        {
+          "s": "74142",
+          "a": "979209000",
+          "m": "0.02697492",
+          "x": "1773825237781"
+        }
+      ]
+    },
+    {
+      "p": "36382",
+      "c": "74168.46",
+      "b": [
+        {
+          "s": "74142",
+          "a": "890190000",
+          "m": "2000",
+          "x": "1773825237781"
+        }
+      ],
+      "s": [
+        {
+          "s": "74142",
+          "a": "890190000",
+          "m": "0.02697492",
+          "x": "1773825237781"
+        }
+      ]
+    }
+  ]
+}
+
+```

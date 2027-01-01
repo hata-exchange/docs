@@ -1,0 +1,72 @@
+---
+title: 查询赎回预估金额
+sidebar_label: 查询赎回预估金额
+sidebar_position: 6
+---
+
+:::info
+* 需要身份验证。每秒**最多 10 次请求**。
+* API 密钥需要具备 Earn（理财）权限。
+* 这是提交赎回订单前的**必要前置步骤**。结果在服务端缓存 10 分钟，并在提交赎回订单时进行验证。若缓存已过期，请在重试前重新调用本接口。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/advance/get-redeem-est-amount-list" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|category |**true**|string|产品类型，`SmartLeverage`|
+|positionIds|**true**|string|要查询的仓位 ID（逗号分隔），最多 5 个，例如：`897,898`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|list|array|列表|
+|> success|bool|是否成功获取|
+|> positionId|string|仓位 ID|
+|> estRedeemAmount|string|以 `investCoin` 计的预估赎回金额|
+|> estRedeemTime|string|预计到账时间，毫秒级 Unix 时间戳|
+|> slippageRate|string|此次赎回的滑点容忍率|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/advance/get-redeem-est-amount-list?category=SmartLeverage&positionIds=1277,1260 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672280218882
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "success": true,
+                "positionId": "1260",
+                "estRedeemAmount": "975.0977",
+                "estRedeemTime": "1775038305626",
+                "slippageRate": "0.97"
+            },
+            {
+                "success": true,
+                "positionId": "1277",
+                "estRedeemAmount": "76.8356",
+                "estRedeemTime": "1775038305615",
+                "slippageRate": "0.97"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1775038005629
+}
+```

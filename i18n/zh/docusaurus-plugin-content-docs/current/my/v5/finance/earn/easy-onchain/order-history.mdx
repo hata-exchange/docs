@@ -1,0 +1,97 @@
+---
+title: 查询质押/赎回订单历史
+sidebar_label: 查询质押/赎回订单历史
+sidebar_position: 3
+---
+:::info
+API key需要"理财""权限
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/order" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|category|**true**|string|`OnChain` <br/>**备注**: 仅支持链上赚币|
+|orderId|false|string|系统生成的订单ID <ul><li>对于category = `OnChain`, orderId和orderLinkId二者*必须*传其一</li><li>如果都传入, 确保二者是来自同一笔订单, 否则返回空</li></ul>|
+|orderLinkId|false|string|自定义订单ID<br/>**备注**: 如果orderLinkId有复用, 则仅用orderLinkId查询时, 总是返回最近的那笔订单|
+| productId   | false    | string    | 产品ID                                                                                                                      |
+|startTime |false |integer |开始时间戳 (毫秒)<ul><li>startTime 和 endTime都不传入, 则默认返回最近7天的数据</li><li>startTime 和 endTime都传入的话, 则确保endTime - startTime &lt;= 7天</li></ul>|
+|endTime |false |integer |结束时间戳 (毫秒)|
+|limit |false |integer |每页数量限制. [`1`, `100`]. 默认: `50`|
+|cursor |false |string |游标，用于翻页|
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|nextPageCursor |string |游标，用于翻页 |
+|list|array|Object|
+|> coin|string |币种名称 |
+|> orderValue|string |质押/赎回数量|
+|> orderType|string |`Redeem`, `Stake`|
+|> orderId|string |系统生成的订单ID|
+|> orderLinkId|string |自定义订单ID|
+|> status|string |订单状态 `Success`, `Fail`, `Pending`|
+|> createdAt|string |订单创建时间 (毫秒)|
+|> productId|string |产品ID|
+|> updatedAt|string |订单更新时间 (毫秒)|
+|> swapOrderValue|string |到手金额. 仅适用于 LST OnChain|
+|> estimateRedeemTime|string |预计赎回时间 毫秒级（只有赎回订单展示）. 仅适用于 OnChain|
+|> estimateStakeTime|string |预计质押时间 毫秒级（只有质押订单展示）.仅适用于 OnChain |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/order?orderId=0572b030-6a0b-423f-88c4-b6ce31c0c82d&category=OnChain HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739937044221
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "coin": "BTC",
+                "orderValue": "1000",
+                "orderType": "Stake",
+                "orderId": "ad98d473-4e17-46da-ab30-5563f62a97fa",
+                "orderLinkId": "",
+                "status": "Success",
+                "createdAt": "1759983689000",
+                "productId": "428",
+                "updatedAt": "1759983689000",
+                "swapOrderValue": "",
+                "estimateRedeemTime": "",
+                "estimateStakeTime": ""
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1759983796197
+}
+```

@@ -1,0 +1,101 @@
+---
+title: 查询历史 APR
+sidebar_label: 查询历史 APR
+sidebar_position: 7
+---
+:::info
+不需要鉴权
+:::
+
+:::note
+最多可查询 6 个月的历史 APR 数据。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/apr-history" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|category|**true**|string|`FlexibleSaving`,`OnChain`|
+|productId|**true**|string|产品 ID，从 [GET /v5/earn/product](product-info.mdx) 获取|
+|startTime|false|integer|查询开始时间戳 (ms)。若 `startTime` 和 `endTime` 均不传，默认返回最近 7 天的数据|
+|endTime|false|integer|查询结束时间戳 (ms)，与 `startTime` 的间隔不超过 182 天|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array|Object|
+|> timestamp|string|该记录对应日期零点的 Unix 毫秒时间戳|
+|> apr|string|APR，decimal 字符串，如 `"0.055"` 表示 5.5%|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/apr-history?productId=8&category=OnChain HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "timestamp": "1773705600000",
+                "apr": "15%"
+            },
+            {
+                "timestamp": "1773619200000",
+                "apr": "15%"
+            },
+            {
+                "timestamp": "1773532800000",
+                "apr": "15%"
+            },
+            {
+                "timestamp": "1773446400000",
+                "apr": "15%"
+            },
+            {
+                "timestamp": "1773360000000",
+                "apr": "15%"
+            },
+            {
+                "timestamp": "1773273600000",
+                "apr": "15%"
+            },
+            {
+                "timestamp": "1773187200000",
+                "apr": "15%"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1773741812091
+}
+```

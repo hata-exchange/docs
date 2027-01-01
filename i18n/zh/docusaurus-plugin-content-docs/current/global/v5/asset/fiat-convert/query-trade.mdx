@@ -1,0 +1,72 @@
+---
+title: 查询报价单状态
+sidebar_label: 查询报价单状态
+sidebar_position: 4  
+---  
+
+### HTTP 请求  
+<APIEndpoint method="GET" url="/v5/fiat/trade-query" />  
+
+### 请求参数  
+| 参数 | 是否必需 | 类型 | 说明 |  
+|:----- |:-------|:-----|------ |  
+| tradeNo | 否 | string | 交易订单号，`tradeNo` 或 `merchantRequestId` 必须提供一个 |  
+| merchantRequestId | 否 | string | 自定义请求 ID，`tradeNo` 或 `merchantRequestId` 必须提供一个 |  
+
+### 响应参数  
+| 参数 | 类型 | 说明 |  
+|:----- |:-----|----- |  
+|result |object |object|
+| > tradeNo | string | 交易订单号|  
+| > status | string | 交易状态：<ul><li>processing</li><li>success</li><li>failed</li></ul> |  
+| > quoteTxId | string | 报价交易 ID，系统生成，用于确认报价 |  
+| > exchangeRate | string | 汇率 |  
+| > fromCoin | string | 转换前的币种（卖出的币种） |  
+| > fromCoinType | string | 转换前的币种类型：`fiat` 或 `crypto` |  
+| > toCoin | string | 转换后的币种（买入的币种） |  
+| > toCoinType | string | 转换后的币种类型：`fiat` 或 `crypto` |  
+| > fromAmount | string | 转换前的币种数量（卖出数量） |  
+| > toAmount | string | 转换后的币种数量（根据汇率买入的数量） |  
+| > createdAt | string | 交易创建时间 |  
+| > subUserId | string | 用户在 Hata 平台的子用户 ID |  
+
+### 请求示例  
+
+<Tabs groupId="programming-languages">  
+<TabItem value="http" label="HTTP">  
+
+```http  
+GET /v5/fiat/trade-query?tradeNo=TradeNo123456 HTTP/1.1  
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX  
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx  
+X-BAPI-TIMESTAMP: 1720074159814  
+X-BAPI-RECV-WINDOW: 5000  
+```  
+
+</TabItem>  
+
+</Tabs>  
+
+### 响应示例  
+
+```json  
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "tradeNo": "TradeNo123456",
+        "status": "success",
+        "quoteTaxId": "QuoteTaxId123456",
+        "exchangeRate": "1.0",
+        "fromCoin": "GEL",
+        "fromCoinType": "fiat",
+        "toCoin": "USDT",
+        "toCoinType": "crypto",
+        "fromAmount": "100",
+        "toAmount": "100",
+        "createdAt": "1764558832014",
+        "subUserId": "123456"
+    }
+}
+```

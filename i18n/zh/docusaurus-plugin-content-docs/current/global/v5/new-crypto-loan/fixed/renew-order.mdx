@@ -1,0 +1,86 @@
+---
+title: 查询个人续借订单
+sidebar_label: 查询个人续借订单
+sidebar_position: 9.5
+---
+> 权限: "现货"<br/>
+> 频率: 5次/秒
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/crypto-loan-fixed/renew-info" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|orderId|false|string|借款订单 ID|
+|orderCurrency|false|string|借款币种名称|
+|limit |false |string |每页数量限制. [`1`, `100`]. 默认: `10`|
+|cursor |false |string |游标，用于分页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array|Object|
+|> borrowCurrency|string |放款币种|
+|> amount|string |放款金额|
+|> autoRepay|integer |`1`:自动还款; `2`:转活期; `0`: 不自动还款. 兼容存量订单;|
+|> contractNo|string |合约编号|
+|> dueTime|string |到期时间|
+|> orderId|integer |订单编号|
+|> loanId|string |贷款编号|
+|> renewLoanNo|string |续贷编号|
+|> time|string |时间戳|
+|nextPageCursor |string |请参考 `cursor` 请求参数|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan-fixed/renew-info HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1752655239825
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "list": [
+            {
+                "amount": "11",
+                "autoRepay": 2,
+                "borrowCurrency": "USDT",
+                "contractNo": "2092164378648656896",
+                "dueTime": "1766750400000",
+                "loanId": "2364",
+                "orderId": 49,
+                "renewLoanNo": "2092170365690461952",
+                "time": "1764142142913"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1764208336537
+}
+```

@@ -1,0 +1,191 @@
+---
+title: Sahkan input grid
+sidebar_label: Sahkan input grid
+sidebar_position: 1
+---
+
+Sahkan parameter input bot grid futures dan kembalikan julat yang dibenarkan. Gunakan sebelum mencipta bot grid futures untuk memastikan parameter berada dalam batas yang sah.
+
+:::info
+- **Bila perlu dipanggil:**<br/>
+Sentiasa panggil endpoint ini sebelum [Cipta bot grid futures](./create).
+
+- **`check_code`:**<br/>
+`FGRID_CHECK_CODE_SUCCESS` = semua parameter sah. Sebarang nilai lain mengenal pasti parameter tertentu yang di luar julat.
+
+- **Had kadar:**<br/>
+10 permintaan sesaat bagi setiap UID.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/fgridbot/validate" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----------|:---------|:-----|---------|
+|symbol |**true** |string |Simbol pasangan dagangan, huruf besar sahaja (cth. `BTCUSDT`)|
+|cell_number |**true** |integer |Bilangan aras grid, minimum 2|
+|min_price |**true** |string |Batas harga bawah julat grid (string perpuluhan)|
+|max_price |**true** |string |Batas harga atas julat grid (string perpuluhan)|
+|leverage |**true** |string |Leveraj posisi, mestilah >= 1 (cth. `"5"`)|
+|grid_type |**true** |integer |Jenis jarak grid: `1` Aritmetik, `2` Geometri|
+|grid_mode |**true** |integer |Arah strategi: `1` Neutral, `2` Long, `3` Short|
+|stop_loss_price |false |string |Harga pencetus henti rugi (string perpuluhan). Digunakan apabila `tp_sl_type` merangkumi SL berasaskan harga|
+|take_profit_price |false |string |Harga pencetus ambil untung (string perpuluhan). Digunakan apabila `tp_sl_type` merangkumi TP berasaskan harga|
+|tp_sl_type |false |integer |Mod pencetus TP/SL: `1` Kedua-duanya %, `2` Kedua-duanya harga, `3` Harga TP+% SL, `4` % TP+harga SL|
+|entry_price |false |string |Harga pencetus masuk untuk pengaktifan tertangguh (string perpuluhan)|
+|stop_loss_per |false |string |Henti rugi sebagai peratusan (cth. `"10"` bermaksud 10%). Digunakan apabila `tp_sl_type` merangkumi SL berasaskan peratusan|
+|take_profit_per |false |string |Ambil untung sebagai peratusan (cth. `"20"` bermaksud 20%). Digunakan apabila `tp_sl_type` merangkumi TP berasaskan peratusan|
+|trailing_stop_per |false |string |Panggil balik henti rugi jejak sebagai peratusan (cth. `"5"` bermaksud 5%)|
+|init_margin |false |string |Jumlah margin permulaan dalam mata wang sebut harga (string perpuluhan)|
+|move_up_price |false |string |Harga gerak naik untuk anjakan grid|
+|move_down_price |false |string |Harga gerak turun untuk anjakan grid|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----------|:-----|---------|
+|status_code |integer |`0` = berjaya, bukan sifar = ralat|
+|debug_msg |string |Mesej nyahpepijat (testnet sahaja)|
+|check_code |string |Hasil pengesahan. `FGRID_CHECK_CODE_SUCCESS` = OK. Lihat jadual kod semakan di bawah|
+|investment |object |Julat jumlah pelaburan yang boleh diterima (`from` / `to`, string perpuluhan dalam mata wang sebut harga)|
+|profit |object |Julat kadar keuntungan setiap grid yang boleh diterima sebagai peratusan (`from` / `to`)|
+|cell_number |object |Julat bilangan grid yang boleh diterima (`from` / `to`)|
+|min_price |object |Julat batas harga bawah yang boleh diterima (`from` / `to`)|
+|max_price |object |Julat batas harga atas yang boleh diterima (`from` / `to`)|
+|leverage |object |Julat leveraj yang boleh diterima (`from` / `to`)|
+|stop_loss |object |Julat peratusan henti rugi yang boleh diterima (`from` / `to`)|
+|take_profit |object |Julat peratusan ambil untung yang boleh diterima (`from` / `to`)|
+|take_profit_price |object |Julat harga ambil untung yang boleh diterima (`from` / `to`)|
+|stop_loss_price |object |Julat harga henti rugi yang boleh diterima (`from` / `to`)|
+|entry_price |object |Julat harga masuk yang boleh diterima (`from` / `to`)|
+|trailing_stop_per |object |Julat peratusan henti rugi jejak yang boleh diterima (`from` / `to`)|
+|long_liq_price |string |Anggaran harga pembubaran bagi arah long|
+|short_liq_price |string |Anggaran harga pembubaran bagi arah short|
+|move_up_price |object |Julat harga anjakan naik yang boleh diterima (`from` / `to`)|
+|move_down_price |object |Julat harga anjakan turun yang boleh diterima (`from` / `to`)|
+|cell_gtv0_per |string |Elaun bilangan grid tambahan untuk pengguna VIP (peratusan berbanding bukan VIP)|
+
+#### Nilai kod semakan (terpilih) {#check-code-values-selected}
+
+| check_code | Penerangan |
+|:-----------|:-----------|
+|`FGRID_CHECK_CODE_SUCCESS` |OK — tiada ralat|
+|`FGRID_CHECK_CODE_LOW_PRICE_TOO_LOW` |Harga minimum terlalu rendah|
+|`FGRID_CHECK_CODE_LOW_PRICE_TOO_HIGH` |Harga minimum terlalu tinggi|
+|`FGRID_CHECK_CODE_HIGH_PRICE_TOO_LOW` |Harga maksimum terlalu rendah|
+|`FGRID_CHECK_CODE_HIGH_PRICE_TOO_HIGH` |Harga maksimum terlalu tinggi|
+|`FGRID_CHECK_CODE_GRID_NO_TOO_LOW` |Bilangan grid terlalu rendah (min. 2)|
+|`FGRID_CHECK_CODE_GRID_NO_TOO_HIGH` |Bilangan grid terlalu tinggi|
+|`FGRID_CHECK_CODE_INVESTMENT_TOO_LOW` |Pelaburan terlalu rendah|
+|`FGRID_CHECK_CODE_INVESTMENT_TOO_HIGH` |Pelaburan terlalu tinggi|
+|`FGRID_CHECK_CODE_LEVERAGE_TOO_LOW` |Leveraj terlalu rendah (min. 1)|
+|`FGRID_CHECK_CODE_LEVERAGE_TOO_HIGH` |Leveraj terlalu tinggi|
+|`FGRID_CHECK_CODE_TP_TOO_LOW` |Nisbah ambil untung terlalu rendah|
+|`FGRID_CHECK_CODE_TP_TOO_HIGH` |Nisbah ambil untung terlalu tinggi|
+|`FGRID_CHECK_CODE_SL_TOO_LOW` |Nisbah henti rugi terlalu rendah|
+|`FGRID_CHECK_CODE_SL_TOO_HIGH` |Nisbah henti rugi terlalu tinggi|
+|`FGRID_CHECK_CODE_SL_CAUSE_LIQUIDATION` |Henti rugi akan menyebabkan pembubaran|
+|`FGRID_CHECK_CODE_RISK_LIMIT` |Leveraj tidak dapat ditetapkan disebabkan had risiko|
+|`FGRID_CHECK_CODE_OI_POS_LIMIT` |Had posisi minat terbuka telah dilampaui|
+|`FGRID_CHECK_CODE_SYMBOL_NOT_EXISTS` |Simbol tidak wujud|
+|`FGRID_CHECK_CODE_USER_BANNED` |Pengguna disekat|
+|`FGRID_CHECK_CODE_INVALID_TRAILING_STOP_PERCENT` |Peratusan henti rugi jejak tidak sah|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/fgridbot/validate HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "symbol": "BTCUSDT",
+    "grid_mode": 2,
+    "min_price": "230000",
+    "max_price": "800000",
+    "cell_number": 88,
+    "leverage": "6",
+    "grid_type": 2
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 200,
+        "debug_msg": "",
+        "investment": {
+            "from": "7900.3349",
+            "to": "26748800"
+        },
+        "profit": {
+            "from": "8.1959",
+            "to": "8.1959"
+        },
+        "cell_number": {
+            "from": "3",
+            "to": "1562"
+        },
+        "min_price": {
+            "from": "56930.2",
+            "to": "1997760.4"
+        },
+        "max_price": {
+            "from": "479430.7",
+            "to": "1999999.8"
+        },
+        "leverage": {
+            "from": "1",
+            "to": "50"
+        },
+        "stop_loss": {
+            "from": "0",
+            "to": "100"
+        },
+        "take_profit": {
+            "from": "0",
+            "to": "500"
+        },
+        "check_code": "FGRID_CHECK_CODE_UNSPECIFIED",
+        "take_profit_price": {
+            "from": "800000",
+            "to": "1999999.8"
+        },
+        "stop_loss_price": {
+            "from": "56930.2",
+            "to": "230000"
+        },
+        "entry_price": {
+            "from": "142325.4",
+            "to": "479162.1"
+        },
+        "cell_gtv0_per": "71.88",
+        "trailing_stop_per": {
+            "from": "0.05",
+            "to": "0.99"
+        },
+        "long_liq_price": "",
+        "short_liq_price": "",
+        "move_up_price": {
+            "from": "811412.8",
+            "to": "1999999.8"
+        },
+        "move_down_price": {
+            "from": "0.1",
+            "to": "226764.9"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1774508649318
+}
+```

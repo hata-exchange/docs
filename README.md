@@ -34,9 +34,9 @@ The development server runs one locale at a time. To switch languages, start it 
 $ yarn start  # start the local EN site
 ```
 ```
-$ yarn start --locale zh-TW  # start the local CN site
+$ yarn start --locale zh  # start the local Simplified Chinese site (use ms for Bahasa Melayu)
 ```
-The language menu in the site header links to the English and Traditional Chinese locales.
+The language menu in the site header links to the English, Bahasa Melayu, and Simplified Chinese locales.
 
 This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
 
@@ -50,7 +50,8 @@ This command starts a local development server and opens up a browser window. Mo
 │   │   │   └── current.json
 │   │   └── docusaurus-theme-classic
 │   │       └── navbar.json
-│   └── zh-TW              # Traditional Chinese docs and UI translations
+│   ├── ms                 # Bahasa Melayu docs and UI translations
+│   └── zh                 # Simplified Chinese docs and UI translations
 ├── sidebars.js   # sort and organize side category
 │ 
 ├── docusaurus.config.js  # basic configs, including logo, path, and navbar, etc

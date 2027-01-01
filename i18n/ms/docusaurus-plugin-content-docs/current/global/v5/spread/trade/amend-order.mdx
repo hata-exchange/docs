@@ -1,0 +1,73 @@
+---
+title: Pinda pesanan
+sidebar_label: Pinda pesanan
+sidebar_position: 2
+---
+:::info
+Anda hanya boleh mengubah suai pesanan yang **belum dipenuhi** atau **dipenuhi sebahagian**.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/spread/order/amend" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|symbol |**true** |string |Nama simbol kombinasi spread|
+|orderId |false |string |ID pesanan kombinasi spread. Salah satu daripada `orderId` atau `orderLinkId` adalah **wajib** |
+|orderLinkId |false |string |ID pesanan tersuai pengguna. Sama ada `orderId` atau `orderLinkId` adalah **wajib** |
+|qty |false |string |Kuantiti pesanan selepas pengubahsuaian. Salah satu daripada `qty` atau `price` adalah **wajib**|
+|price |false |string |Harga pesanan selepas pengubahsuaian <ul><li>Salah satu daripada `qty` atau `price` adalah **wajib**</li><li>price="" bermaksud harga kekal tidak berubah, manakala price="0" mengemas kini harga kepada 0.</li></ul>|
+
+:::info
+Perakuan penerimaan permintaan pinda pesanan menunjukkan bahawa permintaan telah berjaya diterima. Permintaan ini adalah tak segerak, jadi sila gunakan WebSocket untuk mengesahkan status pesanan.
+:::
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|orderId |string |ID pesanan |
+|orderLinkId |string |ID pesanan tersuai pengguna |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/spread/order/amend HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1744083949347
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 115
+
+{
+    "symbol": "SOLUSDT_SOL/USDT",
+    "orderLinkId": "1744072052193428475",
+    "price": "14",
+    "qty": "0.2"
+}
+````
+
+</TabItem>
+
+</Tabs>
+
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderId": "b0e6c938-9731-4122-8552-01e6dc06b303",
+        "orderLinkId": "1744072052193428475"
+    },
+    "retExtInfo": {},
+    "time": 1744083952599
+}
+```

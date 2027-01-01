@@ -1,0 +1,80 @@
+---
+title: 查询已发放代金券
+sidebar_label: 查询已发放代金券
+sidebar_position: 3
+---
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/broker/award/distribution-record" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|accountId |**true** |string |用户ID|
+|awardId |**true** |string |代金券ID|
+|specCode |**true** |string |自定义标识码|
+|withUsedAmount |false |boolean |是否返回用户已使用金额 <ul><li>`true`</li><li>`false` (默认)</li></ul>|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|accountId |string |用户ID|
+|awardId |string |代金券ID|
+|specCode |string |自定义标识码|
+|amount |string |代金券金额|
+|isClaimed |boolean |是否已领取`true`, `false`|
+|startAt |string |可领取开始时间 (秒级时间戳)|
+|endAt |string |可领取结束始时间 (秒级时间戳)|
+|effectiveAt |string |领取后生效时间 (秒级时间戳)|
+|ineffectiveAt |string |领取后失效时间 (秒级时间戳)|
+|usedAmount |string |用户已使用金额|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/broker/award/distribution-record HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1726112099846
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 111
+
+{
+    "accountId": "5714139",
+    "awardId": "189528",
+    "specCode": "demo000",
+    "withUsedAmount": false
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "accountId": "5714139",
+        "awardId": "189528",
+        "specCode": "demo000",
+        "amount": "1",
+        "isClaimed": true,
+        "startAt": "1725926400",
+        "endAt": "1733788800",
+        "effectiveAt": "1726531200",
+        "ineffectiveAt": "1733817600",
+        "usedAmount": "",
+    }
+}
+```

@@ -1,0 +1,191 @@
+---
+title: 验证网格输入
+sidebar_label: 验证网格输入
+sidebar_position: 1
+---
+
+验证合约网格机器人的输入参数并返回允许的范围。在创建合约网格机器人之前调用，以确保参数在有效范围内。
+
+:::info
+- **何时调用：**<br/>
+在调用[创建合约网格机器人](./create)之前，务必先调用此端点。
+
+- **`check_code`：**<br/>
+`FGRID_CHECK_CODE_SUCCESS` = 所有参数均有效。其他值表示超出范围的具体参数。
+
+- **频率限制：**<br/>
+每个 UID 每秒最多 10 次请求。
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/fgridbot/validate" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----------|:---------|:-----|------|
+|symbol |**true** |string |交易对名称，仅大写（例如 `BTCUSDT`）|
+|cell_number |**true** |integer |网格层数，最小为 2|
+|min_price |**true** |string |网格价格范围下限（小数字符串）|
+|max_price |**true** |string |网格价格范围上限（小数字符串）|
+|leverage |**true** |string |仓位杠杆，必须 >= 1（例如 `"5"`）|
+|grid_type |**true** |integer |网格间距类型：`1` 等差，`2` 等比|
+|grid_mode |**true** |integer |策略方向：`1` 中性，`2` 做多，`3` 做空|
+|stop_loss_price |false |string |止损触发价格（小数字符串），当 `tp_sl_type` 包含价格止损时使用|
+|take_profit_price |false |string |止盈触发价格（小数字符串），当 `tp_sl_type` 包含价格止盈时使用|
+|tp_sl_type |false |integer |止盈止损触发模式：`1` 均按百分比，`2` 均按价格，`3` 止盈按价格+止损按百分比，`4` 止盈按百分比+止损按价格|
+|entry_price |false |string |延迟启动的入场触发价格（小数字符串）|
+|stop_loss_per |false |string |止损百分比（例如 `"10"` 表示 10%），当 `tp_sl_type` 包含百分比止损时使用|
+|take_profit_per |false |string |止盈百分比（例如 `"20"` 表示 20%），当 `tp_sl_type` 包含百分比止盈时使用|
+|trailing_stop_per |false |string |移动止损回拨百分比（例如 `"5"` 表示 5%）|
+|init_margin |false |string |初始保证金金额，以报价币种计（小数字符串）|
+|move_up_price |false |string |网格移动上限价格|
+|move_down_price |false |string |网格移动下限价格|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----------|:-----|------|
+|status_code |integer |`0` = 成功，非零 = 错误|
+|debug_msg |string |调试信息（仅测试网）|
+|check_code |string |验证结果。`FGRID_CHECK_CODE_SUCCESS` = 正常。详见下方校验码表|
+|investment |object |可接受的投资金额范围（`from` / `to`，报价币种小数字符串）|
+|profit |object |可接受的每格利润率范围百分比（`from` / `to`）|
+|cell_number |object |可接受的网格数量范围（`from` / `to`）|
+|min_price |object |可接受的价格下限范围（`from` / `to`）|
+|max_price |object |可接受的价格上限范围（`from` / `to`）|
+|leverage |object |可接受的杠杆范围（`from` / `to`）|
+|stop_loss |object |可接受的止损百分比范围（`from` / `to`）|
+|take_profit |object |可接受的止盈百分比范围（`from` / `to`）|
+|take_profit_price |object |可接受的止盈价格范围（`from` / `to`）|
+|stop_loss_price |object |可接受的止损价格范围（`from` / `to`）|
+|entry_price |object |可接受的入场价格范围（`from` / `to`）|
+|trailing_stop_per |object |可接受的移动止损百分比范围（`from` / `to`）|
+|long_liq_price |string |做多方向的预估强平价格|
+|short_liq_price |string |做空方向的预估强平价格|
+|move_up_price |object |可接受的移动上限价格范围（`from` / `to`）|
+|move_down_price |object |可接受的移动下限价格范围（`from` / `to`）|
+|cell_gtv0_per |string |VIP 用户的额外网格数量比例（相对于非 VIP）|
+
+#### 校验码说明（部分）
+
+| check_code | 说明 |
+|:-----------|:----|
+|`FGRID_CHECK_CODE_SUCCESS` |正常 — 无错误|
+|`FGRID_CHECK_CODE_LOW_PRICE_TOO_LOW` |最低价格过低|
+|`FGRID_CHECK_CODE_LOW_PRICE_TOO_HIGH` |最低价格过高|
+|`FGRID_CHECK_CODE_HIGH_PRICE_TOO_LOW` |最高价格过低|
+|`FGRID_CHECK_CODE_HIGH_PRICE_TOO_HIGH` |最高价格过高|
+|`FGRID_CHECK_CODE_GRID_NO_TOO_LOW` |网格数量过少（最小为 2）|
+|`FGRID_CHECK_CODE_GRID_NO_TOO_HIGH` |网格数量过多|
+|`FGRID_CHECK_CODE_INVESTMENT_TOO_LOW` |投资金额过低|
+|`FGRID_CHECK_CODE_INVESTMENT_TOO_HIGH` |投资金额过高|
+|`FGRID_CHECK_CODE_LEVERAGE_TOO_LOW` |杠杆过低（最小为 1）|
+|`FGRID_CHECK_CODE_LEVERAGE_TOO_HIGH` |杠杆过高|
+|`FGRID_CHECK_CODE_TP_TOO_LOW` |止盈比例过低|
+|`FGRID_CHECK_CODE_TP_TOO_HIGH` |止盈比例过高|
+|`FGRID_CHECK_CODE_SL_TOO_LOW` |止损比例过低|
+|`FGRID_CHECK_CODE_SL_TOO_HIGH` |止损比例过高|
+|`FGRID_CHECK_CODE_SL_CAUSE_LIQUIDATION` |止损设置将导致强平|
+|`FGRID_CHECK_CODE_RISK_LIMIT` |因风险限额无法设置杠杆|
+|`FGRID_CHECK_CODE_OI_POS_LIMIT` |超出持仓限额|
+|`FGRID_CHECK_CODE_SYMBOL_NOT_EXISTS` |交易对不存在|
+|`FGRID_CHECK_CODE_USER_BANNED` |用户被封禁|
+|`FGRID_CHECK_CODE_INVALID_TRAILING_STOP_PERCENT` |移动止损百分比无效|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/fgridbot/validate HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "symbol": "BTCUSDT",
+    "grid_mode": 2,
+    "min_price": "230000",
+    "max_price": "800000",
+    "cell_number": 88,
+    "leverage": "6",
+    "grid_type": 2
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 200,
+        "debug_msg": "",
+        "investment": {
+            "from": "7900.3349",
+            "to": "26748800"
+        },
+        "profit": {
+            "from": "8.1959",
+            "to": "8.1959"
+        },
+        "cell_number": {
+            "from": "3",
+            "to": "1562"
+        },
+        "min_price": {
+            "from": "56930.2",
+            "to": "1997760.4"
+        },
+        "max_price": {
+            "from": "479430.7",
+            "to": "1999999.8"
+        },
+        "leverage": {
+            "from": "1",
+            "to": "50"
+        },
+        "stop_loss": {
+            "from": "0",
+            "to": "100"
+        },
+        "take_profit": {
+            "from": "0",
+            "to": "500"
+        },
+        "check_code": "FGRID_CHECK_CODE_UNSPECIFIED",
+        "take_profit_price": {
+            "from": "800000",
+            "to": "1999999.8"
+        },
+        "stop_loss_price": {
+            "from": "56930.2",
+            "to": "230000"
+        },
+        "entry_price": {
+            "from": "142325.4",
+            "to": "479162.1"
+        },
+        "cell_gtv0_per": "71.88",
+        "trailing_stop_per": {
+            "from": "0.05",
+            "to": "0.99"
+        },
+        "long_liq_price": "",
+        "short_liq_price": "",
+        "move_up_price": {
+            "from": "811412.8",
+            "to": "1999999.8"
+        },
+        "move_down_price": {
+            "from": "0.1",
+            "to": "226764.9"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1774508649318
+}
+```

@@ -1,0 +1,62 @@
+---
+title: 行情
+sidebar_label: 行情
+sidebar_position: 3
+---
+
+订阅行情数据推送
+
+推送频率: **100ms**
+
+**Topic:**<br/>
+`tickers.{symbol}`
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|topic |string |Topic名 |
+|type |string |数据类型. `snapshot`|
+|ts |number |行情服务生成数据的时间戳 (毫秒) |
+|data |map |Object |
+|> symbol|string |价差产品名称 |
+|> bidPrice|string |买1价 |
+|> bidSize|string |买1数量 |
+|> askPrice|string |卖1价 |
+|> askSize|string |卖1数量 |
+|> lastPrice|string |最后成交个价 |
+|> highPrice24h|string |最近24小时的最高价 |
+|> lowPrice24h|string |最近24小时的最低价|
+|> prevPrice24h|string |24小时前的整点市价 |
+|> volume24h|string |最近24小时成交量 |
+
+### 订阅示例
+```http
+{
+    "op": "subscribe",
+    "args": [
+        "tickers.SOLUSDT_SOL/USDT"
+    ]
+}
+```
+
+### 推送示例
+
+```json
+{
+    "topic": "tickers.SOLUSDT_SOL/USDT",
+    "ts": 1744168585009,
+    "type": "snapshot",
+    "data": {
+        "symbol": "SOLUSDT_SOL/USDT",
+        "bidPrice": "20.3359",
+        "bidSize": "1.7",
+        "askPrice": "",
+        "askSize": "",
+        "lastPrice": "21.8182",
+        "highPrice24h": "24.2356",
+        "lowPrice24h": "-3",
+        "prevPrice24h": "22.1468",
+        "volume24h": "23309.9"
+    }
+}
+```

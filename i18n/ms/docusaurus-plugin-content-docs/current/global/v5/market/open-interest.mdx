@@ -1,0 +1,101 @@
+---
+title: Dapatkan minat terbuka
+sidebar_label: Dapatkan minat terbuka
+sidebar_position: 9
+---
+
+Dapatkan <a href="https://support.hata.io">minat terbuka</a> bagi setiap simbol.
+> **Meliputi: Kontrak USDT / Kontrak USDC / Kontrak Inverse**
+
+:::info
+* Had masa paling awal yang boleh anda tanya ialah masa pelancaran simbol tersebut.
+* Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/open-interest" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk. `linear`,`inverse` |
+|symbol |**true**|string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja|
+|[intervalTime](../enum#intervaltime) |**true** |string |Selang masa. `5min`,`15min`,`30min`,`1h`,`4h`,`1d` |
+|startTime |false |integer |Cap masa mula (ms) |
+|endTime |false |integer |Cap masa tamat (ms) |
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `200`]. Lalai: `50` |
+|cursor |false |string |Kursor. Digunakan untuk penomboran halaman |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|category |string |Jenis produk |
+|symbol |string |Nama simbol |
+|list |array |Object |
+|> openInterest |string |Minat terbuka. Nilai ini ialah jumlah kedua-dua sisi. <br/>Unit nilai, cth., BTCUSD(inverse) ialah USD, BTCUSDT(linear) ialah BTC |
+|> singleOpenInterest |string |Minat terbuka. Nilai ini ialah bagi satu sisi. <br/>Unit nilai, cth., BTCUSD(inverse) ialah USD, BTCUSDT(linear) ialah BTC |
+|> timestamp |string |Cap masa (ms) |
+|nextPageCursor |string |Digunakan untuk penomboran halaman |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/open-interest?limit=5&category=inverse&intervalTime=1d&symbol=BTCUSD HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "symbol": "BTCUSD",
+        "category": "inverse",
+        "list": [
+            {
+                "openInterest": "63910691.00000000",
+                "singleOpenInterest": "31955346",
+                "timestamp": "1780963200000"
+            },
+            {
+                "openInterest": "63910691.00000000",
+                "singleOpenInterest": "31955346",
+                "timestamp": "1780876800000"
+            },
+            {
+                "openInterest": "63910691.00000000",
+                "singleOpenInterest": "31955346",
+                "timestamp": "1780790400000"
+            },
+            {
+                "openInterest": "63942311.00000000",
+                "singleOpenInterest": "31971156",
+                "timestamp": "1780704000000"
+            },
+            {
+                "openInterest": "63942311.00000000",
+                "singleOpenInterest": "31971156",
+                "timestamp": "1780617600000"
+            }
+        ],
+        "nextPageCursor": "lastid%3D19408935%26lasttime%3D1780617600"
+    },
+    "retExtInfo": {},
+    "time": 1780994051392
+}
+```

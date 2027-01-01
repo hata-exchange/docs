@@ -1,0 +1,67 @@
+---
+title: ETP净值K线
+sidebar_label: ETP净值K线
+sidebar_position: 6
+---
+
+订阅杠杆代币的净值K线行情推送服务
+
+:::tip
+若`confirm`=true, 则表示这根蜡烛是最后一根K线, 否则，这是切片数据
+:::
+
+**可用的时间粒度:**<br/>
+* `1` `3` `5` `15` `30` (分钟)
+* `60` `120` `240` `360` `720` (分钟)
+* `D` (天)
+* `W` (周)
+* `M` (月)
+
+**推送频率:** 1-60秒
+
+**Topic:**<br/>
+`kline_lt.{interval}.{symbol}` e.g., kline_lt.30.BTC3SUSDT
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|topic |string |Topic名 |
+|type |string |数据类型. `snapshot` |
+|ts |number |行情服务生成数据的时间戳 (毫秒) |
+|data |array |Object |
+|> start |number |开始时间戳 (毫秒) |
+|> end |number |结束时间戳 (毫秒). 若时间还未到时间跨度的最后时间，则表示当前时间 |
+|> [interval](../../enum#interval) |string |K线粒度 |
+|> open |string |开盘价 |
+|> close |string |收盘价  |
+|> high |string |最高价 |
+|> low |string |最低价 |
+|> confirm |boolean |是否确认 |
+|> timestamp |number |蜡烛中最后一笔净值时间戳 (毫秒) |
+
+### 订阅示例
+
+
+
+### 响应示例
+
+```json
+{
+    "type": "snapshot",
+    "topic": "kline_lt.5.EOS3LUSDT",
+    "data": [
+        {
+            "start": 1672325100000,
+            "end": 1672325399999,
+            "interval": "5",
+            "open": "0.416039541212402799",
+            "close": "0.41477848043290448",
+            "high": "0.416039541212402799",
+            "low": "0.409734237314911206",
+            "confirm": false,
+            "timestamp": 1672325322393
+        }
+    ],
+    "ts": 1672325322393
+}
+```

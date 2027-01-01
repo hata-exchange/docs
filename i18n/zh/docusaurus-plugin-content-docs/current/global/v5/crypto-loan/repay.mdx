@@ -1,0 +1,67 @@
+---
+title: 还款
+sidebar_label: 还款
+sidebar_position: 5
+---
+您可以选择提前还款, 并且支持部分还款, 如果存在利息, 将优先还利息
+> 权限: "现货交易"
+
+:::info
+* 还款金额将从资金账户扣除
+* 非完全还清操作, 系统将不会主动退还质押金, 但是您可以自行减少质押金
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/crypto-loan/repay" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|orderId |**true** |string |借贷订单ID|
+|amount |**true** |string |还款金额|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|repayId |string |还款交易ID|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/crypto-loan/repay HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1728629785224
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 61
+
+{
+    "orderId": "1794267532472646144",
+    "amount": "100"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "request.success",
+    "result": {
+        "repayId": "1794271131730737664"
+    },
+    "retExtInfo": {},
+    "time": 1728629786884
+}
+```

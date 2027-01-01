@@ -1,0 +1,64 @@
+---
+title: Sahkan sebut harga 
+sidebar_label: Sahkan sebut harga
+sidebar_position: 3
+---
+:::info
+1. Pertukaran ini adalah tak segerak; sila semak status akhir dengan memanggil API pertanyaan hasil.
+2. Pastikan anda mengesahkan sebut harga sebelum ia tamat tempoh.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/asset/exchange/convert-execute" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|quoteTxId |**true** |string |ID transaksi sebut harga daripada [Minta sebut harga](apply-quote#response-parameters)|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|quoteTxId |string|ID transaksi sebut harga|
+|exchangeStatus |string|Status pertukaran <ul><li>init</li><li>processing</li><li>success</li><li>failure</li></ul>|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/exchange/convert-execute HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1720071899789
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 52
+
+{
+    "quoteTxId": "10100108106409343501030232064"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "exchangeStatus": "processing",
+        "quoteTxId": "10100108106409343501030232064"
+    },
+    "retExtInfo": {},
+    "time": 1720071900529
+}
+```

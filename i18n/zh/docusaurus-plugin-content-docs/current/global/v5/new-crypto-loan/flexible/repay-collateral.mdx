@@ -1,0 +1,77 @@
+---
+title: 抵押品还款
+sidebar_label: 抵押品还款
+sidebar_position: 3
+---
+
+> 权限: "现货"<br/>
+> 频率: 1次/秒
+
+:::info
+* 优先还款利息，再还款本金。
+* 单笔还款金额有限制, 在使用抵押品还款前, 请仔细阅读该[公告](https://hata.io/zh/gb/announcements/)
+* 使用抵押物还款时，Hata 将收取还款手续费。适用的手续费率为抵押资产和债务资产的还款手续费率中较高的一个。
+您可以调此接口：[按资产查看手续费率](https://hata.io) 取得"reapyFee"，其中"pledgeEnable"= 1，以查看各币种的还款手续费率。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/crypto-loan-flexible/repay-collateral" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|loanCurrency |**true** |string |借款币种|
+|collateralCoin |**true** |string |抵押品币种: 多个抵押品币种使用英文逗号分开|
+|amount |**true** |string |还款金额|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+无
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/crypto-loan-flexible/repay-collateral HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1752569628364
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 52
+
+{
+  "loanCurrency": "USDT",
+  "amount": "500",
+  "collateralCoin":"BTC"
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1756971550401
+}
+
+```

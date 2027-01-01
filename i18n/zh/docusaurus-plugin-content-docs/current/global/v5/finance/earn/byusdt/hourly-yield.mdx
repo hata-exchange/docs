@@ -1,0 +1,66 @@
+---
+title: 查询每小时收益记录
+sidebar_label: 查询每小时收益记录
+sidebar_position: 6
+---
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/token/hourly-yield" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|coin|**true**|string|代币币种。目前仅支持 `BYUSDT`|
+|startTime|false|integer|开始时间，秒级时间戳|
+|endTime|false|integer|结束时间，秒级时间戳|
+|cursor|false|string|分页游标。使用上次响应中的 `nextPageCursor`|
+|limit|false|integer|每页返回数量。默认：`20`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|list|array|每小时收益记录列表|
+|> effectiveAmount|string|本小时用于计算收益的本金金额|
+|> yield|string|本小时的收益金额|
+|> rewardType|integer|收益类型：`0` = 基础收益，`1` = 加成收益|
+|> aprE8|string|本小时实际适用的年化利率（e8 精度）。除以 10^8 可得实际利率|
+|> hourlyDate|string|收益小时的起始时间，秒级 Unix 时间戳|
+|> createdTime|string|记录建立时间，秒级 Unix 时间戳|
+|nextPageCursor|string|下一页游标，为空表示无更多数据|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/token/hourly-yield?coin=BYUSDT&limit=20 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "effectiveAmount": "500.00",
+                "yield": "0.02",
+                "rewardType": 0,
+                "aprE8": "500000000",
+                "hourlyDate": "1710691200",
+                "createdTime": "1710694800"
+            }
+        ],
+        "nextPageCursor": "eyJpZCI6MTIzNDU2fQ=="
+    },
+    "retExtInfo": {},
+    "time": 1741651200000
+}
+```

@@ -1,0 +1,26 @@
+---
+title: Dcp
+sidebar_label: Dcp
+sidebar_position: 6
+---
+
+Langgan strim dcp untuk mencetuskan fungsi DCP.
+
+Sebagai contoh, sambungan A melanggan "dcp.xxx", sambungan B tidak, dan sambungan C melanggan "dcp.xxx".
+1. Jika A aktif, B terputus, C aktif, maka kes ini tidak akan mencetuskan DCP.
+2. Jika A aktif, B terputus, C terputus, maka kes ini tidak akan mencetuskan DCP.
+3. Jika A terputus, B aktif, C terputus, maka DCP dicetuskan apabila mencapai ambang timeWindow
+
+Kesimpulannya, jika semua sambungan persendirian yang melanggan topik "dcp" terputus, DCP akan dicetuskan.
+
+**Topik:** `dcp.spot`
+
+### Contoh langganan {#subscribe-example}
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "dcp.spot"
+    ]
+}
+```

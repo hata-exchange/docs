@@ -1,0 +1,56 @@
+---
+title: 取消询价单
+sidebar_label: 取消询价单
+sidebar_position: 3
+---
+取消询价单。**每秒最多 50 次请求**
+:::info
+<ul><li>至少需传递 rfqId 或 rfqLinkId。</li><li>若同时传递 rfqId 和 rfqLinkId，则以 rfqId 为准。</li></ul>
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/rfq/cancel-rfq" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|rfqId |**false** |string |询价单 ID|
+|rfqLinkId |**false** |string |询价单自定义 ID|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|rfqId |string |询价单 ID |
+|rfqLinkId |string |询价单自定义 ID |
+
+### 请求示例
+
+```http
+POST /v5/rfq/cancel-rfq HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1744083949347
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 115
+
+{
+    "rfqId": "1756871488168105512459181956436945"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "rfqId": "1756871488168105512459181956436945",
+        "rfqLinkId": ""
+    },
+    "retExtInfo": {},
+    "time": 1756871494507
+}
+```

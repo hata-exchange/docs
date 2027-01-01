@@ -1,0 +1,103 @@
+---
+title: 取得持仓信息
+sidebar_label: 取得持仓信息
+sidebar_position: 3
+---
+
+API key权限：`Earn`<br/>
+API 频率限制：每秒10次
+
+:::info
+* 仅返回活跃持仓。已结算持仓（状态 `REVENUE_DISTRIBUTED`）不在返回范围内。
+* 所有过滤条件均为可选，省略时返回所有活跃持仓。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/fixed-term/position" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|productId|false|string|依产品ID筛选|
+|category|false|string|依产品子类型筛选：`FixedTermSaving`、`FundPool`、`FundPoolPremium`|
+|coin|false|string|依币种筛选，例如 `BTC`、`ETH`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|list|array|持仓列表|
+|> positionId|string|持仓ID|
+|> productId|string|产品ID|
+|> category|string|产品子类型：`FixedTermSaving`、`FundPool`、`FundPoolPremium`|
+|> coin|string|质押币种|
+|> amount|string|持仓金额|
+|> effectiveAmount|string|有效计息金额（T+1生效）|
+|> duration|string|固定期限，例如 `1d`、`8h`、`2m`|
+|> status|string|持仓状态：`Active`、`EarlyRedemptionProcessing`|
+|> settlementTime|string|到期时间，毫秒级unix时间戳|
+|> createdAt|string|持仓创建时间，毫秒级unix时间戳|
+|> orderId|string|关联订单ID|
+|> earlyRedeemInfo|object|提前赎回信息|
+|>> allowEarlyRedeem|boolean|是否可以提前赎回|
+|>> earlyRedeemEarning|string|当前提前赎回的预计收益|
+|>> returnCoin|string|赎回时返还的币种|
+|>> redemptionLimitDuration|string|允许提前赎回前的最短持有时间，例如 `1d`、`8h`、`2m`|
+|> allowAutoReinvest|boolean|产品是否支持自动续投|
+|> autoReinvest|string|用户当前的自动续投设置：`Enable`、`Disable`|
+|> interestCoinApyList|array|多币种奖励APY列表|
+|>> coin|string|奖励币种|
+|>> apy|string|奖励APY|
+|>> expectReturnEarning|string|此持仓的预计收益|
+|>> price|string|奖励币种锁定价格|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/fixed-term/position?category=FixedTermSaving HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "positionId": "4064",
+                "productId": "724",
+                "category": "FixedTermSaving",
+                "coin": "USDT",
+                "amount": "201",
+                "effectiveAmount": "201",
+                "duration": "3d",
+                "status": "Active",
+                "settlementTime": "1776385800000",
+                "createdAt": "1776068177000",
+                "orderId": "86468516-5497-4a2b-8c4c-f9c58e01e12c",
+                "earlyRedeemInfo": null,
+                "allowAutoReinvest": false,
+                "autoReinvest": "Disable",
+                "interestCoinApyList": [
+                    {
+                        "coin": "USDT",
+                        "apy": "555.00%",
+                        "expectReturnEarning": "9.1689",
+                        "price": "1.00"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1776070463687
+}
+```

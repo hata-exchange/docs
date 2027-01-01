@@ -1,0 +1,87 @@
+---
+title: Dapatkan maklumat cagaran
+sidebar_label: Dapatkan maklumat cagaran
+sidebar_position: 8
+---
+Dapatkan maklumat cagaran akaun margin bersepadu semasa, termasuk kadar faedah pinjaman, jumlah yang boleh dipinjam,
+kadar penukaran cagaran, sama ada ia boleh dicagarkan sebagai margin, dsb.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/account/collateral-info" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|currency |false |string |Mata wang aset bagi semua cagaran semasa, huruf besar sahaja|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array |Object |
+|> currency |string |Mata wang bagi semua cagaran semasa|
+|> hourlyBorrowRate |string |Kadar pinjaman setiap jam|
+|> maxBorrowingAmount |string |Jumlah pinjaman maksimum. Nilai ini dikongsi antara UID induk dan UID subakaun|
+|> freeBorrowingLimit |string |Had maksimum pinjaman tanpa faedah <ul><li>Hanya pinjaman yang disebabkan oleh kerugian kontrak belum direalisasikan mempunyai jumlah tanpa faedah</li><li>Pinjaman margin spot sentiasa dikenakan faedah</li></ul> |
+|> freeBorrowAmount |string |Jumlah pinjaman dalam keseluruhan pinjaman anda yang dikecualikan daripada caj faedah|
+|> borrowAmount |string |Jumlah pinjaman|
+|> otherBorrowAmount |string |Jumlah pinjaman bagi akaun lain di bawah akaun induk yang sama|
+|> availableToBorrow |string |Jumlah yang tersedia untuk dipinjam. Nilai ini dikongsi antara UID induk dan UID subakaun|
+|> borrowable |boolean |Sama ada mata wang boleh dipinjam|
+|> borrowUsageRate |string |Kadar penggunaan pinjaman: jumlah borrowAmount/maxBorrowingAmount bagi akaun induk & subakaun, ia ialah nilai sebenar, 0.5 bermaksud 50%|
+|> marginCollateral |boolean |Sama ada ia boleh digunakan sebagai mata wang cagaran margin (platform), `true`: YA, `false`: TIDAK <ul><li>Apabila marginCollateral=false, collateralSwitch tidak bermakna</li></ul> |
+|> collateralSwitch |boolean |Sama ada cagaran dihidupkan oleh pengguna (pengguna), `true`: HIDUP, `false`: MATI <ul><li>Apabila marginCollateral=true, collateralSwitch bermakna</li></ul>|
+|> collateralRatio |string |Medan **tidak digunakan lagi**. Disebabkan logik baharu nilai cagaran berperingkat, medan ini tidak lagi tepat mulai 19 Februari 2025. Sila rujuk [Dapatkan nisbah cagaran berperingkat](../spot-margin-uta/tier-collateral-ratio)|
+|> freeBorrowingAmount |string |Medan **tidak digunakan lagi**, sentiasa mengembalikan `""`, sila rujuk `freeBorrowingLimit`|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/collateral-info?currency=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672127952719
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "availableToBorrow": "3",
+                "freeBorrowingAmount": "",
+                "freeBorrowAmount": "0",
+                "maxBorrowingAmount": "3",
+                "hourlyBorrowRate": "0.00000147",
+                "borrowUsageRate": "0",
+                "collateralSwitch": true,
+                "borrowAmount": "0",
+                "borrowable": true,
+                "currency": "BTC",
+                "otherBorrowAmount": "0",
+                "marginCollateral": true,
+                "freeBorrowingLimit": "0",
+                "collateralRatio": "0.95"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1691565901952
+}
+```

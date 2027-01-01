@@ -1,0 +1,164 @@
+---
+title: Dapatkan maklumat produk
+sidebar_label: Dapatkan maklumat produk
+sidebar_position: 0.5
+---
+
+:::info
+Tidak memerlukan pengesahan. **Sehingga 50 permintaan** sesaat bagi setiap IP.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/earn/fixed-term/product" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----- |:-------|:-----|------ |
+|coin|false|string|Tapis mengikut syiling, cth. `BTC`, `ETH`. Mengembalikan semua syiling jika ditinggalkan|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----- |:-----|:---------|
+|list|array|Senarai produk|
+|> productId|string|ID produk|
+|> category|string|Subjenis produk: `FixedTermSaving`, `FundPool`, `FundPoolPremium`|
+|> coin|string|Syiling staking|
+|> duration|string|Tempoh jangka tetap, cth. `1d`, `8h`, `2m`|
+|> status|string|Status produk: `Available`, `SoldOut`, `NotStarted`|
+|> tieredApyList|array|Senarai APY berperingkat (jika berkenaan)|
+|>> min|string|Amaun minimum untuk peringkat ini|
+|>> max|string|Amaun maksimum untuk peringkat ini. `"-1"` bermaksud tiada had atas|
+|>> apy|string|APY untuk peringkat ini|
+|> minStakeAmount|string|Amaun staking minimum|
+|> maxStakeAmount|string|Amaun staking maksimum|
+|> precision|integer|Ketepatan dagangan syiling|
+|> subscribeStartAt|string|Masa mula langganan, cap masa unix dalam ms|
+|> subscribeEndAt|string|Masa tamat langganan, cap masa unix dalam ms|
+|> allowEarlyRedemption|boolean|Sama ada penebusan awal disokong|
+|> earlyRedemptionApy|string|APY terdiskaun yang digunakan semasa penebusan awal|
+|> redemptionLimitDuration|string|Tempoh pegangan minimum sebelum penebusan awal dibenarkan, cth. `1d`, `8h`, `2m`|
+|> allowAutoReinvest|boolean|Sama ada pelaburan semula automatik disokong|
+|> interestCoinApyList|array|Senarai APY ganjaran berbilang syiling|
+|>> coin|string|Syiling ganjaran|
+|>> apy|string|APY ganjaran|
+|>> expectUnitEarning|string|Ganjaran yang dijangka bagi setiap unit yang dilaburkan (dipengaruhi oleh harga spot syiling ganjaran)|
+|>> currentPrice|string|Harga semasa syiling ganjaran|
+|> isVip|boolean|Sama ada ini produk khas untuk VIP sahaja|
+|> creditTime|string|Anggaran masa perolehan dikreditkan, cap masa unix dalam ms|
+|> specialUserGroupRequired|boolean|Sama ada pembelian terhad kepada kumpulan pengguna tertentu|
+|> specialUserGroupInfo|string|Penerangan kumpulan pengguna yang terhad|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+GET /v5/earn/fixed-term/product?coin=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "list": [
+            {
+                "productId": "427",
+                "category": "FixedTermSaving",
+                "coin": "USDT",
+                "duration": "30d",
+                "status": "Available",
+                "tieredApyList": [],
+                "minStakeAmount": "50",
+                "maxStakeAmount": "10000",
+                "precision": 4,
+                "subscribeStartAt": "1686704400000",
+                "subscribeEndAt": "1909094399000",
+                "allowEarlyRedemption": false,
+                "earlyRedemptionApy": "",
+                "redemptionLimitDuration": "",
+                "allowAutoReinvest": false,
+                "interestCoinApyList": [
+                    {
+                        "coin": "USDT",
+                        "apy": "2.50%",
+                        "expectUnitEarning": "0.002",
+                        "currentPrice": "1.00"
+                    }
+                ],
+                "isVip": false,
+                "creditTime": "1778718600000",
+                "specialUserGroupRequired": false,
+                "specialUserGroupInfo": ""
+            },
+            {
+                "productId": "27",
+                "category": "FundPool",
+                "coin": "USDT",
+                "duration": "3d",
+                "status": "Available",
+                "tieredApyList": [],
+                "minStakeAmount": "100",
+                "maxStakeAmount": "10000",
+                "precision": 4,
+                "subscribeStartAt": "1722448800000",
+                "subscribeEndAt": "0",
+                "allowEarlyRedemption": true,
+                "earlyRedemptionApy": "0.30%",
+                "redemptionLimitDuration": "1d",
+                "allowAutoReinvest": false,
+                "interestCoinApyList": [
+                    {
+                        "coin": "USDT",
+                        "apy": "9.99%",
+                        "expectUnitEarning": "0.0008",
+                        "currentPrice": "1.00"
+                    }
+                ],
+                "isVip": false,
+                "creditTime": "1776391500000",
+                "specialUserGroupRequired": true,
+                "specialUserGroupInfo": "Limited Offer"
+            },
+            {
+                "productId": "12",
+                "category": "FundPoolPremium",
+                "coin": "USDT",
+                "duration": "3d",
+                "status": "Available",
+                "tieredApyList": [],
+                "minStakeAmount": "1",
+                "maxStakeAmount": "300",
+                "precision": 4,
+                "subscribeStartAt": "1751500800000",
+                "subscribeEndAt": "0",
+                "allowEarlyRedemption": false,
+                "earlyRedemptionApy": "",
+                "redemptionLimitDuration": "",
+                "allowAutoReinvest": false,
+                "interestCoinApyList": [
+                    {
+                        "coin": "USDT",
+                        "apy": "19.70%",
+                        "expectUnitEarning": "0.0016",
+                        "currentPrice": "1.00"
+                    }
+                ],
+                "isVip": true,
+                "creditTime": "1776391200000",
+                "specialUserGroupRequired": false,
+                "specialUserGroupInfo": ""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1776067553433
+}
+```

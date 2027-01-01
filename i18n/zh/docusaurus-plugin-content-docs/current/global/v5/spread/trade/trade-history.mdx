@@ -1,0 +1,115 @@
+---
+title: 查询价差成交历史
+sidebar_label: 查询价差成交历史
+sidebar_position: 7
+---
+:::info
+* 在自成交场景下, 单腿成交的maker和taker的两笔成交都会返回, 他们的execId一样
+* 单腿的成交信息也会出现[查询成交历史](../../order/order-list)接口中, 标记是"execType"=`FutureSpread`
+:::
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/spread/execution/list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|symbol |false |string |价差产品名称|
+|orderId |false |string |价差订单ID |
+|orderLinkId |false |string |用户自定义ID |
+|startTime |false |long |开始时间戳 (毫秒)<ul><li>startTime 和 endTime都不传入, 则默认返回最近7天的数据</li><li>startTime 和 endTime都传入的话, 则确保endTime - startTime &lt;= 7天</li><li>若只传startTime，则查询startTime和startTime+7天的数据</li><li>若只传endTime，则查询endTime-7天和endTime的数据</li></ul>|
+|endTime |false |long |结束时间戳 (毫秒)|
+|limit |false |integer |每页数量限制. [`1`, `50`]. 默认: `20`|
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array&lt;object&gt; |成交信息 |
+|> symbol|string |价差产品名称 |
+|> orderLinkId|string |用户自定义ID |
+|> side|string |订单方向, `Buy`, `Sell` |
+|> orderId|string |价差订单ID|
+|> execPrice|string |价差订单成交价格|
+|> execTime|string |价差订单成交时间(毫秒)|
+|> execType|string |价差订单成交类型, `Trade` |
+|> execQty|string |价差订单成交数量 |
+|> execId|string |价差订单成交ID |
+|> legs|array&lt;object&gt; |单腿成交信息|
+|>> symbol|string |单腿合约名称 |
+|>> side|string |单腿订单方向 `Buy`, `Sell` |
+|>> execPrice|string |单腿成交价格 |
+|>> execTime|string |单腿成交时间 (毫秒) |
+|>> execValue|string |单腿成交价值 |
+|>> [execType](../../enum#exectype)|string |单腿成交类型 |
+|>> category|string |单腿合约类型 `linear`: 合约, `spot`: 现货 |
+|>> execQty|string |单腿成交数量 |
+|>> execFee|string |单腿交易手续费用 |
+|>> execFeeV2|string |仅用于现货单腿交易手续费用 |
+|>> feeCurrency|string |单腿交易手续费币种 |
+|>> execId|string |单腿成交ID|
+|nextPageCursor |string |游标，用于翻页 |
+
+### 请求示例
+
+```http
+GET /v5/spread/execution/list?orderId=5e010c35-2b44-4f03-8081-8fa31fb73376 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: XXXXX
+X-BAPI-TIMESTAMP: 1744105738529
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "nextPageCursor": "82c82077-0caa-5304-894d-58a50a342bd7%3A1744104992219%2C82c82077-0caa-5304-894d-58a50a342bd7%3A1744104992219",
+        "list": [
+            {
+                "symbol": "SOLUSDT_SOL/USDT",
+                "orderLinkId": "",
+                "side": "Buy",
+                "orderId": "5e010c35-2b44-4f03-8081-8fa31fb73376",
+                "execPrice": "21",
+                "legs": [
+                    {
+                        "symbol": "SOLUSDT",
+                        "side": "Buy",
+                        "execPrice": "124.1",
+                        "execTime": "1744104992224",
+                        "execValue": "248.2",
+                        "execType": "FutureSpread",
+                        "category": "linear",
+                        "execQty": "2",
+                        "execFee": "0.039712",
+                        "execId": "99a18f80-d3b5-4c6f-a1f1-8c5870e3f3bc"
+                    },
+                    {
+                        "symbol": "SOLUSDT",
+                        "side": "Sell",
+                        "execPrice": "103.1152",
+                        "execTime": "1744104992224",
+                        "execValue": "206.2304",
+                        "execType": "FutureSpread",
+                        "category": "spot",
+                        "execQty": "2",
+                        "execFee": "0.06186912",
+                        "execId": "2110000000061481958"
+                    }
+                ],
+                "execTime": "1744104992220",
+                "execType": "Trade",
+                "execQty": "2",
+                "execId": "82c82077-0caa-5304-894d-58a50a342bd7"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1744105105169
+}
+```

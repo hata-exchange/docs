@@ -1,0 +1,135 @@
+---
+title: 批量修改委托单
+sidebar_label: 批量修改委托单
+sidebar_position: 8
+---
+:::tip
+该接口支持批量修改委托单
+- 您只能修改那些**未成交**或**部分成交**的订单. 条件单不支持批量修改.
+- 最多支持单个请求中修改, 期权: 20个订单, 反向合约: 20个订单, 正向合约: 20个订单, 现货: 10个订单.
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/order/amend-batch" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型 `linear`, `option`, `spot`, `inverse`|
+|request |**true** |array |Object |
+|> symbol |**true** |string |合约名称|
+|> orderId |false |string |订单Id. `orderId`和`orderLinkId`必传其中一个|
+|> orderLinkId |false |string |用户自定义订单Id. `orderId`和`orderLinkId`必传其中一个 |
+|> orderIv |false |string |隐含波动率. 仅`option`有效. 按照实际值传入, e.g., 对于10%, 则传入0.1 |
+|> triggerPrice |false |string |<ul><li>对于期货, 是条件单触发价格参数. 若您希望市场价是要上升后触发, 确保:<br/> _triggerPrice > 市场价格_<br/>否则, _triggerPrice < 市场价格_</li><li>对于现货, 这是下止盈止损单(tpslOrder)或者条件单(stopOrder)的触发价格参数</li></ul>|
+|> qty |false |string |修改后的订单数量. 若不修改，请不要传该字段|
+|> price |false |string |修改后的订单价格. 若不修改，请不要传该字段|
+|> tpslMode |false |string |止盈止损模式 <ul><li>`Full`: 全部仓位止盈止损.  此时, tpOrderType或者slOrderType必须传`Market`</li><li>`Partial`: 部分仓位止盈止损. 支持创建限价止盈止损. 注意: 创建限价止盈止损时, tpslMode**必传**且为Partial</li></ul>|
+|> takeProfit |false |string |修改后的止盈价格. 当传"0"时, 表示取消当前订单上设置的止盈. 若不修改，请不要传该字段|
+|> stopLoss |false |string |修改后的止损价格. 当传"0"时, 表示取消当前订单上设置的止损. 若不修改，请不要传该字段|
+|> [tpTriggerBy](../enum#triggerby) |false |string |止盈价格触发类型. 若下单时未设置该值，则调用该接口修改止盈价格时，该字段**必传**|
+|> [slTriggerBy](../enum#triggerby) |false |string |止损价格触发类型. 若下单时未设置该值，则调用该接口修改止损价格时，该字段**必传**|
+|> [triggerBy](../enum#triggerby) |false |string |触发价格的触发类型|
+|> tpLimitPrice |false |string |触发止盈后转换为限价单的价格. 当且仅当原始订单下单时创建的是部分止盈止损限价单, 本字段才有效|
+|> slLimitPrice |false |string |触发止损后转换为限价单的价格. 当且仅当原始订单下单时创建的是部分止盈止损限价单, 本字段才有效|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|result |Object | |
+|> list |array |Object |
+|>> category |string |产品类型 |
+|>> symbol |string |合约名称 |
+|>> orderId |string |订单Id |
+|>> orderLinkId |string |用户自定义订单Id |
+|retExtInfo |Object | |
+|> list |array |Object |
+|>> code |number |成功/错误码 |
+|>> msg |string |成功/错误信息 |
+
+:::info
+ack仅表示请求被成功接受. 请使用websocket-order推送来确认订单状态
+:::
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/order/amend-batch HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672222935987
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "option",
+    "request": [
+        {
+            "symbol": "ETH-30DEC22-500-C",
+            "qty": null,
+            "price": null,
+            "orderIv": "6.8",
+            "orderId": "b551f227-7059-4fb5-a6a6-699c04dbd2f2"
+        },
+        {
+            "symbol": "ETH-30DEC22-700-C",
+            "qty": null,
+            "price": "650",
+            "orderIv": null,
+            "orderId": "fa6a595f-1a57-483f-b9d3-30e9c8235a52"
+        }
+    ]
+}
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "category": "option",
+                "symbol": "ETH-30DEC22-500-C",
+                "orderId": "b551f227-7059-4fb5-a6a6-699c04dbd2f2",
+                "orderLinkId": ""
+            },
+            {
+                "category": "option",
+                "symbol": "ETH-30DEC22-700-C",
+                "orderId": "fa6a595f-1a57-483f-b9d3-30e9c8235a52",
+                "orderLinkId": ""
+            }
+        ]
+    },
+    "retExtInfo": {
+        "list": [
+            {
+                "code": 0,
+                "msg": "OK"
+            },
+            {
+                "code": 0,
+                "msg": "OK"
+            }
+        ]
+    },
+    "time": 1672222808060
+}
+```

@@ -1,0 +1,153 @@
+---
+title: Pesanan
+sidebar_label: Pesanan
+sidebar_position: 3
+---
+
+Langgan strim pesanan untuk melihat perubahan pada pesanan anda dalam **masa nyata**.
+
+**Topik Semua-Dalam-Satu:** `order`<br/>
+**Topik berkategori:** `order.spot`
+
+:::info
+* Topik Semua-Dalam-Satu dan Topik Berkategori **tidak boleh** berada dalam permintaan langganan yang sama
+* Topik semua dalam satu: Membolehkan anda mendengar kemas kini websocket bagi semua kategori (spot)
+* Topik Berkategori: Membolehkan anda mendengar kemas kini WebSocket bagi kategori tertentu sahaja
+:::
+
+:::tip
+Anda mungkin menerima dua mesej orderStatus=`Filled` apabila permintaan pembatalan diterima tetapi pesanan dilaksanakan pada masa yang sama. Secara umumnya, satu 
+mesej mengandungi "orderStatus=Filled, rejectReason=EC_NoError", dan satu lagi mesej mengandungi "orderStatus=Filled, cancelType=CancelByUser, rejectReason=EC_OrigClOrdIDDoesNotExist".
+Mesej pertama memaklumkan bahawa pesanan telah dilaksanakan, dan mesej kedua memaklumkan bahawa permintaan pembatalan yang menyusul ditolak kerana pesanan telah dilaksanakan.
+:::
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|id |string |ID mesej|
+|topic |string |Nama topik |
+|creationTime |number |Cap masa data dicipta (ms) |
+|data |array |Object |
+|> category |string |Jenis produk `spot`|
+|> orderId  |string |ID pesanan |
+|> orderLinkId |string |ID pesanan tersuai pengguna |
+|> parentOrderLinkId |string |Menunjukkan pesanan induk yang dipautkan bagi pesanan ambil untung dan henti rugi yang dilampirkan.<ul><li>[Meminda](../../order/amend-order#) pesanan ambil untung atau henti rugi tidak mengubah parentOrderLinkId</li></ul> |
+|> isLeverage |string |Sama ada untuk meminjam. `0`: false, `1`: true|
+|> blockTradeId  |string |ID dagangan blok|
+|> symbol |string |Nama simbol |
+|> price |string |Harga pesanan |
+|> brokerOrderPrice |string |Medan khusus untuk penyedia kecairan EU|
+|> qty |string |Kuantiti pesanan |
+|> side |string |Sisi. `Buy`,`Sell`|
+|> [positionIdx](../../enum#positionidx) |integer |Indeks posisi. Digunakan untuk mengenal pasti posisi dalam mod posisi yang berbeza |
+|> [orderStatus](../../enum#orderstatus) |string |Status pesanan |
+|> [cancelType](../../enum#canceltype) |string |Jenis pembatalan |
+|> [rejectReason](../../enum#rejectreason) |string |Sebab penolakan|
+|> avgPrice |string |Harga purata dipenuhi, mengembalikan `""` untuk pesanan tanpa harga purata|
+|> leavesQty |string |Baki kuantiti yang belum dilaksanakan|
+|> leavesValue |string |Baki nilai yang belum dilaksanakan|
+|> cumExecQty |string |Kuantiti pesanan terkumpul yang dilaksanakan |
+|> cumExecValue |string |Nilai pesanan terkumpul yang dilaksanakan |
+|> cumExecFee |string |<ul><li>`spot`: Tidak digunakan lagi. Gunakan `cumFeeDetail` sebagai ganti.</li><li>Selepas dinaik taraf kepada Akaun Bersepadu, anda boleh menggunakan `execFee` bagi setiap pemenuhan dalam topik [Pelaksanaan](execution)</li></ul> |
+|> closedPnl |string |Untung dan rugi tertutup bagi setiap pesanan tutup posisi. Angka ini sama seperti "closedPnl" daripada Dapatkan PnL tertutup|
+|> feeCurrency |string |Tidak digunakan lagi. Mata wang yuran dagangan untuk Spot sahaja. Sila fahami mata wang yuran dagangan Spot [di sini](../../enum#spot-fee-currency-instruction) |
+|> [timeInForce](../../enum#timeinforce) |string |Tempoh sah pesanan |
+|> [orderType](../../enum#ordertype) |string |Jenis pesanan. `Market`,`Limit`. Untuk pesanan TP/SL, ini ialah jenis pesanan selepas pesanan dicetuskan |
+|> [stopOrderType](../../enum#stopordertype) |string |Jenis pesanan henti |
+|> ocoTriggerBy |string |Jenis pencetus bagi pesanan OCO Spot.`OcoTriggerByUnknown`, `OcoTriggerByTp`, `OcoTriggerBySl`|
+|> orderIv |string |Kemeruapan tersirat |
+|> marketUnit |string |Unit untuk `qty` semasa mencipta pesanan **pasaran Spot**. `baseCoin`, `quoteCoin` |
+|> slippageToleranceType |string |Jenis toleransi gelinciran harga pesanan pasaran spot `TickSize`, `Percent`, `UNKNOWN`(lalai)|
+|> slippageTolerance |string |Nilai toleransi gelinciran|
+|> triggerPrice |string |Harga pencetus |
+|> takeProfit |string |Harga ambil untung |
+|> stopLoss |string |Harga henti rugi |
+|> tpLimitPrice |string |Harga pesanan had apabila harga ambil untung dicetuskan|
+|> slLimitPrice |string |Harga pesanan had apabila harga henti rugi dicetuskan|
+|> [tpTriggerBy](../../enum#triggerby) |string |Jenis harga untuk mencetuskan ambil untung |
+|> [slTriggerBy](../../enum#triggerby) |string |Jenis harga untuk mencetuskan henti rugi |
+|> triggerDirection |integer |Arah pencetus. `1`: naik, `2`: turun |
+|> [triggerBy](../../enum#triggerby) |string |Jenis harga bagi harga pencetus |
+|> lastPriceOnCreated |string |Harga terakhir semasa pesanan dibuat|
+|> reduceOnly |boolean |Kurangkan sahaja. `true` bermaksud mengurangkan saiz posisi |
+|> closeOnTrigger |boolean |Tutup semasa dicetuskan. <a href="https://support.hata.io">Apakah pesanan tutup semasa dicetuskan?</a> |
+|> [smpType](../../enum#smptype) |string |Jenis pelaksanaan SMP|
+|> smpGroup |string |ID kumpulan SMP. Jika UID tidak mempunyai kumpulan, nilainya ialah `"0"` secara lalai |
+|> smpOrderId |string |orderID pihak lawan yang mencetuskan pelaksanaan SMP ini|
+|> createdTime |string |Cap masa pesanan dicipta (ms) |
+|> updatedTime |string |Cap masa pesanan dikemas kini (ms) |
+|> cumFeeDetail |json |<ul><li>`spot`: Butiran yuran dagangan terkumpul sebagai ganti `cumExecFee`</li></ul> |
+|> rpiTakerAccess |boolean |Sama ada pesanan telah dipadankan dengan pesanan RPI sebagai pihak lawan. `true`: pihak lawan ialah pesanan RPI, `false`: pihak lawan bukan pesanan RPI. |
+|> rpiMatchedQty |string |Kuantiti terkumpul yang dipadankan dengan pesanan RPI sebagai pihak lawan. |
+
+### Contoh langganan {#subscribe-example}
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "order"
+    ]
+}
+```
+
+
+
+### Contoh strim {#stream-example}
+
+```json
+{
+    "id": "5923240c6880ab-c59f-420b-9adb-3639adc9dd90",
+    "topic": "order",
+    "creationTime": 1672364262474,
+    "data": [
+        {
+            "symbol": "ETH-30DEC22-1400-C",
+            "orderId": "5cf98598-39a7-459e-97bf-76ca765ee020",
+            "side": "Sell",
+            "orderType": "Market",
+            "cancelType": "UNKNOWN",
+            "price": "72.5",
+            "qty": "1",
+            "orderIv": "",
+            "timeInForce": "IOC",
+            "orderStatus": "Filled",
+            "orderLinkId": "",
+            "lastPriceOnCreated": "",
+            "reduceOnly": false,
+            "leavesQty": "",
+            "leavesValue": "",
+            "cumExecQty": "1",
+            "cumExecValue": "75",
+            "avgPrice": "75",
+            "blockTradeId": "",
+            "positionIdx": 0,
+            "cumExecFee": "0.358635",
+            "closedPnl": "0",
+            "createdTime": "1672364262444",
+            "updatedTime": "1672364262457",
+            "rejectReason": "EC_NoError",
+            "stopOrderType": "",
+            "triggerPrice": "",
+            "takeProfit": "",
+            "stopLoss": "",
+            "tpTriggerBy": "",
+            "slTriggerBy": "",
+            "tpLimitPrice": "",
+            "slLimitPrice": "",
+            "triggerDirection": 0,
+            "triggerBy": "",
+            "closeOnTrigger": false,
+            "category": "spot",
+            "smpType": "None",
+            "smpGroup": "0",
+            "smpOrderId": "",
+            "feeCurrency": "",
+            "cumFeeDetail": {
+                "MNT": "0.00242968"
+            },
+            "rpiTakerAccess": false,
+            "rpiMatchedQty": "0"
+        }
+    ]
+}
+```

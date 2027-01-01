@@ -1,0 +1,78 @@
+---
+title: 查询交割价格
+sidebar_label: 查询交割价格
+sidebar_position: 14
+---
+
+查询平台交割产品的交割价格，支持反向交割, USDT/USDC交割, 和期权
+> ** 覆盖范围: USDC交割 / 反向交割 / 期权**
+
+:::info
+* 期权: 当不指定symbol时, 仅返回处于交割中状态的(UTC8~UTC12)的数据
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/market/delivery-price" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型. `linear`, `inverse`, `option`|
+|symbol |false |string |合约名称|
+|baseCoin |false |string |交易货币. 默认: `BTC`. 仅支持`option`|
+|settleCoin |false |string |结算货币，仅限大写。默认：`USDC`。|
+|limit |false |integer |每页数量限制. [`1`, `200`]. 默认: `50`|
+|cursor |false |string |游标，用于分页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|category |string |产品类型 |
+|list |array |Object |
+|> symbol |string |合约名称 |
+|> deliveryPrice |string |交割价格 |
+|> deliveryTime |string |交割时间戳 (毫秒) |
+|nextPageCursor |string |游标，用于分页 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/delivery-price?category=option&symbol=ETH-26DEC22-1400-C HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "category": "option",
+        "nextPageCursor": "",
+        "list": [
+            {
+                "symbol": "ETH-26DEC22-1400-C",
+                "deliveryPrice": "1220.728594450",
+                "deliveryTime": "1672041600000"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672055336993
+}
+```

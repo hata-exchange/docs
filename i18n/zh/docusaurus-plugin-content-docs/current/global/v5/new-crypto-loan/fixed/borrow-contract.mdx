@@ -1,0 +1,111 @@
+---
+title: 查询借款合同
+sidebar_label: 查询借款合同
+sidebar_position: 7
+---
+> 权限: "现货"<br/>
+> 频率: 5次/秒
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/crypto-loan-fixed/borrow-contract-info" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|orderId|false|string|借款订单ID|
+|loanId|false|string|借款合同ID|
+|orderCurrency|false|string|借款币种|
+|term |false |string|借款期限 `7`: 7天; `14`: 14天; `30`: 30天; `90`: 90天; `180`: 180天|
+|limit |false |string |每页数量限制. [`1`, `100`]. 默认: `10`|
+|cursor |false |string |游标，用于分页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array|Object|
+|> annualRate|string |借款年化利率|
+|> autoRepay|string |已废弃。`"true"`: 开启自动还款; `"false"`: 关闭自动还款|
+|> borrowCurrency|string |借款币种|
+|> borrowTime|string |借款时间|
+|> interestPaid|string |已支付利息|
+|> loanId|string |借款合同ID|
+|> orderId|string |借款订单ID|
+|> repaymentTime|string |还款到期时间|
+|> residualPenaltyInterest|string |未缴利息|
+|> residualPrincipal|string |未缴本金|
+|> status|integer |借款订单状态 `1`: 未偿还；`2`: 已全额偿还；`3`: 逾期|
+|> term|string |固定期限 `7`: 7 天；`14`: 14 天；`30`: 30 天；`90`: 90 天；`180`: 180 天|
+|> repayType |string |`1`:自动还款; `2`:转活期; `0`: 不自动还款. 兼容存量订单;|
+|nextPageCursor |string |下一页游标|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan-fixed/borrow-contract-info?orderCurrency=ETH HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1752652691909
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "list": [
+            {
+                "annualRate": "0.022",
+                "autoRepay": "true",
+                "borrowCurrency": "ETH",
+                "borrowTime": "1752633756068",
+                "interestPaid": "0.002531506849315069",
+                "loanId": "571",
+                "orderId": "13007",
+                "repayType": "1",
+                "repaymentTime": "1755225756068",
+                "residualPenaltyInterest": "0",
+                "residualPrincipal": "1.4",
+                "status": 1,
+                "term": "30"
+            },
+            {
+                "annualRate": "0.022",
+                "autoRepay": "true",
+                "borrowCurrency": "ETH",
+                "borrowTime": "1752633696068",
+                "interestPaid": "0.00018082191780822",
+                "loanId": "570",
+                "orderId": "13007",
+                "repayType": "1",
+                "repaymentTime": "1755225696068",
+                "residualPenaltyInterest": "0",
+                "residualPrincipal": "0.1",
+                "status": 1,
+                "term": "30"
+            }
+        ],
+        "nextPageCursor": "568"
+    },
+    "retExtInfo": {},
+    "time": 1752652692603
+}
+```

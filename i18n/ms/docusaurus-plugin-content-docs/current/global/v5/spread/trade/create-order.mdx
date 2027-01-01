@@ -1,0 +1,75 @@
+---
+title: Cipta Pesanan
+sidebar_label: Cipta Pesanan
+sidebar_position: 1
+---
+Buat pesanan kombinasi spread. **Sehingga 50 pesanan terbuka** bagi setiap akaun.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/spread/order/create" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|symbol |**true** |string |Nama simbol kombinasi spread|
+|side |**true** |string |Sisi pesanan. `Buy`, `Sell`|
+|orderType |**true** |string |`Limit`, `Market`|
+|qty |**true** |string |Kuantiti pesanan|
+|price |false |string |Harga pesanan|
+|orderLinkId |false |string |ID pesanan tersuai pengguna, maksimum 45 aksara. Gabungan nombor, huruf (besar dan kecil), tanda sempang dan garis bawah disokong.|
+|timeInForce |false |string |<a href="https://support.hata.io">Tempoh sah pesanan</a>. `IOC`, `FOK`, `GTC`, `PostOnly`|
+
+:::info
+Perakuan penerimaan permintaan buat pesanan menunjukkan bahawa permintaan telah berjaya diterima. Permintaan ini adalah tak segerak, jadi sila gunakan WebSocket untuk mengesahkan status pesanan.
+:::
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|orderId |string |ID pesanan kombinasi spread |
+|orderLinkId |string |ID pesanan tersuai pengguna |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/spread/order/create HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1744079410023
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 191
+
+{
+    "symbol": "SOLUSDT_SOL/USDT",
+    "side": "Buy",
+    "orderType": "Limit",
+    "qty": "0.1",
+    "price": "21",
+    "orderLinkId": "1744072052193428479",
+    "timeInForce": "PostOnly"
+}
+````
+
+</TabItem>
+
+</Tabs>
+
+
+### Contoh respons {#response-example}
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderId": "1b00b997-d825-465e-ad1d-80b0eb1955af",
+        "orderLinkId": "1744072052193428479"
+    },
+    "retExtInfo": {},
+    "time": 1744075839332
+}
+```

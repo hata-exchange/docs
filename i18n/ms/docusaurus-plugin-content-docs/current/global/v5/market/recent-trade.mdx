@@ -1,0 +1,88 @@
+---
+title: Dapatkan dagangan awam terkini
+sidebar_label: Dapatkan dagangan awam terkini
+sidebar_position: 8
+---
+
+Tanya sejarah dagangan awam terkini di Hata.
+> **Meliputi: Spot / Kontrak USDT / Kontrak USDC / Kontrak Inverse / Opsyen**
+
+Anda boleh memuat turun arkib dagangan lampau daripada [laman web](https://hata.io)
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/recent-trade" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk. `spot`,`linear`,`inverse`,`option` |
+|[symbol](../enum#symbol) |false |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja <ul><li>**wajib** untuk spot/linear/inverse</li><li>pilihan untuk option</li></ul>|
+|baseCoin |false |string |Syiling asas, huruf besar sahaja <ul><li>Terpakai kepada `option` **sahaja**</li><li>Jika medan ini tidak dihantar, data **BTC** dikembalikan secara lalai</li></ul>|
+|optionType |false |string |Jenis opsyen. `Call` atau `Put`. Terpakai kepada `option` **sahaja**|
+|limit |false |integer |Had saiz data setiap halaman <ul><li>`spot`: [1,60], lalai: `60`</li><li>lain-lain: [1,1000], lalai: `500`</li></ul>|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|category |string |Kategori produk |
+|list |array |Object |
+|> execId |string |ID pelaksanaan |
+|> symbol |string |Nama simbol |
+|> price |string |Harga dagangan |
+|> size |string |Saiz dagangan |
+|> side |string |Sisi taker `Buy`, `Sell`|
+|> time |string |Masa dagangan (ms) |
+|> isBlockTrade |boolean |Sama ada dagangan ini ialah dagangan blok |
+|> isRPITrade |boolean |Sama ada dagangan ini ialah dagangan RPI |
+|> mP |string |Harga tanda, medan unik untuk `option`|
+|> iP |string |Harga indeks, medan unik untuk `option`|
+|> mIv |string |IV tanda, medan unik untuk `option`|
+|> iv |string |IV, medan unik untuk `option`|
+|> seq |string |jujukan silang|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/recent-trade?category=spot&symbol=BTCUSDT&limit=1 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "spot",
+        "list": [
+            {
+                "execId": "2100000000007764263",
+                "symbol": "BTCUSDT",
+                "price": "16618.49",
+                "size": "0.00012",
+                "side": "Buy",
+                "time": "1672052955758",
+                "isBlockTrade": false,
+                "isRPITrade": true,
+                "seq":"123456"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672053054358
+}
+```

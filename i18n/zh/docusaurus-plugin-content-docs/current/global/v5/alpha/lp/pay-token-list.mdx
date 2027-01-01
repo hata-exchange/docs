@@ -1,0 +1,112 @@
+---
+title: 查询 LP 支付代币列表
+sidebar_label: 查询 LP 支付代币列表
+sidebar_position: 4
+---
+
+查询 LP 质押所支持的支付代币列表，包含每种代币的用户可用余额。
+
+:::info
+- 质押前调用本接口，确认可用代币种类及余额
+- **频率限制：** 5 次/秒（用户），5000 次/秒（全局）
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/lp/pay-token-list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|chainCode |false |string |按区块链标识符过滤|
+|tokenAddress |false |string |按代币合约地址过滤|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|tokens |array |支付代币列表|
+|> tokenCode |string |代币标识符，如 `CEX_1`|
+|> tokenSymbol |string |代币符号，如 `USDT`|
+|> chainCode |string |区块链标识符|
+|> chainIconUrl |string |区块链图标 URL|
+|> decimals |integer |代币小数精度|
+|> availableBalance |string |用户该代币的可用余额|
+|> tokenIconUrlDay |string |代币图标 URL（亮色模式）|
+|> tokenIconUrlNight |string |代币图标 URL（暗色模式）|
+|> minStakeAmount |string |该代币最小质押数量|
+|> maxStakeAmount |string |该代币最大质押数量|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/lp/pay-token-list HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "tokens": [
+            {
+                "tokenCode": "CEX_1",
+                "tokenSymbol": "USDT",
+                "chainCode": "ETH",
+                "chainIconUrl": "",
+                "decimals": 6,
+                "availableBalance": "1000",
+                "tokenIconUrlDay": "",
+                "tokenIconUrlNight": "",
+                "minStakeAmount": "",
+                "maxStakeAmount": ""
+            },
+            {
+                "tokenCode": "CEX_2",
+                "tokenSymbol": "USDC",
+                "chainCode": "ETH",
+                "chainIconUrl": "",
+                "decimals": 6,
+                "availableBalance": "500",
+                "tokenIconUrlDay": "",
+                "tokenIconUrlNight": "",
+                "minStakeAmount": "",
+                "maxStakeAmount": ""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

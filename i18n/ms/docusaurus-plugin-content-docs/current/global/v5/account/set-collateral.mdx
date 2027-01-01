@@ -1,0 +1,60 @@
+---
+title: Tetapkan syiling cagaran
+sidebar_label: Tetapkan syiling cagaran
+sidebar_position: 9
+---
+Anda boleh menentukan sama ada aset dalam Akaun Bersepadu perlu dijadikan syiling cagaran.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/account/set-collateral-switch" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|coin |**true** |string |Nama syiling, huruf besar sahaja <ul><li>Anda boleh mendapatkan syiling cagaran dari [sini](collateral-info)</li><li>USDT, USDC tidak boleh ditetapkan</li></ul>|
+|collateralSwitch |**true** |string |`ON`: hidupkan cagaran, `OFF`: matikan cagaran|
+
+### Parameter respons {#response-parameters}
+Tiada
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/set-collateral-switch HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1690513916181
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 55
+
+{
+    "coin": "BTC",
+    "collateralSwitch": "ON"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "SUCCESS",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1690515818656
+}
+```

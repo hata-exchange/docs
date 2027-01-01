@@ -1,0 +1,61 @@
+---
+title: 冻结/解冻子账户
+sidebar_label: 冻结/解冻子账户
+sidebar_position: 4
+---
+冻结或解冻子账户。需使用<b>母</b>账户的API key。
+
+:::tip
+在调用接口时，使用的API key至少需要拥有以下其中一种权限
+* 母API key: "Account Transfer（资产账户划转）", "Subaccount Transfer（母子账户划转）", "Withdrawal（提币）"
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/user/frozen-sub-member" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|subuid |<b>true</b> |integer |子账户userId |
+|frozen |<b>true</b> |integer |`0`：解冻, `1`：冻结 |
+
+### 返回参数
+无
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/user/frozen-sub-member HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676430842094
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "subuid": 53888001,
+    "frozen": 1
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1676430697553
+}
+```

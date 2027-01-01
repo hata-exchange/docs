@@ -1,0 +1,52 @@
+---
+title: 交易通知
+sidebar_label: 交易通知 
+sidebar_position: 11
+---  
+
+## 交易通知
+
+### Webhook URL
+
+- **Webhook_url**：在 [trade-execute](confirm-quote) API 中提供
+
+### Webhook Method
+
+- **HTTP Method**：`POST`
+
+### Authentication
+
+- 双方共享 **IP 白名单**
+<!-- - Hata Pay 将通过 **RSA_SHA256** 对回调数据进行加密  
+  - 合作方可提供其 **公钥（public key）**  
+  - 签名数据会放在 **响应头（response header）** 中 
+  - 详情请参考 [Signature Algorithm](signature-algorithm) -->
+
+### Headers
+
+```http
+Content-Type: application/json
+timestamp: xxx
+publicKey: xxx
+```
+
+---
+
+### Request Body
+
+请求体为 **JSON** 格式，包含以下字段：
+
+| 字段名称       | 类型   | 说明                                                                                  |
+|----------------|--------|---------------------------------------------------------------------------------------|
+| `tradeNo`      | string | 交易订单号                                                                             |
+| `status`       | string | 交易状态：`processing`、`success` 或 `failed`                                         |
+| `quoteTxId`    | string | 报价交易 ID，由系统产生，用于确认报价                                                |
+| `exchangeRate` | string | 汇率                                                                                  |
+| `fromCoin`     | string | 兑出币种（卖出的币）                                                                  |
+| `fromCoinType` | string | `fromCoin` 的币种类型，`fiat` 或 `crypto`                                             |
+| `toCoin`       | string | 兑入币种（买入的币）                                                                  |
+| `toCoinType`   | string | `toCoin` 的币种类型，`fiat` 或 `crypto`                                               |
+| `fromAmount`   | string | 兑出币种数量（卖出数量）                                                              |
+| `toAmount`     | string | 兑入币种数量（依照汇率计算的买入数量）                                                |
+| `createdAt`    | string | 交易建立时间                                                                          |
+```

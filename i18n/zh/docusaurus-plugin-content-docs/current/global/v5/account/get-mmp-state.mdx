@@ -1,0 +1,76 @@
+---
+title: 查询市商保护配置信息
+sidebar_label: 查询市商保护配置信息
+sidebar_position: 18
+---
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/account/mmp-state" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|baseCoin |**true** |string |Base coin|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|result |array |Object |
+|> baseCoin |string |交易币种|
+|> mmpEnabled |boolean |账户是否开启了mmp|
+|> window |string |时间窗口 (毫秒)|
+|> frozenPeriod |string |冻结时间长度 (毫秒)|
+|> qtyLimit |string |成交数量上限|
+|> deltaLimit |string |Delta值上限|
+|> vegaLimit |string |Vega 上限|
+|> mmpFrozenUntil |string |解冻时间戳 (毫秒)|
+|> mmpFrozen |boolean |当前是否触发了mmp冻结. <ul><li>`true`: mmpFrozenUntil的值有意义</li><li>`false`: 请忽略mmpFrozenUntil字段的值</li></ul>|
+
+### 请求示例
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/mmp-reset HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675842997277
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "baseCoin": "ETH"
+}
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "result": [
+            {
+                "baseCoin": "BTC",
+                "mmpEnabled": true,
+                "window": "5000",
+                "frozenPeriod": "100000",
+                "qtyLimit": "0.01",
+                "deltaLimit": "0.01",
+                "vegaLimit": "500000",
+                "mmpFrozenUntil": "1675760625519",
+                "mmpFrozen": false
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1675843188984
+}
+```

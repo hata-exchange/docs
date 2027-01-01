@@ -1,0 +1,75 @@
+---
+title: Dapatkan jumlah boleh pindah (Bersepadu)
+sidebar_label: Dapatkan jumlah boleh pindah (Bersepadu)
+sidebar_position: 2
+---
+Soal jumlah yang tersedia untuk pindahan bagi syiling tertentu dalam dompet Bersepadu.
+
+:::info
+Formula baki aset tersedia untuk pengeluaran: 
+1. Kira secara inverse jumlah aset tersedia = X, menggunakan `totalAvailableBalance` dalam [Dapatkan baki dompet](wallet-balance#) dan nisbah cagaran berperingkat aset tersebut <br/>
+2. Baki aset tersedia untuk pengeluaran = min(X, baki tersedia pengeluaran aset)
+- dalam mod margin silang: baki tersedia untuk pengeluaran aset = baki dompet aset + min(pnl belum direalisasi,0) + rizab aset - dibekukan - bonus + orderloss <br/>
+- dalam mod margin portfolio: baki tersedia untuk pengeluaran aset = baki dompet aset + min(pnl belum direalisasi,0) + rizab aset - dibekukan  - max(bonus, baki dilindung nilai spot Pm) + orderloss <br/>
+3. Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/account/withdrawal" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|coinName |**true** |string |Nama syiling, huruf besar sahaja. Menyokong sehingga 20 syiling bagi setiap permintaan, gunakan koma sebagai pemisah. `BTC,MYR,SOL`|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|availableWithdrawal |string |Jumlah boleh pindah bagi syiling ke-1 dalam permintaan|
+|availableWithdrawalMap |Object |Map jumlah boleh pindah bagi setiap syiling yang diminta. Dalam map, kunci ialah syiling yang diminta, dan nilai ialah jumlah yang sepadan (string)<br/>cth., "availableWithdrawalMap":&#123;"BTC":"4.54549050","SOL":"33.16713007","XRP":"10805.54548970","ETH":"17.76451865"&#125;|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/withdrawal?coinName=BTC,SOL,ETH,XRP HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739861239242
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "availableWithdrawal": "4.54549050",
+        "availableWithdrawalMap": {
+            "BTC": "4.54549050",
+            "SOL": "33.16713007",
+            "XRP": "10805.54548970",
+            "ETH": "17.76451865"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1739858984601
+}
+```

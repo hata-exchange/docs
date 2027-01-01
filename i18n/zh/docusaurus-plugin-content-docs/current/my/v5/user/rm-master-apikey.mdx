@@ -1,0 +1,62 @@
+---
+title: 删除母账户的API Key
+sidebar_label: 删除母账户的API Key
+sidebar_position: 8
+---
+
+删除母账户下的api key。使用待删除的api key调用接口。需使用<b>母</b>账户的API key。
+
+:::tip
+在调用接口时，使用的API key至少需要拥有以下其中一种权限
+* 母API key: "Account Transfer（资产账户划转）", "Subaccount Transfer（母子账户划转）", "Withdrawal（提币）"
+:::
+
+:::danger
+当心! 用于调用本接口的API KEY将会立马失效。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/user/delete-api" />
+
+### 请求参数
+无
+
+### 返回参数
+无
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/user/delete-api HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676431576621
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+
+{
+
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1676431577675
+}
+```

@@ -1,0 +1,73 @@
+---
+title: 查询EB账户的速率上限和使用量
+sidebar_label: 查询EB账户的速率上限和使用量
+sidebar_position: 2
+---
+
+> API 限速：每秒 1 次请求
+
+:::info
+* 查询EB账户级别的总的频率盖帽以及所有子账户频率分配量
+* 仅EB母账户可以访问该接口
+* 对于没有通过客户经理申请过频率盖帽的EB账户, 返回为空
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/broker/apilimit/query-cap" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|list |array |Object|
+|> [bizType](/my/v5/enum#biztype) |string|业务类型|
+|> totalRate |string|所有子账号的 API 速率限制总使用量 |
+|> ebCap |string|基于EB账户维度的每秒 API 限速盖帽 |
+|> uidCap |string|基于 UID 等级的每秒 API 限速 
+
+### 请求示例
+```http
+GET /v5/broker/apilimit/query-cap HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1728460942776
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 2
+```
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "ebCap": "900",
+                "uidCap": "100",
+                "totalRate": "825",
+                "bizType": "SPOT"
+            },
+            {
+                "ebCap": "900",
+                "uidCap": "100",
+                "totalRate": "760",
+                "bizType": "OPTIONS"
+            },
+            {
+                "ebCap": "900",
+                "uidCap": "100",
+                "totalRate": "760",
+                "bizType": "DERIVATIVES"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1770610126806
+}
+```
+

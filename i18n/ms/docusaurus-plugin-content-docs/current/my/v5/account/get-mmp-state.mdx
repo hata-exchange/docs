@@ -1,0 +1,71 @@
+---
+title: Dapatkan status MMP
+sidebar_label: Dapatkan status MMP
+sidebar_position: 15
+---
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/account/mmp-state" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|baseCoin |**true** |string |Syiling asas, huruf besar sahaja|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|result |array |Object |
+|> baseCoin |string |Syiling asas|
+|> mmpEnabled |boolean |Sama ada akaun didayakan mmp|
+|> window |string |Tetingkap masa (ms)|
+|> frozenPeriod |string |Tempoh pembekuan (ms)|
+|> qtyLimit |string |Had kuantiti dagangan|
+|> deltaLimit |string |Had delta|
+|> vegaLimit |string |Had vega|
+|> mmpFrozenUntil |string |Cap masa nyahbeku (ms)|
+|> mmpFrozen |boolean |Sama ada mmp dicetuskan. <ul><li>`true`: mmpFrozenUntil bermakna</li><li>`false`: sila abaikan nilai mmpFrozenUntil</li></ul>|
+
+### Contoh permintaan {#request-example}
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/mmp-state?baseCoin=ETH HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675842997277
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "result": [
+            {
+                "baseCoin": "BTC",
+                "mmpEnabled": true,
+                "window": "5000",
+                "frozenPeriod": "100000",
+                "qtyLimit": "0.01",
+                "deltaLimit": "0.01",
+                "vegaLimit": "500000",
+                "mmpFrozenUntil": "1675760625519",
+                "mmpFrozen": false
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1675843188984
+}
+```

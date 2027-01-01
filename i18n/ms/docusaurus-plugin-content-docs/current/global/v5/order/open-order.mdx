@@ -1,0 +1,176 @@
+---
+title: Dapatkan pesanan terbuka & ditutup
+sidebar_label: Dapatkan pesanan terbuka & ditutup
+sidebar_position: 4
+---
+Digunakan terutamanya untuk mendapatkan pesanan yang belum dipenuhi atau dipenuhi sebahagian dalam **masa nyata**, tetapi turut menyokong pertanyaan 500 pesanan terkini berstatus ditutup (Cancelled, Filled). Sila lihat penggunaan parameter permintaan `openOnly`.<br/>
+Untuk mendapatkan rekod pesanan yang lebih lama, sila gunakan antara muka [sejarah pesanan](order-list#).
+
+:::tip
+- Anda boleh mendapatkan pesanan yang dipenuhi, dibatalkan dan ditolak sehingga 500 pesanan terkini bagi kategori spot, linear, inverse dan option
+- Anda boleh membuat pertanyaan mengikut symbol, baseCoin, orderId dan orderLinkId, dan jika anda menghantar berbilang parameter, sistem akan memprosesnya mengikut keutamaan ini: orderId > orderLinkId > symbol > baseCoin.
+- Rekod disusun mengikut `createdTime` daripada yang terbaharu kepada yang terlama.
+:::
+
+:::info
+* Selepas keluaran atau permulaan semula pelayan, pesanan Akaun Bersepadu yang dipenuhi, dibatalkan dan ditolak hanya boleh didapatkan melalui [sejarah pesanan](order-list#).
+* Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/order/realtime" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|category |**true** |string |Jenis produk `linear`, `inverse`, `spot`, `option`|
+|symbol |false |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja. Untuk **linear**, salah satu daripada `symbol`, `baseCoin`, `settleCoin` adalah **wajib** |
+|baseCoin |false |string |Syiling asas, huruf besar sahaja <ul><li>Menyokong `linear`, `inverse` & `option`</li><li>`option`: semua pesanan terbuka opsyen dikembalikan secara lalai</li></ul>|
+|settleCoin |false |string |Syiling penyelesaian, huruf besar sahaja <ul><li><b>linear</b>: salah satu daripada `symbol`, `baseCoin` atau `settleCoin` adalah **wajib**</li><li>`spot`: tidak disokong</li><li>`option`: USDT atau USDC</li></ul> |
+|orderId |false |string |ID pesanan |
+|orderLinkId |false |string |ID pesanan tersuai pengguna |
+|openOnly |false |integer |<ul><li>`0`(lalai): dapatkan pesanan berstatus terbuka (cth., New, PartiallyFilled) **sahaja**</li><li>`1`: Dapatkan maksimum 500 rekod berstatus ditutup terkini yang disimpan di bawah setiap akaun bagi setiap kategori (cth., pesanan Cancelled, Rejected, Filled).<br/><i>Jika perkhidmatan Hata dimulakan semula kerana kemas kini, bahagian data ini akan dikosongkan dan dikumpulkan semula, tetapi rekod pesanan masih boleh didapatkan dalam [sejarah pesanan](order-list#)</i></li><li>Parameter `openOnly` akan diabaikan apabila pertanyaan dibuat mengikut _orderId_ atau _orderLinkId_</li></ul>|
+|orderFilter |false |string|`Order`: pesanan aktif, `StopOrder`: pesanan bersyarat untuk Futures dan Spot, `tpslOrder`: pesanan TP/SL spot, `OcoOrder`: pesanan OCO Spot, `BidirectionalTpslOrder`: pesanan TPSL dua hala Spot<ul><li>semua jenis pesanan secara lalai</li></ul>|
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `50`]. Lalai: `20`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|------ |
+|category |string |Jenis produk |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+|list |array |Object |
+|> orderId  |string |ID pesanan |
+|> orderLinkId |string |ID pesanan tersuai pengguna |
+|> parentOrderLinkId |string |Menunjukkan pesanan induk yang dipautkan bagi pesanan ambil untung dan henti rugi yang dilampirkan. Disokong untuk futures dan opsyen.<ul><li>[Meminda](amend-order#) pesanan ambil untung atau henti rugi tidak mengubah parentOrderLinkId</li><li>**Futures**: menggunakan [tetapkan henti dagangan](../position/trading-stop#) untuk mengemas kini TP/SL yang dilampirkan daripada pesanan asal tidak mengubah parentOrderLinkId.</li><li>**Opsyen**: menggunakan [tetapkan henti dagangan](../position/trading-stop#) untuk mengemas kini TP/SL yang dilampirkan daripada pesanan asal akan mengubah parentOrderLinkId.</li><li>**Futures & Opsyen**: jika TP/SL ditetapkan melalui [tetapkan henti dagangan](../position/trading-stop#) untuk posisi yang pada asalnya tiada TP/SL dilampirkan, parentOrderLinkId tidak bermakna.</li></ul> |
+|> blockTradeId |string |ID dagangan blok Paradigm |
+|> symbol |string |Nama simbol |
+|> price |string |Harga pesanan |
+|> qty |string |Kuantiti pesanan |
+|> side |string |Sisi. `Buy`,`Sell`|
+|> isLeverage |string |Sama ada hendak meminjam `0`: false, `1`: true|
+|> [positionIdx](../enum#positionidx) |integer |Indeks posisi. Digunakan untuk mengenal pasti posisi dalam mod posisi yang berbeza.|
+|> [orderStatus](../enum#orderstatus) |string |Status pesanan |
+|> [createType](../enum#createtype) |string |Jenis penciptaan pesanan <ul><li>Spot tidak mempunyai kunci ini</li></ul> |
+|> [cancelType](../enum#canceltype) |string |Jenis pembatalan |
+|> [rejectReason](../enum#rejectreason) |string |Sebab penolakan|
+|> avgPrice |string |Harga purata dipenuhi, mengembalikan `""` untuk pesanan tanpa harga purata|
+|> leavesQty |string |Baki kuantiti yang belum dilaksanakan|
+|> leavesValue |string |Anggaran nilai yang belum dilaksanakan|
+|> cumExecQty |string |Kuantiti pesanan terkumpul yang dilaksanakan |
+|> cumExecValue |string |Nilai pesanan terkumpul yang dilaksanakan|
+|> cumExecFee |string |<ul><li>`inverse`, `option`: Yuran dagangan terkumpul yang dilaksanakan.</li><li>`linear`, `spot`: Tidak digunakan lagi. Gunakan `cumFeeDetail` sebagai ganti.</li></ul>|
+|> [timeInForce](../enum#timeinforce) |string |Tempoh sah pesanan |
+|> [orderType](../enum#ordertype) |string |Jenis pesanan. `Market`,`Limit`. Untuk pesanan TP/SL, ini ialah jenis pesanan selepas pesanan dicetuskan|
+|> [stopOrderType](../enum#stopordertype) |string |Jenis pesanan henti |
+|> orderIv |string |Kemeruapan tersirat |
+|> marketUnit |string |Unit untuk `qty` semasa mencipta pesanan **pasaran Spot**. `baseCoin`, `quoteCoin` |
+|> triggerPrice |string |Harga pencetus. Jika `stopOrderType`=_TrailingStop_, ini ialah harga pengaktifan. Jika tidak, ini ialah harga pencetus|
+|> takeProfit |string |Harga ambil untung |
+|> stopLoss |string |Harga henti rugi |
+|> tpslMode |string |Mod TP/SL, `Full`: keseluruhan posisi untuk TP/SL. `Partial`: TP/SL untuk sebahagian posisi. Spot tidak mempunyai medan ini, dan Opsyen sentiasa mengembalikan "" |
+|> ocoTriggerBy |string |Jenis pencetus bagi pesanan OCO Spot.`OcoTriggerByUnknown`, `OcoTriggerByTp`, `OcoTriggerByBySl`|
+|> tpLimitPrice |string |Harga pesanan had apabila harga ambil untung dicetuskan|
+|> slLimitPrice |string |Harga pesanan had apabila harga henti rugi dicetuskan|
+|> [tpTriggerBy](../enum#triggerby) |string |Jenis harga untuk mencetuskan ambil untung |
+|> [slTriggerBy](../enum#triggerby) |string |Jenis harga untuk mencetuskan henti rugi |
+|> triggerDirection |integer |Arah pencetus. `1`: naik, `2`: turun |
+|> [triggerBy](../enum#triggerby) |string |Jenis harga bagi harga pencetus |
+|> lastPriceOnCreated |string |Harga terakhir semasa pesanan dibuat, tidak terpakai untuk Spot |
+|> basePrice |string |Harga terakhir semasa pesanan dibuat, hanya Spot mempunyai medan ini |
+|> reduceOnly |boolean |Kurangkan sahaja. `true` bermaksud mengurangkan saiz posisi |
+|> closeOnTrigger |boolean |Tutup semasa dicetuskan. <a href="https://support.hata.io">Apakah pesanan tutup semasa dicetuskan?</a> |
+|> placeType |string |Jenis penempatan, digunakan untuk `option`. `iv`, `price`|
+|> [smpType](../enum#smptype) |string |Jenis pelaksanaan SMP|
+|> smpGroup |string |ID kumpulan SMP. Jika UID tidak mempunyai kumpulan, nilainya ialah `"0"` secara lalai |
+|> smpOrderId |string |orderID pihak lawan yang mencetuskan pelaksanaan SMP ini|
+|> createdTime |string |Cap masa pesanan dicipta (ms) |
+|> updatedTime |string |Cap masa pesanan dikemas kini (ms) |
+|> cumFeeDetail |json |<ul><li>`linear`, `spot`: Butiran yuran dagangan terkumpul sebagai ganti `cumExecFee`</li></ul> | 
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/order/realtime?symbol=ETHUSDT&category=linear&openOnly=0&limit=1  HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672219525810
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "orderId": "fd4300ae-7847-404e-b947-b46980a4d140",
+                "orderLinkId": "test-000005",
+                "blockTradeId": "",
+                "symbol": "ETHUSDT",
+                "price": "1600.00",
+                "qty": "0.10",
+                "side": "Buy",
+                "isLeverage": "",
+                "positionIdx": 1,
+                "orderStatus": "New",
+                "cancelType": "UNKNOWN",
+                "rejectReason": "EC_NoError",
+                "avgPrice": "0",
+                "leavesQty": "0.10",
+                "leavesValue": "160",
+                "cumExecQty": "0.00",
+                "cumExecValue": "0",
+                "cumExecFee": "0",
+                "timeInForce": "GTC",
+                "orderType": "Limit",
+                "stopOrderType": "UNKNOWN",
+                "orderIv": "",
+                "triggerPrice": "0.00",
+                "takeProfit": "2500.00",
+                "stopLoss": "1500.00",
+                "tpTriggerBy": "LastPrice",
+                "slTriggerBy": "LastPrice",
+                "triggerDirection": 0,
+                "triggerBy": "UNKNOWN",
+                "lastPriceOnCreated": "",
+                "reduceOnly": false,
+                "closeOnTrigger": false,
+                "smpType": "None",
+                "smpGroup": "0",
+                "smpOrderId": "",
+                "tpslMode": "Full",
+                "tpLimitPrice": "",
+                "slLimitPrice": "",
+                "placeType": "",
+                "createdTime": "1684738540559",
+                "updatedTime": "1684738540561",
+                "cumFeeDetail": {
+                    "MNT": "0.00242968"
+                }
+            }
+        ],
+        "nextPageCursor": "page_args%3Dfd4300ae-7847-404e-b947-b46980a4d140%26symbol%3D6%26",
+        "category": "linear"
+    },
+    "retExtInfo": {},
+    "time": 1684765770483
+}
+```

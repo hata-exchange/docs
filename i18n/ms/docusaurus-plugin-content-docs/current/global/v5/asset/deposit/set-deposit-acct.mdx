@@ -1,0 +1,66 @@
+---
+title: Tetapkan akaun deposit
+sidebar_label: Tetapkan akaun deposit
+sidebar_position: 11.5
+---
+Tetapkan akaun pindahan automatik selepas deposit. Fungsinya sama seperti tetapan untuk Deposit pada <a href="https://hata.io">GUI web</a>
+
+:::info
+* Dana anda akan didepositkan ke dalam dompet `FUND` secara lalai. Anda boleh menetapkan dompet untuk pindahan automatik selepas deposit melalui API ini.
+* Hanya UID **induk** boleh mengakses.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/asset/deposit/deposit-to-account" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[accountType](../../enum#accounttype)|**true** | string |Jenis akaun `UNIFIED`, `FUND`, `EARN`(jika syiling tidak menyokong simpanan fleksibel, dana akan dipindahkan ke dompet pendanaan)|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|status|integer |Hasil permintaan: <ul><li>`1`: BERJAYA</li><li>`0`: GAGAL</li></ul>|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/deposit/deposit-to-account HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676887913670
+X-BAPI-RECV-WINDOW: 50000
+Content-Type: application/json
+
+{
+    "accountType": "CONTRACT"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status": 1
+    },
+    "retExtInfo": {},
+    "time": 1676887914363
+}
+```

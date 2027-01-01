@@ -1,0 +1,62 @@
+---
+title: 基金托管子账号间资金划转
+sidebar_label: 基金托管子账号间资金划转
+sidebar_position: 0
+---
+
+:::info
+此接口必须使用基金托管子账号的 API Key 操作。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/pwm/fund-transfer" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|transferId|**true**|string|划转请求ID|
+|fromUserId|**true**|int64|资金划出UID（必须是当前基金的基金托管账号）|
+|toUserId|**true**|int64|资金划入UID（必须是当前基金的基金托管账号）|
+|amount|**true**|string|划转金额|
+|coin|**true**|string|币种名称|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|transferId|string|划转ID|
+|status|string|划转状态：`SUCCESS`（划转成功）/ `FAILED`（划转失败）/ `PROCESSING`（划转中）|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/pwm/fund-transfer HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "transferId": "4fdf-re-4343-frewr",
+    "fromUserId": 800001,
+    "toUserId": 800002,
+    "amount": "1.00",
+    "coin": "BTC"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "transferId": "4fdf-re-4343-frewr",
+        "status": "SUCCESS"
+    }
+}
+```

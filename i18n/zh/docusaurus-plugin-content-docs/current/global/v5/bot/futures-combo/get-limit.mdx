@@ -1,0 +1,155 @@
+---
+title: 查询机器人限制参数
+sidebar_label: 查询机器人限制参数
+sidebar_position: 1
+---
+
+验证合约拼盘机器人的输入参数并返回允许的范围。在创建拼盘机器人之前调用，以确保参数在有效范围内。
+
+:::info
+- **何时调用：**<br/>
+在调用[创建合约拼盘机器人](./create)之前，务必先调用此端点。
+
+- **`check_code`：**<br/>
+`LIMIT_CHECK_CODE_SUCCESS_UNSPECIFIED` = 所有参数均有效。其他值表示超出范围的具体参数。
+
+- **频率限制：**<br/>
+每个 UID 每秒最多 10 次请求。
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/fcombobot/getlimit" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----------|:---------|:-----|------|
+|leverage |**true** |string |仓位杠杆倍数（例如 `"5"` 表示 5 倍），必须 >= 1|
+|init_margin |**true** |string |初始投资金额，以报价币种计（小数字符串）|
+|adjust_position_mode |**true** |integer |再平衡触发模式：`1` 按时间，`2` 按百分比，`3` 时间或百分比，`4` 手动，`5` 设置修改时，`6` 转入时|
+|symbol_settings |**true** |array&lt;object&gt; |各交易对投资拼盘配置|
+|> symbol |**true** |string |交易对名称（例如 `BTCUSDT`）|
+|> target_position_percent |**true** |string |目标仓位权重百分比，所有交易对之和必须为 1|
+|> side |**true** |integer |仓位方向：`1` 做多，`2` 做空|
+|adjust_position_percent |false |string |再平衡偏离阈值百分比|
+|adjust_position_time_interval |false |integer |再平衡时间间隔（秒）|
+|sl_percent |false |string |止损百分比（例如 `"0.2"` 表示 20%）|
+|tp_percent |false |string |止盈百分比（例如 `"0.5"` 表示 50%）|
+|trailing_stop_percent |false |string |移动止损回拨百分比（例如 `"0.05"` 表示 5%）|
+|need_to_slippage |false |boolean |是否包含滑点计算|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----------|:-----|------|
+|status_code |integer |`0` = 成功，非零 = 错误|
+|debug_msg |string |调试信息（仅测试网）|
+|check_code |string |验证结果，详见下方校验码表|
+|init_margin |object |可接受的初始保证金范围（`min` / `max`，报价币种小数字符串）|
+|leverage |object |可接受的杠杆范围（`min` / `max`）|
+|adjust_position_percent |object |可接受的再平衡偏离阈值范围（`min` / `max`）|
+|adjust_position_time_interval |object |可接受的再平衡时间间隔范围（秒，`min` / `max`）|
+|sl_percent |object |可接受的止损百分比范围（`min` / `max`）|
+|tp_percent |object |可接受的止盈百分比范围（`min` / `max`）|
+|trailing_stop_percent |object |可接受的移动止损百分比范围（`min` / `max`）|
+
+#### 校验码说明
+
+| check_code | 说明 |
+|:-----------|:----|
+|`LIMIT_CHECK_CODE_SUCCESS_UNSPECIFIED` |正常 — 无错误|
+|`LIMIT_CHECK_CODE_SYMBOL_NUM_TOO_LOW` |交易对数量过少|
+|`LIMIT_CHECK_CODE_SYMBOL_NUM_TOO_HIGH` |交易对数量过多|
+|`LIMIT_CHECK_CODE_ADJUST_POSITION_PERCENT_TOO_LOW` |再平衡阈值过低|
+|`LIMIT_CHECK_CODE_ADJUST_POSITION_PERCENT_TOO_HIGH` |再平衡阈值过高|
+|`LIMIT_CHECK_CODE_ADJUST_POSITION_TIME_INTERVAL_TOO_LOW` |再平衡时间间隔过短|
+|`LIMIT_CHECK_CODE_ADJUST_POSITION_TIME_INTERVAL_TOO_HIGH` |再平衡时间间隔过长|
+|`LIMIT_CHECK_CODE_INIT_MARGIN_TOO_HIGH` |初始保证金过高|
+|`LIMIT_CHECK_CODE_INIT_MARGIN_TOO_LOW` |初始保证金过低|
+|`LIMIT_CHECK_CODE_SL_PER_TOO_HIGH` |止损百分比过高|
+|`LIMIT_CHECK_CODE_SL_PER_TOO_LOW` |止损百分比过低|
+|`LIMIT_CHECK_CODE_TP_PER_TOO_HIGH` |止盈百分比过高|
+|`LIMIT_CHECK_CODE_TP_PER_TOO_LOW` |止盈百分比过低|
+|`LIMIT_CHECK_CODE_LEVERAGE_TOO_HIGH` |杠杆过高|
+|`LIMIT_CHECK_CODE_LEVERAGE_TOO_LOW` |杠杆过低|
+|`LIMIT_CHECK_CODE_TRAILING_STOP_PERCENT_TOO_LOW` |移动止损百分比过低|
+|`LIMIT_CHECK_CODE_TRAILING_STOP_PERCENT_TOO_HIGH` |移动止损百分比过高|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/fcombobot/getlimit HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "leverage": "5",
+    "init_margin": "500",
+    "adjust_position_mode": 3,
+    "adjust_position_percent": "0.05",
+    "adjust_position_time_interval": 3600,
+    "symbol_settings": [
+        {
+            "symbol": "BTCUSDT",
+            "target_position_percent": "0.5",
+            "side": 1
+        },
+        {
+            "symbol": "ETHUSDT",
+            "target_position_percent": "0.5",
+            "side": 2
+        }
+    ],
+    "sl_percent": "0.2",
+    "tp_percent": "0.5",
+    "need_to_slippage": false
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 0,
+        "debug_msg": "",
+        "check_code": "LIMIT_CHECK_CODE_SUCCESS_UNSPECIFIED",
+        "adjust_position_percent": {
+            "max": "0.5",
+            "min": "0.01"
+        },
+        "adjust_position_time_interval": {
+            "max": "2419200",
+            "min": "1800"
+        },
+        "init_margin": {
+            "max": "576840",
+            "min": "352.3"
+        },
+        "sl_percent": {
+            "max": "0.99",
+            "min": "0.01"
+        },
+        "tp_percent": {
+            "max": "100",
+            "min": "0.01"
+        },
+        "leverage": {
+            "max": "100",
+            "min": "1"
+        },
+        "trailing_stop_percent": {
+            "max": "0.99",
+            "min": "0.05"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1774505009140
+}
+```

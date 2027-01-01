@@ -1,0 +1,76 @@
+---
+title: Dapatkan had harga pesanan
+sidebar_label: Dapatkan had harga pesanan
+sidebar_position: 17
+---
+
+Untuk had harga pesanan dagangan spot, rujuk <a href="https://hata.io/ms/my/announcements/">pengumuman</a><br/>
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/price-limit" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------|
+|[category](../enum#category) |false |string |Jenis produk. `spot` <ul><li>Apabila `category` tidak dihantar, `spot` digunakan secara lalai</li></ul>|
+|[symbol](../enum#symbol) |<b>true</b> |string |Nama simbol, seperti `BTCMYR`, huruf besar sahaja|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|symbol |string |Nama simbol |
+|buyLmt |string |Harga bida tertinggi |
+|sellLmt |string |Harga tawaran terendah |
+|ts |string |cap masa dalam milisaat |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/price-limit?category=spot&symbol=BTCMYR HTTP/1.1
+Host: api-my.hata.io
+```
+
+</TabItem>
+
+<TabItem value="Go" label="Go">
+
+```go
+
+```
+
+</TabItem>
+<TabItem value="java" label="Java">
+
+```java
+
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "symbol": "BTCMYR",
+        "buyLmt": "105878.10",
+        "sellLmt": "103781.60",
+        "ts": "1750302284491"
+    },
+    "retExtInfo": {},
+    "time": 1750302285376
+}
+```

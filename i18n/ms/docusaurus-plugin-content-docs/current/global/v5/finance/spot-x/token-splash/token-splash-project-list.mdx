@@ -1,0 +1,96 @@
+---
+title: Dapatkan senarai projek Token Splash
+sidebar_label: Dapatkan senarai projek Token Splash
+sidebar_position: 1
+---
+Buat pertanyaan senarai aktiviti (projek) Token Splash. Hasil pertanyaan diisih mengikut masa pembuatan secara menurun (yang terbaharu dahulu) dan menyokong penomboran halaman berasaskan kursor.
+
+:::info
+- Pengesahan **tidak** diperlukan
+- Hanya aktiviti awam tapak utama yang telah dikeluarkan akan dikembalikan
+- `nextPageCursor` yang berupa string kosong menunjukkan halaman terakhir
+- `activityEndTime` = max(`announceTime`, `tradeAnnounceTime`)
+- `registrationStartTime` = nilai minimum antara nilai bukan sifar bagi `signUpBeginTime` dan `tradeSignUpBeginTime`
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spot-x/token-splash/project/list" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|status |**true** |integer |Penapis fasa aktiviti. `0`: Akan datang (pendaftaran belum bermula); `1`: Sedang berlangsung; `2`: Tamat (masa pengumuman telah berlalu) |
+|projectId |false |string |Kod aktiviti yang tepat. Gunakan untuk membuat pertanyaan satu projek |
+|activityCoin |false |string |Tapis mengikut simbol syiling aktiviti (tidak peka huruf besar/kecil), cth. `BTC`, `ETH` |
+|cursor |false |string |Kursor penomboran halaman yang dikembalikan sebagai `nextPageCursor` dalam respons sebelumnya. Tinggalkan untuk halaman pertama |
+|limit |false |integer |Bilangan item setiap halaman. Lalai: `10`. Maks: `10` |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array |Item aktiviti untuk halaman semasa |
+|> status |integer |Status aktiviti. `0`: Akan datang; `1`: Sedang berlangsung; `2`: Tamat |
+|> projectId |string |Kod aktiviti unik |
+|> activityCoin |string |Syiling yang menjadi tumpuan aktiviti |
+|> rewardCoin |string |Syiling yang diagihkan sebagai ganjaran. Ditentukan mengikut tertib keutamaan: token kumpulan baharu → token kumpulan lama → token kumpulan dagangan |
+|> totalReward |string |Jumlah saiz kumpulan ganjaran (hasil tambah amaun kumpulan hadiah baharu, lama dan dagangan) |
+|> participantCount |string |Jumlah bilangan peserta berdaftar |
+|> registrationStartTime |string |Masa mula pendaftaran terawal, cap masa Unix dalam milisaat. Sama dengan `min(signUpBeginTime, tradeSignUpBeginTime)`, dengan mengabaikan nilai sifar |
+|> activityEndTime |string |Masa tamat aktiviti, cap masa Unix dalam milisaat. Sama dengan `max(announceTime, tradeAnnounceTime)` |
+|nextPageCursor |string |Kursor untuk halaman seterusnya. String kosong bermaksud halaman terakhir |
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-x/token-splash/project/list?status=1&limit=10 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "status": 1,
+                "projectId": "TOKENSPLASH_BTC_2024Q1",
+                "activityCoin": "BTC",
+                "rewardCoin": "USDT",
+                "totalReward": "100000",
+                "participantCount": "3456",
+                "registrationStartTime": "1704067200000",
+                "activityEndTime": "1706745600000"
+            }
+        ],
+        "nextPageCursor": "eyJpZCI6MTIzfQ=="
+    },
+    "retExtInfo": {},
+    "time": 1705000000000
+}
+```

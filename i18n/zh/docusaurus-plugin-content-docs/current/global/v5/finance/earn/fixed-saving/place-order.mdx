@@ -1,0 +1,72 @@
+---
+title: 下单
+sidebar_label: 下单
+sidebar_position: 1
+---
+API key权限：`Earn`<br/>
+API 频率限制：每秒5次
+
+:::info
+* 订单非同步处理。成功响应表示订单已被接受，而非已结算。请使用[取得订单列表](./order)追踪订单状态。
+* `orderLinkId` 用于保证幂等性——重复提交相同的 `orderLinkId` 时，系统将返回订单已存在的错误。
+* `autoInvest` 仅在 `category` 为 `FundPool` 时有效，对其他产品类型无效。
+* 支持的账户类型：`FUND`、`UNIFIED`。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/fixed-term/place-order" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|productId|**true**|string|产品ID|
+|category|**true**|string|产品子类型：`FixedTermSaving`、`FundPool`、`FundPoolPremium`|
+|coin|**true**|string|币种名称，例如 `BTC`、`ETH`|
+|amount|**true**|string|订阅金额（必须 > 0）|
+|accountType|**true**|string|账户类型：`FUND` 或 `UNIFIED`|
+|orderLinkId|**true**|string|用户自订幂等ID（最多36个字符）|
+|autoInvest|false|boolean|启用自动续投。仅在 `category` 为 `FundPool` 时有效|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|orderId|string|系统生成的订单ID|
+|orderLinkId|string|用户自订幂等ID|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/fixed-term/place-order HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "FixedTermSaving",
+    "accountType": "FUND",
+    "amount": "201",
+    "coin": "USDT",
+    "productId": "724",
+    "orderLinkId": "usdt-fixdearn-001"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "orderId": "86468516-5497-4a2b-8c4c-f9c58e01e12c",
+        "orderLinkId": "usdt-fixdearn-001"
+    },
+    "retExtInfo": {},
+    "time": 1776068177658
+}
+```

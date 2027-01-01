@@ -1,0 +1,87 @@
+---
+title: Dapatkan penyelesaian sesi USDC
+sidebar_label: Dapatkan penyelesaian sesi USDC (2 tahun)
+sidebar_position: 0.03
+---
+
+Dapatkan rekod penyelesaian sesi bagi perpetual dan futures USDC
+
+:::info
+* Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/settlement-record" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk `linear`(kontrak USDC)|
+|symbol |false |string |Nama simbol, seperti `BTCPERP`, huruf besar sahaja |
+|startTime |false |integer |Cap masa mula (ms) <ul><li>Jika startTime dan endTime tidak dihantar, 30 hari dikembalikan secara lalai</li><li>Jika hanya startTime dihantar, julat antara startTime dengan startTime + 30 hari dikembalikan </li><li>Jika hanya endTime dihantar, julat antara endTime-30 hari dengan endTime dikembalikan</li><li>Jika kedua-duanya dihantar, peraturannya ialah endTime - startTime &lt;= 30 hari</li></ul> |
+|endTime |false |integer |Masa tamat. Cap masa (ms) |
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `50`]. Lalai: `20`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|category |string |Jenis produk|
+|list |array |Object |
+|> symbol |string |Nama simbol |
+|> side |string |`Buy`,`Sell` |
+|> size |string |Saiz posisi |
+|> sessionAvgPrice |string |Harga penyelesaian |
+|> markPrice |string |Harga tanda |
+|> realisedPnl |string |PnL direalisasi |
+|> createdTime |string |Masa dicipta (ms) |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/settlement-record?category=linear HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672284883483
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "nextPageCursor": "116952%3A1%2C116952%3A1",
+        "category": "linear",
+        "list": [
+            {
+                "realisedPnl": "-71.28",
+                "symbol": "BTCPERP",
+                "side": "Buy",
+                "markPrice": "16620",
+                "size": "1.5",
+                "createdTime": "1672214400000",
+                "sessionAvgPrice": "16620"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672284884285
+}
+```

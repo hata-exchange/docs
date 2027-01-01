@@ -1,0 +1,30 @@
+---
+title: 限频介绍
+sidebar_label: 限频介绍
+sidebar_position: 1
+---
+
+## 交易所经纪商API频率规则
+默认情况下，交易所经纪商（Exchange Broker）实体底下的所有账户都适用于标准的 API 速率限制。
+若您基于业务需求有特殊要求，请联系您的**客户经理**（Account Manager） 申请更高的 Exchange Broker 层级上限以及子账户 UID 的速率限制上限。审核通过后，您即可依需求将速率限制配额分配至各个子账户。
+
+:::info
+- 所有现有子账户仍享有原有的 API 速率限制。
+- 新子账户的默认 API 速率限制不计入EB API 速率限制总配额。
+- 如果超出EB API 速率限制总配额，您只能先降低账户的 API 速率限制。当 API 速率限制总配额低于机构 API 速率限制总配额后，您才能提高账户的 API 速率限制。
+:::
+
+## UID默认频率
+<span class="blocky_table">
+<table class="custom_table">
+    <tr>
+        <th></th><th colSpan="3" align="center">统一账户</th>
+    </tr>
+    <tr>
+        <td>Level\Product</td><td><b>期货</b></td><td><b>期权</b></td><td><b>现货</b></td>
+    </tr>
+    <tr>
+        <td>默认</td><td>10/s</td><td>10/s</td><td>20/s</td>
+    </tr>
+</table>
+</span>

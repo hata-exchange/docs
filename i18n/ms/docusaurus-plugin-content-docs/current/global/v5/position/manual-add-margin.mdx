@@ -1,0 +1,113 @@
+---
+title: Tambah atau kurangkan margin
+sidebar_label: Tambah atau kurangkan margin
+sidebar_position: 4.6
+---
+
+Tambah atau kurangkan margin secara manual untuk posisi margin **terasing**
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/position/add-margin" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk `linear`, `inverse`|
+|symbol |**true** |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja |
+|margin |**true** |string |Tambah atau kurangkan. Untuk menambah, gunakan `10`; Untuk mengurangkan, gunakan `-10`. Menyokong sehingga 4 tempat perpuluhan |
+|[positionIdx](../enum#positionidx) |false |integer |Digunakan untuk mengenal pasti posisi dalam mod posisi yang berbeza. Untuk posisi mod lindung nilai, parameter ini **wajib**<ul><li>`0`: mod sehala</li><li>`1`: sisi Beli mod lindung nilai</li><li>`2`: sisi Jual mod lindung nilai</li></ul>|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|[category](../enum#category) |string  |Jenis produk |
+|symbol |string  |Nama simbol |
+|[positionIdx](../enum#positionidx) | integer |Indeks posisi, digunakan untuk mengenal pasti posisi dalam mod posisi yang berbeza<ul><li>`0`: Mod sehala</li><li>`1`: Sisi Beli mod dua sisi</li><li>`2`: Sisi Jual mod dua sisi</li></ul>|
+|riskId |integer |ID had risiko|
+|riskLimitValue |string  | Nilai had risiko|
+|size |string  |Saiz posisi |
+|avgPrice |string  |Harga masuk purata |
+|liqPrice | string  |Harga pembubaran |
+|bustPrice | string  |Harga kebankrapan|
+|markPrice | string  |Harga tanda terakhir |
+|positionValue | string  |Nilai posisi|
+|leverage | string  |Leveraj posisi|
+|autoAddMargin | integer |Sama ada hendak menambah margin secara automatik. `0`: false, `1`: true|
+|[positionStatus](../enum#positionstatus) | String |Status posisi. `Normal`, `Liq`, `Adl` |
+|positionIM | string  |Margin permulaan |
+|positionMM | string  |Margin penyelenggaraan|
+|takeProfit | string  |Harga ambil untung|
+|stopLoss | string  |Harga henti rugi|
+|trailingStop | string  |Henti rugi jejak (Jarak daripada harga pasaran)|
+|unrealisedPnl | string  |PnL belum direalisasikan|
+|cumRealisedPnl | string  |PnL direalisasikan terkumpul|
+|createdTime | string  |Cap masa kali pertama posisi dicipta pada simbol ini (ms)|
+|updatedTime | string  |Cap masa posisi dikemas kini (ms)|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/position/add-margin HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1684234363665
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 97
+
+{
+    "category": "inverse",
+    "symbol": "ETHUSD",
+    "margin": "0.01",
+    "positionIdx": 0
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "inverse",
+        "symbol": "ETHUSD",
+        "positionIdx": 0,
+        "riskId": 11,
+        "riskLimitValue": "500",
+        "size": "200",
+        "positionValue": "0.11033265",
+        "avgPrice": "1812.70004844",
+        "liqPrice": "1550.80",
+        "bustPrice": "1544.20",
+        "markPrice": "1812.90",
+        "leverage": "12",
+        "autoAddMargin": 0,
+        "positionStatus": "Normal",
+        "positionIM": "0.01926611",
+        "positionMM": "0",
+        "unrealisedPnl": "0.00001217",
+        "cumRealisedPnl": "-0.04618929",
+        "stopLoss": "0.00",
+        "takeProfit": "0.00",
+        "trailingStop": "0.00",
+        "createdTime": "1672737740039",
+        "updatedTime": "1684234363788"
+    },
+    "retExtInfo": {},
+    "time": 1684234363789
+}
+```

@@ -1,0 +1,90 @@
+---
+title: 查询合约风险限额
+sidebar_label: 查询合约风险限额
+sidebar_position: 13
+---
+
+查询期货合约的风险限额表
+> **覆盖范围: USDT永续 / USDT交割 / USDC永续 / USDC交割 / 反向合约**
+
+:::tip
+什么是风险限额？<a href="https://support.hata.io">风险限额(USDT合约)</a>
+:::
+
+:::info
+* 当category=`linear`, 每次请求返回15个symbol的风险限额数据, 请通过cursor来实现翻页查询下一组15个symbol的数据。
+* `symbol`支持`Trading`线上可交易状态，及`PreLaunch`<a href="https://support.hata.io">盘前交易</a>状态的交易对。
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/market/risk-limit" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型. `linear`,`inverse` |
+|symbol |false |string |合约名称|
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|category |string |产品类型 |
+|list |array |Object |
+|> id |integer |风险限额id |
+|> symbol |string |合约名称 |
+|> riskLimitValue |string |风险限制额度 |
+|> maintenanceMargin |number |维持保证金率 |
+|> initialMargin |number |初始保证金率 |
+|> isLowestRisk |integer |是否是最低风险限额. `1`: true, `0`: false |
+|> maxLeverage |string |该风险限额允许的最大杠杆 |
+|> mmDeduction |string |维持保证金扣减额 |
+|nextPageCursor |string |下一页游标, 配合`cursor`使用 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/risk-limit?category=inverse&symbol=BTCUSD HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "inverse",
+        "list": [
+            {
+                "id": 1,
+                "symbol": "BTCUSD",
+                "riskLimitValue": "150",
+                "maintenanceMargin": "0.5",
+                "initialMargin": "1",
+                "isLowestRisk": 1,
+                "maxLeverage": "100.00",
+                "mmDeduction": ""
+            },
+        ....
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672054488010
+}
+```

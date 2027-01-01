@@ -1,0 +1,136 @@
+---
+title: 切换持仓模式
+sidebar_label: 切换持仓模式
+sidebar_position: 2.8
+---
+该接口支持切换USDT永续的持仓模式。如果处于单向持仓模式下，您只能要么持有多头要么空头仓位；如果处于双向持仓模式下，您可以同时持仓多头和空头的仓位。
+
+:::tip
+* 配置生效优先级: symbol > coin > 系统默认
+* 系统默认: 单向持仓
+* 如果请求是按币种（settleCoin），则所有基于该settleCoin的交易品种没有持仓和活动单的将被批量切换，并且基于该settleCoin的新上市交易品种将与您设置的模式相同。
+:::
+
+### 示例
+
+<table class="custom_table">
+    <tr>
+        <th></th><th>系统默认</th><th>coin</th><th>symbol</th>
+    </tr>
+    <tr>
+        <td>初始配置</td><td>单向持仓</td><td>未设置过</td><td>未设置过</td>
+    </tr>
+    <tr>
+        <td>生效结果</td><td colspan="3">所有USDT正向交易对都是单向持仓</td>
+    </tr>
+    <tr>
+        <td><b>变更 1</b></td><td>-</td><td>-</td><td>BTCUSDT 设置为双向持仓模式</td>
+    </tr>
+    <tr>
+        <td>生效结果</td><td colspan="3">当前交易对BTCUSDT为双向持仓，其他交易对都是单向持仓（继承系统默认规则</td>
+    </tr>
+    <tr>
+        <td>新上线交易对 ETHUSDT</td><td colspan="3">新上线的ETHUSDT为单向持仓 （继承系统默认规则）</td>
+    </tr>
+    <tr>
+        <td><b>变更 2</b></td><td>-</td><td>USDT 设置为双向持仓</td><td>-</td>
+    </tr>
+    <tr>
+        <td>生效结果</td><td colspan="3">当前所有未持仓未有订单的交易对都是双向持仓，有持仓和有委托单的交易对不做调整</td>
+    </tr>
+    <tr>
+        <td>新上线交易对 SOLUSDT</td><td colspan="3">新上线的SOLUSDT为双向持仓 (继承coin规则)</td>
+    </tr>
+    <tr>
+        <td><b>变更 3</b></td><td>-</td><td>-</td><td>ASXUSDT 设置为单向持仓模式</td>
+    </tr>
+    <tr>
+        <td>生效结果</td><td colspan="3">AXSUSDT为单向持仓模式，其余交易对不做任何变更（继承coin规则）</td>
+    </tr>
+    <tr>
+        <td>新上线交易对 BITUSDT</td><td colspan="3">新上线的BITUSDT为双向持仓 (继承coin规则)</td>
+    </tr>
+</table>
+
+### 当前合约单双向持仓切换能力
+<table class="custom_table">
+    <tr>
+        <th></th><th>统一账户2.0</th>
+    </tr>
+    <tr>
+        <td>USDT 永续</td><td><b>支持单双向持仓</b></td>
+    </tr>
+    <tr>
+        <td>USDT 交割</td><td><b>支持单双向持仓</b></td>
+    </tr>
+    <tr>
+        <td>USDC 永续</td><td><b>支持单双向持仓</b></td>
+    </tr>
+    <tr>
+        <td>USDC 交割</td><td><b>支持单双向持仓</b></td>
+    </tr>
+    <tr>
+        <td>反向永续</td><td><b>支持单双向持仓</b></td>
+    </tr>
+    <tr>
+        <td>反向交割</td><td><b>支持单双向持仓</b></td>
+    </tr>
+</table>
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/position/switch-mode" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型 `linear`, USDT 永续|
+|symbol |false |string |合约名称. `symbol`和`coin`**必须**传其中一个. `symbol`有更高优先级 |
+|coin |false |string |结算币种 |
+|mode |**true** |integer |仓位模式. `0`: 单向持仓. `3`: 双向持仓|
+
+
+---
+
+### 响应参数
+无
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/position/switch-mode HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675249072041
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 87
+
+{
+    "category":"inverse",
+    "symbol":"BTCUSDH23",
+    "coin": null,
+    "mode": 0
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1675249072814
+}
+```

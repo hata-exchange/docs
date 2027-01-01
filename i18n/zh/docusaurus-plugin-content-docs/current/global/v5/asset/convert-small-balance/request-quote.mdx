@@ -1,0 +1,148 @@
+---
+title: 获取报价
+sidebar_label: 获取报价
+sidebar_position: 2
+---
+三方托管账户, 比如copper, fireblock等账户是**无法**做兑换的
+
+:::info
+* API密钥权限: `Convert`
+* API速率限制: `5 req /s`
+* 在统一交易账户下，您**真实的成交数量可能小于可用余额**，若您同时提交多个币种的兑换请求，则可能会部分成交，请您以实际到账数量为准。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/asset/covert/get-quote" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|accountType |**true** |string |钱包类型，`eb_convert_uta`，仅支持统一钱包|
+|fromCoinList |**true** |array&lt;string&gt; |源币种列表，例如`["BTC", "XRP", "ETH"]`，每笔交易最多支持20种币种|
+|toCoin |**true** |string |目标币种，每次请求支持MNT、USDT或USDC之一|
+
+### 响应参数 {#response-parameters}
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|quoteId |string|报价交易ID，由系统生成，用于确认报价和查询交易结果|
+|result |object||
+|> quoteCreateTime |string|报价创建时间戳|
+|> quoteExpireTime |string|报价过期时间戳，有效期30秒|
+|> exchangeCoins |array&lt;object&gt;|报价详情|
+|>> fromCoin|string|源币种|
+|>> supportConvert|integer|`1`: 支持, `2`: 不支持 |
+|>> availableBalance|string|可提现余额|
+|>> baseValue|string|USDT等值金额|
+|>> toCoin|string|目标币种|
+|>> toAmount|string|预计接收金额|
+|>> exchangeRate|string|汇率|
+|>> feeInfo|object|兑换手续费信息|
+|>>> feeCoin|string|手续费币种|
+|>>> amount|string|手续费金额|
+|>>> feeRate|string|手续费率|
+|>> taxFeeInfo|object|税费信息|
+|>>> totalAmount|string|税费总额|
+|>>> feeCoin|string|税费币种|
+|>>> taxFeeItems|array|税费项目|
+|> totalFeeInfo|object|总兑换手续费详情|
+|>> feeCoin|string|手续费币种|
+|>> amount|string|总手续费金额|
+|>> feeRate|string|手续费率 |
+|> totalTaxFeeInfo|object|总税费信息|
+|>> totalAmount|string|总税费金额|
+|>> feeCoin|string|税费币种|
+|>> taxFeeItems|array|税费项目|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/covert/get-quote HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1766126592271
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+Content-Length: 97
+
+{
+    "accountType": "eb_convert_uta",
+    "fromCoinList": ["XRP", "SOL"],
+    "toCoin": "USDC"
+}
+```
+
+</TabItem>
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "quoteId": "1010075157602510902217555968",
+        "result": {
+            "quoteCreateTime": "1766126593232",
+            "quoteExpireTime": "1766126623231",
+            "exchangeCoins": [
+                {
+                    "fromCoin": "SOL",
+                    "supportConvert": 1,
+                    "availableBalance": "0.000003",
+                    "baseValue": "0.00036837",
+                    "toCoin": "USDC",
+                    "toAmount": "0.00035721396701649",
+                    "exchangeRate": "119.07132233883026",
+                    "feeInfo": {
+                        "feeCoin": "USDC",
+                        "amount": "0.00000729008095952",
+                        "feeRate": "0.02"
+                    },
+                    "taxFeeInfo": {
+                        "totalAmount": "0",
+                        "feeCoin": "",
+                        "taxFeeItems": []
+                    }
+                },
+                {
+                    "fromCoin": "XRP",
+                    "supportConvert": 1,
+                    "availableBalance": "0.0002",
+                    "baseValue": "0.00024536",
+                    "toCoin": "USDC",
+                    "toAmount": "0.000359866676661744",
+                    "exchangeRate": "1.79933338330872",
+                    "feeInfo": {
+                        "feeCoin": "USDC",
+                        "amount": "0.000007344217891056",
+                        "feeRate": "0.02"
+                    },
+                    "taxFeeInfo": {
+                        "totalAmount": "0",
+                        "feeCoin": "",
+                        "taxFeeItems": []
+                    }
+                }
+            ],
+            "totalFeeInfo": {
+                "feeCoin": "USDC",
+                "amount": "0.000014634298850576",
+                "feeRate": "0.02"
+            },
+            "totalTaxFeeInfo": {
+                "totalAmount": "0",
+                "feeCoin": "",
+                "taxFeeItems": []
+            }
+        }
+    },
+    "retExtInfo": {},
+    "time": 1766126593232
+}
+```

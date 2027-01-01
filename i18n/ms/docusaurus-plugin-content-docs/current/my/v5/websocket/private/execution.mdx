@@ -1,0 +1,105 @@
+---
+title: Pelaksanaan
+sidebar_label: Pelaksanaan
+sidebar_position: 2
+---
+
+Langgan strim pelaksanaan untuk melihat pelaksanaan anda dalam **masa nyata**.
+
+:::tip
+Anda mungkin mempunyai berbilang pelaksanaan bagi satu pesanan dalam satu mesej.
+:::
+
+**Topik Semua-Dalam-Satu:** `execution`<br/>
+**Topik berkategori:** `execution.spot`
+
+:::info
+* Topik Semua-Dalam-Satu dan Topik Berkategori **tidak boleh** berada dalam permintaan langganan yang sama
+* Topik semua dalam satu: Membolehkan anda mendengar kemas kini websocket bagi semua kategori (spot)
+* Topik Berkategori: Membolehkan anda mendengar kemas kini WebSocket bagi kategori tertentu sahaja
+:::
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|id |string |ID mesej|
+|topic |string |Nama topik |
+|creationTime |number |Cap masa data dicipta (ms) |
+|data |array |Object |
+|> [category](../../enum#category) | string | Jenis produk `spot`|
+|> symbol |string   |Nama simbol |
+|> isLeverage |string |Sama ada untuk meminjam. `0`: false, `1`: true|
+|> orderId |string |ID pesanan |
+|> orderLinkId |string |ID pesanan tersuai pengguna |
+|> side |string |Sisi. `Buy`,`Sell` |
+|> orderPrice |string |Harga pesanan|
+|> orderQty |string |Kuantiti pesanan|
+|> leavesQty |string |Baki kuantiti yang belum dilaksanakan|
+|> [orderType](../../enum#ordertype) |string |Jenis pesanan. `Market`,`Limit`|
+|> [stopOrderType](../../enum#stopordertype) |string |Jenis pesanan henti. Jika pesanan bukan pesanan henti, tiada jenis dipulangkan|
+|> execFee |string |Yuran dagangan yang dilaksanakan. Anda boleh mendapatkan arahan mata wang yuran spot [di sini](../../enum#spot-fee-currency-instruction)<br/>|
+|> execId |string |ID pelaksanaan |
+|> execPrice |string |Harga pelaksanaan |
+|> execQty |string |Kuantiti pelaksanaan |
+|> execPnl |string |Untung dan rugi bagi setiap pelaksanaan penutupan posisi. Nilai ini konsisten dengan medan "cashFlow" dalam [Dapatkan Log Transaksi](../../account/transaction-log)|
+|> [execType](../../enum#exectype) |string |Jenis pelaksanaan|
+|> execValue |string |Nilai pesanan yang dilaksanakan|
+|> execTime |string |Cap masa pelaksanaan (ms)  |
+|> isMaker |boolean |Sama ada pesanan maker. `true`: maker, `false`: taker|
+|> feeRate |string |Kadar yuran dagangan|
+|> blockTradeId |string |ID dagangan blok Paradigm|
+|> closedSize |string |Saiz posisi yang ditutup |
+|> seq |long |Jujukan silang, digunakan untuk mengaitkan setiap pemenuhan dan setiap kemas kini posisi<ul><li>seq adalah sama apabila berbilang transaksi dimuktamadkan pada masa yang sama</li><li>Simbol yang berbeza mungkin mempunyai seq yang sama, sila gunakan seq + symbol untuk menyemak keunikan</li></ul>|
+|> feeCurrency |string |Mata wang yuran dagangan|
+
+### Contoh langganan {#subscribe-example}
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "execution"
+    ]
+}
+```
+
+
+
+### Contoh strim {#stream-example}
+
+```json
+{
+    "topic": "execution",
+    "id": "386825804_BTCMYR_140612148849382",
+    "creationTime": 1746270400355,
+    "data": [
+        {
+            "category": "spot",
+            "symbol": "BTCMYR",
+            "closedSize": "0.5",
+            "execFee": "26.3725275",
+            "execId": "0ab1bdf7-4219-438b-b30a-32ec863018f7",
+            "execPrice": "95900.1",
+            "execQty": "0.5",
+            "execType": "Trade",
+            "execValue": "47950.05",
+            "feeRate": "0.00055",
+            "blockTradeId": "",
+            "leavesQty": "0",
+            "orderId": "9aac161b-8ed6-450d-9cab-c5cc67c21784",
+            "orderLinkId": "",
+            "orderPrice": "94942.5",
+            "orderQty": "0.5",
+            "orderType": "Market",
+            "stopOrderType": "UNKNOWN",
+            "side": "Sell",
+            "execTime": "1746270400353",
+            "isLeverage": "0",
+            "isMaker": false,
+            "seq": 140612148849382,
+            "marketUnit": "",
+            "execPnl": "0.05",
+            "feeCurrency": "MYR"
+        }
+    ]
+}
+```

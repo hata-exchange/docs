@@ -1,0 +1,209 @@
+---
+title: 现货 DMM 上架指南
+sidebar_label: 现货 DMM 上架指南
+sidebar_position: 1
+---
+
+## 先决条件
+
+- 您的 UID 已加入预上市/DMM 交易对的白名单
+- 该 UID 下已建立 API key 与 secret
+- 该币种已配置在指定的 UID 下
+- 对于现货上市交易对, 必须先查询 `/v5/market/instruments-info`, 并带入:
+  - category=spot
+  - symbol=&lt;SYMBOL_NAME&gt;
+
+### 参考文档:
+
+- 可交易产品的规格信息: [查询用户可交易产品的规格信息](/global/v5/account/instrument)
+- REST 创建委托单: [创建委托单](/global/v5/order/create-order)
+- Websocket 下单指南: [Websocket 下单指南](/global/v5/websocket/trade/guideline)
+
+---
+
+## 1. REST – 查询交易对信息(现货)
+
+用于确认在加入白名单后, 该交易对是否可见(如最小变动价, 最小下单量, 状态等).
+
+```python
+import requests
+import time
+import hashlib
+import hmac
+
+api_key = 'xxxxxxxxx'
+secret_key = 'xxxxxxxxx'
+symbol = 'xxxxx'
+httpClient = requests.Session()
+recv_window = str(5000)
+url = "https://api.hata.io"
+
+def HTTP_Request(endPoint, method, payload, Info):
+    global time_stamp
+    time_stamp = str(int(time.time() * 10 ** 3))
+    signature = genSignature(payload)
+    headers = {
+        'X-BAPI-API-KEY': api_key,
+        'X-BAPI-SIGN': signature,
+        'X-BAPI-SIGN-TYPE': '2',
+        'X-BAPI-TIMESTAMP': time_stamp,
+        'X-BAPI-RECV-WINDOW': recv_window,
+        'Content-Type': 'application/json'
+    }
+    if method == "POST":
+        response = httpClient.request(method, url + endPoint, headers=headers, data=payload)
+    else:
+        response = httpClient.request(method, url + endPoint + "?" + payload, headers=headers)
+    print(response.text)
+    print(response.headers)
+    print(Info + " Elapsed Time : " + str(response.elapsed))
+
+def genSignature(payload):
+    param_str = str(time_stamp) + api_key + recv_window + payload
+    hash = hmac.new(bytes(secret_key, "utf-8"), param_str.encode("utf-8"), hashlib.sha256)
+    signature = hash.hexdigest()
+    return signature
+
+endpoint = "/v5/market/instruments-info"
+method = "GET"
+params = 'symbol=' + symbol + '&category=spot'
+HTTP_Request(endpoint, method, params, "Get Symbol Details")
+```
+
+---
+
+## 2. REST – 下 PostOnly 限价单(现货)
+
+注意: PostOnly 用于确保做市(maker)意图. 若价格穿越委托簿, 订单可能会依产品规则被拒绝或取消.
+
+```python
+import requests
+import time
+import hashlib
+import hmac
+
+api_key='xxxx'
+secret_key='xxxxx'
+httpClient=requests.Session()
+recv_window=str(5000)
+url="https://api.hata.io"
+endpoint="/v5/order/create"
+method="POST"
+params='{"category":"spot", "symbol":"XRPUSDT", "orderType":"LIMIT", "side":"buy", "qty":"10", "price":"0.55", "timeInForce":"PostOnly"}'
+
+def HTTP_Request(endPoint,method,payload,Info):
+    global time_stamp
+    time_stamp=str(int(time.time() * 10 ** 3))
+    signature=genSignature(payload)
+    headers = {
+        'X-BAPI-API-KEY': api_key,
+        'X-BAPI-SIGN': signature,
+        'X-BAPI-SIGN-TYPE': '2',
+        'X-BAPI-TIMESTAMP': time_stamp,
+        'X-BAPI-RECV-WINDOW': recv_window,
+        'Content-Type': 'application/json'
+    }
+    if(method=="POST"):
+        response = httpClient.request(method, url+endPoint, headers=headers, data=payload)
+    else:
+        response = httpClient.request(method, url+endPoint+"?"+payload, headers=headers)
+    print(response.text)
+    print(response.headers)
+    print(Info + " Elapsed Time : " + str(response.elapsed))
+
+def genSignature(payload):
+    param_str= str(time_stamp) + api_key + recv_window + payload
+    hash = hmac.new(bytes(secret_key, "utf-8"), param_str.encode("utf-8"),hashlib.sha256)
+    signature = hash.hexdigest()
+    return signature
+
+HTTP_Request(endpoint,method,params,"Create")
+```
+
+---
+
+## 3. WebSocket – 验签并下现货订单
+
+使用 WebSocket 交易接口可相较 REST 降低调用开销.  
+请确认使用符合环境的正确 WS Host. 更多细节请参考 [Websocket 下单指南](/global/v5/websocket/trade/guideline).
+
+```python
+import asyncio
+import websockets
+import json
+import hmac
+import hashlib
+from datetime import datetime
+
+async def authenticate(ws):
+    api_key = "xxxxx"
+    api_secret = "xxxxxx"
+    expires = int((datetime.now().timestamp() + 10) * 1000)
+    signature = hmac.new(api_secret.encode(), f'GET/realtime{expires}'.encode(), hashlib.sha256).hexdigest()
+
+    auth_msg = {
+        "op": "auth",
+        "args": [api_key, expires, signature]
+    }
+
+    await ws.send(json.dumps(auth_msg))
+    response = await ws.recv()
+    print(f"Auth response: {response}")
+
+async def spot_send_subscription(ws):
+    sub_msg = {
+        "header": {
+            "Referer": "Test-1",
+            "X-BAPI-RECV-WINDOW": "100000",
+            "X-BAPI-TIMESTAMP": str(int(datetime.now().timestamp() * 1000))
+        },
+        "op": "order.create",
+        "args": [
+            {
+                "category": "spot",
+                "symbol": "XRPUSDT",
+                "orderType": "LIMIT",
+                "side": "buy",
+                "qty": "10",
+                "price": "0.55",
+                "timeInForce": "PostOnly"
+            }
+        ]
+    }
+
+    await ws.send(json.dumps(sub_msg))
+    print("Subscription spot message sent.")
+
+async def listen_messages(ws):
+    while True:
+        message = await ws.recv()
+        print(f"Message received: {message}")
+
+async def main():
+    uri = "wss://stream.hata.io/v5/trade"
+    async with websockets.connect(uri) as ws:
+        await authenticate(ws)
+        await spot_send_subscription(ws)
+        await listen_messages(ws)
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+---
+
+## 建议验证检查清单 (适用于 DMM 接入)
+
+1. Instrument visibility  
+- instruments-info 能返回交易对与正确的参数(最小变动价/最小下单量).
+
+2. Permissions  
+- API key 具备交易权限; UID 已正确加入白名单.
+
+3. Maker behavior  
+- PostOnly 订单未穿越价差; 否则预期会被拒绝/取消.
+
+4. Operational readiness  
+- 重试/backoff 机制, 幂等性策略, 以及错误码处理.
+
+---

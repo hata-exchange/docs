@@ -1,0 +1,73 @@
+---
+title: 查询好友被邀请人
+sidebar_label: 查询好友被邀请人
+sidebar_position: 10
+---
+
+:::tip
+* 任意权限可以访问该接口
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/user/invitation/referrals" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|status |false |string |邀请关系状态, `0`: 存活; `1`: 失效. 默认返回全部状态|
+|size |false |string |每页数量限制. [`1`, `100`]. 默认: `20`|
+|cursor |false |string |游标，用于翻页|
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|nextCursor |string |游标，用于翻页|
+|records |array |Object|
+|> id |string |ID, 内部使用|
+|> inviteeUid |string |被邀请人uid|
+|> status |integer |邀请关系状态, `0`: 存活; `1`: 失效|
+|> createdAt |string |纪录创建时间戳|
+|> updatedAt |string |纪录更新时间戳|
+
+### 请求示例
+
+```http
+GET /v5/user/invitation/referrals?status=0&size=5&cursor=6867 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1772095760290
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "nextCursor": "",
+        "records": [
+            {
+                "id": "6866",
+                "inviteeUid": "1447787",
+                "status": 0,
+                "createdAt": "1681206247",
+                "updatedAt": "1681206247"
+            },
+            {
+                "id": "6863",
+                "inviteeUid": "1447350",
+                "status": 0,
+                "createdAt": "1681192249",
+                "updatedAt": "1681192248"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1772095760428
+}
+```

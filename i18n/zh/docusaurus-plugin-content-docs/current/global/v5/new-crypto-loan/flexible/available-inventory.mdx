@@ -1,0 +1,64 @@
+---
+title: 查询活期可借存量
+sidebar_label: 查询活期可借存量
+sidebar_position: 0.5
+---
+> 权限: "现货"<br/>
+> 频率: 5次/秒
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/crypto-loan-flexible/available-inventory" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency|**true**|string|币种名称，仅限大写|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|currency|string|币种名称|
+|availableInventory|string|借贷池可用存量|
+|updateTime|string|更新时间戳|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan-flexible/available-inventory?currency=USDT HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: XXXXXX
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "currency": "USDT",
+        "availableInventory": "100000000",
+        "updateTime": "1699272487"
+    },
+    "retExtInfo": {},
+    "time": 1678886400000
+}
+```

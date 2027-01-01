@@ -1,0 +1,96 @@
+---
+title: 撤销所有订单
+sidebar_label: 撤销所有订单
+sidebar_position: 5
+---
+
+:::info
+- 支持按照symbol/baseCoin/settleCoin撤销订单，若您传入了多个参数组合, 系统仅会处理其中一个参数，其中优先级为`symbol` > `baseCoin` > `settleCoin`.
+- **注意**: 当`category`=_option_, 您可以不传人三个参数中的任何一个，就能取消所有期权的委托单。但是, 对于`linear`和`inverse`, 您必需指定三个参数的其中一个。
+- **注意**: 当`category`=_spot_, 您可以不传人任何参数，就能取消所有现货的委托单 (默认普通单)。
+:::
+
+:::info
+**现货**: 无限制<br/>
+**期货**: 最多取消500单 (当您订单数量超过500单时, 系统会**随机挑选500单**进行取消)<br/>
+**期权**: 统无限制
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/order/cancel-all" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型 `spot`, `linear`, `inverse`, `option`|
+|symbol |false|string |合约名称<br/>对于`linear` & `inverse`: 若不传`baseCoin`和`settleCoin`, 该字段**必传**|
+|baseCoin |false|string |交易币种 <ul><li>`linear` & `inverse`: 当通过baseCoin来全部撤单时, 会将对应category的订单全部撤掉。若不传`symbol`和`baseCoin`, 则该字段**必传**</li></ul> |
+|settleCoin |false|string |结算币种 <ul><li>对于`linear` & `inverse`: 该字段**必传**, 若不传`symbol`和`baseCoin`</li><li>`option`: USDC或者USDT</li><li>该字段不支持`spot`</li></ul> |
+|orderFilter |false |string |<ul><li>category=`spot`, 该字段可以传: <br/>`Order`(普通单), `tpslOrder`(止盈止损单)<br/>`StopOrder`(条件单), `OcoOrder`<br/>`BidirectionalTpslOrder`(现货双向止盈止损订单)<br/>若不传, 则默认是撤掉`Order`单</li><li>当category=`linear` 或者 `inverse`, 该字段可以传`Order`(普通单), `StopOrder`(条件单, 包括止盈止损单和追踪出场单), `OpenOrder`(仅取消开仓单). 若不传, 则所有类型的订单都会被撤掉</li><li>当category=`option`, 该字段可以传`Order`,`StopOrder`, 若不传, 则撤掉这两种类型下所有订单</li></ul>|
+|[stopOrderType](../enum#stopordertype) |false |string |条件单类型, `Stop` <ul><li>仅用于当category=`linear` 或者 `inverse`以及orderFilter=`StopOrder`时, 若想仅取消条件单 (不包括止盈止损单和追踪出场单), 则可以传入该字段</li></ul>|
+
+
+---
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |Object|
+|> orderId |string |订单ID |
+|> orderLinkId |string |用户自定义的订单ID |
+|success |string |"1": 成功, "0": 失败|
+
+:::info
+ack仅表示请求被成功接受. 请使用websocket-order推送来确认订单状态
+:::
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/order/cancel-all HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672219779140
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+  "category": "linear",
+  "symbol": null,
+  "settleCoin": "USDT"
+}
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "orderId": "1616024329462743808",
+                "orderLinkId": "1616024329462743809"
+            },
+            {
+                "orderId": "1616024287544869632",
+                "orderLinkId": "1616024287544869633"
+            }
+        ],
+        "success": "1"
+    },
+    "retExtInfo": {},
+    "time": 1707381118116
+}
+```

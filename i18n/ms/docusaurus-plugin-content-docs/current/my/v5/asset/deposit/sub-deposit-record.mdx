@@ -1,0 +1,87 @@
+---
+title: Dapatkan rekod deposit sub (on-chain)
+sidebar_label: Dapatkan rekod deposit sub (on-chain)
+sidebar_position: 13
+---
+
+Dapatkan rekod deposit subakaun menggunakan API key UID **induk**.
+
+:::tip
+`endTime` - `startTime` mestilah kurang daripada 30 hari. Rekod untuk 30 hari terakhir didapatkan secara lalai.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/asset/deposit/query-sub-member-record" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|id |false |string |ID dalaman: Boleh digunakan untuk mengenal pasti dan menapis deposit secara unik. Apabila digabungkan dengan parameter lain, medan ini mempunyai keutamaan tertinggi|
+|txID |false |string |ID transaksi: Sila ambil perhatian bahawa data yang dijana sebelum 1 Jan 2024 tidak boleh didapatkan menggunakan txID|
+|subMemberId |**true** |string |Sub UID |
+|coin |false |string |Syiling, huruf besar sahaja |
+|startTime |false |integer |Cap masa mula (ms) _Nota: logik pertanyaan sebenarnya berkuat kuasa pada tahap **saat**_|
+|endTime |false |integer |Cap masa tamat (ms) _Nota: logik pertanyaan sebenarnya berkuat kuasa pada tahap **saat**_|
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `50`]. Lalai: `50`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|rows |array|Object |
+|> id |string |ID unik |
+|> coin |string |Syiling |
+|> chain |string|Rantaian |
+|> amount |string|Jumlah |
+|> txID |string|ID transaksi |
+|> [status](../../enum#depositstatus) |integer|Status deposit |
+|> toAddress |string|Alamat sasaran deposit |
+|> tag |string|Tag alamat sasaran deposit |
+|> depositFee |string|Yuran deposit |
+|> successAt |string|Masa deposit berjaya |
+|> confirmations |string|Bilangan blok pengesahan |
+|> txIndex |string|Nombor jujukan transaksi |
+|> blockHash |string|Nombor hash pada rantaian |
+|> batchReleaseLimit|string|Had deposit bagi syiling ini dalam rantaian ini. `"-1"` bermaksud tiada had|
+|> depositType|string|Jenis deposit. `0`: deposit biasa, `10`: deposit mencapai had deposit harian, `20`: deposit dikesan oleh semakan AML, sila pergi ke laman web untuk menghantar dokumen, `50`: Deposit telah disekat disebabkan sekatan akaun atau pematuhan, sila pergi ke laman web untuk mengeluarkan dana|
+|> fromAddress|string|Alamat asal deposit, hanya dipaparkan apabila deposit datang daripada on-chain dan alamat asal adalah unik, jika tidak `""` diberikan|
+|> travelRuleStatus |integer|Status semakan Travel Rule, kawasan yang tidak tertakluk kepada pematuhan boleh mengabaikan medan ini<ul><li>`0`: Approved — semakan lulus, teruskan dengan aliran seterusnya</li><li>`1`: CollectInfo — maklumat pihak lawan diperlukan, hantar semula soal selidik</li><li>`2`: Pending — sedang disemak, tinjau endpoint pertanyaan deposit secara berkala</li><li>`3`: Rejected — ditolak atau gagal (termasuk dibatalkan)</li></ul> |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor`|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/deposit/query-sub-member-record?coin=BTC&limit=1&subMemberId=592334 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672192441294
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "rows": [],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1672192441742
+}
+```

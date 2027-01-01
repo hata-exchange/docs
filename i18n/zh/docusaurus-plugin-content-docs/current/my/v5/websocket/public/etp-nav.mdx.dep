@@ -1,0 +1,52 @@
+---
+title: ETP最新净值推送
+sidebar_label: ETP最新净值推送
+sidebar_position: 8
+---
+
+订阅杠杆代币的最新净值行情数据
+
+**推送频率:** 300ms
+
+**Topic:**<br/>
+`lt.{symbol}` e.g.,lt.BTC3SUSDT
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|topic |string |Topic名 |
+|type |string |数据类型. `snapshot` |
+|ts |number |行情服务生成数据的时间戳 (毫秒) |
+|data |array |Object |
+|> time |number |净值生成时间戳 (毫秒) |
+|> symbol |string |合约名称 |
+|> nav |string |净值 |
+|> basketPosition |string |篮子头寸 |
+|> leverage |string |杠杆倍数 |
+|> basketLoan |string |篮子借贷 |
+|> circulation |string |发行量 |
+|> basket |string |篮子 |
+
+### 订阅示例
+
+
+
+### 响应示例
+
+```json
+{
+    "topic": "lt.EOS3LUSDT",
+    "ts": 1672325564669,
+    "type": "snapshot",
+    "data": {
+        "symbol": "EOS3LUSDT",
+        "time": 1672325564554,
+        "nav": "0.413517419653406162",
+        "basketPosition": "1.261060779498318641",
+        "leverage": "2.656197506416192150",
+        "basketLoan": "-0.684866519289629374",
+        "circulation": "72767.309468460367138199",
+        "basket": "91764.000000292013277472"
+    }
+}
+```

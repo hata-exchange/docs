@@ -1,0 +1,79 @@
+---
+title: 查询所有投资计划
+sidebar_label: 查询所有投资计划
+sidebar_position: 0.5
+---
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/pwm/investment-plan/all" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|planId|false|string|投资计划ID，不传返回全部|
+|status|false|string|筛选状态：`PendingSubscription` / `Active` / `Closed`，不传返回全部|
+|limit|false|int|分页大小，默认 `20`，最大 `50`|
+|cursor|false|string|分页游标|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|list|array|投资计划列表|
+|> planId|string|投资计划唯一标识|
+|> planName|string|投资计划名称|
+|> planType|string|计划类型：`stable` / `advanced`|
+|> status|string|计划状态：`PendingSubscription`（新配置，未申购）/ `Active`（运行中）/ `Closed`（已关闭）|
+|> source|string|创建来源：`consultant`（顾问创建）/ `direct`（直客自建）/ `institution`（机构创建）|
+|> currentAssetUsd|string|当前计划总资产（USD估值），`PendingSubscription` 状态时为配置金额|
+|> accumulateYieldUsd|string|累计收益（USD估值），`PendingSubscription` 状态时为 `"0"`|
+|> investmentDistribution|array|投资分布比例列表|
+|>> category|string|产品类别：`multiCoinEarning` / `fixedYield` / `equityFund` / `onchainEarn`|
+|>> coin|string|本位币种|
+|>> productId|string|申购的对应产品ID，基金对应为 `fundId`|
+|>> currentAmount|string|投资资产数量，`PendingSubscription` 状态时为后台配置币种数量，否则为持仓币种数量|
+|> createdTime|string|创建时间戳（毫秒）|
+|nextPageCursor|string|下一页游标，为空表示无更多数据|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/pwm/investment-plan/all HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "result": {
+        "list": [
+            {
+                "planId": "10001",
+                "planName": "Conservative Growth Plan",
+                "planType": "stable",
+                "status": "Active",
+                "source": "consultant",
+                "currentAssetUsd": "200137.50",
+                "accumulateYieldUsd": "2137.50",
+                "investmentDistribution": [
+                    {
+                        "category": "fundPool",
+                        "productId": "430",
+                        "coin": "USDT",
+                        "currentAmount": "50000.00"
+                    }
+                ],
+                "createdTime": "1700000000000"
+            }
+        ],
+        "nextPageCursor": ""
+    }
+}
+```

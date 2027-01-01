@@ -1,0 +1,126 @@
+---
+title: 修改子账户的API Key设置
+sidebar_label: 修改子账户的API Key设置
+sidebar_position: 7
+---
+修改子账户API key的设置, 支持母账户管理子账户key的设置, 或者子账户key直接修改本身。
+
+:::tip
+在调用接口时，使用的API key至少需要拥有以下其中一种权限
+* 子API key: "Account Transfer（资产账户划转）", "Subaccount Transfer（母子账户划转）"
+* 母API key: "Account Transfer（资产账户划转）", "Subaccount Transfer（母子账户划转）", "Withdrawal（提币）"
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/user/update-sub-api" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|apikey |false |string |子账户的api key <ul><li>当您要使用母账户来管理子账户的key时, 该字段必传</li><li>如果您是用对应的子账户api key修改本身, 该字段请不要传入, 否则报错</li></ul> |
+|readOnly |false |integer |`0` (默认)：可读可写. `1`：只读 |
+|ips |false |string |绑定IP. 比如: "192.168.0.1,192.168.0.2"<b>注意:</b><ul><li>不传参数ips 或者入参值为`"*"`意味着不绑定</li><li>不绑定IP的api key将有<b>90天的有效期限</b></li><li>一旦账户密码做了修改，账户下的非永久api key将在<b>7天后失效</b></li></ul>|
+|permissions |false |Object |勾选api key权限. 如果不修改权限, 则不要传入该参数|
+|> ContractTrade |false |array |合约. ["Order","Position"] |
+|> Spot |false |array |现货. ["SpotTrade"] |
+|> Wallet |false |array |钱包. ["AccountTransfer","SubMemberTransferList"] |
+|> Options |false |array |USDC合约和期权. ["OptionsTrade"]|
+|> Derivatives |false |array |统一账户权限. ["DerivativesTrade"]|
+|> Exchange |false |array |兑换. ["ExchangeHistory"] |
+|> Earn |false |array |理财产品的权限 ["Earn"]|
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|id |string |唯一id. 内部使用|
+|note |string |备注 |
+|apiKey |string |api key |
+|readOnly |integer |`0`：可读可写. `1`：只读 |
+|secret |string |总是 `""` |
+|permissions |Object |权限类型 |
+|> ContractTrade |array |合约交易的权限|
+|> Spot |array |现货交易的权限 |
+|> Wallet |array |钱包的权限 |
+|> Options |array |USDC合约和期权|
+|> Derivatives |array |统一账户权限 |
+|> Exchange |array |兑换的权限 |
+|> Earn |array |理财产品的权限 ["Earn"]|
+|> BlockTrade |array | 子账户暂不支持，总是[]|
+|> FiatConvertBroker |array |子账户暂不支持，总是[]|
+|> Affiliate |array |子账户暂不支持，总是[]|
+|> CopyTrading |array |**废弃**, 总是[]|
+|ips |array |IP绑定|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/user/update-sub-api HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676431795752
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "readOnly": 0,
+    "ips": "*",
+    "permissions": {
+            "ContractTrade": [],
+            "Spot": [
+                "SpotTrade"
+            ],
+            "Wallet": [
+                "AccountTransfer"
+            ],
+            "Options": [],
+            "CopyTrading": [],
+            "BlockTrade": [],
+            "Exchange": []
+        }
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "id": "16651472",
+        "note": "testxxx",
+        "apiKey": "xxxxxx",
+        "readOnly": 0,
+        "secret": "",
+        "permissions": {
+            "ContractTrade": [],
+            "Spot": [
+                "SpotTrade"
+            ],
+            "Wallet": [
+                "AccountTransfer"
+            ],
+            "Options": [],
+            "Derivatives": [],
+            "CopyTrading": [],
+            "BlockTrade": [],
+            "Exchange": []
+        },
+        "ips": [
+            "*"
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1676431796263
+}
+```

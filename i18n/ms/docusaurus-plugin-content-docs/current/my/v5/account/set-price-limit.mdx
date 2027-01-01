@@ -1,0 +1,77 @@
+---
+title: Tetapkan tingkah laku had harga
+sidebar_label: Tetapkan tingkah laku had harga
+sidebar_position: 20
+---
+Anda boleh mengkonfigurasikan tingkah laku sistem apabila harga pesanan had anda melebihi harga bida tertinggi atau harga tawaran terendah.
+Anda boleh menyemak konfigurasi semasa anda dengan [Dapatkan tetapan tingkah laku dagangan](/my/v5/account/get-user-setting-config).
+Ketahui lebih lanjut tentang [had harga](https://support.hata.io) di Pusat Bantuan.
+
+---
+
+Dengan x% ialah [priceLimitRatioX](/my/v5/market/instrument); dan y% ialah [priceLimitRatioY](/my/v5/market/instrument):
+
+* **Harga belian maksimum**: *Min[Max(Harga indeks, Harga indeks × (1 + x%) + Premium purata 2 minit), Harga indeks × (1 + y%)]*
+* **Harga jualan minimum**: *Max[Min(Harga indeks, Harga indeks × (1 – x%) + Premium purata 2 minit), Harga indeks × (1 – y%)]*
+
+:::info Tetapan lalai
+**modifyEnable = false.** Jika harga pesanan melebihi had, sistem akan menolak permintaan. <br/>
+Sepadan dengan [Dapatkan tingkah laku harga had](./get-user-setting-config), dengan **lpaSpot = false**
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/account/set-limit-px-action" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|category |**true** |string |`spot`|
+|modifyEnable |**true** |boolean |`true`: benarkan sistem mengubah suai harga pesanan<br/>`false`: tolak permintaan pesanan anda|
+
+### Parameter respons {#response-parameters}
+Tiada
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/set-limit-px-action HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1753255927950
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 52
+
+{
+    "category": "spot",
+    "modifyEnable": true
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1753255927952
+}
+```

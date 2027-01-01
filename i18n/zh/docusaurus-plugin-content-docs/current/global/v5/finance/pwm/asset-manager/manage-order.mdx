@@ -1,0 +1,70 @@
+---
+title: 处理申购/赎回订单
+sidebar_label: 处理申购/赎回订单
+sidebar_position: 7
+---
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/pwm/asset-manager/manage-order" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|orderId|**true**|string|订单ID，须为 `Pending Review` 状态|
+|action|**true**|string|处理动作：`approve`（批准）/ `reject`（拒绝）|
+|reqLinkId|**true**|string|用户自定义请求ID，最长36字符，用于幂等|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|orderId|string|订单ID|
+|fundId|string|基金ID|
+|accountUid|string|基金主账户UID|
+|orderStatus|string|当前订单状态：`PendingReview`（待审核）/ `Pass`（审核通过）/ `Rejected`（审核拒绝）/ `Processing`（处理中）/ `Success`（成功）/ `Failed`（失败）。审批通过或拒绝后可以通过同一个 `reqLinkId` 查询当前订单的执行状态|
+|orderType|string|订单类型：`Subscribe`（申购）/ `Redeem`（赎回）|
+|action|string|执行的处理动作：`approve` / `reject`|
+|coin|string|币种|
+|amount|string|订单金额（本位币），仅申购订单有值，赎回订单为空|
+|shares|string|订单份额，仅赎回订单有值，申购订单为空|
+|updatedTime|string|订单更新时间戳（毫秒）|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/pwm/asset-manager/manage-order HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "orderId": "500002",
+    "action": "approve",
+    "reqLinkId": "manage-order-001"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "orderId": "500002",
+        "fundId": "100001",
+        "accountUid": "800001",
+        "orderStatus": "PendingReview",
+        "orderType": "Subscribe",
+        "action": "Approve",
+        "coin": "BTC",
+        "amount": "10.00000000",
+        "shares": "",
+        "updatedTime": "1700100000000"
+    }
+}
+```

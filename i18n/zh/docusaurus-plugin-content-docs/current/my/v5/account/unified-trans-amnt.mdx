@@ -1,0 +1,74 @@
+---
+title: 查询可划转余额(统一账户)
+sidebar_label: 查询可划转余额(统一账户)
+sidebar_position: 2
+---
+查询统一账户钱包里指定币种的可划转余额
+
+:::info
+资产可划转余额计算公式：
+1. 使用 [查询钱包余额](wallet-balance#) `totalAvailableBalance`和该资产阶梯质押率，反向计算资产可用金额 = X,<br/>
+2. 资产可划转余额 = min(X, 资产现货可提现余额)
+- 在全仓保证金模式下: 资产现货可提现余额 = asset wallet balance + min(unrealised pnl,0) + asset reservation - frozen - bonus + orderloss <br/>
+- 在组合保证金模式下: 资产现货可提现余额 = asset wallet balance + min(unrealised pnl,0) + asset reservation - frozen  - max(bonus, Pm spot Hedged Balance) + orderloss <br/>
+3. 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/account/withdrawal" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|coinName |**true** |string |币种名称, 仅大写. 支持最多20个币种批量查询, 用逗号分隔. `BTC,SOL,USDT,USDC`|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|availableWithdrawal |string |请求中第一个币种的可划转余额|
+|availableWithdrawalMap |Object |每个请求币种的可划转余额的对象。在映射中，键是请求的币种，值是相应的金额(字符串)<br/>例如, "availableWithdrawalMap":&#123;"BTC":"4.54549050","SOL":"33.16713007","XRP":"10805.54548970","ETH":"17.76451865"&#125;|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/withdrawal?coinName=BTC,SOL,ETH,XRP HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739861239242
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "availableWithdrawal": "4.54549050",
+        "availableWithdrawalMap": {
+            "BTC": "4.54549050",
+            "SOL": "33.16713007",
+            "XRP": "10805.54548970",
+            "ETH": "17.76451865"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1739858984601
+}
+```

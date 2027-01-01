@@ -1,0 +1,78 @@
+---
+title: Dapatkan harga penyerahan
+sidebar_label: Dapatkan harga penyerahan
+sidebar_position: 14
+---
+
+Dapatkan harga penyerahan.
+> **Meliputi: USDT futures / USDC futures / Inverse futures / Opsyen**
+
+:::info
+* Opsyen: hanya mengembalikan simbol yang berstatus `DELIVERING` (UTC 8 - UTC 12) apabila `symbol` tidak dinyatakan.
+* Semasa tempoh turun naik pasaran yang melampau, antara muka ini mungkin mengalami peningkatan kependaman atau kelewatan sementara dalam penghantaran data
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/delivery-price" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk. `linear`, `inverse`, `option`|
+|symbol |false |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja|
+|baseCoin |false |string |Syiling asas, huruf besar sahaja. Lalai: `BTC`. _Sah untuk `option` sahaja_|
+|settleCoin |false |string |Syiling penyelesaian, huruf besar sahaja. Lalai: `USDC`.|
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `200`]. Lalai: `50`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|category |string |Jenis produk |
+|list |array |Object |
+|> symbol |string |Nama simbol |
+|> deliveryPrice |string |Harga penyerahan |
+|> deliveryTime |string |Cap masa penyerahan (ms) |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/delivery-price?category=option&symbol=ETH-26DEC22-1400-C HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "category": "option",
+        "nextPageCursor": "",
+        "list": [
+            {
+                "symbol": "ETH-26DEC22-1400-C",
+                "deliveryPrice": "1220.728594450",
+                "deliveryTime": "1672041600000"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672055336993
+}
+```

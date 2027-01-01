@@ -1,0 +1,84 @@
+---
+title: 设置市商保护
+sidebar_label: 设置市商保护
+sidebar_position: 18
+---
+
+:::info
+## 什么是MMP?
+*市商保护机制*(Market Maker Protection)，旨在保护为平台提供流动性的做市商，防止在一定时间窗口内产生大量成交，导致流动性风险过度集中甚至击穿某个做市商流动性。一旦某个账户
+在短时间内的总交易额超过了配置的限额，该账户的做市商保护将被触发。当做市商保护被触发时，账户现有的做市商保护订单（被标记为做市商保护的订单）将被
+交易引擎**自动取消**，而该账户新的做市商保护订单将在未来一段时间（称为冻结期）被**拒绝**（常规非MMP订单不受影响）。用户可以利用这段时间重新评估行情并修改报价。
+
+## 如何开通MMP
+您可通过邮件Hata【financial.inst@hata.com】或联系对应的客户经理申请开通。
+开通后，MMP的默认配置为:
+
+| 参数 | 类型 | 说明| 默认值 |
+|:----- |:-------|:-----|------ |
+|baseCoin |string |交易币种 | BTC |
+|window |string |时间窗口 (毫秒)| 5000 |
+|frozenPeriod |string |冻结时间段 (毫秒)| 100 |
+|qtyLimit |string |成交数量上限| 100 |
+|deltaLimit |string |Delta值上限| 100 |
+|vegaLimit |string |Vega 上限| 500000 |
+
+## 适用对象
+仅适用于**期权**交易. 当创建期权订单时, 设置参数`mmp`=true, 则表示将此订单纳入市商保护。
+
+## 一些注意事项
+1. 只有挂单成交qty和delta会被计入`qtyLimit`和`deltaLimit`。
+2. `qtyLimit` 是每笔交易执行数量的绝对值总和。`deltaLimit` 是 qty*delta 总和的绝对值。任一项达到限额时，便会触发做市商保护。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/account/mmp-modify" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|baseCoin |**true** |string |交易币种|
+|window |**true** |string |时间窗口 (毫秒)|
+|frozenPeriod |**true** |string |冻结时间长度 (毫秒). 设置为"0"则表示账户会保持冻结状态，除非手动重置|
+|qtyLimit |**true** |string |成交数量上限 (正数，至多2位小数)|
+|deltaLimit |**true** |string |Delta上限 (正数，至多2位小数)|
+|vegaLimit |false |string |Vega 上限（正数，至多2位小数），默认值：`500000`|
+
+### 响应参数
+无
+
+### 请求示例
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/mmp-modify HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675833524616
+X-BAPI-RECV-WINDOW: 50000
+Content-Type: application/json
+
+{
+    "baseCoin": "ETH",
+    "window": "5000",
+    "frozenPeriod": "100000",
+    "qtyLimit": "50",
+    "deltaLimit": "20"
+}
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success"
+}
+```

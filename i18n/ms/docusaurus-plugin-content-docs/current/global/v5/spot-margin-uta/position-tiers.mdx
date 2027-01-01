@@ -1,0 +1,104 @@
+---
+title: Dapatkan Peringkat Posisi
+sidebar_label: Dapatkan Peringkat Posisi
+sidebar_position: 8
+---
+
+:::info
+* Jika `currency` dihantar dalam parameter input, pertanyaan dibuat mengikut mata wang; jika `currency` tidak dihantar dalam parameter input, semua mata wang yang dikonfigurasikan akan disemak
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/position-tiers" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|currency|false|string|Nama syiling, huruf besar sahaja |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array |Object |
+|> currency |string |Nama syiling, huruf besar sahaja|
+|> positionTiersRatioList |string |Object|
+|>> tier |string |Peringkat. Dipaparkan dari kecil ke besar|
+|>> borrowLimit |string |Had pinjaman terkumpul mengikut peringkat|
+|>> positionMMR |string |Kadar Margin Penyelenggaraan Pinjaman. Ketepatan 8 tempat perpuluhan|
+|>> positionIMR |string |Kadar Margin Permulaan Pinjaman. Ketepatan 8 tempat perpuluhan|
+|>> maxLeverage |string |Leveraj Pinjaman Maksimum|
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/position-tiers?currency=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1692696840996
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "currency": "BTC",
+                "positionTiersRatioList": [
+                    {
+                        "tier": "1",
+                        "borrowLimit": "390",
+                        "positionMMR": "0.04",
+                        "positionIMR": "0.2",
+                        "maxLeverage": "5"
+                    },
+                    {
+                        "tier": "2",
+                        "borrowLimit": "391",
+                        "positionMMR": "0.04",
+                        "positionIMR": "0.25",
+                        "maxLeverage": "4"
+                    },
+                    {
+                        "tier": "3",
+                        "borrowLimit": "392",
+                        "positionMMR": "0.04",
+                        "positionIMR": "0.33333333",
+                        "maxLeverage": "3"
+                    },
+                    {
+                        "tier": "4",
+                        "borrowLimit": "393",
+                        "positionMMR": "0.04",
+                        "positionIMR": "0.5",
+                        "maxLeverage": "2"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": "{}",
+    "time": 1756272543440
+}
+```

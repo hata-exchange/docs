@@ -1,0 +1,57 @@
+---
+title: 获取余额
+sidebar_label: 获取余额
+sidebar_position: 7
+---
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/fiat/balance-query" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency|false |string|法定货币代码（ISO 4217）。若不填，则查询所有法币余额|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|result |object ||
+|> totalBalance |string|总余额|
+|> balance |string|可用余额|
+|> frozenBalance |string|冻结余额|
+|> currency |string|币种|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/fiat/balance-query HTTP/1.1  
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1720074159814
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": [
+        {
+            "currency": "GEL",
+            "totalBalance": "100000",
+            "balance": "100000",
+            "frozenBalance": "0"
+        }
+    ]
+}
+```

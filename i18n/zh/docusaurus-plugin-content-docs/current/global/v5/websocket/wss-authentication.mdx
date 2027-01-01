@@ -1,0 +1,274 @@
+---
+title: 订阅WebSocket
+sidebar_label: 订阅WebSocket
+slug: /global/v5/ws/connect
+---
+
+以下示例使用主网域名 `wss://stream.hata.io`。测试网请在相同 WebSocket 路径使用 `wss://stream-testnet.hata.io`。
+
+**[WebSocket公共频道](../websocket/public/orderbook#):**
+
+现货: `wss://stream.hata.io/v5/public/spot`<br/>
+USDT, USDC永续 & USDC交割: `wss://stream.hata.io/v5/public/linear`<br/>
+反向合约: `wss://stream.hata.io/v5/public/inverse`<br/>
+期权: `wss://stream.hata.io/v5/public/option`<br/>
+价差交易: `wss://stream.hata.io/v5/public/spread`
+
+**[WebSocket私有频道](../websocket/private/order#):**
+`wss://stream.hata.io/v5/private`
+
+**[WebSocket交易](../websocket/trade/guideline#):**
+`wss://stream.hata.io/v5/trade` (价差交易不支持)
+
+:::tip 自定义私有连接存活时长
+针对私有频道和交易, 您可以自定义连接存活时长, 通过增加参数`max_active_time`, 最小支持`30s` (30秒), 最大支持`600s` (10分钟). 如果您需要按分钟级别配置, 您也可以传递`1m`, `2m`等. 例如, <i>wss://stream.hata.io/v5/private?max_active_time=1m</i>.
+
+一般来说, 当客户端与服务端没有上下行数据, 包括心跳和交易数据下发, 那么该连接会在最后一条交互后维持10分钟, 由服务端断开. 当您由特别的需求时, 可以通过该字段`max_active_time`自行控制存活时间.
+
+由于系统每30秒扫描一次, 因此配置的时长可能无法非常精确, 换句话说, 如果您配置了45秒, 然后最后一条数据下发或者心跳发生在`2023-08-15 17:27:23`, 您的私有连接可能在`2023-08-15 17:28:15`发生断连.
+:::
+
+## 鉴权
+:::info
+<b>公共频道</b>不需要鉴权，以下部分仅适用于<b>私有频道</b>的订阅。
+:::
+
+<p>构建连接时，创建鉴权请求。</p>
+<p>注意：如果您使用的高阶客户端库已内建鉴权，可以忽略此代码。</p>
+
+```json
+{
+    "req_id": "10001", // 可选项
+    "op": "auth",
+    "args": [
+        "api_key",
+        1662350400000, //过期时间应当大于当前时间戳
+        "singature"
+    ]
+}
+```
+
+
+
+> 鉴权成功的响应示例
+
+```json
+{
+    "success": true,
+    "ret_msg": "",
+    "op": "auth",
+    "conn_id": "cejreaspqfh3sjdnldmg-p"
+}
+```
+
+:::note
+签名生成的示例可以参考这里。
+:::
+
+:::caution
+由于网络的复杂性，您可能随时遇到断连。请参考以下建议确保您能实时接收到推送：
+1. 通过发送[心跳](connect#如何发送心跳)来维持连接;
+2. 遇到断连时，立即重新连接。
+:::
+
+## IP限频
+* 不要尝试频繁地构建连接与断开连接；
+* 不要在5分钟内构建超过500个连接。
+
+## 公有频道订阅参数限制
+不管是期货、现货、期权, 对于单个连接, args里的数组元素长度总和不能超过21,000个字符
+* 现货每次向单一连接仅能发送不超过10个参数的订阅请求，但单个连接没有args订阅限制
+* 期权单个连接，至多订阅2000个args
+* 期货和价差交易单个连接没有args限制
+
+## 如何发送心跳
+
+```javascript
+// req_id is a customised id, which is optional
+ws.send(JSON.stringify({"req_id": "100001", "op": "ping"}));
+```
+
+> 公共频道接收到pong的响应示例
+
+<Tabs>
+<TabItem value="spot" label="现货">
+
+```json
+{
+    "success": true,
+    "ret_msg": "pong",
+    "conn_id": "0970e817-426e-429a-a679-ff7f55e0b16a",
+    "op": "ping"
+}
+```
+
+</TabItem>
+
+<TabItem value="future" label="期货">
+
+```json
+{
+    "success": true,
+    "ret_msg": "pong",
+    "conn_id": "465772b1-7630-4fdc-a492-e003e6f0f260",
+    "req_id": "",
+    "op": "ping"
+}
+```
+
+</TabItem>
+
+<TabItem value="option" label="期权">
+
+```json
+{
+    "args": [
+    "1672916271846"
+    ],
+    "op": "pong"
+}
+```
+
+</TabItem>
+</Tabs>
+
+> 私有频道接收到pong的响应示例
+
+```json
+{
+    "req_id": "test",
+    "op": "pong",
+    "args": [
+        "1675418560633"
+    ],
+    "conn_id": "cfcb4ocsvfriu23r3er0-1b"
+}
+```
+
+:::caution
+为了维持连接，我们推荐您每<b>20</b>秒发送一次心跳。
+:::
+
+## 如何订阅topic
+### 理解Websocket里的args
+
+通过传入args来订阅指定topic
+
+```json
+// 订阅1档的orderbook
+{
+    "req_id": "test", // 可选
+    "op": "subscribe",
+    "args": [
+        "orderbook.1.BTCUSDT"
+    ]
+}
+```
+
+通过逗号隔开，可以同时订阅多个topic或者多个symbol
+
+```json
+{
+    "req_id": "test", // 可选
+    "op": "subscribe",
+    "args": [
+        "orderbook.1.BTCUSDT",
+        "publicTrade.BTCUSDT",
+        "orderbook.1.ETHUSDT"
+    ]
+}
+```
+
+### 理解如何取消订阅
+
+您可以通过发送请求来动态地停止订阅:
+
+```json
+{
+    "op": "unsubscribe",
+    "args": [
+        "publicTrade.ETHUSD"
+    ],
+    "req_id": "customised_id"
+}
+```
+
+## 理解订阅的响应
+> 订阅响应示例
+
+对于公有现货订阅，`success` 表示订阅请求是否获接受，`ret_msg` 是服务器返回的消息。
+
+<Tabs>
+<TabItem value="private" label="私有频道">
+
+```json
+{
+    "success": true,
+    "ret_msg": "",
+    "op": "subscribe",
+    "conn_id": "cejreassvfrsfvb9v1a0-2m"
+}
+```
+
+</TabItem>
+
+<TabItem value="public-spot" label="公有现货">
+
+订阅成功：
+
+```json
+{
+    "success": true,
+    "ret_msg": "subscribe",
+    "conn_id": "2324d924-aa4d-45b0-a858-7b8be29ab52b",
+    "req_id": "10001",
+    "op": "subscribe"
+}
+```
+
+订阅失败（测试网订阅 `tickers.NOSUCHSYMBOL`）：
+
+```json
+{
+    "success": false,
+    "ret_msg": "Invalid symbol :[tickers.NOSUCHSYMBOL]",
+    "conn_id": "<connection-id>",
+    "req_id": "docs-invalid-symbol-check",
+    "op": "subscribe"
+}
+```
+
+</TabItem>
+
+<TabItem value="public-future" label="公有期货">
+
+```json
+{
+    "success": true,
+    "ret_msg": "",
+    "conn_id": "3cd84cb1-4d06-4a05-930a-2efe5fc70f0f",
+    "req_id": "",
+    "op": "subscribe"
+}
+```
+
+</TabItem>
+
+<TabItem value="public-option" label="公有期权">
+
+```json
+{
+    "success": true,
+    "conn_id": "aa01fbfffe80af37-00000001-000b37b9-7147f432704fd28c-00e1c172",
+    "data": {
+    "failTopics": [],
+    "successTopics": [
+    "orderbook.100.BTC-6JAN23-18000-C"
+    ]
+},
+    "type": "COMMAND_RESP"
+}
+```
+
+</TabItem>
+</Tabs>

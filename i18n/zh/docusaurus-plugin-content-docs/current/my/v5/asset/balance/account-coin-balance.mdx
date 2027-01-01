@@ -1,0 +1,87 @@
+---
+title: 查询账户单个币种余额
+sidebar_label: 查询账户单个币种余额
+sidebar_position: 0.3
+---
+
+获取某[账户类型](../../enum#accounttype)下某指定币种的余额。支持通过输入子账户id来查询子账户的某个账户类型下的某个币种余额
+
+:::info
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/transfer/query-account-coin-balance" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|memberId |false |string |用户Id. 当查询子账号的余额时，该字段**必传**|
+|toMemberId |false |string |划入账户UID. 当查询不同uid间划转时, 该字段**必传**|
+|[accountType](../../enum#accounttype) |**true** |string |账户类型 |
+|[toAccountType](../../enum#accounttype) |false |string |划入账户类型. 当查询不同账户类型间的划转时, 该字段**必传**|
+|coin |**true** |string |币种 |
+|withBonus |false |integer |是否查询体验金. `0`(默认): 不查询,`1`: 查询. |
+|withTransferSafeAmount|false |integer |是否查询延迟提币安全限额 <ul><li>`0`(默认)：否, `1`：是</li><li>什么是[延迟提币](delay-amount#)?</li></ul> |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|accountType |string |账户类型 |
+|bizType |integer |账户业务子类型 |
+|accountId |string |账户ID |
+|memberId |string |用户ID |
+|balance |Object | |
+|> coin |string |币种类型 |
+|> walletBalance |string |钱包余额 |
+|> transferBalance |string |可划余额 |
+|> bonus |string |可用金额中包含的体验金 |
+|> transferSafeAmount |string |可划转的安全限额. 若不查询，则返回`""`|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/transfer/query-account-coin-balance?accountType=UNIFIED&coin=MYR&toAccountType=FUND HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: xxxxx
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1690254520644
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "accountType": "UNIFIED",
+        "bizType": 1,
+        "accountId": "1631385",
+        "memberId": "1631373",
+        "balance": {
+            "coin": "MYR",
+            "walletBalance": "11999",
+            "transferBalance": "11999",
+            "bonus": "0",
+            "transferSafeAmount": ""
+        }
+    },
+    "retExtInfo": {},
+    "time": 1690254521256
+}
+```

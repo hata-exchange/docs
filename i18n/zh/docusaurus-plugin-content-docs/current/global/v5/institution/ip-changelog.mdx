@@ -1,0 +1,77 @@
+---
+title: 查询机构 IP 变更记录
+sidebar_label: 查询 IP 变更记录
+sidebar_position: 1
+---
+
+:::info
+此接口必须使用主账户 API key 请求。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/ins/ip/changelog" />
+
+### 请求参数
+| 参数 | 是否必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|startTime |false |string |筛选起始时间，Unix 毫秒时间戳 |
+|endTime |false |string |筛选结束时间，Unix 毫秒时间戳 |
+|limit |false |integer |每页记录数。范围: [1, 50]。默认: 20 |
+|cursor |false |string |分页游标。使用上一页响应中的 `nextPageCursor` 值 |
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|------ |
+|list |array |IP 变更记录列表 |
+|> operationType |string |操作类型: `ADD`, `REMOVE`, `ENABLE`, 或 `DISABLE` |
+|> ipAddress |string |受该操作影响的 IP 地址 |
+|> domainType |string |连接协议。`GW` 表示 HTTP hostname，`WS` 表示 WebSocket hostname |
+|> changeReason |string |变更原因|
+|> createdAt |string |操作时间戳，UTC+0，ISO 8601 格式 |
+|nextPageCursor |string |用于查询下一页的不透明 token |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/ins/ip/changelog?limit=3 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1779362662315
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "operationType": "DISABLE",
+                "ipAddress": "193.118.167.247",
+                "domainType": "WS",
+                "changeReason": "do not meet the requirement",
+                "createdAt": "2026-05-21T06:02:36Z"
+            },
+            {
+                "operationType": "DISABLE",
+                "ipAddress": "18.99.43.128/25",
+                "domainType": "WS",
+                "changeReason": "do not meet the requirement",
+                "createdAt": "2026-05-21T06:02:36Z"
+            }
+        ],
+        "nextPageCursor": "eyJpZCI6NDE0LCJjcmVhdGVkQXQiOiIyMDI2LTA1LTIxVDA2OjAyOjM2In0="
+    },
+    "time": 1779362027705
+}
+```

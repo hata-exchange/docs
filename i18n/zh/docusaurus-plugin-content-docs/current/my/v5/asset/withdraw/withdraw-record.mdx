@@ -1,0 +1,120 @@
+---
+title: 查询提现纪录
+sidebar_label: 查询提现纪录
+sidebar_position: 14
+---
+
+:::tip
+* `endTime` - `startTime`需要小于等于30天. 默认查询最近30天的纪录。
+* 仅支持**母账号**的API key
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/withdraw/query-record" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|withdrawID |false |string |提现Id |
+|txID |false |string |交易哈希ID |
+|coin |false |string |币种 |
+|withdrawType |false |integer |提现类型. `0`(默认): 链上提币. `1`: 平台内部转账. `2`: 所有方式|
+|startTime |false |integer |开始时间戳 (毫秒) |
+|endTime |false |integer |结束时间戳 (毫秒) |
+|limit |false |integer |每页数量限制. [`1`, `50`]. 默认: `50`|
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|rows |array|Object |
+|> txID |string |交易Id，提现失败/提现撤销：为空 |
+|> coin |string |币种 |
+|> chain |string |链名 |
+|> amount |string |提币金额 |
+|> withdrawFee |string |提币手续费 |
+|> [status](../../enum#withdrawstatus) |string |提币状态 |
+|> toAddress |string |提现目标地址. 内部转账：显示Hata UID |
+|> tag |string |标签 |
+|> createTime |string |提现创建时间戳 (毫秒) |
+|> updateTime |string |提现更新时间戳 (毫秒) |
+|> withdrawId |string |提现Id |
+|> withdrawType |integer |提现类型. `0`: 链上提币. `1`: 内部转账|
+|> tax |string |税额。根据税务中心配置对特定用户有具体值。默认返回 `"0"`|
+|> taxRate |string |税率。根据税务中心配置对特定用户有具体值。默认返回 `"0"`|
+|> taxType |string |税类型。根据税务中心配置对特定用户有具体值。默认返回 `""`|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/withdraw/query-record?limit=2 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672194949557
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "rows": [
+            {
+                "coin": "ETH",
+                "chain": "ETH",
+                "amount": "41.43008",
+                "txID": "0x3d7bddb797f0e86420c982c0723653b8b728fd0ec9953b6b354445848d83a185",
+                "status": "success",
+                "toAddress": "0xE3De6d711e0951d34777b5Cd93c827F822ee8514",
+                "tag": "",
+                "withdrawFee": "5",
+                "createTime": "1742738305000",
+                "updateTime": "1742738340000",
+                "withdrawId": "131629076",
+                "withdrawType": 0,
+                "fee": "",
+                "tax": "",
+                "taxRate": "",
+                "taxType": ""
+            },
+            {
+                "coin": "SOL",
+                "chain": "SOL",
+                "amount": "951",
+                "txID": "53j7mUftUboJ2TVb1q3zjwNi9gNGWyQ8xhEpkFovzqaTf8LzuZKzr83XjbG62TZWBkWbn27km7SD6Sc9e1BuWUfJ",
+                "status": "success",
+                "toAddress": "DhTEGye1vq2PPr8DPWit4HTDprnvnDiqpVHnHSY1Y82p",
+                "tag": "",
+                "withdrawFee": "1",
+                "createTime": "1742729329000",
+                "updateTime": "1742729437000",
+                "withdrawId": "131603458",
+                "withdrawType": 0,
+                "fee": "",
+                "tax": "",
+                "taxRate": "",
+                "taxType": ""
+            }
+        ],
+        "nextPageCursor": "eyJtaW5JRCI6MTMxNjAzNDU4LCJtYXhJRCI6MTMxNjI5MDc2fQ=="
+    },
+    "retExtInfo": {},
+    "time": 1750777316807
+}
+```

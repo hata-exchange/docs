@@ -1,0 +1,98 @@
+---
+title: 查询万能划转纪录
+sidebar_label: 查询万能划转纪录
+sidebar_position: 6
+---
+
+:::tip
+* 母子账号的api key都支持调用
+* 母账号的api key需拥有"母子账户划转"(SubMemberTransfer)权限
+* 子账号的api key需拥有"母子账户划转"(SubMemberTransferList)权限
+:::
+
+:::info
+* 如果startTime 和 endTime都没有传, API仅返回过去7天的数据.
+* 如果仅传startTime, API按照 startTime 到 startTime + 7天 来返回数据.
+* 如果仅传endTime, API按照 endTime - 7天 到 endTime 来返回数据.
+* 如果都传, 最大间隔允许7天(endTime - startTime ≤ 7 天).
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/transfer/query-universal-transfer-list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|transferId |false |string |UUID. 使用创建万能划转时的UUID |
+|coin |false |string |币种 |
+|[status](../../enum#transferstatus) |false |string |划转状态. `SUCCESS`,`FAILED`,`PENDING` |
+|startTime |false |integer |开始时间戳 (毫秒) _注意: 实际查询时是秒级维度生效_ |
+|endTime |false |integer |结束时间戳 (毫秒) _注意: 实际查询时是秒级维度生效_|
+|limit |false |integer |每页数量限制. [`1`, `50`]. 默认: `20`|
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array|Object |
+|> transferId |string |划转Id |
+|> coin |string |划转币种 |
+|> amount |string |划转金额 |
+|> fromMemberId |string |划出UID |
+|> toMemberId |string |划入UID |
+|> fromAccountType |string |划出账户类型 |
+|> toAccountType |string |划入账户类型 |
+|> timestamp |string |划转创建时间戳 (毫秒) |
+|> [status](../../enum#transferstatus) |string |划转状态 |
+|nextPageCursor |string|游标，用于翻页 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/transfer/query-universal-transfer-list?limit=1&cursor=eyJtaW5JRCI6MTc5NjU3OCwibWF4SUQiOjE3OTY1Nzh9 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN-TYPE: 2
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672190762800
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "transferId": "universalTransfer_4c3cfe2f-85cb-11ed-ac09-9e37823c81cd_533285",
+                "coin": "USDC",
+                "amount": "1000",
+                "timestamp": "1672134373000",
+                "status": "SUCCESS",
+                "fromAccountType": "UNIFIED",
+                "toAccountType": "UNIFIED",
+                "fromMemberId": "533285",
+                "toMemberId": "592324"
+            }
+        ],
+        "nextPageCursor": "eyJtaW5JRCI6MTc4OTYwNSwibWF4SUQiOjE3ODk2MDV9"
+    },
+    "retExtInfo": {},
+    "time": 1672190763079
+}
+```

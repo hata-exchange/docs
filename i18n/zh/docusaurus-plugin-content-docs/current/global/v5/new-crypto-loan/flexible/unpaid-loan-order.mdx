@@ -1,0 +1,73 @@
+---
+title: 查询借款中信息
+sidebar_label: 查询借款中信息
+sidebar_position: 3
+---
+> 权限: "现货"<br/>
+> 频率: 5次/秒
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/crypto-loan-flexible/ongoing-coin" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|loanCurrency|false|string|借款币种|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array|Object|
+|> hourlyInterestRate|string |最新每小时弹性利率|
+|> loanCurrency|string |借款币种|
+|> totalDebt|string |未偿还本金与利息总额|
+|> unpaidAmount|string |未偿还本金|
+|> unpaidInterest|string |未偿还利息|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan-flexible/ongoing-coin?loanCurrency=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1752570124973
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "list": [
+            {
+                "hourlyInterestRate": "0.0000018847396",
+                "loanCurrency": "ETH",
+                "totalDebt": "0.10000019",
+                "unpaidAmount": "0.1",
+                "unpaidInterest": "0.00000019"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1760452029499
+}
+```

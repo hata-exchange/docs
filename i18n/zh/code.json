@@ -1,0 +1,102 @@
+{
+  "homepage.card.global.desc": {
+    "message": "基于 Hata 全球站的 REST 与 WebSocket 接口，用一套一致的接入方式进行开发。",
+    "description": "Global card desc"
+  },
+  "homepage.card.global.link": {
+    "message": "阅读指南",
+    "description": "Global card link"
+  },
+  "homepage.card.global.tag.1": {
+    "message": "REST + WebSocket",
+    "description": "Hata Global card tag 1"
+  },
+  "homepage.card.global.tag.2": {
+    "message": "现货 / 衍生品",
+    "description": "Hata Global card tag 2"
+  },
+  "homepage.card.global.tag.3": {
+    "message": "可用于生产",
+    "description": "Hata Global card tag 3"
+  },
+  "homepage.card.global.title": {
+    "message": "Hata 全球站 V5 接口",
+    "description": "Global card title"
+  },
+  "homepage.card.mechanics.desc": {
+    "message": "在将交易逻辑投入生产前，先了解订单类型、保证金模式、结算规则及市场结构。",
+    "description": "Mechanics card description"
+  },
+  "homepage.card.mechanics.link": {
+    "message": "帮助中心",
+    "description": "Mechanics card link"
+  },
+  "homepage.card.mechanics.title": {
+    "message": "了解交易所机制",
+    "description": "Mechanics card title"
+  },
+  "homepage.card.my.desc": {
+    "message": "基于 Hata 马来西亚的 REST 与 WebSocket 接口，用一套一致的接入方式进行开发。",
+    "description": "Malaysia card desc"
+  },
+  "homepage.card.my.link": {
+    "message": "阅读指南",
+    "description": "Malaysia card link"
+  },
+  "homepage.card.my.tag.1": {
+    "message": "REST + WebSocket",
+    "description": "Hata Malaysia card tag 1"
+  },
+  "homepage.card.my.tag.2": {
+    "message": "现货",
+    "description": "Hata Malaysia card tag 2"
+  },
+  "homepage.card.my.tag.3": {
+    "message": "可用于生产",
+    "description": "Hata Malaysia card tag 3"
+  },
+  "homepage.card.my.title": {
+    "message": "Hata 马来西亚 V5 接口",
+    "description": "Malaysia card title"
+  },
+  "homepage.hero.cta.global": {
+    "message": "Hata 全球站 API",
+    "description": "Secondary CTA - Global"
+  },
+  "homepage.hero.cta.my": {
+    "message": "Hata 马来西亚 API",
+    "description": "Primary CTA - Malaysia"
+  },
+  "homepage.hero.meta.1": {
+    "message": "REST + WebSocket",
+    "description": "Homepage meta tag 1"
+  },
+  "homepage.hero.meta.2": {
+    "message": "统一账户",
+    "description": "Homepage meta tag 2"
+  },
+  "homepage.hero.meta.3": {
+    "message": "实时数据",
+    "description": "Homepage meta tag 3"
+  },
+  "homepage.hero.subtitle": {
+    "message": "使用 Hata 统一的 V5 API 建构强大的交易应用程序。通过单一整合即可存取现货、衍生品与期权市场。",
+    "description": "Homepage hero subtitle"
+  },
+  "homepage.hero.title": {
+    "message": "Hata API 文档",
+    "description": "Homepage hero title"
+  },
+  "homepage.section.desc": {
+    "message": "从官方 V5 API 开始，选择你要接入的平台：Hata 马来西亚或 Hata 全球站。",
+    "description": "Homepage section description"
+  },
+  "homepage.section.eyebrow": {
+    "message": "开发者工具",
+    "description": "Homepage section eyebrow"
+  },
+  "homepage.section.title": {
+    "message": "选择最适合你的 Hata 接入路径",
+    "description": "Homepage section title"
+  }
+}

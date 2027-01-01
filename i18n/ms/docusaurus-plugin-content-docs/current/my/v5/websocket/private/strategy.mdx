@@ -1,0 +1,119 @@
+---
+title: Strategi
+sidebar_label: Strategi
+sidebar_position: 7
+---
+
+Langgan strim strategi untuk mendapatkan suapan strategi (twap / iceberg / ChaseOrder).
+
+**Topik:** `strategy`<br/>
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|id |string |ID mesej|
+|topic |string |Nama topik |
+|creationTime |number |Cap masa data dicipta (ms) |
+|data |array |Object |
+|> strategyId |string |ID strategi |
+|> strategyType |string |Jenis strategi. `twap`, `chaseOrder`, `iceberg`, `pov` |
+|> category |string |Jenis produk. `UTA_SPOT` |
+|> symbol |string |Nama simbol |
+|> size |string |Jumlah kuantiti strategi |
+|> side |string |`Buy`, `Sell` |
+|> duration |integer |Tempoh pelaksanaan dalam saat. Strategi TWAP sahaja |
+|> status |integer |Status strategi. `2`: sedang berjalan, `3`: ditamatkan, `4`: ditamatkan tetapi pesanan belum dipenuhi, `5`: dijeda, `6`: belum dicetuskan |
+|> terminateType |integer |Jenis penamatan. `0`: tidak ditamatkan, `1`: dihentikan oleh pengguna, `2`: selesai seperti biasa, `3`: baki tidak mencukupi. Rujuk enum terminateType |
+|> terminateRemark |string |Penerangan sebab penamatan |
+|> executedDuration |integer |Tempoh pelaksanaan yang telah berlalu |
+|> executedSize |string |Kuantiti yang dilaksanakan |
+|> executedAvgPrice |string |Purata harga pelaksanaan |
+|> executedStartTimeE3 |integer |Masa mula pelaksanaan (ms) |
+|> executedEndTimeE3 |integer |Masa tamat pelaksanaan (ms). `0` bermaksud belum tamat |
+|> createdTimeE3 |integer |Masa strategi dicipta (ms) |
+|> updatedTimeE3 |integer |Masa strategi terakhir dikemas kini (ms) |
+|> isRandom |boolean |Sama ada untuk merawakkan kuantiti pesanan. Strategi TWAP sahaja |
+|> reduceOnly |boolean |Kurangkan sahaja |
+|> limitPrice |string |Harga had tetap |
+|> triggerCount |integer |Kiraan pencetusan (bilangan kali strategi dilaksanakan) |
+|> tradingCount |integer |Kiraan dagangan (bilangan pesanan yang dibuat) |
+|> chaseDistance |string |Jarak kejaran (nilai mutlak). Strategi Chase / Iceberg |
+|> ChasePercentE4 |integer |Peratusan kejaran dalam mata asas. cth. `100` = 1%. Strategi Chase / Iceberg |
+|> maxChasePrice |string |Perlindungan harga kejaran maksimum. Strategi Chase / Iceberg |
+|> chaseOrderPrice |string |Harga semasa pesanan Chase. Strategi Chase sahaja |
+|> strategyPrefer |string |Keutamaan strategi. `limit`: harga tetap, `priceSpeedBalance`: seimbang, `fastestExecution`: pelaksanaan terpantas, `quickExecution`: pelaksanaan pantas |
+|> interval |integer |Selang pesanan dalam saat. Strategi TWAP sahaja |
+|> postOnly |integer |Post-only. `0`: bukan post-only, `1`: post-only. Strategi Iceberg sahaja |
+|> triggerPrice |string |Harga pencetus. Strategi mula dilaksanakan apabila harga ini dicapai |
+|> isTriggered |boolean |Sama ada strategi telah dicetuskan |
+|> strategyTp |string |Harga ambil untung strategi |
+|> strategySl |string |Harga henti rugi strategi |
+|> orderType |string |Jenis pesanan. `1`: pesanan pasaran, `2`: pesanan had |
+|> orderPriceOffset |string |Peratusan ofset harga pesanan had |
+|> positionValue |string |Jumlah nilai strategi. Dipulangkan untuk pesanan berasaskan nilai, jika tidak rentetan kosong |
+|> filledPositionValue |string |Nilai posisi yang dipenuhi |
+
+### Contoh langganan {#subscribe-example}
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "strategy"
+    ]
+}
+```
+
+```python
+
+```
+
+### Contoh strim {#stream-example}
+
+```json
+{
+    "id": "62f79ebea4794f767cad0bd937f7ad01",
+    "topic": "strategy",
+    "creationTime": 1776734985598,
+    "data": [
+        {
+            "strategyId": "cf7303ae-29c0-480a-8f3d-eaa9330054bc",
+            "strategyType": "iceberg",
+            "category": "UTA_SPOT",
+            "symbol": "BTCMYR",
+            "size": "0.36",
+            "side": "Buy",
+            "duration": 0,
+            "status": 3,
+            "terminateType": 2,
+            "terminateRemark": "RunningStop",
+            "executedDuration": 268,
+            "executedSize": "0.36",
+            "executedAvgPrice": "134301.53",
+            "executedStartTimeE3": 1776734716717,
+            "executedEndTimeE3": 1776734985592,
+            "createdTimeE3": 1776734716717,
+            "updatedTimeE3": 1776734985592,
+            "isRandom": false,
+            "reduceOnly": false,
+            "limitPrice": "",
+            "triggerCount": 0,
+            "tradingCount": 0,
+            "chaseDistance": "0",
+            "ChasePercentE4": 0,
+            "maxChasePrice": "198000",
+            "chaseOrderPrice": "135682.4",
+            "strategyPrefer": "quickExecution",
+            "interval": 30,
+            "postOnly": 0,
+            "triggerPrice": "",
+            "isTriggered": false,
+            "strategyTp": "",
+            "strategySl": "",
+            "orderType": "UNKNOWN",
+            "orderPriceOffset": "",
+            "positionValue": "",
+            "filledPositionValue": ""
+        }
+    ]
+}
+```

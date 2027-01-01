@@ -1,0 +1,154 @@
+---
+title: Dapatkan butiran bot grid
+sidebar_label: Dapatkan butiran bot grid
+sidebar_position: 4
+---
+
+Dapatkan butiran menyeluruh bagi bot grid spot tertentu, termasuk konfigurasi, status, metrik keuntungan, bilangan arbitraj, tetapan TP/SL dan sebab penutupan.
+
+:::info
+- **`grid_id`:**<br/>
+Diperoleh daripada respons [Cipta bot grid spot](./create) atau pertanyaan senarai grid.
+
+- **Medan APR:**<br/>
+`grid_apr` dan `total_apr` dipulangkan sebagai nisbah perpuluhan (cth. `"0.15"` bermaksud APR 15%). Darabkan dengan 100 untuk menukarnya kepada peratusan.
+
+- **`current_profit` / `current_per`:**<br/>
+Hanya ada bagi bot dalam keadaan `RUNNING`.
+
+- **Had kadar:**<br/>
+10 permintaan sesaat bagi setiap UID.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/grid/query-grid-detail" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----------|:---------|:-----|---------|
+|grid_id |**true** |string |ID bot grid untuk ditanya|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----------|:-----|---------|
+|status_code |integer |Kod status perniagaan|
+|debug_msg |string |Mesej nyahpepijat (testnet sahaja)|
+|detail |object |Objek butiran bot grid (lihat di bawah)|
+|> grid_id |integer |ID bot grid|
+|> symbol |string |Pasangan dagangan (cth. `BTCUSDT`)|
+|> base_token |string |Simbol token asas (cth. `BTC`)|
+|> quote_token |string |Simbol token sebut harga (cth. `USDT`)|
+|> status |string |Status kitaran hayat bot: `RAW`, `REJECTED`, `NEW`, `INITIALIZING`, `RUNNING`, `CANCELLING`, `COMPLETED`|
+|> max_price |string |Batas harga atas grid (string perpuluhan)|
+|> min_price |string |Batas harga bawah grid (string perpuluhan)|
+|> cell_number |integer |Bilangan selang grid aktif|
+|> total_investment |string |Jumlah pelaburan dalam token sebut harga (rentetan perpuluhan)|
+|> total_profit |string |Jumlah keuntungan dalam token sebut harga (rentetan perpuluhan)|
+|> grid_profit |string |Keuntungan arbitraj grid dalam token sebut harga (rentetan perpuluhan)|
+|> grid_apr |string |APR grid sebagai nisbah perpuluhan (cth. `"0.15"` = 15%)|
+|> total_apr |string |Jumlah APR sebagai nisbah perpuluhan (cth. `"0.2"` = 20%)|
+|> arbitrage_num |integer |Jumlah bilangan dagangan arbitraj yang telah selesai|
+|> arbitrage_num_24 |integer |Bilangan dagangan arbitraj dalam 24 jam terakhir|
+|> current_price |string |Harga pasaran semasa (rentetan perpuluhan)|
+|> current_profit |string |P&L belum direalisasi semasa bagi bot yang sedang berjalan (rentetan perpuluhan)|
+|> current_per |string |P&L semasa sebagai nisbah perpuluhan (cth. `"0.05"` = 5%)|
+|> equity |string |Ekuiti semasa dalam token sebut harga (rentetan perpuluhan)|
+|> entry_price |string |Harga pencetus masuk jika ditetapkan (rentetan perpuluhan)|
+|> stop_loss_price |string |Harga henti rugi jika ditetapkan (rentetan perpuluhan)|
+|> take_profit_price |string |Harga ambil untung jika ditetapkan (rentetan perpuluhan)|
+|> close_reason |string |Sebab penutupan: `UNKNOWN`, `CLOSED_MANUALLY`, `CLOSED_FAILED_INITIATION`, `CLOSED_SYMBOL_DELISTED`, `CLOSED_STOP_LOSS`, `CLOSED_TAKE_PROFIT`, `CLOSED_USER_BAN`, `CLOSED_TRAILING_STOP`, `CLOSE_STANDARD_CLEARANCE`, `CLOSE_TAX_TAG_CHANGE`|
+|> bot_close_code |string |Kod penutupan: `Unknown`, `Failed initiation`, `Canceled manually`, `Auto canceled (other)`, `Auto canceled (take-profit)`, `Auto canceled (stop-loss)`, `Trailing stop`|
+|> ts_percent |string |Callback henti rugi jejak sebagai nisbah perpuluhan (cth. `"0.05"` = 5%)|
+|> is_support_ts |boolean |Sama ada simbol menyokong henti rugi jejak|
+|> enable_trailing |boolean |Sama ada penjejakan grid didayakan|
+|> limit_up_price |string |Harga had atas untuk penjejakan grid (rentetan perpuluhan)|
+|> ori_max_price |string |Harga maksimum asal sebelum anjakan penjejakan|
+|> ori_min_price |string |Harga minimum asal sebelum anjakan penjejakan|
+|> ori_cell_number |integer |Bilangan grid asal sebelum anjakan penjejakan|
+|> allow_follow |integer |Sama ada dagangan salin dibenarkan: `1` ya, `0` tidak|
+|> follow_num |integer |Bilangan pengikut dagangan salin|
+|> operation_time |integer |Milisaat sejak penciptaan bot|
+|> create_time |integer |Cap masa penciptaan (milisaat Unix)|
+|> end_time |integer |Cap masa tamat (milisaat Unix). `0` jika masih berjalan|
+|> used_reward_amount |string |Jumlah baucar yang digunakan dalam token sebut harga (rentetan perpuluhan)|
+|> settlement_assets |string |Maklumat aset penyelesaian semasa penutupan|
+|> account_type |string |Jenis akaun: `Unspecified`, `Derivatives account`, `Unified account`, `Account upgrading`, `Spot account`, `UTA account`, `Fund account`|
+|> cum_withdrew_amount |string |Keuntungan terkumpul yang telah dikeluarkan dalam token sebut harga (rentetan perpuluhan)|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/grid/query-grid-detail HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{"grid_id":1234567890}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "status_code": 200,
+        "detail": {
+            "grid_id": "612340768081708828",
+            "symbol": "MNTUSDT",
+            "base_token": "MNT",
+            "quote_token": "USDT",
+            "total_investment": "200",
+            "total_profit": "40.4186",
+            "max_price": "1.0968",
+            "min_price": "0.3656",
+            "cell_number": 50,
+            "grid_profit": "61.3113",
+            "grid_apr": "111.893143923675",
+            "total_apr": "73.763945",
+            "arbitrage_num": 291,
+            "arbitrage_num_24": 0,
+            "allow_follow": 1,
+            "operation_time": "986587",
+            "status": "RUNNING",
+            "entry_price": "",
+            "stop_loss_price": "",
+            "take_profit_price": "",
+            "current_price": "0.7279",
+            "close_reason": "UNKNOWN_GridCloseReason",
+            "bot_close_code": "BOT_CLOSE_CODE_UNKNOWN",
+            "follow_num": 0,
+            "create_time": "1774513139000",
+            "end_time": "0",
+            "used_reward_amount": "",
+            "settlement_assets": "",
+            "account_type": "BOT_ACCOUNT_TYPE_FUND",
+            "cum_withdrew_amount": "0",
+            "current_profit": "40.4186",
+            "current_per": "0.202093",
+            "spot_symbol_status": "ONLINE",
+            "used_reward_id": "",
+            "taker_fee_rate": "0.0006",
+            "maker_fee_rate": "0.0004",
+            "equity": "237.412782",
+            "ts_exit_equity": "0",
+            "ts_percent": "0",
+            "is_support_ts": true,
+            "enable_trailing": false,
+            "limit_up_price": "",
+            "ori_max_price": "",
+            "ori_min_price": "",
+            "ori_cell_number": 0
+        },
+        "debug_msg": ""
+    },
+    "retExtInfo": {},
+    "time": 1774514125596
+}
+```

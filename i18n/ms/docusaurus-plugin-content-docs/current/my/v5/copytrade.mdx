@@ -1,0 +1,38 @@
+---
+title: Cara memulakan dagangan salin
+sidebar_label: Cara memulakan dagangan salin
+---
+
+## Menjadi pedagang utama {#become-a-master-trader}
+Sila pergi ke [sini](https://hata.io) untuk memohon menjadi pedagang utama
+
+## Cipta API key {#create-the-api-key}
+"Spot - Trade" ialah kebenaran wajib untuk pesanan Dagangan Salin
+
+## Fahami skop {#understand-the-scope}
+Akaun dagangan salin hanya boleh mendagangkan simbol spot. Sila
+semak [Dapatkan maklumat instrumen](./market/instrument#) untuk simbol yang boleh didagangkan
+
+## Buat pesanan dagangan salin {#place-the-copy-trading-order}
+Gunakan endpoint V5 [Buat pesanan](./order/create-order) untuk membuat pesanan dagangan salin
+
+```http
+POST /v5/order/create HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1698376189371
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 207
+
+{
+    "symbol": "BTCUSDT",
+    "side": "Buy",
+    "orderType": "Limit",
+    "category": "spot",
+    "qty": "0.1",
+    "price": "29000",
+    "timeInForce": "GTC"
+}
+```

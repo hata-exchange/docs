@@ -1,0 +1,66 @@
+---
+title: 查询负债币种可还款金额
+sidebar_label: 查询负债币种可还款金额
+sidebar_position: 10
+---
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/repayment-available-amount" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency|**true**|string|币名称，仅限大写 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|currency |string |币名称，仅限大写 |
+|lossLessRepaymentAmount |string |还款金额=min(现货币可用余额，借币金额)|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/repayment-available-amount?currency=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1692696840996
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "lossLessRepaymentAmount": "0.02000000",
+        "currency": "BTC"
+    },
+    "retExtInfo": {},
+    "time": 1756273388821
+}
+```

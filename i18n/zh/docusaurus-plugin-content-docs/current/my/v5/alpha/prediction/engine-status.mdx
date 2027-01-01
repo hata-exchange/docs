@@ -1,0 +1,69 @@
+---
+title: 获取撮合引擎状态
+sidebar_label: 获取撮合引擎状态
+sidebar_position: 1
+---
+
+查询预测市场撮合引擎的可用状态。当引擎不可用时，无法提交买入或卖出委托。
+
+:::info
+- 在提交任何买入或卖出委托前，请先调用此接口确认引擎可用
+- 若 `available=false`，请勿进行交易
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/alpha/prediction/engine-status" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|available |boolean |撮合引擎当前是否可用于交易|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/alpha/prediction/engine-status HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "available": true
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

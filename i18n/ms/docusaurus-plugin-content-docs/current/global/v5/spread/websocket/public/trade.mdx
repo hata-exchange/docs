@@ -1,0 +1,64 @@
+---
+title: Dagangan
+sidebar_label: Dagangan
+sidebar_position: 2
+---
+
+Langgan strim dagangan awam.
+
+Selepas melanggan, mesej dagangan akan dihantar kepada anda dalam masa nyata.
+
+Kekerapan tolakan: **masa nyata**
+
+**Topik:**<br/>
+`publicTrade.{symbol}`
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|topic |string |Nama topik |
+|type |string |Jenis data. `snapshot` |
+|ts |number |Cap masa (ms) apabila sistem menjana data |
+|data |array |Object. Diisih mengikut masa dagangan dipadankan dalam tertib menaik |
+|> T |number |Cap masa (ms) pesanan dipenuhi |
+|> s |string |Nama simbol  |
+|> S |string |Sisi taker. `Buy`,`Sell` |
+|> v |string |Saiz dagangan |
+|> p |string |Harga dagangan |
+|> [L](../../../enum#tickdirection) |string |Arah perubahan harga|
+|> i |string |ID dagangan |
+|> seq |integer |Jujukan silang|
+
+### Contoh langganan {#subscribe-example}
+
+```json
+{
+    "op": "subscribe",
+    "id": "test-001-perp",
+    "args": [
+        "publicTrade.SOLUSDT_SOL/USDT"
+    ]
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "topic": "publicTrade.SOLUSDT_SOL/USDT",
+    "ts": 1744170142723,
+    "type": "snapshot",
+    "data": [
+        {
+            "T": 1744170142720,
+            "s": "SOLUSDT_SOL/USDT",
+            "S": "Sell",
+            "v": "2.5",
+            "p": "19.3928",
+            "L": "MinusTick",
+            "i": "31d0fc58-933b-57b3-8378-f73da06da843",
+            "seq": 1783284617
+        }
+    ]
+}
+```

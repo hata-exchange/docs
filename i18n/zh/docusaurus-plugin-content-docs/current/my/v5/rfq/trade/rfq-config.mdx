@@ -1,0 +1,93 @@
+---
+title: rfq配置信息
+sidebar_label: rfq配置信息
+sidebar_position: 2
+---
+查询rfq配置信息 **每秒最多 50 次请求**  
+:::info
+查询可参与交易的报价方信息，以及自己的 deskCode 和其他配置信息。
+**在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况**
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/rfq/config" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|result |array |订单 ID |
+|list |Object ||
+|> deskCode |string |自己的 deskCode，唯一识别代码 |
+|> maxLegs |integer |最大腿数 |
+|> maxLP |integer |询价单中可选的最大 LP 数量 |
+|> maxActiveRfq |integer |用户允许的未完成询价单最大数量 |
+|> rfqExpireTime |integer |询价过期时间，分钟 |
+|> minLimitQtySpotOrder |integer |现货最小下单量乘数 |
+|> minLimitQtyContractOrder |integer |合约最小下单量乘数 |
+|> minLimitQtyOptionOrder |integer |期权最小下单量乘数 |
+|> strategyTypes |array |产品策略 |
+|>> strategyName |string |策略名称 |
+|> counterparties |array |可参与交易的报价方信息 |
+|>> traderName |string |报价方名称 |
+|>> deskCode |string |报价方的唯一识别代码，公开可见；报价和询价的相关接口使用此代码表示报价方 |
+|>> type |string |报价方类型:`LP`指通过API连接的自动做市商，为空表示普通报价方 |
+
+### 请求示例
+
+```http
+GET /v5/rfq/create-rfq HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676430842094
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "deskCode": "1nu9d1",
+        "maxLegs": 25,
+        "maxLP": 50,
+        "rfqExpireTime": 10,
+        "maxActiveRfq": 10,
+        "minLimitQtySpotOrder": 10,
+        "minLimitQtyContractOrder": 10,
+        "minLimitQtyOptionOrder": 1,
+        "strategyTypes": [
+            {
+                "strategyName": "custom"
+            },
+            {
+                "strategyName": "FundingRate"
+            },
+            {
+                "strategyName": "CarryTrade"
+            },
+            ...,
+        ],
+        "counterparties": [
+            {
+                "traderName": "1zQkH0y7Y3acALM",
+                "deskCode": "gIMhjitYqE9WG5F",
+                "type": "LP"
+            },
+            {
+                "traderName": "Bernie LP",
+                "deskCode": "Bernie",
+                "type": "LP"
+            },
+            ...,
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1756870672013
+}
+```

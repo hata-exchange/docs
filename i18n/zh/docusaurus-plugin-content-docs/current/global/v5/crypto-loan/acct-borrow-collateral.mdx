@@ -1,0 +1,65 @@
+---
+title: 查询账户可借贷/抵押的限额
+sidebar_label: 查询账户可借贷/抵押的限额
+sidebar_position: 3
+---
+查询本账户支持的最小/最大的借贷和质押额
+> 权限: "现货交易"
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/crypto-loan/borrowable-collateralisable-number" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|loanCurrency|**true**|string|借贷币种|
+|collateralCurrency|**true**|string|质押币种|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|collateralCurrency|string|抵押币种|
+|loanCurrency|string |借贷币种 |
+|maxCollateralAmount|string |最大可质押金额|
+|maxLoanAmount|string |最大可借贷金额|
+|minCollateralAmount|string |最小质押金额|
+|minLoanAmount|string |最小借贷金额|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan/borrowable-collateralisable-number?loanCurrency=USDT&collateralCurrency=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1728627083198
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "request.success",
+    "result": {
+        "collateralCurrency": "BTC",
+        "loanCurrency": "USDT",
+        "maxCollateralAmount": "164.957732055526752104",
+        "maxLoanAmount": "8000000",
+        "minCollateralAmount": "0.000412394330138818",
+        "minLoanAmount": "20"
+    },
+    "retExtInfo": {},
+    "time": 1728627084863
+}
+```

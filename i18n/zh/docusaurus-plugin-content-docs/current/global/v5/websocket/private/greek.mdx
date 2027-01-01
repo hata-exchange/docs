@@ -1,0 +1,53 @@
+---
+title: 用户希腊字母信息 (期权)
+sidebar_label: 用户希腊字母信息 (期权)
+sidebar_position: 5
+---
+
+订阅用户希腊字母数据推送
+
+**Topic:** `greeks`
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|id |string |消息id|
+|topic |string |Topic名 |
+|creationTime |number |消息数据创建时间 |
+|data |array |Object |
+|> baseCoin |string|交易币种 |
+|> totalDelta |string|Delta值 |
+|> totalGamma |string|Gamma值 |
+|> totalVega |string|Vega值 |
+|> totalTheta |string|Theta值 |
+
+### 订阅示例
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "greeks"
+    ]
+}
+```
+
+
+
+### 推送示例
+
+```json
+{
+    "id": "592324fa945a30-2603-49a5-b865-21668c29f2a6",
+    "topic": "greeks",
+    "creationTime": 1672364262482,
+    "data": [
+        {
+            "baseCoin": "ETH",
+            "totalDelta": "0.06999986",
+            "totalGamma": "-0.00000001",
+            "totalVega": "-0.00000024",
+            "totalTheta": "0.00001314"
+        }
+    ]
+}
+```

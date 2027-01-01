@@ -1,0 +1,74 @@
+---
+title: Tetapkan pembatalan semua pesanan apabila sambungan terputus
+sidebar_label: Tetapkan DCP
+sidebar_position: 11
+---
+
+:::info
+## Apakah perlindungan putus sambungan (DCP)? {#what-is-disconnection-protect-dcp}
+Berdasarkan sambungan persendirian WebSocket dan mekanisme degupan jantung, Hata menyediakan fungsi perlindungan putus sambungan. Pengiraan
+masa bermula dari putus sambungan yang pertama. Jika pelayan Hata tidak menerima sambungan semula daripada klien selama
+lebih daripada 10 (lalai) saat dan degupan jantung "ping" tidak disambung semula, klien berada dalam keadaan "perlindungan putus sambungan",
+semua pesanan **spot** aktif klien akan dibatalkan secara automatik. Jika dalam masa 10 saat, klien menyambung semula
+dan meneruskan degupan jantung "ping", pengiraan masa akan ditetapkan semula dan dimulakan semula pada putus sambungan yang berikutnya.
+
+## Cara mendayakan DCP {#how-to-enable-dcp}
+* Jika anda perlu menghidupkan/mematikannya, anda boleh menghubungi pengurus pelanggan anda untuk rundingan dan permohonan. Tetingkap masa lalai ialah 10 saat.
+* Ciri DCP hanya tersedia untuk klien institusi. Klien VIP tidak boleh mengakses ciri ini
+
+## Skop penggunaan {#applicable}
+Berkuat kuasa untuk **Spot**
+:::
+
+:::tip
+Selepas permintaan berjaya dihantar, sistem memerlukan sedikit masa untuk berkuat kuasa. Anda disyorkan untuk membuat pertanyaan atau menetapkannya semula selepas 10 saat
+:::
+
+* Anda boleh menggunakan [endpoint ini](/my/v5/account/dcp-info) untuk mendapatkan konfigurasi DCP semasa anda.
+* Sambungan WebSocket persendirian anda **mesti** melanggan [topik "dcp"](../websocket/private/dcp) supaya DCP berjaya dicetuskan
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/order/disconnected-cancel-all" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|product |false |string |`SPOT`|
+|timeWindow |**true** |integer |Tetingkap masa untuk pengiraan putus sambungan. [`3`, `300`], unit: saat |
+
+### Parameter respons {#response-parameters}
+Tiada
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/order/disconnected-cancel-all HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675852742375
+X-BAPI-RECV-WINDOW: 50000
+Content-Type: application/json
+
+{
+  "timeWindow": 40
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success"
+}
+```

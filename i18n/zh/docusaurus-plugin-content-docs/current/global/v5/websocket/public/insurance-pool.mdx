@@ -1,0 +1,85 @@
+---
+title: 保险池余额
+sidebar_label: 保险池余额
+sidebar_position: 4.6
+---
+订阅来获取保险池的余额变动
+
+推送频率: **1秒**
+
+**Topic:**<br/>
+USDT合约: `insurance.USDT`<br/>
+USDC合约: `insurance.USDC` (**注意**: 目前所有的USDC永续, USDC交割有各自的共享保险池<br/>
+反向合约: `insurance.inverse`
+
+:::info
+* 共享保险池的余额数据不推送, 可以调用[查询保险基金](../../market/insurance)接口获取到每个合约属于共享还是独立保险池
+* 如果1秒内没有任何保险池子的余额发生变化, 将不会有消息下发
+:::
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|topic |string |Topic名 |
+|type |string |数据类型. `snapshot`, `delta` |
+|ts |number |行情服务生成数据的时间戳 (毫秒) |
+|data |Object | |
+|> coin |string |保险池币种 |
+|> symbols |string |合约名称 |
+|> balance |string |保险基金的币种余额 |
+|> updateTime |string |余额更新时间戳|
+
+### 订阅示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="json" label="JSON">
+
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "insurance.USDT",
+        "insurance.USDC"
+    ]
+}
+```
+
+</TabItem>
+
+</Tabs>
+
+### 消息示例
+
+```json
+{
+    "topic": "insurance.USDT",
+    "type": "delta",
+    "ts": 1747722930000,
+    "data": [
+        {
+            "coin": "USDT",
+            "symbols": "GRIFFAINUSDT",
+            "balance": "25614.92972633",
+            "updateTime": "1747722930000"
+        },
+        {
+            "coin": "USDT",
+            "symbols": "CGPTUSDT",
+            "balance": "100000.27064825",
+            "updateTime": "1747722930000"
+        },
+        {
+            "coin": "USDT",
+            "symbols": "GOATUSDT",
+            "balance": "20352.32665441",
+            "updateTime": "1747722930000"
+        },
+        {
+            "coin": "USDT",
+            "symbols": "XTERUSDT",
+            "balance": "19998.81533291",
+            "updateTime": "1747722930000"
+        }
+    ]
+}
+```

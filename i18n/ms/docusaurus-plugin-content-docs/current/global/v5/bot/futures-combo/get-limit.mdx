@@ -1,0 +1,155 @@
+---
+title: Dapatkan had parameter bot
+sidebar_label: Dapatkan had parameter bot
+sidebar_position: 1
+---
+
+Sahkan parameter input bot kombo futures dan kembalikan julat yang dibenarkan. Gunakan sebelum mencipta bot kombo untuk memastikan parameter berada dalam batas yang sah.
+
+:::info
+- **Bila perlu dipanggil:**<br/>
+Sentiasa panggil endpoint ini sebelum [Cipta bot kombo futures](./create).
+
+- **`check_code`:**<br/>
+`LIMIT_CHECK_CODE_SUCCESS_UNSPECIFIED` = semua parameter sah. Sebarang nilai lain mengenal pasti parameter tertentu yang di luar julat.
+
+- **Had kadar:**<br/>
+10 permintaan sesaat bagi setiap UID.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/fcombobot/getlimit" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----------|:---------|:-----|---------|
+|leverage |**true** |string |Pengganda leveraj posisi (cth. `"5"` bermaksud 5x). Mestilah >= 1|
+|init_margin |**true** |string |Pelaburan permulaan dalam mata wang sebut harga (string perpuluhan)|
+|adjust_position_mode |**true** |integer |Mod pencetus pengimbangan semula: `1` Masa, `2` Peratusan, `3` Masa atau %, `4` Manual, `5` Apabila tetapan diubah, `6` Apabila pindahan dibuat|
+|symbol_settings |**true** |array&lt;object&gt; |Konfigurasi portfolio bagi setiap simbol|
+|> symbol |**true** |string |Simbol pasangan dagangan (cth. `BTCUSDT`)|
+|> target_position_percent |**true** |string |Pemberat portfolio sasaran sebagai peratusan. Jumlah semua simbol mestilah 1|
+|> side |**true** |integer |Arah posisi: `1` Long, `2` Short|
+|adjust_position_percent |false |string |Ambang penyimpangan pengimbangan semula sebagai peratusan|
+|adjust_position_time_interval |false |integer |Selang masa pengimbangan semula dalam saat|
+|sl_percent |false |string |Henti rugi sebagai peratusan (cth. `"0.2"` bermaksud 20%)|
+|tp_percent |false |string |Ambil untung sebagai peratusan (cth. `"0.5"` bermaksud 50%)|
+|trailing_stop_percent |false |string |Panggil balik henti rugi jejak sebagai peratusan (cth. `"0.05"` bermaksud 5%)|
+|need_to_slippage |false |boolean |Sama ada untuk memasukkan pengiraan gelinciran|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----------|:-----|---------|
+|status_code |integer |`0` = berjaya, bukan sifar = ralat|
+|debug_msg |string |Mesej nyahpepijat (testnet sahaja)|
+|check_code |string |Hasil pengesahan. Lihat jadual kod semakan di bawah|
+|init_margin |object |Julat margin permulaan yang boleh diterima (`min` / `max`, string perpuluhan dalam mata wang sebut harga)|
+|leverage |object |Julat leveraj yang boleh diterima (`min` / `max`)|
+|adjust_position_percent |object |Julat ambang penyimpangan pengimbangan semula yang boleh diterima (`min` / `max`)|
+|adjust_position_time_interval |object |Julat selang masa pengimbangan semula yang boleh diterima dalam saat (`min` / `max`)|
+|sl_percent |object |Julat peratusan henti rugi yang boleh diterima (`min` / `max`)|
+|tp_percent |object |Julat peratusan ambil untung yang boleh diterima (`min` / `max`)|
+|trailing_stop_percent |object |Julat peratusan henti rugi jejak yang boleh diterima (`min` / `max`)|
+
+#### Nilai kod semakan {#check-code-values}
+
+| check_code | Penerangan |
+|:-----------|:-----------|
+|`LIMIT_CHECK_CODE_SUCCESS_UNSPECIFIED` |OK — tiada ralat|
+|`LIMIT_CHECK_CODE_SYMBOL_NUM_TOO_LOW` |Bilangan simbol terlalu sedikit|
+|`LIMIT_CHECK_CODE_SYMBOL_NUM_TOO_HIGH` |Bilangan simbol terlalu banyak|
+|`LIMIT_CHECK_CODE_ADJUST_POSITION_PERCENT_TOO_LOW` |Ambang pengimbangan semula terlalu rendah|
+|`LIMIT_CHECK_CODE_ADJUST_POSITION_PERCENT_TOO_HIGH` |Ambang pengimbangan semula terlalu tinggi|
+|`LIMIT_CHECK_CODE_ADJUST_POSITION_TIME_INTERVAL_TOO_LOW` |Selang masa pengimbangan semula terlalu pendek|
+|`LIMIT_CHECK_CODE_ADJUST_POSITION_TIME_INTERVAL_TOO_HIGH` |Selang masa pengimbangan semula terlalu panjang|
+|`LIMIT_CHECK_CODE_INIT_MARGIN_TOO_HIGH` |Margin permulaan terlalu tinggi|
+|`LIMIT_CHECK_CODE_INIT_MARGIN_TOO_LOW` |Margin permulaan terlalu rendah|
+|`LIMIT_CHECK_CODE_SL_PER_TOO_HIGH` |Peratusan henti rugi terlalu tinggi|
+|`LIMIT_CHECK_CODE_SL_PER_TOO_LOW` |Peratusan henti rugi terlalu rendah|
+|`LIMIT_CHECK_CODE_TP_PER_TOO_HIGH` |Peratusan ambil untung terlalu tinggi|
+|`LIMIT_CHECK_CODE_TP_PER_TOO_LOW` |Peratusan ambil untung terlalu rendah|
+|`LIMIT_CHECK_CODE_LEVERAGE_TOO_HIGH` |Leveraj terlalu tinggi|
+|`LIMIT_CHECK_CODE_LEVERAGE_TOO_LOW` |Leveraj terlalu rendah|
+|`LIMIT_CHECK_CODE_TRAILING_STOP_PERCENT_TOO_LOW` |Peratusan henti rugi jejak terlalu rendah|
+|`LIMIT_CHECK_CODE_TRAILING_STOP_PERCENT_TOO_HIGH` |Peratusan henti rugi jejak terlalu tinggi|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/fcombobot/getlimit HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "leverage": "5",
+    "init_margin": "500",
+    "adjust_position_mode": 3,
+    "adjust_position_percent": "0.05",
+    "adjust_position_time_interval": 3600,
+    "symbol_settings": [
+        {
+            "symbol": "BTCUSDT",
+            "target_position_percent": "0.5",
+            "side": 1
+        },
+        {
+            "symbol": "ETHUSDT",
+            "target_position_percent": "0.5",
+            "side": 2
+        }
+    ],
+    "sl_percent": "0.2",
+    "tp_percent": "0.5",
+    "need_to_slippage": false
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 0,
+        "debug_msg": "",
+        "check_code": "LIMIT_CHECK_CODE_SUCCESS_UNSPECIFIED",
+        "adjust_position_percent": {
+            "max": "0.5",
+            "min": "0.01"
+        },
+        "adjust_position_time_interval": {
+            "max": "2419200",
+            "min": "1800"
+        },
+        "init_margin": {
+            "max": "576840",
+            "min": "352.3"
+        },
+        "sl_percent": {
+            "max": "0.99",
+            "min": "0.01"
+        },
+        "tp_percent": {
+            "max": "100",
+            "min": "0.01"
+        },
+        "leverage": {
+            "max": "100",
+            "min": "1"
+        },
+        "trailing_stop_percent": {
+            "max": "0.99",
+            "min": "0.05"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1774505009140
+}
+```

@@ -1,0 +1,90 @@
+---
+title: Dapatkan konfigurasi tingkah laku dagangan
+sidebar_label: Dapatkan konfigurasi tingkah laku dagangan
+sidebar_position: 19
+---
+Anda boleh mendapatkan konfigurasi tingkah laku sistem apabila harga pesanan had anda melebihi harga bida tertinggi atau harga tawaran terendah. Respons juga menyertakan sama ada [mod Delta Neutral](/global/v5/account/set-delta-mode) didayakan.
+
+---
+
+Di mana x% ialah [priceLimitRatioX](/global/v5/market/instrument); dan y% ialah [priceLimitRatioY](/global/v5/market/instrument):
+
+Spot
+* **Harga belian maksimum**: *Min[Max(Harga indeks, Harga indeks × (1 + x%) + Premium purata 2 minit), Harga indeks × (1 + y%)]*
+* **Harga jualan minimum**: *Max[Min(Harga indeks, Harga indeks × (1 – x%) + Premium purata 2 minit), Harga indeks × (1 – y%)]*
+
+Futures
+* **Harga belian maksimum**: *Min (Max (Harga indeks, Harga tanda × (1 + x%)), Harga tanda × (1 + y%))*
+* **Harga jualan minimum**: *Max (Min (Harga indeks, Harga tanda × (1 - x%)), Harga tanda × (1 - y%))*
+
+:::info Tetapan lalai
+*	Spot:
+**lpaSpot = false.** Jika harga pesanan melebihi had, sistem akan menolak permintaan.
+
+*	Futures:
+**lpaPerp = false.** Jika harga pesanan melebihi had, sistem akan melaraskan harga secara automatik kepada harga terdekat yang dibenarkan (iaitu bida tertinggi atau tawaran terendah).
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/account/user-setting-config" />
+
+### Parameter permintaan {#request-parameters}
+Tiada
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|result |array |Object |
+|> lpaSpot |boolean |<ul><li>`true`: Jika harga pesanan melebihi had, sistem akan melaraskan harga secara automatik kepada harga terdekat yang dibenarkan</li><li>`false`: Jika harga pesanan melebihi had, sistem akan menolak permintaan.</li></ul>|
+|> lpaPerp |boolean |<ul><li>`true`: Jika harga pesanan melebihi had, sistem akan menolak permintaan.</li><li>`false`: Jika harga pesanan melebihi had, sistem akan melaraskan harga secara automatik kepada harga terdekat yang dibenarkan.</li></ul>|
+|> deltaEnable |boolean |Sama ada [mod Delta Neutral](/global/v5/account/set-delta-mode) didayakan. `true`: didayakan; `false`: dinyahdayakan|
+|> smsef |boolean |Sama ada potongan yuran MNT untuk Spot didayakan. `true`: didayakan; `false`: dinyahdayakan|
+|> fmsef |boolean |Sama ada potongan yuran MNT untuk Futures didayakan. `true`: didayakan; `false`: dinyahdayakan|
+|> smpType |integer |Konfigurasi jenis SMP (Self-Match Prevention) pengguna. `0`: Lalai, tidak mencetuskan pencegahan padanan sendiri; `1`: Batalkan pesanan Taker apabila padanan sendiri dikesan; `2`: Batalkan pesanan Maker apabila padanan sendiri dikesan; `3`: Batalkan kedua-dua pesanan Maker dan Taker apabila padanan sendiri dikesan|
+
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/user-setting-config HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1753255927950
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 52
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "lpaSpot": false,
+        "lpaPerp": false,
+        "smsef": false,
+        "fmsef": false,
+        "smpType": 0
+    },
+    "retExtInfo": {},
+    "time": 1773234932707
+}
+```

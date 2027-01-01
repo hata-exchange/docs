@@ -1,0 +1,123 @@
+---
+title: 获取代币详情
+sidebar_label: 获取代币详情
+sidebar_position: 8
+---
+
+查询指定链上代币的详细信息，包含项目描述、社交链接及风险标识。
+
+:::info
+- 代币通过 `chainCode` + `tokenAddress` 识别 — 可从 [获取业务代币列表](biz-token-list) 或 [查询资产列表](asset-list) 获取
+- `riskFlag=1` 表示存在风险 — 交易前须向用户发出警告
+- 当 `showMessage=1` 时，需向用户展示 `content` 通知内容；若存在 `linkName` 和 `linkAddress`，需同时展示链接
+- 仅返回 `status=1`（已上线）或 `status=2`（下线中）的代币
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/trade/biz-token-details" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|chainCode |**true** |string |区块链代码，如 `ETH`、`SOL`、`BSC`|
+|tokenAddress |**true** |string |指定链上的代币合约地址|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|tokenCode |string |`DEX_<id>` 格式的代币代码|
+|chainCode |string |区块链代码|
+|chainIconUrl |string |链图标 URL|
+|tokenAddress |string |代币合约地址|
+|symbol |string |代币符号|
+|tokenDecimals |integer |代币小数精度|
+|tokenIconUrlDay |string |代币图标 URL（浅色模式）|
+|tokenIconUrlNight |string |代币图标 URL（深色模式）|
+|minOrderQuantity |string |最小下单数量|
+|maxOrderQuantity |string |最大下单数量|
+|maxPositionQuantity |string |用户最大持仓数量|
+|tokenDesc |string |代币项目描述|
+|xUrl |string |X（Twitter）主页 URL|
+|officialUrl |string |官方网站 URL|
+|whitePaperUrl |string |白皮书 URL|
+|tokenTag |integer |代币标签。`0`: 无标签，`1`: 新币狙击，`2`: 链上热门代币|
+|riskFlag |integer |风险标识。`0`: 无风险，`1`: 存在风险 — 交易前须警告用户|
+|createTimeOnchain |integer |链上创建时间（Unix 时间戳，秒）|
+|status |integer |代币状态。`0`: 未上线，`1`: 已上线，`2`: 下线中，`3`: 交割中，`4`: 已下线|
+|tokenTags |array |标签 ID 列表|
+|showMessage |integer |是否显示通知。`0`: 无通知，`1`: 显示通知|
+|content |string |通知消息内容，`showMessage=1` 时存在|
+|linkName |string |通知链接显示名称，`showMessage=1` 时存在|
+|linkAddress |string |通知链接 URL，`showMessage=1` 时存在|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/trade/biz-token-details HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "chainCode": "ETH",
+    "tokenAddress": "0x6982508145454ce325ddbe47a25d4ec3d2311933"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "tokenCode": "DEX_123",
+        "chainCode": "ETH",
+        "chainIconUrl": "https://example.com/eth.png",
+        "tokenAddress": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+        "symbol": "PEPE",
+        "tokenDecimals": 18,
+        "tokenIconUrlDay": "https://example.com/pepe-day.png",
+        "tokenIconUrlNight": "https://example.com/pepe-night.png",
+        "minOrderQuantity": "1",
+        "maxOrderQuantity": "50000",
+        "maxPositionQuantity": "100000",
+        "tokenDesc": "PEPE is a meme token on Ethereum.",
+        "xUrl": "https://x.com/pepecoineth",
+        "officialUrl": "https://www.pepe.vip",
+        "whitePaperUrl": "",
+        "tokenTag": 2,
+        "riskFlag": 0,
+        "createTimeOnchain": 1682000000,
+        "status": 1,
+        "tokenTags": [1, 2],
+        "showMessage": 0
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

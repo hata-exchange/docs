@@ -1,0 +1,58 @@
+---
+title: Dapatkan Status dan Leveraj
+sidebar_label: Dapatkan Status dan Leveraj
+sidebar_position: 6
+---
+Semak status dan leveraj margin Spot
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/state" />
+
+### Parameter permintaan {#request-parameters}
+Tiada
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|spotLeverage |string |Leveraj margin spot. Memulangkan `""` jika dagangan margin dimatikan|
+|spotMarginMode |string |Status margin spot. `1`: hidup, `0`: mati|
+|effectiveLeverage |string |nisbah leveraj sebenar. Ketepatan dikekalkan pada 2 tempat perpuluhan, dipangkas ke bawah|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/state HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1692696840996
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "spotLeverage": "10",
+        "spotMarginMode": "1",
+        "effectiveLeverage": "1"
+    },
+    "retExtInfo": {},
+    "time": 1692696841231
+}
+```

@@ -1,0 +1,54 @@
+---
+title: 闪兑接入指南
+sidebar_label: 接入指南
+sidebar_position: 0.5
+---
+:::info
+* 所有接口都需要进行鉴权
+* API key的权限要求: "兑换"
+:::
+
+## 流程
+### Step1 [查询兑换币种列表](convert-coin-list#)
+* 查询不同钱包内的支持的兑入兑出币种列表
+* 当查询兑出币种列表时, 会有币种余额返回
+
+### Step2 [申请报价](apply-quote#)
+* 选择兑出币种, 兑入币种, 钱包类型, 设置号兑出币种的数量来获取报价
+* 该阶段会核验余额
+
+### Step3 [确认报价](confirm-quote#)
+* 在有效时间内确认报价 (15秒). 一旦确认, 系统会处理交易
+* 该操作环节是异步的, 所以当余额被划转出去后, 最终兑换可能会失败
+
+### Step4 [查询报价单状态](get-convert-result#)
+在确认报价后, 通过该接口查询最终报价单的处理状态
+
+## 错误码
+|错误码 |消息 |备注|
+|:----:|:-------------------------------|:------|
+| 32024 |exceeds exchange threshold |当提交报价和确认报价时的兑换率滑点超过0.5%, 那么确认报价会被拒绝|
+| 790000 |system error, please try again later|系统繁忙|
+| 700000 |parameter error|参数错误|
+| 700001 |quote fail: no deler can be used||
+| 700002 |quote fial: not support quote type|在提交报价时, requestCoin=兑入币种, 会返回该错误|
+| 700003 |order status not allowed||
+| 700004 |order does not exit| 1. 检查quoteTxId是否正确; 2. 检查quoteTxId和accountType是否匹配|
+| 700005 |Your available balance is insufficient or wallet does not exist|
+| 700006 |Low amount limit| 请求的数量小于minFromCoinLimit|
+| 700007 |Large amount limit| 请求的数量大于maxFromCoinLimit|
+| 700008 |quote fail: price time out| 1. 报价单已经失效; 2.传入quoteTxId不正确|
+| 700009 |quoteTxId has already been used|在报价单有效期内, 同一个quoteTxId多次请求确认接口|
+| 700011 |illegal operation| 当提交报价的是用户A, 确认报价的是用户B|
+
+## API频率
+<span class="blocky_table">
+
+|方法 |路径 |频率 |是否可提升|
+|:----|:----:|----|----|
+|GET |/v5/asset/exchange/query-coin-list | 100 req/s| N |
+|POST |/v5/asset/exchange/quote-apply | 50 req/s| N |
+|POST |/v5/asset/exchange/convert-execute | 50 req/s| N |
+|GET |/v5/asset/exchange/convert-result-query | 100 req/s| N |
+|GET |/v5/asset/exchange/query-convert-history| 100 req/s| N |
+</span>

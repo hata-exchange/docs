@@ -1,0 +1,71 @@
+---
+title: 个人成交 (Fast)
+sidebar_label: 个人成交 (Fast)
+sidebar_position: 2.1
+---
+
+精简版本的个人成交推送, 相比原始的快速成交流, 延迟更加低
+
+:::tip
+* 支持现货的成交推送
+* 仅推送[execType](../../enum#exectype)=Trade的消息
+:::
+
+**All-In-One Topic:** `execution.fast`<br/>
+**Categorised Topic:** `execution.fast.spot`<br/>
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|topic |string |Topic名 |
+|creationTime |number |消息数据创建时间 |
+|data |array |Object |
+|> [category](../../enum#category) | string | 产品类型 `spot`|
+|> symbol |string |交易对名称|
+|> orderId |string |订单ID |
+|> isMaker |boolean |`true`: maker成交, `false`: taker成交 |
+|> orderLinkId |string |用户自定义订单ID <ul><li>maker成交总是返回`""`</li><li>当maker订单在订单簿中转化成了taker单(比如修改了价格), 这种情况orderLinkId也是`""`</li></ul>|
+|> side |string |订单方向.买：`Buy`,卖：`Sell` |
+|> execId |string |成交Id |
+|> execPrice |string |成交价格 |
+|> execQty |string |成交数量 |
+|> execTime |string |成交时间（毫秒） |
+|> seq |long |序列号, 用于关联成交和仓位的更新<ul><li>同一时间有多笔成交, seq相同</li><li>不同的币对会存在相同seq, 可以使用seq + symbol来做唯一性识别</li></ul>|
+
+### 订阅示例
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "execution.fast"
+    ]
+}
+```
+
+```python
+
+```
+
+### 推送示例
+
+```json
+{
+    "topic": "execution.fast",
+    "creationTime": 1716800399338,
+    "data": [
+        {
+            "category": "spot",
+            "symbol": "ICPMYR",
+            "execId": "3510f361-0add-5c7b-a2e7-9679810944fc",
+            "execPrice": "12.015",
+            "execQty": "3000",
+            "orderId": "443d63fa-b4c3-4297-b7b1-23bca88b04dc",
+            "isMaker": false,
+            "orderLinkId": "test-00001",
+            "side": "Sell",
+            "execTime": "1716800399334",
+            "seq": 34771365464
+        }
+    ]
+}
+```

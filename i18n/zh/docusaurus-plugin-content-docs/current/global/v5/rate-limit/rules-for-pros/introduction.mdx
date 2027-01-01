@@ -1,0 +1,98 @@
+---
+title: 限频介绍
+sidebar_label: 限频介绍
+sidebar_position: 1
+---
+
+## PROs接口限频规则
+:::info 即将到来的变更
+自**2025年8月13日**起，Hata 将推出全新机构 API 限频框架体系，旨在为高频交易客户提升性能体验。新系统将引入中心化机构级速率上限，并可按 UID 灵活配置，有效提升效率与可扩展性。请参阅[公告](https://hata.io/zh/gb/announcements/)
+:::
+
+### UID 层级: 
+<span class="blocky_table">
+<table class="custom_table">
+    <tr>
+        <th></th><th colSpan="3" align="center">统一账户</th>
+    </tr>
+    <tr>
+        <td>Level\Product</td><td><b>Futures</b></td><td><b>Option</b></td><td><b>Spot</b></td>
+    </tr>
+    <tr>
+        <td>Default</td><td>10/s</td><td>10/s</td><td>20/s</td>
+    </tr>
+    <tr>
+        <td>PRO1</td><td>200/s</td><td>200/s</td><td>200/s</td>
+    </tr>
+    <tr>
+        <td>PRO2</td><td>400/s</td><td>400/s</td><td>400/s</td>
+    </tr>
+    <tr>
+        <td>PRO3</td><td>600/s</td><td>600/s</td><td>600/s</td>
+    </tr>
+    <tr>
+        <td>PRO4</td><td>800/s</td><td>800/s</td><td>800/s</td>
+    </tr>
+    <tr>
+        <td>PRO5</td><td>1000/s</td><td>1000/s</td><td>1000/s</td>
+    </tr>
+    <tr>
+        <td>PRO6</td><td>1200/s</td><td>1200/s</td><td>1200/s</td>
+    </tr>
+    <tr>
+        <td>MM1</td><td>600/s</td><td>600/s</td><td>600/s</td>
+    </tr>
+    <tr>
+        <td>MM2</td><td>800/s</td><td>800/s</td><td>800/s</td>
+    </tr>
+    <tr>
+        <td>MM3</td><td>1000/s</td><td>1000/s</td><td>1000/s</td>
+    </tr>
+</table>
+</span>
+
+### 主账户和子账户层级 (（机构 API 限频配额）): 
+<span class="blocky_table">
+<table class="custom_table">
+    <tr>
+        <th></th><th colSpan="3" align="center">统一账户</th>
+    </tr>
+    <tr>
+        <td>Level\Product</td><td><b>Futures</b></td><td><b>Option</b></td><td><b>Spot</b></td>
+    </tr>
+    <tr>
+        <td>PRO1</td><td>10000/s</td><td>10000/s</td><td>10000/s</td>
+    </tr>
+    <tr>
+        <td>PRO2</td><td>20000/s</td><td>20000/s</td><td>20000/s</td>
+    </tr>
+    <tr>
+        <td>PRO3</td><td>30000/s</td><td>30000/s</td><td>30000/s</td>
+    </tr>
+    <tr>
+        <td>PRO4</td><td>40000/s</td><td>40000/s</td><td>40000/s</td>
+    </tr>
+    <tr>
+        <td>PRO5</td><td>50000/s</td><td>50000/s</td><td>50000/s</td>
+    </tr>
+    <tr>
+        <td>PRO6</td><td>60000/s</td><td>60000/s</td><td>60000/s</td>
+    </tr>
+    <tr>
+        <td>MM1</td><td>30000/s</td><td>30000/s</td><td>30000/s</td>
+    </tr>
+    <tr>
+        <td>MM2</td><td>40000/s</td><td>40000/s</td><td>40000/s</td>
+    </tr>
+    <tr>
+        <td>MM3</td><td>50000/s</td><td>50000/s</td><td>50000/s</td>
+    </tr>
+</table>
+</span>
+
+:::tip API 限频说明
+- 所有现有子账户仍享有原有的 API 限频。
+- 新子账户的默认 API 限频不计入机构 API 限频总配额。
+- 新子账户的默认 API 限频为：期货 10 次/秒，期权 10 次/秒，现货 20 次/秒。
+- 如果超出机构 API 限频总配额，您只能先降低账户的 API 限频。当 API 限频总配额低于机构 API 限频总配额后，您才能提高账户的 API 限频。
+:::

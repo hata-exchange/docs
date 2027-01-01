@@ -1,0 +1,114 @@
+---
+title: Orderbook RPI
+sidebar_label: Orderbook RPI
+sidebar_position: 1.1
+---
+
+Langgan strim orderbook yang merangkumi sebut harga RPI
+
+### Kedalaman {#depths}
+
+**Spot:**<br/>
+Data aras 50, kekerapan tolakan: **100ms**<br/>
+
+**Topik:**<br/>
+`orderbook.rpi.{symbol}` cth., orderbook.rpi.BTCMYR
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|topic |string |Nama topik |
+|type |string |Jenis data. `snapshot`,`delta` |
+|ts |number |Cap masa (ms) apabila sistem menjana data |
+|data |map |Object |
+|> s |string |Nama simbol |
+|> b |array |Bida. Untuk strim `snapshot`. Diisih mengikut harga dalam tertib menurun  |
+|>> b[0] |string |Harga bida |
+|>> b[1] |string |Saiz bida bukan RPI <ul><li>Data delta mempunyai size=0, yang bermaksud semua sebut harga bagi harga ini telah dipenuhi atau dibatalkan</li></ul>|
+|>> b[2] |string |Saiz bida RPI <ul><li>Apabila pesanan RPI bida bersilang dengan harga tawaran bukan RPI, kuantiti RPI bida tersebut menjadi tidak sah dan disembunyikan</li></ul>|
+|> a |array |Tawaran. Untuk strim `snapshot`. Diisih mengikut harga dalam tertib menaik  |
+|>> a[0] |string |Harga tawaran |
+|>> a[1] |string |Saiz tawaran bukan RPI <ul><li>Data delta mempunyai size=0, yang bermaksud semua sebut harga bagi harga ini telah dipenuhi atau dibatalkan</li></ul> |
+|>> a[2] |string |Saiz tawaran RPI <ul><li>Apabila pesanan RPI tawaran bersilang dengan harga bida bukan RPI, kuantiti RPI tawaran tersebut menjadi tidak sah dan disembunyikan</li></ul>|
+|> u |integer |ID kemas kini<ul><li>Sekali-sekala, anda akan menerima "u"=1, iaitu data syot kilat akibat perkhidmatan dimulakan semula. Oleh itu, sila tulis ganti orderbook setempat anda</li></ul>|
+|> seq |integer |Jujukan silang <ul><li>Anda boleh menggunakan medan ini untuk membandingkan data orderbook pada peringkat yang berbeza; seq yang lebih kecil bermaksud data tersebut dijana lebih awal. </li></ul> |
+|cts |number |Cap masa daripada enjin pemadanan semasa data orderbook ini dihasilkan. Ia boleh dikaitkan dengan `T` daripada [saluran dagangan awam](trade#) |
+
+### Contoh langganan {#subscribe-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="json" label="JSON">
+
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "orderbook.rpi.BTCMYR"
+    ]
+}
+```
+
+</TabItem>
+
+</Tabs>
+
+
+### Respons langganan berjaya {#subscribe-success-response}
+```json
+{
+    "success": true,
+    "ret_msg": "subscribe",
+    "conn_id": "f6b17b77-48b6-4c5c-b5ec-4a1c733f5763",
+    "op": "subscribe"
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "topic": "orderbook.rpi.BTCMYR",
+    "ts": 1752472188075,
+    "type": "delta",
+    "data": {
+        "s": "BTCMYR",
+        "b": [
+            [
+                "121975.1",
+                "0.114259",
+                "0"
+            ],
+            [
+                "121969.9",
+                "0",
+                "0"
+            ],
+            [
+                "121960.5",
+                "0",
+                "0.163986"
+            ]
+        ],
+        "a": [
+            [
+                "121990.8",
+                "0.441585",
+                "0.78821"
+            ],
+            [
+                "121996.1",
+                "0.016393",
+                "0"
+            ],
+            [
+                "122018.5",
+                "0",
+                "0"
+            ]
+        ],
+        "u": 2258980,
+        "seq": 79683241099
+    },
+    "cts": 1752472188067
+}
+```

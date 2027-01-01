@@ -1,0 +1,86 @@
+---
+title: Dapatkan Rujukan Rakan
+sidebar_label: Dapatkan Rujukan Rakan
+sidebar_position: 10
+---
+
+:::tip
+Mana-mana kebenaran boleh mengakses endpoint ini.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/user/invitation/referrals" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|status |false |string |Status hubungan jemputan, `0`: aktif; `1`: tidak sah. Secara lalai, semua status dipulangkan|
+|size |false |string |Saiz data setiap halaman [1, 100]. Memulangkan 20 rekod secara lalai|
+|cursor |false |string |Kursor. Gunakan token `nextCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|nextCursor |string |Nilai kursor halaman seterusnya|
+|records |array |Object|
+|> id |string |ID, kegunaan dalaman|
+|> inviteeUid |string |userID pihak yang dijemput|
+|> status |integer |Status hubungan jemputan, `0`: aktif; `1`: tidak sah|
+|> createdAt |string |Cap masa dicipta|
+|> updatedAt |string |Cap masa dikemas kini|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/user/invitation/referrals?status=0&size=5&cursor=6867 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1772095760290
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "nextCursor": "",
+        "records": [
+            {
+                "id": "6866",
+                "inviteeUid": "1447787",
+                "status": 0,
+                "createdAt": "1681206247",
+                "updatedAt": "1681206247"
+            },
+            {
+                "id": "6863",
+                "inviteeUid": "1447350",
+                "status": 0,
+                "createdAt": "1681192249",
+                "updatedAt": "1681192248"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1772095760428
+}
+```

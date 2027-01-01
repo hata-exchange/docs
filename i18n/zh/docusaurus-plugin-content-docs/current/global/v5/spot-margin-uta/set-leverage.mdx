@@ -1,0 +1,64 @@
+---
+title: 全仓杠杆设置
+sidebar_label: 全仓杠杆设置
+sidebar_position: 5
+---
+全仓杠杆设置用户最大杠杆倍数
+> **覆盖范围: 全仓杠杆 (统一账户)**
+
+:::caution
+需要先开启全仓杠杆，才能调整杠杆。<br/>
+更新后的杠杆必须小于或等于该币的最大杠杆
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/spot-margin-trade/set-leverage" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|leverage |**true**| string |杠杆倍数 (整数), 支持区间 [`2`, `10`]|
+|currency |false| string |币名称，仅限大写 |
+
+
+---
+
+### 响应参数
+无
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/spot-margin-trade/set-leverage HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672299806626
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "leverage": "4"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1672710944282
+}
+```

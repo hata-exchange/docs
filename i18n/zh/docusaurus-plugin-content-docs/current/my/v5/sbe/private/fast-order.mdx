@@ -1,0 +1,944 @@
+---
+title: Fast Order Response SBE
+sidebar_label: 快速订单回报
+sidebar_position: 1
+---
+
+:::info 仅限 MMWS
+此频道**仅**可通过您的**专属 Market Maker WebSocket（MMWS）** 主机访问，标准 WebSocket 端点无法使用。
+:::
+
+## 概述
+
+Fast Order SBE 频道通过 Market Maker WebSocket（MMWS）为高频交易（HFT）客户提供超低延迟的订单推送。它直接从撮合引擎推送 SBE（Simple Binary Encoding）二进制编码消息，用于下单、改单和撤单的确认回执。
+
+本频道以速度和效率为核心设计。详细推送触发逻辑，请参阅下方[推送逻辑](#推送逻辑)章节。
+
+## 上线时间表
+
+| 产品 | 测试网 | 主网 |
+|:---|:---|:---|
+| 现货 | ✅ | ✅ |
+
+## 连接
+
+| 环境 | URL |
+|:---|:---|
+| 测试网 | `wss://stream-my-testnet.hata.io/v5/private-sbe` |
+| 主网 | `wss://<your-dedicated-MMWS-host>.hata-aws.com/v5/private-sbe` |
+
+- SBE 消息以**二进制帧**（`opcode = 2`）发送。
+- 控制帧（鉴权、ping/pong、订阅/取消订阅）使用标准 **Hata V5 API JSON 格式**。
+
+## 鉴权
+
+建立连接后必须立即进行鉴权。
+
+### 鉴权请求
+
+```json
+{
+    "req_id": "10001",
+    "op": "auth",
+    "args": [
+        "api_key",
+        1662350400000,
+        "signature"
+    ]
+}
+```
+
+| 字段 | 说明 |
+|:---|:---|
+| req_id | 可选的客户端标识符 |
+| args[1] | 时间戳，必须大于当前时间 |
+| args[2] | 使用 [Hata API 签名算法](../../guide#authentication) 生成 |
+
+### 鉴权成功响应
+
+```json
+{
+    "success": true,
+    "ret_msg": "",
+    "op": "auth",
+    "conn_id": "cejreaspqfh3sjdnldmg-p"
+}
+```
+
+## 心跳
+
+### 发送 Ping
+
+```json
+{"req_id": "100001", "op": "ping"}
+```
+
+### 接收 Pong
+
+```json
+{
+    "success": true,
+    "ret_msg": "pong",
+    "conn_id": "465772b1-7630-4fdc-a492-e003e6f0f260",
+    "req_id": "100001",
+    "op": "ping"
+}
+```
+
+## 订阅
+
+### 可用 Topic
+
+| Topic | 说明 |
+|:---|:---|
+| `order.sbe.resp.spot` | 现货快速订单响应 |
+
+### 订阅示例
+
+```json
+{
+    "op": "subscribe",
+    "args": ["order.sbe.resp.spot"]
+}
+```
+
+### 订阅确认
+
+```json
+{
+    "success": true,
+    "ret_msg": "",
+    "conn_id": "d30fdpbboasp1pjbe7r0",
+    "req_id": "abc123",
+    "op": "subscribe"
+}
+```
+
+## 推送逻辑
+
+当用户主动发起操作（下单、改单、撤单）时，`fast.resp.order` 消息将主动推送给客户端。
+
+:::info
+频道重启或重新订阅后，推送从最新的撮合事件开始——核心是**速度**，不支持补发历史数据。
+:::
+
+| 场景 / 事件 | 是否推送 | 备注 |
+|:---|:---:|:---|
+| Maker 订单新建（已接受 / ack） | ✅ 是 | 所有由客户端主动发起的操作（下单 / 改单 / 撤单 / 拒绝）。 |
+| Maker 订单成交 / 部分成交 | ✅ 是 | 所有由客户端主动发起的操作（下单 / 改单 / 撤单 / 拒绝）。 |
+| Taker 订单（主动方） | ✅ 是 | 所有由客户端主动发起的操作（下单 / 改单 / 撤单 / 拒绝）。 |
+| 条件单 / TP-SL 触发订单 | ✅ 是 | 条件触发且订单变为活跃后推送，`orderLinkId=""` （为空）。 |
+| DCP（断线全部保护） | ✅ 是 | DCP 在断线时强制撤单时推送。 |
+| SMP 撤 Taker / 同时撤两方（自成交保护） | ✅ 是 | Taker / Maker 两侧撤单均会推送。 |
+| SMP 撤 Maker | ✅ 是 | Taker / Maker 两侧撤单均会推送。 |
+| MMP（做市商保护） | ✅ 是 | MMP 触发的撤单也会在 Fast Order 频道推送。 |
+| 下架 | ❌ 否 | 系统主动处理，不推送 Fast Order。 |
+| 订单被拒（撮合 / 验证拒绝） | ✅ 是 | 立即推送，附带 `rejectReason`。 |
+| 改单成功 / 拒绝 | ✅ 是 | 主动改单的 ack / 拒绝均推送。 |
+| 撤单成功 / 拒绝 | ✅ 是 | 主动撤单的 ack / 拒绝均推送。 |
+
+## 与标准 WebSocket 订单频道的差异
+
+下表列出了 Fast Order SBE 频道（`order.sbe.resp.*`）与标准私有 WebSocket [订单](../../websocket/private/order)频道在行为上的差异。
+
+| 场景 | Fast Order 频道 | 标准 WS 订单频道 | 说明 |
+|:---|:---:|:---:|:---|
+| 条件单下改撤（触发前） | ❌ 无推送 | ✅ 有推送 | 条件单在触发前不会发送到撮合引擎，撮合引擎无法获取触发前的订单状态。 |
+| TP/SL 订单下改撤（触发前） | ❌ 无推送 | ✅ 有推送 | 原因同上。 |
+| 交易对下架撤单 | ❌ 无推送 | ✅ 有推送 | 下架撤单由内部处理，不发送到撮合引擎。 |
+| 改单/撤单请求到达前订单已完全成交 | `orderStatus=Rejected` | `orderStatus=Filled` | 例如 qty=10，改成 12，但 10 手已成交 — Fast Order 返回 `Rejected`，标准 WS 返回 `Filled`。 |
+| 正常下改撤 — `leavesValue` 字段 | 无值（`0`） | 有值 | Fast Order 对非现货市价按金额买单（non-spot-market-buy-order-by-value）的 `leavesValue` 始终返回 `0`。 |
+| 盘前集合竞价阶段 — 撤单被拒 | `orderStatus=Rejected` | `orderStatus=New` | 盘前集合竞价阶段不允许撤单，Fast Order 返回 `Rejected`，标准 WS 返回 `New`。 |
+
+## OrderLinkId 各版本行为说明
+
+| 场景 | 2026 测试网 / 主网 | 备注 |
+|:---|:---:|:---|
+| 主动新建订单（用户发起） | ✅ 有值 | 客户端发起的下单包含用户的 `orderLinkId`。 |
+| 改单 / 撤单（用户发起） | ✅ 有值 | 客户端发起的下单包含用户的 `orderLinkId`。 |
+| Maker→Taker 转变（如价格改单穿越盘口） | ✅ 有值 | 客户端发起的下单包含用户的 `orderLinkId`。 |
+| 主动新建条件单（用户发起） | ✅ 有值 | 客户端发起的下单包含用户的 `orderLinkId`。 |
+
+## 消息结构（SBE）
+
+`templateId = 21000`（`FastOrderResp`）
+
+### 消息头（8 字节）
+
+| 字段 | 类型 | 大小（字节） | 说明 |
+|:---|:---|:---|:---|
+| blockLength | uint16 | 2 | 消息体长度 |
+| templateId | uint16 | 2 | 固定 = `21000` |
+| schemaId | uint16 | 2 | 固定 = `1` |
+| version | uint16 | 2 | 固定 = `2` |
+
+### 消息体
+
+| ID | 字段 | 类型 | 说明 |
+|:---|:---|:---|:---|
+| 1 | category | uint8 | `1`=现货, `2`=线性, `3`=反向, `4`=期权 |
+| 2 | side | uint8 | `1`=买, `2`=卖 |
+| 3 | orderStatus | uint8 | 订单状态枚举。`0`=Others, `4`=PartiallyFilledAndCancelled, `5`=Rejected, `6`=New, `7`=Cancelled, `8`=PartiallyFilled, `9`=Filled |
+| 4 | priceExponent | int8 | 价格小数位数。`price = mantissa / 10^priceExponent` |
+| 5 | sizeExponent | int8 | 数量小数位数 |
+| 6 | valueExponent | int8 | 金额小数位数 |
+| 7 | rejectReason | uint16 | 无拒绝时为 `0`，详见 [rejectReason 映射](#rejectreason-映射) |
+| 8 | price | int64 | 价格尾数（需应用 `priceExponent`） |
+| 9 | leavesQty | int64 | 剩余数量尾数（需应用 `sizeExponent`） |
+| 10 | leavesValue | int64 | 仅当现货订单类型为市价单且 `marketUnit=quoteCoin` 时有效，其他情况为 `0`（需应用 `valueExponent`） |
+| 11 | creationTime | int64 | 订单在 Fast Order 频道的创建时间戳（微秒） |
+| 12 | updatedTime | int64 | 撮合时间戳（微秒）<br/> <i>撮合时间戳并不代表交易的端到端处理完成时间。如需获取最终完成时间戳，请参考[订单流](../../websocket/private/order)里的 `updatedTime`字段</i> |
+| 13 | seq | int64 | 跨序列 ID |
+| 14 | symbolID | int32 | 交易对 ID |
+| 15 | liquidity | int8 | `1`=taker，`2`=maker（成交时），否则为 `0`。版本 1 新增字段 |
+| 16 | amendFlag | int8 | `0`=不是改单请求触发的推送，`1`=是改单请求触发的推送。版本 2 新增字段（7月21日主网） |
+| 17 | fillQty | int64 | 订单已成交数量尾数（需应用 `sizeExponent`）。版本 2 新增字段（7月21日主网）<li>对于taker有多笔成交时, 该字段给的是多笔成交的累计的成交数量</li>|
+| 18 | fillPrice | int64 | 订单成交价格尾数（需应用 `priceExponent`）。版本 2 新增字段（7月21日主网）<li>对于taker有多笔成交时, 该字段给的是多笔成交的最后一笔成交价格</li>|
+| 19 | originalQty | int64 | 订单数量尾数（需应用 `sizeExponent`）。版本 2 新增字段（7月21日主网）  |
+| 100 | orderId | varString8 | 订单 ID（UUID） |
+| 101 | orderLinkId | varString8 | 可选；用户主动操作时存在 |
+
+## rejectReason 映射
+
+| 代码 | 名称 |
+|:---|:---|
+| 0 | EC_NoError |
+| 1 | EC_Others |
+| 2 | EC_UnknownMessageType |
+| 3 | EC_MissingClOrdID |
+| 4 | EC_MissingOrigClOrdID |
+| 5 | EC_ClOrdIDOrigClOrdIDAreTheSame |
+| 6 | EC_DuplicatedClOrdID |
+| 7 | EC_OrigClOrdIDDoesNotExist |
+| 8 | EC_TooLateToCancel |
+| 9 | EC_UnknownOrderType |
+| 10 | EC_UnknownSide |
+| 11 | EC_UnknownTimeInForce |
+| 12 | EC_WronglyRouted |
+| 13 | EC_MarketOrderPriceIsNotZero |
+| 14 | EC_LimitOrderInvalidPrice |
+| 15 | EC_NoEnoughQtyToFill |
+| 16 | EC_NoImmediateQtyToFill |
+| 17 | EC_QtyCannotBeZero |
+| 18 | EC_PerCancelRequest |
+| 19 | EC_MarketOrderCannotBePostOnly |
+| 20 | EC_PostOnlyWillTakeLiquidity |
+| 21 | EC_CancelReplaceOrder |
+| 22 | EC_InvalidSymbolStatus |
+| 23 | EC_MarketOrderNoSupportTIF |
+| 24 | EC_ReachMaxTradeNum |
+| 25 | EC_InvalidPriceScale |
+| 26 | EC_BitIndexInvalid |
+| 27 | EC_StopBySelfMatch |
+| 28 | EC_BySelfMatch |
+| 29 | EC_InvalidSmpType |
+| 30 | EC_CancelByMMP |
+| 31 | EC_InCallAuctionStatus |
+| 34 | EC_InvalidUserType |
+| 35 | EC_InvalidMirrorOid |
+| 36 | EC_InvalidMirrorUid |
+| 37 | EC_SymbolNotExist |
+| 38 | EC_CancelNoActiveOrders |
+| 39 | EC_MissingUID |
+| 100 | EC_EcInvalidQty |
+| 101 | EC_InvalidAmount |
+| 102 | EC_LoadOrderCancel |
+| 103 | EC_CancelForNoFullFill |
+| 104 | EC_MarketQuoteNoSuppSell |
+| 105 | EC_DisorderOrderID |
+| 106 | EC_InvalidBaseValue |
+| 107 | EC_LoadOrderCanMatch |
+| 108 | EC_SecurityStatusFail |
+| 110 | EC_ReachRiskPriceLimit |
+| 111 | EC_OrderNotExist |
+| 112 | EC_CancelByOrderValueZero |
+| 113 | EC_CancelByMatchValueZero |
+| 200 | EC_ReachMarketPriceLimit |
+
+## SBE XML 模板（Fast Order Response）
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<sbe:messageSchema xmlns:sbe="http://fixprotocol.io/2016/sbe" xmlns:mbx="https://developers.hata.io/my/v5/intro" package="order.fast.sbe" id="1" version="2" semanticVersion="1.0.0" description="Hata fast order response SBE schema" byteOrder="littleEndian" headerType="messageHeader">
+  <types>
+    <composite name="messageHeader" description="Template ID and length of message root">
+      <type name="blockLength" primitiveType="uint16"/>
+      <type name="templateId" primitiveType="uint16"/>
+      <type name="schemaId" primitiveType="uint16"/>
+      <type name="version" primitiveType="uint16"/>
+    </composite>
+    <composite name="varString8" description="Variable length UTF-8 string">
+      <type name="length" primitiveType="uint8"/>
+      <type name="varData" length="0" primitiveType="uint8" semanticType="String" characterEncoding="UTF-8"/>
+    </composite>
+  </types>
+  <!-- Fast order response: active place/cancel/amend acknowledgements -->
+  <sbe:message name="FastOrderResp" id="21000">
+    <!-- Routing / classification -->
+    <field id="1" name="category" type="uint8" description="1=spot, 2=linear, 3=inverse, 4=option"/>
+    <!-- Side / status / rejection -->
+    <field id="2" name="side" type="uint8" description="1=Buy, 2=Sell"/>
+    <field id="3" name="orderStatus" type="uint8" description="Order state enum"/>
+    <!-- Price / size (mantissas) with exponents -->
+    <field id="4" name="priceExponent" type="int8" description="Decimal places for price"/>
+    <field id="5" name="sizeExponent" type="int8" description="Decimal places for size"/>
+    <field id="6" name="valueExponent" type="int8" description="Decimal places for value"/>
+    <field id="7" name="rejectReason" type="uint16" description="0 if N/A"/>
+    <field id="8" name="price" type="int64" mbx:exponent="priceExponent" description="Price mantissa"/>
+    <field id="9" name="leavesQty" type="int64" mbx:exponent="sizeExponent" description="Remaining quantity mantissa"/>
+    <field id="10" name="leavesValue" type="int64" mbx:exponent="valueExponent" description="Active only when spot order type is market and marketUnit=quoteCoin; otherwise 0."/>
+    <!-- Timing -->
+    <field id="11" name="creationTime" type="int64" description="Order creation timestamp in Fast order channel(microseconds)"/>
+    <field id="12" name="updatedTime" type="int64" description="Matching timestamp (microseconds)"/>
+    <field id="13" name="seq" type="int64" description="Cross sequence ID"/>
+    <!-- SymbolID -->
+    <field id="14" name="symbolID" type="int32" description="Symbol ID"/>
+    <!-- Liquidity -->
+    <field id="15" name="liquidity" type="int8" sinceVersion="1" description="1=taker, 2=maker when trade, otherwise 0"/>
+    <!-- Version 2 add new fields-->
+    <field id="16" name="amendFlag" type="int8" sinceVersion="2" description="0=not amended, 1=amended"/>
+    <field id="17" name="fillQty" type="int64" sinceVersion="2" description="order Filled quantity mantissa"/>
+    <field id="18" name="fillPrice" type="int64" sinceVersion="2" description="order fill price mantissa"/>
+    <field id="19" name="originalQty" type="int64" sinceVersion="2" description="order originalorder quantity mantissa"/>
+    <!-- Order identifiers -->
+    <data id="100" name="orderId" type="varString8" description="Order ID"/>
+    <data id="101" name="orderLinkId" type="varString8" description="Optional; present for user-initiated orders"/>
+  </sbe:message>
+</sbe:messageSchema>
+```
+
+## 代码示例
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+<Tabs groupId="programming-languages">
+<TabItem value="go" label="Go">
+
+```go
+package main
+
+import (
+	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"log"
+	"math"
+	"os"
+	"os/signal"
+	"time"
+
+	"github.com/gorilla/websocket"
+)
+
+// ---------- Config ----------
+
+const (
+	MMWSURLTestnetHata = "wss://stream-my-testnet.hata.io/v5/private-sbe"
+	MMWSURLMainnet      = "wss://stream-my.hata.io/v5/private-sbe"
+)
+
+// TODO: 填入您的真实密钥
+const (
+	APIKey    = "YOUR_API_KEY"
+	APISecret = "YOUR_API_SECRET"
+)
+
+var subTopics = []string{
+	"order.sbe.resp.spot",
+}
+
+// ---------- SBE helpers ----------
+
+func readU8(buf []byte, off *int) (uint8, error) {
+	if *off+1 > len(buf) {
+		return 0, fmt.Errorf("readU8: out of range")
+	}
+	v := buf[*off]
+	*off++
+	return v, nil
+}
+
+func readI8(buf []byte, off *int) (int8, error) {
+	if *off+1 > len(buf) {
+		return 0, fmt.Errorf("readI8: out of range")
+	}
+	v := int8(buf[*off])
+	*off++
+	return v, nil
+}
+
+func readU16LE(buf []byte, off *int) (uint16, error) {
+	if *off+2 > len(buf) {
+		return 0, fmt.Errorf("readU16LE: out of range")
+	}
+	v := binary.LittleEndian.Uint16(buf[*off : *off+2])
+	*off += 2
+	return v, nil
+}
+
+func readI32LE(buf []byte, off *int) (int32, error) {
+	if *off+4 > len(buf) {
+		return 0, fmt.Errorf("readI32LE: out of range")
+	}
+	v := int32(binary.LittleEndian.Uint32(buf[*off : *off+4]))
+	*off += 4
+	return v, nil
+}
+
+func readI64LE(buf []byte, off *int) (int64, error) {
+	if *off+8 > len(buf) {
+		return 0, fmt.Errorf("readI64LE: out of range")
+	}
+	v := int64(binary.LittleEndian.Uint64(buf[*off : *off+8]))
+	*off += 8
+	return v, nil
+}
+
+func readVarString8(buf []byte, off *int) (string, error) {
+	if *off+1 > len(buf) {
+		return "", fmt.Errorf("readVarString8: no length byte")
+	}
+	ln := int(buf[*off])
+	*off++
+	if ln == 0 {
+		return "", nil
+	}
+	if *off+ln > len(buf) {
+		return "", fmt.Errorf("readVarString8: length out of range")
+	}
+	s := string(buf[*off : *off+ln])
+	*off += ln
+	return s, nil
+}
+
+func applyExp(mantissa int64, exp int8) float64 {
+	e := int(exp)
+	if e >= 0 {
+		return float64(mantissa) / math.Pow10(e)
+	}
+	return float64(mantissa) * math.Pow10(-e)
+}
+
+// ---------- Fast Order SBE decode ----------
+
+type FastOrderSBEResp struct {
+	SBEHeader struct {
+		BlockLength uint16 `json:"blockLength"`
+		TemplateID  uint16 `json:"templateId"`
+		SchemaID    uint16 `json:"schemaId"`
+		Version     uint16 `json:"version"`
+	} `json:"_sbe_header"`
+
+	Category      uint8  `json:"category"`
+	Side          uint8  `json:"side"`
+	OrderStatus   uint8  `json:"orderStatus"`
+	PriceExponent int8   `json:"priceExponent"`
+	SizeExponent  int8   `json:"sizeExponent"`
+	ValExponent   int8   `json:"valueExponent"`
+	RejectReason  uint16 `json:"rejectReason"`
+
+	PriceMantissa       int64 `json:"priceMantissa"`
+	LeavesQtyMantissa   int64 `json:"leavesQtyMantissa"`
+	LeavesValueMantissa int64 `json:"leavesValueMantissa"`
+
+	CreationTime int64 `json:"creationTime"`
+	UpdatedTime  int64 `json:"updatedTime"`
+	Seq          int64 `json:"seq"`
+
+	SymbolID    int32  `json:"symbolID"`
+	Liquidity   int8   `json:"liquidity"`
+
+	AmendFlag           int8  `json:"amendFlag,omitempty"`
+	FillQtyMantissa     int64 `json:"fillQtyMantissa,omitempty"`
+	FillPriceMantissa   int64 `json:"fillPriceMantissa,omitempty"`
+	OriginalQtyMantissa int64 `json:"originalQtyMantissa,omitempty"`
+
+	OrderID     string `json:"orderId"`
+	OrderLinkID string `json:"orderLinkId"`
+
+	Price       float64 `json:"price"`
+	LeavesQty   float64 `json:"leavesQty"`
+	LeavesValue float64 `json:"leavesValue"`
+	FillQty     float64 `json:"fillQty,omitempty"`
+	FillPrice   float64 `json:"fillPrice,omitempty"`
+	OriginalQty float64 `json:"originalQty,omitempty"`
+
+	RawOffsetEnd int `json:"_raw_offset_end"`
+}
+
+func decodeFastOrderResp(payload []byte, debug bool) (*FastOrderSBEResp, error) {
+	if len(payload) < 8 {
+		return nil, fmt.Errorf("payload too short for SBE header")
+	}
+	off := 0
+	blockLen := binary.LittleEndian.Uint16(payload[off : off+2])
+	templateID := binary.LittleEndian.Uint16(payload[off+2 : off+4])
+	schemaID := binary.LittleEndian.Uint16(payload[off+4 : off+6])
+	version := binary.LittleEndian.Uint16(payload[off+6 : off+8])
+	off += 8
+
+	if debug {
+		log.Printf("HEADER: block_len=%d, template_id=%d, schema_id=%d, version=%d",
+			blockLen, templateID, schemaID, version)
+	}
+
+	if templateID != 21000 {
+		return nil, fmt.Errorf("unexpected templateId: %d", templateID)
+	}
+
+	var err error
+	resp := &FastOrderSBEResp{}
+	resp.SBEHeader.BlockLength = blockLen
+	resp.SBEHeader.TemplateID = templateID
+	resp.SBEHeader.SchemaID = schemaID
+	resp.SBEHeader.Version = version
+
+	bodyStart := off // fixed block begins here; var-length fields follow at bodyStart+blockLen
+
+	if resp.Category, err = readU8(payload, &off); err != nil {
+		return nil, err
+	}
+	if resp.Side, err = readU8(payload, &off); err != nil {
+		return nil, err
+	}
+	if resp.OrderStatus, err = readU8(payload, &off); err != nil {
+		return nil, err
+	}
+	if resp.PriceExponent, err = readI8(payload, &off); err != nil {
+		return nil, err
+	}
+	if resp.SizeExponent, err = readI8(payload, &off); err != nil {
+		return nil, err
+	}
+	if resp.ValExponent, err = readI8(payload, &off); err != nil {
+		return nil, err
+	}
+	if resp.RejectReason, err = readU16LE(payload, &off); err != nil {
+		return nil, err
+	}
+	if resp.PriceMantissa, err = readI64LE(payload, &off); err != nil {
+		return nil, err
+	}
+	if resp.LeavesQtyMantissa, err = readI64LE(payload, &off); err != nil {
+		return nil, err
+	}
+	if resp.LeavesValueMantissa, err = readI64LE(payload, &off); err != nil {
+		return nil, err
+	}
+	if resp.CreationTime, err = readI64LE(payload, &off); err != nil {
+		return nil, err
+	}
+	if resp.UpdatedTime, err = readI64LE(payload, &off); err != nil {
+		return nil, err
+	}
+	if resp.Seq, err = readI64LE(payload, &off); err != nil {
+		return nil, err
+	}
+	if resp.SymbolID, err = readI32LE(payload, &off); err != nil {
+		return nil, err
+	}
+	// field 15 liquidity (sinceVersion=1) — present when blockLen covers it
+	if off-bodyStart < int(blockLen) {
+		if resp.Liquidity, err = readI8(payload, &off); err != nil {
+			return nil, err
+		}
+	}
+	// field 16 amendFlag (sinceVersion=2)
+	if off-bodyStart < int(blockLen) {
+		if resp.AmendFlag, err = readI8(payload, &off); err != nil {
+			return nil, err
+		}
+	}
+	// field 17 fillQty (sinceVersion=2)
+	if off-bodyStart+8 <= int(blockLen) {
+		if resp.FillQtyMantissa, err = readI64LE(payload, &off); err != nil {
+			return nil, err
+		}
+	}
+	// field 18 fillPrice (sinceVersion=2)
+	if off-bodyStart+8 <= int(blockLen) {
+		if resp.FillPriceMantissa, err = readI64LE(payload, &off); err != nil {
+			return nil, err
+		}
+	}
+	// field 19 originalQty (sinceVersion=2)
+	if off-bodyStart+8 <= int(blockLen) {
+		if resp.OriginalQtyMantissa, err = readI64LE(payload, &off); err != nil {
+			return nil, err
+		}
+	}
+	// skip any future fixed fields we don't know about
+	off = bodyStart + int(blockLen)
+	if resp.OrderID, err = readVarString8(payload, &off); err != nil {
+		return nil, err
+	}
+	if resp.OrderLinkID, err = readVarString8(payload, &off); err != nil {
+		return nil, err
+	}
+
+	resp.Price = applyExp(resp.PriceMantissa, resp.PriceExponent)
+	resp.LeavesQty = applyExp(resp.LeavesQtyMantissa, resp.SizeExponent)
+	resp.LeavesValue = applyExp(resp.LeavesValueMantissa, resp.ValExponent)
+	resp.FillQty = applyExp(resp.FillQtyMantissa, resp.SizeExponent)
+	resp.FillPrice = applyExp(resp.FillPriceMantissa, resp.PriceExponent)
+	resp.OriginalQty = applyExp(resp.OriginalQtyMantissa, resp.SizeExponent)
+	resp.RawOffsetEnd = off
+
+	return resp, nil
+}
+
+// ---------- WebSocket helpers ----------
+
+func sendJSON(conn *websocket.Conn, v any) error {
+	data, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	return conn.WriteMessage(websocket.TextMessage, data)
+}
+
+func signAuth(secret, value string) string {
+	h := hmac.New(sha256.New, []byte(secret))
+	h.Write([]byte(value))
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+func heartbeat(ctx context.Context, conn *websocket.Conn) {
+	ticker := time.NewTicker(10 * time.Second)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			reqID := fmt.Sprintf("%d", time.Now().UnixMilli())
+			err := sendJSON(conn, map[string]any{
+				"req_id": reqID,
+				"op":     "ping",
+			})
+			if err != nil {
+				log.Printf("[heartbeat] error sending ping: %v", err)
+				return
+			}
+		}
+	}
+}
+
+// ---------- Main run ----------
+
+func run(ctx context.Context, url string) error {
+	dialer := websocket.Dialer{
+		HandshakeTimeout:  10 * time.Second,
+		EnableCompression: false,
+	}
+
+	conn, _, err := dialer.Dial(url, nil)
+	if err != nil {
+		return fmt.Errorf("dial error: %w", err)
+	}
+	defer conn.Close()
+	log.Printf("Connected to %s", url)
+
+	expires := (time.Now().Unix() + 10000) * 1000
+	val := fmt.Sprintf("GET/realtime%d", expires)
+	sig := signAuth(APISecret, val)
+
+	authMsg := map[string]any{
+		"req_id": "10001",
+		"op":     "auth",
+		"args":   []any{APIKey, expires, sig},
+	}
+	if err := sendJSON(conn, authMsg); err != nil {
+		return fmt.Errorf("send auth error: %w", err)
+	}
+
+	if _, msg, err := conn.ReadMessage(); err != nil {
+		return fmt.Errorf("read auth ack error: %w", err)
+	} else {
+		log.Printf("auth-ack: %s", string(msg))
+	}
+
+	subMsg := map[string]any{
+		"op":   "subscribe",
+		"args": subTopics,
+	}
+	if err := sendJSON(conn, subMsg); err != nil {
+		return fmt.Errorf("send subscribe error: %w", err)
+	}
+
+	hbCtx, hbCancel := context.WithCancel(ctx)
+	defer hbCancel()
+	go heartbeat(hbCtx, conn)
+
+	for {
+		select {
+		case <-ctx.Done():
+			log.Printf("context canceled, exit read loop")
+			return nil
+		default:
+		}
+
+		mt, data, err := conn.ReadMessage()
+		if err != nil {
+			return fmt.Errorf("read message error: %w", err)
+		}
+
+		switch mt {
+		case websocket.BinaryMessage:
+			resp, err := decodeFastOrderResp(data, false)
+			if err != nil {
+				log.Printf("binary decode error: %v", err)
+			} else {
+				j, _ := json.Marshal(resp)
+				log.Printf("FAST_ORDER_SBE: %s", string(j))
+			}
+		case websocket.TextMessage:
+			var obj map[string]any
+			if err := json.Unmarshal(data, &obj); err != nil {
+				log.Printf("text-nonjson: %s", string(data))
+				continue
+			}
+			if op, ok := obj["op"].(string); ok && op == "pong" {
+				continue
+			}
+			j, _ := json.Marshal(obj)
+			log.Printf("control: %s", string(j))
+		default:
+			log.Printf("unknown message type %d", mt)
+		}
+	}
+}
+
+// ---------- Entry ----------
+
+func main() {
+	url := flag.String("url", MMWSURLTestnetHata, "WebSocket URL")
+	flag.Parse()
+
+	if APIKey == "YOUR_API_KEY" || APISecret == "YOUR_API_SECRET" {
+		log.Println("⚠️ Please set APIKey and APISecret in the source before running.")
+	}
+
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer cancel()
+
+	if err := run(ctx, *url); err != nil {
+		log.Fatalf("run error: %v", err)
+	}
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+#!/usr/bin/env python3
+import asyncio
+import json
+import hmac
+import time
+import struct
+from typing import Tuple, Dict, Any
+import websockets
+
+MMWS_URL_TESTNET = "wss://stream-my-testnet.hata.io/v5/private-sbe"
+# MMWS_URL_MAINNET = "wss://stream-my.hata.io/v5/private-sbe"
+
+# TODO: 填入您的真实密钥
+API_KEY = "YOUR_API_KEY"
+API_SECRET = "YOUR_API_SECRET"
+SUB_TOPICS = ["order.sbe.resp.spot"]
+
+
+def read_u8(buf: memoryview, off: int) -> Tuple[int, int]:
+    return buf[off], off + 1
+
+def read_i8(buf: memoryview, off: int) -> Tuple[int, int]:
+    b = struct.unpack_from("<b", buf, off)[0]
+    return b, off + 1
+
+def read_u16_le(buf: memoryview, off: int) -> Tuple[int, int]:
+    v = struct.unpack_from("<H", buf, off)[0]
+    return v, off + 2
+
+def read_i32_le(buf: memoryview, off: int) -> Tuple[int, int]:
+    v = struct.unpack_from("<i", buf, off)[0]
+    return v, off + 4
+
+def read_i64_le(buf: memoryview, off: int) -> Tuple[int, int]:
+    v = struct.unpack_from("<q", buf, off)[0]
+    return v, off + 8
+
+def read_varstring8(buf: memoryview, off: int) -> Tuple[str, int]:
+    ln = buf[off]
+    off += 1
+    if ln == 0:
+        return "", off
+    s = bytes(buf[off: off + ln]).decode("utf-8", "replace")
+    return s, off + ln
+
+def apply_exp(mantissa: int, exp: int) -> float:
+    if exp >= 0:
+        return mantissa / (10 ** exp)
+    else:
+        return mantissa * (10 ** (-exp))
+
+def decode_fast_order_resp(payload: bytes, debug: bool = False) -> Dict[str, Any]:
+    mv = memoryview(payload)
+    off = 0
+    if len(mv) < 8:
+        raise ValueError("payload too short for SBE header")
+    block_len, template_id, schema_id, version = struct.unpack_from("<HHHH", mv, off)
+    off += 8
+
+    if debug:
+        print(f"HEADER: block_len={block_len}, template_id={template_id}, schema_id={schema_id}, version={version}")
+
+    if template_id != 21000:
+        return {"_warn": f"unexpected_template_id:{template_id}", "_raw": payload.hex()}
+
+    body_start = off  # fixed block begins here; var-length fields follow at body_start+block_len
+
+    category, off = read_u8(mv, off)
+    side, off = read_u8(mv, off)
+    order_status, off = read_u8(mv, off)
+    price_exp, off = read_i8(mv, off)
+    size_exp, off = read_i8(mv, off)
+    value_exp, off = read_i8(mv, off)
+    reject_reason, off = read_u16_le(mv, off)
+
+    price, off = read_i64_le(mv, off)
+    leaves_qty, off = read_i64_le(mv, off)
+    leaves_value, off = read_i64_le(mv, off)
+    creation_time_us, off = read_i64_le(mv, off)
+    updated_time_us, off = read_i64_le(mv, off)
+    seq, off = read_i64_le(mv, off)
+    symbol_id, off = read_i32_le(mv, off)
+
+    # field 15 liquidity (sinceVersion=1) — present when block_len covers it
+    liquidity = 0
+    if off - body_start < block_len:
+        liquidity, off = read_i8(mv, off)
+
+    # field 16 amendFlag (sinceVersion=2)
+    amend_flag = 0
+    if off - body_start < block_len:
+        amend_flag, off = read_i8(mv, off)
+
+    # field 17 fillQty (sinceVersion=2)
+    fill_qty = 0
+    if off - body_start + 8 <= block_len:
+        fill_qty, off = read_i64_le(mv, off)
+
+    # field 18 fillPrice (sinceVersion=2)
+    fill_price = 0
+    if off - body_start + 8 <= block_len:
+        fill_price, off = read_i64_le(mv, off)
+
+    # field 19 originalQty (sinceVersion=2)
+    original_qty = 0
+    if off - body_start + 8 <= block_len:
+        original_qty, off = read_i64_le(mv, off)
+
+    # skip any future fixed fields we don't know about
+    off = body_start + block_len
+
+    order_id, off = read_varstring8(mv, off)
+    order_link_id, off = read_varstring8(mv, off)
+
+    result = {
+        "_sbe_header": {
+            "blockLength": block_len,
+            "templateId": template_id,
+            "schemaId": schema_id,
+            "version": version,
+        },
+        "category": category,
+        "side": side,
+        "orderStatus": order_status,
+        "priceExponent": price_exp,
+        "sizeExponent": size_exp,
+        "valueExponent": value_exp,
+        "rejectReason": reject_reason,
+        "priceMantissa": price,
+        "leavesQtyMantissa": leaves_qty,
+        "leavesValueMantissa": leaves_value,
+        "price": apply_exp(price, price_exp),
+        "leavesQty": apply_exp(leaves_qty, size_exp),
+        "leavesValue": apply_exp(leaves_value, value_exp),
+        "creationTime": creation_time_us,
+        "updatedTime": updated_time_us,
+        "seq": seq,
+        "symbolID": symbol_id,
+        "liquidity": liquidity,
+        "orderId": order_id,
+        "orderLinkId": order_link_id,
+        "_raw_offset_end": off
+    }
+    if amend_flag or fill_qty or fill_price or original_qty:
+        result["amendFlag"] = amend_flag
+        result["fillQtyMantissa"] = fill_qty
+        result["fillPriceMantissa"] = fill_price
+        result["originalQtyMantissa"] = original_qty
+        result["fillQty"] = apply_exp(fill_qty, size_exp)
+        result["fillPrice"] = apply_exp(fill_price, price_exp)
+        result["originalQty"] = apply_exp(original_qty, size_exp)
+    return result
+
+async def send_json(ws, obj):
+    await ws.send(json.dumps(obj, separators=(",", ":")))
+
+async def heartbeat(ws):
+    while True:
+        await asyncio.sleep(10)
+        try:
+            await send_json(ws, {"req_id": str(int(time.time() * 1000)), "op": "ping"})
+        except Exception:
+            return
+
+async def run(url: str):
+    async with websockets.connect(url, max_size=None) as ws:
+        expires = int((time.time() + 10000) * 1000)
+        val = f'GET/realtime{expires}'
+        signature = hmac.new(
+            bytes(API_SECRET, 'utf-8'),
+            bytes(val, 'utf-8'),
+            digestmod='sha256'
+        ).hexdigest()
+        await send_json(ws, {"req_id": "10001", "op": "auth", "args": [API_KEY, expires, signature]})
+
+        ack = await ws.recv()
+        print("auth-ack:", ack)
+
+        await send_json(ws, {"op": "subscribe", "args": SUB_TOPICS})
+        asyncio.create_task(heartbeat(ws))
+
+        while True:
+            frame = await ws.recv()
+            if isinstance(frame, (bytes, bytearray)):
+                try:
+                    decoded = decode_fast_order_resp(frame)
+                    print(json.dumps(decoded, ensure_ascii=False))
+                except Exception as e:
+                    print("binary-decode-error:", e)
+            else:
+                try:
+                    obj = json.loads(frame)
+                    if obj.get("op") != "pong":
+                        print(obj)
+                except Exception:
+                    print("text-nonjson:", frame)
+
+
+if __name__ == "__main__":
+    asyncio.run(run(MMWS_URL_TESTNET))
+```
+
+</TabItem>
+</Tabs>

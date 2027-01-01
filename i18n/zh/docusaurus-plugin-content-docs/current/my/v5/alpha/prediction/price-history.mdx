@@ -1,0 +1,100 @@
+---
+title: 获取历史价格
+sidebar_label: 获取历史价格
+sidebar_position: 10
+---
+
+查询预测市场结果代币的历史价格数据，返回 OHLC K 线数据，用于图表展示与分析。
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/prediction/price-history" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|tokenId |**true** |string |结果代币 ID|
+|interval |**true** |string |时间周期。参考 [predictionPriceInterval](../../enum#predictionpriceinterval-prediction-market--price-interval)|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|tokenId |string |结果代币 ID|
+|interval |string |所用时间周期|
+|list |array |OHLC K 线记录，最新在前|
+|> openTime |integer |K 线开盘时间戳（UTC 毫秒）|
+|> open |string |开盘价|
+|> high |string |最高价|
+|> low |string |最低价|
+|> close |string |收盘价|
+|> volume |string |该 K 线交易量（USDC）|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/prediction/price-history HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "tokenId": "token_yes_123",
+    "interval": "1H"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "tokenId": "token_yes_123",
+        "interval": "1H",
+        "list": [
+            {
+                "openTime": 1704067200000,
+                "open": "0.63",
+                "high": "0.68",
+                "low": "0.62",
+                "close": "0.65",
+                "volume": "12500"
+            },
+            {
+                "openTime": 1704063600000,
+                "open": "0.60",
+                "high": "0.64",
+                "low": "0.59",
+                "close": "0.63",
+                "volume": "9800"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

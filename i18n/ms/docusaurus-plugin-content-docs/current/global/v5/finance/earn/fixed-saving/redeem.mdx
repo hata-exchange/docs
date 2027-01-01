@@ -1,0 +1,65 @@
+---
+title: Tebus
+sidebar_label: Tebus
+sidebar_position: 2
+---
+
+Kebenaran API key: `Earn`<br/>
+Had kadar API: 5 permintaan / saat
+
+:::info
+* Penebusan awal hanya disokong untuk produk category=`FundPool` yang `allowEarlyRedemption` ialah `true`. Memanggil endpoint ini untuk jenis produk lain akan mengembalikan ralat.
+* Posisi mesti telah dipegang sekurang-kurangnya selama `redemptionLimitDuration` sebelum penebusan awal dibenarkan.
+* Dana yang ditebus sentiasa dikembalikan ke akaun `FUND`.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/earn/fixed-term/redeem" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----- |:-------|:-----|------ |
+|productId|**true**|string|ID produk|
+|category|**true**|string|Subjenis produk: `FundPool`|
+|positionId|**true**|string|ID posisi untuk ditebus|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----- |:-----|:---------|
+|redeemAmount|string|Anggaran amaun penebusan (prinsipal)|
+|estEarnings|string|Anggaran perolehan pada APY penebusan awal|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/earn/fixed-term/redeem HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "productId": 1001,
+    "category": "FundPool",
+    "positionId": 200001
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "redeemAmount": "0.1",
+        "estEarnings": "0.00002191"
+    },
+    "retExtInfo": {},
+    "time": 1776075665623
+}
+```

@@ -1,0 +1,108 @@
+---
+title: 获取业务代币列表
+sidebar_label: 获取业务代币列表
+sidebar_position: 6
+---
+
+查询可交易的链上代币列表，包含风险标识及下单限制。
+
+:::info
+- 返回 `DEX_<id>` 格式的代币代码，供 [获取交易报价](trade-quote) 及执行接口使用
+- `riskFlag=1` 表示存在风险 — 交易前须向用户发出警告
+- `payTokenCodes` 列出每个交易代币支持的支付代币
+- 若需查询代币价格或行情数据，请使用 [获取代币价格列表](biz-token-price-list)
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/trade/biz-token-list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|tokenTag |false |integer |代币标签筛选。`0`: 全部（默认），`1`: 新币狙击，`2`: 链上热门代币|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|tokenCode |string |`DEX_<id>` 格式的代币代码，用于报价及执行接口|
+|chainCode |string |区块链代码，如 `ETH`、`BSC`、`SOL`、`TRX`、`BASE`|
+|chainIconUrl |string |链图标 URL|
+|tokenAddress |string |链上代币合约地址|
+|symbol |string |代币符号，如 `PEPE`|
+|tokenDecimals |integer |代币小数精度|
+|tokenIconUrlDay |string |代币图标 URL（浅色模式）|
+|tokenIconUrlNight |string |代币图标 URL（深色模式）|
+|createTime |integer |代币在平台上架时间（Unix 时间戳，秒）|
+|createTimeOnchain |integer |代币链上创建时间（Unix 时间戳，秒）|
+|riskFlag |integer |风险标识。`0`: 无风险，`1`: 存在风险 — 交易前须警告用户|
+|minOrderQuantity |number |最小下单数量（以支付代币单位计，如 USD）|
+|maxOrderQuantity |number |最大下单数量（以支付代币单位计）|
+|tokenTags |array |该代币关联的标签 ID 列表|
+|payTokenCodes |array |支持的支付代币代码（`CEX_<id>`），如 `["CEX_1", "CEX_2"]`|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/trade/biz-token-list HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "tokenTag": 2
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": [
+        {
+            "tokenCode": "DEX_123",
+            "chainCode": "ETH",
+            "chainIconUrl": "https://example.com/eth.png",
+            "tokenAddress": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+            "symbol": "PEPE",
+            "tokenDecimals": 18,
+            "tokenIconUrlDay": "https://example.com/pepe-day.png",
+            "tokenIconUrlNight": "https://example.com/pepe-night.png",
+            "createTime": 1704067200,
+            "createTimeOnchain": 1682000000,
+            "riskFlag": 0,
+            "minOrderQuantity": 1,
+            "maxOrderQuantity": 50000,
+            "tokenTags": [1, 2],
+            "payTokenCodes": ["CEX_1", "CEX_2"]
+        }
+    ],
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

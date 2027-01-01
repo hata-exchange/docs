@@ -1,0 +1,91 @@
+---
+title: 查询保险基金
+sidebar_label: 查询保险基金
+sidebar_position: 11
+---
+
+查询Hata平台的保险基金的数据，包含所有保险池的数据
+
+:::info
+* 独立保险池的余额数据每1分钟更新一次, 共享保险池的余额数据每24小时更新一次
+* 请注意，您可能会收到前一分钟的数据。这是由于多个后端容器在不同的时间启动，这会造成数据延迟。您始终可以依赖最新的那一分钟数据来确保准确性。
+*在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/market/insurance" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|coin |false |string |币种名称. 默认: 返回目前所有的保险池币种 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|updateTime |string |数据最近更新的时间戳 (ms) |
+|list |array |Object |
+|> coin |string |保险池的币种 |
+|> symbols |string |<ul><li>对于共享保险池, 返回的symbols里会有多个合约, 比如<code>"BTCUSDT,ETHUSDT,SOLUSDT"</code></li><li>对于独立保险池, 将会返回一个合约</li></ul>|
+|> balance |string |保险基金的币种数量 |
+|> value |string |保险基金的币种价值，折合成USD的价值 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/insurance?coin=USDT HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "updatedTime": "1714003200000",
+        "list": [
+            {
+                "coin": "USDT",
+                "symbols": "MERLUSDT,10000000AIDOGEUSDT,ZEUSUSDT",
+                "balance": "902178.57602476",
+                "value": "901898.0963091522"
+            },
+            {
+                "coin": "USDT",
+                "symbols": "SOLUSDT,OMNIUSDT,ALGOUSDT",
+                "balance": "14454.51626125",
+                "value": "14449.515598975464"
+            },
+            {
+                "coin": "USDT",
+                "symbols": "XLMUSDT,WUSDT",
+                "balance": "23.45018235",
+                "value": "22.992864174376344"
+            },
+            {
+                "coin": "USDT",
+                "symbols": "AGIUSDT,WIFUSDT",
+                "balance": "10002",
+                "value": "9998.896846613574"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1714028451228
+}
+```

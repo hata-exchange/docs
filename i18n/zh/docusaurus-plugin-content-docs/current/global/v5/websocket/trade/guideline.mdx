@@ -1,0 +1,309 @@
+---
+title: Websocket下单指南
+sidebar_label: Websocket下单指南
+sidebar_position: 1
+---
+
+## 路径
+`wss://stream.hata.io/v5/trade`
+
+## 支持范围
+* 统一账户2.0: USDT永续, USDC合约, 期权, 现货, 反向合约
+* 统一账户1.0: USDT永续, USDC合约, 期权, 现货
+
+## 鉴权请求
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|reqId|false |string |可选参数, 可用于匹配响应。长度不能超过36个字符串。 <ul><li>若不传, 该字段不会从响应种返回</li></ul>|
+|op |**true** |string |Op类型 `auth`|
+|args |**true** |string |["api密钥", 过期时间, "签名"]. 请参阅[这里](/global/v5/ws/connect#鉴权)来生成签名 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|reqId |string |<ul><li>若请求有传, 则响应存在该字段</li><li>若请求不传, 则响应没有该字段</li></ul>|
+|retCode |integer |<ul><li>`0`: 鉴权成功</li><li>`20001`: 重复请求</li><li>`10004`: 无效签名</li><li>`10001`: 参数错误</li></ul>|
+|retMsg |string |<ul><li>`OK`</li><li>报错信息</li></ul> |
+|op |string |Op类型 |
+|connId |string |连接的唯一id |
+
+### 请求示例
+```json
+{
+    "op": "auth",
+    "args": [
+        "XXXXXX",
+        1711010121452,
+        "ec71040eff72b163a36153d770b69d6637bcb29348fbfbb16c269a76595ececf"
+    ]
+}
+```
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "op": "auth",
+    "connId": "cnt5leec0hvan15eukcg-2t"
+}
+```
+
+## 下单/改单/撤单
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|reqId|false |string |请求reqId, 可作为请求的唯一标识, 若有传, 则响应会返回该字段 <ul><li>当传, 需保证唯一, 否则将会拿到错误 "20006"</li></ul>|
+|header|**true** |object |请求头|
+|> X-BAPI-TIMESTAMP|**true** |string |当前时间戳|
+|> X-BAPI-RECV-WINDOW|false |string |默认5000(毫秒). 请求的时间需要满足该公式: <i>Hata服务器时间 - X-BAPI-RECV-WINDOW &lt;= X-BAPI-TIMESTAMP &lt; Hata服务器时间 + 1000</i>|
+|> Referer|false |string |API broker用户返佣标识|
+|op |**true** |string |Op类型 <ul><li>`order.create`: 创建订单</li> <li>`order.amend`: 修改订单</li> <li>`order.cancel`: 撤销订单</li></ul>|
+|args |**true** |array&ltobject&gt |参数数组, 仅支持一个订单 <ul><li>`order.create`: 请参阅[创建订单请求参数](../../order/create-order#request-parameters)</li><li>`order.amend`: 请参阅[修改订单参数](../../order/amend-order#请求参数)</li><li>`order.cancel`: 请参阅[撤销订单参数](../../order/cancel-order#请求参数)</li></ul> |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|reqId |string |<ul><li>若请求有传, 则响应存在该字段</li><li>若请求不传, 则响应没有该字段</li></ul>|
+|retCode |integer |<ul><li>`0`: 成功</li><li>`10403`: 超过了IP频率. 单个IP最多允许3000次/秒的请求频率</li><li>`10404`: 1. op类型未找到; 2. `category`不支持/未找到</li><li>`10429`: 触发系统级别的频率保护</li><li>`20006`: `reqId`重复</li><li>`10016`: 1.内部错误; 2. 服务重启</li><li>`10019`: ws下单服务正在重启, 拒绝新的请求, 正在处理中的请求不受影响. 您可以重新/新建连接, 会分配到正常的服务上</li></ul>|
+|retMsg |string |<ul><li>`OK`</li><li>`""`</li><li>报错信息</li></ul> |
+|op |string |Op类型 |
+|data |object |业务数据, 和rest api响应的`result`字段业务数据一致 <ul><li>`order.create`: 请参阅[创建订单响应参数](../../order/create-order#响应参数)</li><li>`order.amend`: 请参阅[修改订单响应参数](../../order/amend-order#响应参数)</li><li>`order.cancel`: 请参阅[取消订单响应参数](../../order/cancel-order#响应参数)</li></ul> |
+|retExtInfo|object |总是为空的对象|
+|header |object |响应头信息 |
+|> TraceId |string |Trace ID, 用于追踪请求链路 (内部使用)|
+|> Timenow |string |当前时间戳 |
+|> X-Bapi-Limit |string |该类型请求的账户总频率 |
+|> X-Bapi-Limit-Status |string |该类型请求的账户剩余可用频率 |
+|> X-Bapi-Limit-Reset-Timestamp |string |如果您已超过该接口当前窗口频率限制，该字段表示下个可用时间窗口的时间戳（毫秒）即什么时候可以恢复访问；如果您未超过该接口当前窗口频率限制，该字段表示返回的是当前服务器时间（毫秒).|
+|connId |string |连接的唯一id |
+
+:::info
+ack仅表示请求被成功接受. 请使用websocket-order推送来确认订单状态
+:::
+
+### 请求示例
+```json
+{
+    "reqId": "test-005",
+    "header": {
+        "X-BAPI-TIMESTAMP": "1711001595207",
+        "X-BAPI-RECV-WINDOW": "8000",
+        "Referer": "bot-001" // for api broker
+    },
+    "op": "order.create",
+    "args": [
+        {
+            "symbol": "ETHUSDT",
+            "side": "Buy",
+            "orderType": "Limit",
+            "qty": "0.2",
+            "price": "2800",
+            "category": "linear",
+            "timeInForce": "PostOnly"
+        }
+    ]
+}
+```
+
+### 响应示例
+```json
+{
+    "reqId": "test-005",
+    "retCode": 0,
+    "retMsg": "OK",
+    "op": "order.create",
+    "data": {
+        "orderId": "a4c1718e-fe53-4659-a118-1f6ecce04ad9",
+        "orderLinkId": ""
+    },
+    "retExtInfo": {},
+    "header": {
+        "X-Bapi-Limit": "10",
+        "X-Bapi-Limit-Status": "9",
+        "X-Bapi-Limit-Reset-Timestamp": "1711001595208",
+        "Traceid": "38b7977b430f9bd228f4b19724794dfd",
+        "Timenow": "1711001595209"
+    },
+    "connId": "cnt5leec0hvan15eukcg-2v"
+}
+```
+
+## 批量下单/改单/撤单
+:::info
+- 每个请求包含的订单数最大是: 20笔(期权), 20笔(反向合约), 20笔(正向合约), 10笔(现货), 返回的数据列表中分成两个list，订单创建的列表和创建结果的信息返回，两个list的订单的序列是完全保持一致的。
+- **期权**批量接口频率规则: 期权是按照实际发送的请求次数来统计频率的, 因此如果账户频率是10次/秒, 每次请求发送20笔订单, 则可以每秒发送200笔订单;
+- **期货和现货**的批量接口频率规则: 按账户等级适用[VIP 限频规则](../../rate-limit/rules-for-vips)或[PRO 限频规则](../../rate-limit/rules-for-pros/introduction)，批量请求的计数方式见[批量接口限频说明](../../rate-limit#批量接口限频说明)
+- ack仅表示请求被成功接受. 请使用websocket-order推送来确认订单状态
+- websocket和http批量下单共享账户频率
+:::
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|reqId|false |string |请求reqId, 可作为请求的唯一标识, 若有传, 则响应会返回该字段 <ul><li>当传, 需保证唯一, 否则将会拿到错误 "20006"</li></ul>|
+|header|**true** |object |请求头|
+|> X-BAPI-TIMESTAMP|**true** |string |当前时间戳|
+|> X-BAPI-RECV-WINDOW|false |string |默认5000(毫秒). 请求的时间需要满足该公式: <i>Hata服务器时间 - X-BAPI-RECV-WINDOW &lt;= X-BAPI-TIMESTAMP &lt; Hata服务器时间 + 1000</i>|
+|> Referer|false |string |API broker用户返佣标识|
+|op |**true** |string |Op类型 <ul><li>`order.create-batch`: 批量创建订单</li> <li>`order.amend-batch`: 批量修改订单</li> <li>`order.cancel-batch`: 批量撤销订单</li></ul>|
+|args |**true** |array&ltobject&gt |参数数组 <ul><li>`order.create-batch`: 请参阅[批量创建订单请求参数](../../order/batch-place#请求参数)</li><li>`order.amend-batch`: 请参阅[批量修改订单参数](../../order/batch-amend#请求参数)</li><li>`order.cancel-batch`: 请参阅[批量撤销订单参数](../../order/batch-cancel#请求参数)</li></ul> |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|reqId |string |<ul><li>若请求有传, 则响应存在该字段</li><li>若请求不传, 则响应没有该字段</li></ul>|
+|retCode |integer |<ul><li>`0`: 成功</li><li>`10403`: 超过了IP频率. 单个IP最多允许3000次/秒的请求频率</li><li>`10404`: 1. op类型未找到; 2. `category`不支持/未找到</li><li>`10429`: 触发系统级别的频率保护</li><li>`20006`: `reqId`重复</li><li>`10016`: 1.内部错误; 2. 服务重启</li><li>`10019`: ws下单服务正在重启, 拒绝新的请求, 正在处理中的请求不受影响. 您可以重新/新建连接, 会分配到正常的服务上</li></ul>|
+|retMsg |string |<ul><li>`OK`</li><li>`""`</li><li>报错信息</li></ul> |
+|op |string |Op类型 |
+|data |object |业务数据, 和rest api响应的`result`字段业务数据一致 <ul><li>`order.create-batch`: 请参阅[批量创建订单响应参数](../../order/batch-place#响应参数)</li><li>`order.amend-batch`: 请参阅[批量修改订单响应参数](../../order/batch-amend#响应参数)</li><li>`order.cancel-batch`: 请参阅[批量撤销订单响应参数](../../order/batch-cancel#响应参数)</li></ul> |
+|retExtInfo|object ||
+|> list|array&ltobject&gt ||
+|>> code|number |成功/错误码|
+|>> msg|string |成功/错误消息|
+|header |object |响应头信息 |
+|> TraceId |string |Trace ID, 用于追踪请求链路 (内部使用)|
+|> Timenow |string |当前时间戳 |
+|> X-Bapi-Limit |string |该类型请求的账户总频率 |
+|> X-Bapi-Limit-Status |string |该类型请求的账户剩余可用频率 |
+|> X-Bapi-Limit-Reset-Timestamp |string |如果您已超过该接口当前窗口频率限制，该字段表示下个可用时间窗口的时间戳（毫秒）即什么时候可以恢复访问；如果您未超过该接口当前窗口频率限制，该字段表示返回的是当前服务器时间（毫秒).|
+|connId |string |连接的唯一id |
+
+### 请求示例
+```json
+
+{
+    "op": "order.create-batch",
+    "header": {
+        "X-BAPI-TIMESTAMP": "1740453381256",
+        "X-BAPI-RECV-WINDOW": "1000"
+    },
+    "args": [
+        {
+            "category": "linear",
+            "request": [
+                {
+                    "symbol": "SOLUSDT",
+                    "qty": "10",
+                    "price": "500",
+                    "orderType": "Limit",
+                    "timeInForce": "GTC",
+                    "orderLinkId": "-batch-000",
+                    "side": "Buy"
+                },
+                {
+                    "symbol": "SOLUSDT",
+                    "qty": "20",
+                    "price": "1000",
+                    "orderType": "Limit",
+                    "timeInForce": "GTC",
+                    "orderLinkId": "batch-001",
+                    "side": "Buy"
+                },
+                {
+                    "symbol": "SOLUSDT",
+                    "qty": "30",
+                    "price": "1500",
+                    "orderType": "Limit",
+                    "timeInForce": "GTC",
+                    "orderLinkId": "batch-002",
+                    "side": "Buy"
+                }
+            ]
+        }
+    ]
+}
+```
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "op": "order.create-batch",
+    "data": {
+        "list": [
+            {
+                "category": "linear",
+                "symbol": "SOLUSDT",
+                "orderId": "",
+                "orderLinkId": "batch-000",
+                "createAt": ""
+            },
+            {
+                "category": "linear",
+                "symbol": "SOLUSDT",
+                "orderId": "",
+                "orderLinkId": "batch-001",
+                "createAt": ""
+            },
+            {
+                "category": "linear",
+                "symbol": "SOLUSDT",
+                "orderId": "",
+                "orderLinkId": "batch-002",
+                "createAt": ""
+            }
+        ]
+    },
+    "retExtInfo": {
+        "list": [
+            {
+                "code": 10001,
+                "msg": "position idx not match position mode"
+            },
+            {
+                "code": 10001,
+                "msg": "position idx not match position mode"
+            },
+            {
+                "code": 10001,
+                "msg": "position idx not match position mode"
+            }
+        ]
+    },
+    "header": {
+        "Timenow": "1740453408556",
+        "X-Bapi-Limit": "150",
+        "X-Bapi-Limit-Status": "147",
+        "X-Bapi-Limit-Reset-Timestamp": "1740453408555",
+        "Traceid": "0e32b551b3e17aae77651aadf6a5be80"
+    },
+    "connId": "cupviqn88smf24t2kpb0-536o"
+}
+```
+
+## Ping
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|op |**true** |string |Op类型. `ping`|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|retCode |integer |响应码|
+|retMsg |string |响应信息 |
+|op |string |Op类型 `pong` |
+|data |array |数组会有有一个元素, 当前时间戳 (字符串类型)|
+|connId |string |连接的唯一id |
+
+### 请求示例
+```json
+{
+    "op": "ping"
+}
+```
+
+### 响应示例
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "op": "pong",
+    "data": [
+        "1711002002529"
+    ],
+    "connId": "cnt5leec0hvan15eukcg-2v"
+}
+```

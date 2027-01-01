@@ -1,0 +1,91 @@
+---
+title: 查询订单信息
+sidebar_label: 查询订单信息
+sidebar_position: 8
+---
+
+:::info
+* 需要身份验证。每个 UID 每秒**最多 10 次请求**。API 密钥需要具备 Earn（理财）权限。
+* 单独传入 `orderId` 或 `orderLinkId` 可查询单笔订单。两者均不传入时，可搭配可选筛选条件查询订单列表。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/liquidity-mining/order" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|orderId|false|string|订单 ID。传入可查询单笔订单（与 `orderLinkId` 精确查询互斥）|
+|orderLinkId|false|string|用户自定义订单 ID。传入可查询单笔订单|
+|productId|false|string|按产品 ID 筛选|
+|orderType|false|string|按订单类型筛选：`AddLiquidity`、`RemoveLiquidity`、`Reinvest`、`AddMargin`|
+|startTime|false|string|开始时间（订单建立时间），毫秒级 Unix 时间戳|
+|endTime|false|string|结束时间，毫秒级 Unix 时间戳|
+|status|false|string|按状态筛选：`Success`、`Processing`。不指定时返回所有终态状态|
+|limit|false|integer|每页返回数量。默认：`20`，最大：`50`|
+|cursor|false|string|分页游标。使用上次响应中的 `nextPageCursor`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|orders|array|订单列表|
+|> orderId|string|订单 ID|
+|> orderLinkId|string|用户自定义订单 ID|
+|> productId|string|产品 ID|
+|> orderType|string|订单类型：`AddLiquidity`、`RemoveLiquidity`、`Reinvest`、`AddMargin`|
+|> baseCoin|string|基础币种|
+|> quoteCoin|string|计价币种|
+|> quoteAmount|string|计价币种金额|
+|> baseAmount|string|基础币种金额|
+|> status|string|订单状态：`Success`（成功）、`Processing`（处理中）、`Fail`（失败）|
+|> removeType|string|提取模式（仅适用于 `RemoveLiquidity`）：`Normal`、`SingleQuoteCoin`、`SingleBaseCoin`|
+|> removeRate|integer|提取百分比，整数（仅适用于 `RemoveLiquidity`）|
+|> leverage|string|下单时的杠杆倍数（仅适用于 `AddLiquidity`）|
+|> slippageValue|string|滑点扣除金额（仅适用于 `AddLiquidity`，`Success` 后填充）|
+|> createdTime|string|订单建立时间，毫秒级 Unix 时间戳|
+|nextPageCursor|string|下一页游标，为空表示无更多数据|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/liquidity-mining/order?orderLinkId=lm-001 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "orders": [
+            {
+                "orderId": "5e651d09-6169-4f72-a609-8622ff421d19",
+                "orderLinkId": "lm-001",
+                "productId": "36",
+                "orderType": "AddLiquidity",
+                "baseCoin": "TON",
+                "quoteCoin": "USDT",
+                "quoteAmount": "200",
+                "baseAmount": "0",
+                "status": "Success",
+                "removeType": "Normal",
+                "removeRate": 0,
+                "leverage": "2",
+                "slippageValue": "0.02",
+                "createdTime": "1775123507000"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1775123797220
+}
+```

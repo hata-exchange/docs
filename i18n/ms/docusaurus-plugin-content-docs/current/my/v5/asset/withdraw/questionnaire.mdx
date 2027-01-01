@@ -1,0 +1,179 @@
+---
+title: Soal selidik
+sidebar_label: Soal selidik
+sidebar_position: 19
+---
+
+Medan `questionnaire` ialah string JSON yang mengandungi maklumat Travel Rule tentang pihak lawan. Medan ini digunakan oleh [Pengeluaran](/my/v5/asset/withdraw), dengan pihak lawan sebagai penerima manfaat, dan oleh [Serahkan maklumat pengirim asal deposit](../deposit/submit-info), dengan pihak lawan sebagai pengirim asal.
+
+:::info
+- Panjang maksimum string JSON yang disirikan: **16,384 bait**
+- Gunakan kunci lowerCamelCase
+- Nilai negara menggunakan kod **ISO 3166-1 alpha-3**, contohnya `MYS`
+- Tarikh menggunakan `YYYY-MM-DD`
+- `questionnaire` diutamakan berbanding medan pengeluaran lama apabila kedua-duanya diberikan
+:::
+
+### Medan wajib sepintas lalu {#required-fields-at-a-glance}
+
+**Langkah 1.** Sentiasa hantar `walletType`, `legalType` dan `transactionPurpose`, serta satu medan untuk jenis dompet:
+
+| Dompet | Tetapkan | Hantar juga |
+|:-------|:----|:----------|
+|Dompet kustodi (bursa atau VASP lain) |`walletType=0` |`vaspCode` |
+|Dompet jagaan sendiri (peribadi) |`walletType=1` |`isSelfWallet` |
+
+**Langkah 2.** Tambah butiran pihak lawan. Keperluannya sama untuk dompet kustodi dan dompet jagaan sendiri, termasuk dompet milik pengguna sendiri:
+
+| Senario | Medan wajib |
+|:---------|:----------------|
+|Individu, pengeluaran |`firstName`, `lastName` |
+|Individu, deposit |`firstName`, `lastName`, `poiType`, `poiNumber`, `addressStreet`, `addressPostalCode` |
+|Syarikat, pengeluaran |`companyName`, `poiType`, `poiNumber`, `addressStreet`, `addressPostalCode` |
+|Syarikat, deposit |`companyName`, `firstName`, `poiType`, `poiNumber`, `addressStreet`, `addressPostalCode` |
+
+### Medan umum {#common-fields}
+
+| Medan | Jenis | Wajib | Keterangan |
+|:----- |:-----|:---------|:---------|
+|walletType |integer |**true** |`0`: dompet kustodi yang dipegang di VASP; `1`: dompet jagaan sendiri |
+|vaspCode |string(64) |Bersyarat |Wajib apabila `walletType=0`. Kod pihak lawan daripada [senarai VASP](./vasp-list); gunakan `others` apabila tidak tersenarai |
+|isSelfWallet |boolean |Bersyarat |Wajib apabila `walletType=1`. `true`: dompet milik pengguna sendiri; `false`: dompet milik orang atau syarikat lain |
+|legalType |string |**true** |`individual` or `company` |
+|transactionPurpose |string(512) |**true** |Tujuan pindahan |
+
+### Individu {#individual}
+
+Gunakan medan ini apabila `legalType=individual`.
+
+| Medan | Jenis | Wajib | Keterangan |
+|:----- |:-----|:---------|:---------|
+|firstName |string(128) |**true** |Nama pertama |
+|lastName |string(128) |**true** |Nama akhir |
+|poiType |string(32) |Bersyarat |Wajib untuk deposit. [Jenis dokumen pengenalan](#identity-document-types) |
+|poiNumber |string(64) |Bersyarat |Wajib untuk deposit. Nombor dokumen pengenalan |
+|addressStreet |string(256) |Bersyarat |Wajib untuk deposit. Alamat jalan |
+|addressPostalCode |string(20) |Bersyarat |Wajib untuk deposit. Poskod |
+
+### Syarikat {#company}
+
+Gunakan medan ini apabila `legalType=company`.
+
+| Medan | Jenis | Wajib | Keterangan |
+|:----- |:-----|:---------|:---------|
+|companyName |string(256) |**true** |Nama berdaftar syarikat |
+|firstName |string(128) |Bersyarat |Wajib untuk deposit. Tetapkan kepada nilai yang sama seperti `companyName`. Untuk pengeluaran, `companyName` digunakan jika medan ini diabaikan |
+|poiType |string(32) |**true** |[Jenis pengecam syarikat](#identity-document-types) |
+|poiNumber |string(64) |**true** |Nombor pengecam syarikat, sepadan dengan `poiType` |
+|addressStreet |string(256) |**true** |Alamat jalan berdaftar atau perniagaan |
+|addressPostalCode |string(20) |**true** |Poskod |
+
+### Jenis dokumen pengenalan {#identity-document-types}
+
+Nilai untuk `poiType`.
+
+| Terpakai kepada | Nilai | Keterangan |
+|:-----------|:------|:---------|
+|Individual |`ID_CARD` |Kad pengenalan |
+|Individual |`PASSPORT` |Pasport |
+|Individual |`DRIVERS` |Lesen memandu |
+|Individual |`RESIDENCE_PERMIT` |Permit kediaman |
+|Individual |`OTHER` |Dokumen lain |
+|Company |`RAID` |Pengecam Pihak Berkuasa Pendaftaran. Nombor pendaftaran yang dikeluarkan oleh pihak berkuasa pendaftaran, seperti nombor pendaftaran perniagaan |
+|Company |`LEIX` |Pengecam Entiti Undang-undang. Pengecam global yang dikeluarkan di bawah GLEIF |
+|Company |`TXID` |Nombor Pengenalan Cukai |
+|Company |`OTHER` |Pengecam lain |
+
+### Medan pilihan {#optional-fields}
+
+| Medan | Jenis | Terpakai kepada | Keterangan |
+|:----- |:-----|:-----------|:---------|
+|poiIssuingCountry |string(10) |Individu |Negara yang mengeluarkan dokumen |
+|poiExpiredDate |string(20) |Individu, syarikat |Tarikh luput dokumen |
+|country |string(10) |Individu, syarikat |Negara bagi alamat |
+|state |string(128) |Individu, syarikat |Negeri atau wilayah |
+|city |string(128) |Individu, syarikat |Bandar |
+|addressBuilding |string(256) |Individu, syarikat |Nama bangunan |
+|fullAddress |string(512) |Individu, syarikat |Alamat penuh |
+|dateOfBirth |string(20) |Individu |Tarikh lahir |
+|placeOfBirth |string(128) |Individu |Tempat lahir |
+
+### Contoh {#examples}
+
+Contoh ini menunjukkan objek soal selidik sebelum disirikan menjadi string `questionnaire`.
+
+#### Individu: pengeluaran ke VASP {#individual-withdraw-to-a-vasp}
+
+```json
+{
+  "walletType": 0,
+  "vaspCode": "others",
+  "legalType": "individual",
+  "firstName": "Alex",
+  "lastName": "Tan",
+  "transactionPurpose": "Transfer to a personal trading account"
+}
+```
+
+#### Individu: pengeluaran ke dompet jagaan sendiri milik sendiri {#individual-withdraw-to-own-unhosted-wallet}
+
+```json
+{
+  "walletType": 1,
+  "isSelfWallet": true,
+  "legalType": "individual",
+  "firstName": "Alex",
+  "lastName": "Tan",
+  "transactionPurpose": "Transfer between my own wallets"
+}
+```
+
+#### Individu: deposit daripada dompet jagaan sendiri milik orang lain {#individual-deposit-from-another-persons-unhosted-wallet}
+
+```json
+{
+  "walletType": 1,
+  "isSelfWallet": false,
+  "legalType": "individual",
+  "firstName": "Alex",
+  "lastName": "Tan",
+  "poiType": "PASSPORT",
+  "poiNumber": "A12345678",
+  "addressStreet": "10 Example Street",
+  "addressPostalCode": "50000",
+  "transactionPurpose": "Transfer from a family member"
+}
+```
+
+#### Syarikat: pengeluaran ke VASP {#company-withdraw-to-a-vasp}
+
+```json
+{
+  "walletType": 0,
+  "vaspCode": "others",
+  "legalType": "company",
+  "companyName": "Example Trading Sdn. Bhd.",
+  "poiType": "RAID",
+  "poiNumber": "202001234567",
+  "addressStreet": "10 Example Street",
+  "addressPostalCode": "50000",
+  "transactionPurpose": "Business treasury transfer"
+}
+```
+
+#### Syarikat: deposit daripada VASP {#company-deposit-from-a-vasp}
+
+```json
+{
+  "walletType": 0,
+  "vaspCode": "others",
+  "legalType": "company",
+  "companyName": "Example Trading Sdn. Bhd.",
+  "firstName": "Example Trading Sdn. Bhd.",
+  "poiType": "RAID",
+  "poiNumber": "202001234567",
+  "addressStreet": "10 Example Street",
+  "addressPostalCode": "50000",
+  "transactionPurpose": "Payment for services"
+}
+```

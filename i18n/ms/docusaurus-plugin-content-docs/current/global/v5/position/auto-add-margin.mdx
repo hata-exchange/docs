@@ -1,0 +1,64 @@
+---
+title: Tetapkan penambahan margin automatik
+sidebar_label: Tetapkan penambahan margin automatik
+sidebar_position: 4.5
+---
+Hidupkan/matikan penambahan margin automatik untuk posisi margin **terasing**
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/position/set-auto-add-margin" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk `linear` (Kontrak USDT, Kontrak USDC)|
+|symbol |**true** |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja |
+|autoAddMargin |**true** |integer |Hidupkan/matikan. `0`: mati. `1`: hidup |
+|[positionIdx](../enum#positionidx) |false |integer |Digunakan untuk mengenal pasti posisi dalam mod posisi yang berbeza. Untuk posisi mod lindung nilai, parameter ini **wajib**<ul><li>`0`: mod sehala</li><li>`1`: sisi Beli mod lindung nilai</li><li>`2`: sisi Jual mod lindung nilai</li></ul>|
+
+### Parameter respons {#response-parameters}
+Tiada
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/position/set-auto-add-margin HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN-TYPE: 2
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1675255134857
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "category": "linear",
+    "symbol": "BTCUSDT",
+    "autoAddmargin": 1,
+    "positionIdx": null
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1675255135069
+}
+```

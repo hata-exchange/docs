@@ -1,0 +1,544 @@
+---
+title: Peraturan had kadar
+sidebar_label: Peraturan had kadar
+sidebar_position: 1
+---
+
+## Had IP {#ip-limit}
+### Had IP HTTP {#http-ip-limit}
+Anda dibenarkan menghantar **600 permintaan dalam tetingkap 5 saat bagi setiap IP** secara lalai. Had ini terpakai kepada semua trafik yang dihalakan ke `api.hata.io`, `api.hata.io`, dan nama hos laman tempatan seperti `api.hata.io`.
+Jika anda menemui ralat **"403, access too frequent"**, ini menunjukkan bahawa IP anda telah melebihi kekerapan permintaan yang dibenarkan. Dalam kes ini, anda hendaklah menamatkan semua sesi HTTP dan menunggu sekurang-kurangnya 10 minit. Sekatan akan ditarik balik secara automatik.
+
+Kami tidak mengesyorkan anda menjalankan aplikasi pada tahap yang terlalu hampir dengan had ini, kerana aktiviti rangkaian yang luar biasa mungkin mengakibatkan
+pelanggaran had yang tidak dijangka.
+
+### Had IP WebSocket {#websocket-ip-limit}
+* Jangan wujudkan lebih daripada 500 sambungan dalam tetingkap 5 minit. Had ini terpakai kepada semua sambungan yang dihalakan ke `stream.hata.io` serta nama hos laman tempatan seperti `stream.hata.io`.
+* Jangan kerap menyambung dan memutuskan sambungan
+* Jangan wujudkan lebih daripada 1,000 sambungan bagi setiap IP untuk data pasaran. Had sambungan dikira secara berasingan untuk pasaran Spot, Linear, Inverse dan Opsyen
+
+## Had kadar API {#api-rate-limit}
+:::caution
+Jika anda menerima `"retCode": 10006, "retMsg": "Too many visits!"` dalam respons JSON, anda telah mencapai had kadar API.
+:::
+Had kadar API adalah berdasarkan **tetingkap masa bergolek bagi setiap saat dan UID**. Dengan kata lain, had dikira setiap saat bagi setiap UID.
+Setiap permintaan kepada API mengembalikan pengepala respons yang ditunjukkan dalam panel kod:
+* `X-Bapi-Limit-Status` - baki permintaan anda untuk endpoint semasa
+* `X-Bapi-Limit` - had semasa anda untuk endpoint semasa
+* `X-Bapi-Limit-Reset-Timestamp` - cap masa yang menunjukkan bila had permintaan anda ditetapkan semula jika anda telah melebihi rate_limit anda. Jika tidak, ini hanyalah cap masa semasa (mungkin tidak sama tepat dengan `timeNow`).
+
+> Contoh pengepala respons HTTP
+
+```http
+▶Response Headers
+Content-Type: application/json; charset=utf-8
+Content-Length: 141
+X-Bapi-Limit: 10
+X-Bapi-Limit-Status: 9
+X-Bapi-Limit-Reset-Timestamp: 1672738134824
+```
+
+### Jadual had kadar API {#api-rate-limit-table}
+#### Dagangan {#trade}
+<span class="blocky_table">
+<table border="0.8">
+    <tr>
+        <th rowSpan="2">Kaedah</th><th rowSpan="2">Laluan</th><th colSpan="4" align="center">UTA2.0 Pro</th><th rowSpan="2">boleh dinaik taraf</th>
+    </tr>
+    <tr>
+        <th>inverse</th><th>linear</th><th>option</th><th>spot</th>
+    </tr>
+    <tr>
+        <td rowSpan="9">POST</td><td>/v5/order/create</td><td colSpan="2" align="center">10/s</td><td align="center">10/s</td><td>20/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td>/v5/order/amend</td><td colSpan="2" align="center">10/s</td><td align="center">10/s</td><td align="center">10/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td>/v5/order/cancel</td><td colSpan="2" align="center">10/s</td><td align="center">10/s</td><td>20/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td>/v5/order/cancel-all</td><td colSpan="2" align="center">10/s</td><td align="center">1/s</td><td>20/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td>/v5/order/create-batch</td><td colSpan="2" align="center">10/s</td><td align="center">10/s</td><td align="center">20/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td>/v5/order/amend-batch</td><td colSpan="2" align="center">10/s</td><td align="center">10/s</td><td align="center">20/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td>/v5/order/cancel-batch</td><td colSpan="2" align="center">10/s</td><td align="center">10/s</td><td align="center">20/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td>/v5/order/disconnected-cancel-all</td><td colSpan="4" align="center">5/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/order/pre-check</td><td colSpan="2" align="center">10/s</td><td align="center">10/s</td><td>20/s</td><td align="center">Y</td>
+    </tr>
+    <tr>
+        <td rowSpan="4">GET</td><td>/v5/order/realtime</td><td colSpan="4" align="center">50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/order/history</td><td colSpan="4" align="center">50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/execution/list</td><td colSpan="4" align="center">50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/order/spot-borrow-check</td><td colSpan="3" align="center">-</td><td align="center">50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td rowSpan="19">POST</td><td>/v5/fcombobot/getlimit</td><td colSpan="2" align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/fcombobot/create</td><td colSpan="2" align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/fcombobot/close</td><td colSpan="2" align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/fcombobot/detail</td><td colSpan="2" align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/fgridbot/validate</td><td colSpan="2" align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/fgridbot/create</td><td colSpan="2" align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/fgridbot/close</td><td colSpan="2" align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/fgridbot/detail</td><td colSpan="2" align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/fmartingalebot/getlimit</td><td colSpan="2" align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/fmartingalebot/create</td><td colSpan="2" align="center">100/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/fmartingalebot/close</td><td colSpan="2" align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/fmartingalebot/detail</td><td colSpan="2" align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/grid/validate-input</td><td colSpan="3" align="center">-</td><td align="center">100/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/grid/create-grid</td><td colSpan="3" align="center">-</td><td align="center">3/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/grid/close-grid</td><td colSpan="3" align="center">-</td><td align="center">3/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/grid/query-grid-detail</td><td colSpan="3" align="center">-</td><td align="center">10/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/dca/create-bot</td><td colSpan="3" align="center">-</td><td align="center">3/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/dca/close-bot</td><td colSpan="3" align="center">-</td><td align="center">3/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/strategy/create</td><td colSpan="2" align="center">100/s</td><td align="center">-</td><td align="center">100/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td rowSpan="2">GET</td><td>/v5/strategy/list</td><td colSpan="2" align="center">200/s</td><td align="center">-</td><td align="center">200/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/strategy/order-list</td><td colSpan="2" align="center">200/s</td><td align="center">-</td><td align="center">200/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>POST</td><td>/v5/strategy/stop</td><td colSpan="2" align="center">100/s</td><td align="center">-</td><td align="center">100/s</td><td align="center">N</td>
+    </tr>
+</table>
+</span>
+
+#### Posisi {#position}
+<span class="blocky_table">
+<table border="0.8">
+    <tr>
+        <th rowSpan="2">Kaedah</th><th rowSpan="2">Laluan</th><th colSpan="4" align="center">UTA2.0 Pro</th><th rowSpan="2">boleh dinaik taraf</th>
+    </tr>
+    <tr>
+        <th>inverse</th><th>linear</th><th>option</th><th>spot</th>
+    </tr>
+    <tr>
+        <td rowSpan="4">GET</td><td>/v5/position/list</td><td colSpan="3" align="center">50/s</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/position/closed-pnl</td><td colSpan="2" align="center">50/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/position/get-closed-positions</td><td align="center">-</td><td align="center">-</td><td align="center">50/s</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/position/move-history</td><td colSpan="4" align="center">10/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td rowSpan="7">POST</td><td>/v5/position/set-leverage</td><td colSpan="2" align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/position/switch-mode</td><td align="center">-</td><td align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/position/trading-stop</td><td colSpan="3" align="center">10/s</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/position/set-auto-add-margin</td><td align="center">-</td><td align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/position/add-margin</td><td colSpan="2" align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/position/confirm-pending-mmr</td><td colSpan="2" align="center">10/s</td><td align="center">-</td><td align="center">-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/position/move-positions</td><td colSpan="4" align="center">10/s</td><td align="center">N</td>
+    </tr>
+</table>
+</span>
+
+#### Akaun {#account}
+<span class="blocky_table">
+<table border="0.8">
+    <tr>
+        <th>Kaedah</th><th>Laluan</th><th></th><th>Had</th><th>boleh dinaik taraf</th>
+    </tr>
+    <tr>
+        <td rowSpan="16">GET</td><td>/v5/account/wallet-balance</td><td>accountType=UNIFIED</td><td>50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/withdrawal</td><td></td><td>50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/borrow-history</td><td></td><td>50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/collateral-info</td><td></td><td>50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/coin-greeks</td><td></td><td>50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/transaction-log</td><td>accountType=UNIFIED</td><td>25/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/fee-rate</td><td></td><td>5/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/info</td><td></td><td>50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/instruments-info</td><td></td><td>10/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/mmp-state</td><td></td><td>-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/option-asset-info</td><td></td><td>-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/pay-info</td><td></td><td>50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/query-dcp-info</td><td></td><td>5/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/smp-group</td><td></td><td>5/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/trade-info-for-analysis</td><td></td><td>50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/user-setting-config</td><td></td><td>50/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td rowSpan="10">POST</td><td>/v5/account/mmp-modify</td><td></td><td>5/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/mmp-reset</td><td></td><td>5/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/quick-repayment</td><td></td><td>1/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/set-collateral-switch</td><td></td><td>-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/set-collateral-switch-batch</td><td></td><td>5/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/set-delta-mode</td><td></td><td>-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/set-hedging-mode</td><td></td><td>-</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/set-limit-px-action</td><td></td><td>10/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/set-margin-mode</td><td></td><td>5/s</td><td align="center">N</td>
+    </tr>
+    <tr>
+        <td>/v5/account/upgrade-to-uta</td><td></td><td>1/s</td><td align="center">N</td>
+    </tr>
+
+</table>
+</span>
+
+#### Aset {#asset}
+<span class="blocky_table">
+<table border="0.8">
+    <tr>
+        <th>Kaedah</th><th>Laluan</th><th>Had</th><th>boleh dinaik taraf</th>
+    </tr>
+    <tr>
+        <td rowSpan="30">GET</td><td>/v5/asset/transfer/query-transfer-coin-list</td><td>60 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/transfer/query-inter-transfer-list</td><td>60 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/transfer/query-sub-member-list</td><td>60 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/transfer/query-universal-transfer-list</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/transfer/query-account-coins-balance</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/transfer/query-account-coin-balance</td><td>450 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/asset-overview</td><td>50 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/withdraw/withdrawable-amount</td><td>300 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/deposit/query-record</td><td>100 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/deposit/query-sub-member-record</td><td>300 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/deposit/query-address</td><td>300 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/deposit/query-sub-member-address</td><td>300 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/withdraw/query-record</td><td>300 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/coin/query-info</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/exchange/order-record</td><td>600 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/exchange/query-coin-list</td><td>30 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/covert/small-balance-history</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/covert/small-balance-list</td><td>10 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/delivery-record</td><td>50 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/deposit/query-internal-record</td><td>300 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/fiat/balance-query</td><td>1000 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/fiat/query-coin-list</td><td>1000 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/fiat/trade-query</td><td>1000 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/fiat/query-trade-history</td><td>1000 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/fundinghistory</td><td>30 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/portfolio-margin</td><td>50 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/settlement-record</td><td>50 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/total-members-assets</td><td>50 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/withdraw/vasp/list</td><td>1 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/withdraw/query-address</td><td>300 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td rowSpan="11">POST</td><td>/v5/asset/transfer/inter-transfer</td><td>60 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/transfer/universal-transfer</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/withdraw/create</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/withdraw/cancel</td><td>60 req/min</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/exchange/quote-apply</td><td>20 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/exchange/convert-execute</td><td>20 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/covert/small-balance-execute</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/covert/get-quote</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/deposit/deposit-to-account</td><td>300 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/fiat/trade-execute</td><td>100 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/fiat/quote-apply</td><td>1000 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td rowSpan="3">GET</td><td>/v5/asset/exchange/convert-result-query</td><td>50 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/asset/exchange/query-convert-history</td><td>50 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/fiat/reference-price</td><td>1000 req/s</td><td>N</td>
+    </tr>
+</table>
+</span>
+
+#### Pengguna {#user}
+<span class="blocky_table">
+<table border="0.8">
+    <tr>
+        <th>Kaedah</th><th>Laluan</th><th>Had</th><th>boleh dinaik taraf</th>
+    </tr>
+    <tr>
+        <td rowSpan="7">POST</td><td>/v5/user/create-sub-member</td><td>1 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/create-sub-api</td><td>1 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/frozen-sub-member</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/update-api</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/update-sub-api</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/delete-api</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/delete-sub-api</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td rowSpan="3">GET</td><td>/v5/user/query-sub-members</td><td>10 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/query-api</td><td>10 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/aff-customer-info</td><td>10 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>POST</td><td>/v5/user/agreement</td><td>20 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td rowSpan="4">GET</td><td>/v5/user/submembers</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/escrow_sub_members</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/sub-apikeys</td><td>10 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>/v5/user/get-member-type</td><td>10 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>POST</td><td>/v5/user/del-submember</td><td>5 req/s</td><td>N</td>
+    </tr>
+    <tr>
+        <td>GET</td><td>/v5/user/invitation/referrals</td><td>10 req/s</td><td>N</td>
+    </tr>
+</table>
+</span>
+
+#### Dagangan margin spot {#spot-margin-trade}
+<span class="blocky_table">
+
+|Kaedah |Laluan |Had |Boleh dinaik taraf|
+|:----|:----:|----|----|
+|POST |[Togol dagangan margin](spot-margin-uta/switch-mode) | 5 req/s| N |
+|POST |[Tetapkan leveraj](spot-margin-uta/set-leverage) | 5 req/s| N |
+|GET |[Dapatkan status dan leveraj](spot-margin-uta/status) | 50 req/s| N |
+|GET |[Dapatkan amaun maksimum boleh pinjam](spot-margin-uta/max-borrowable) | 50 req/s| N |
+|GET |[Dapatkan keadaan syiling](spot-margin-uta/coinstate) | 50 req/s| N |
+|GET |[Dapatkan amaun tersedia untuk bayar balik](spot-margin-uta/repayment-available-amount) | 50 req/s| N |
+|POST |[Tetapkan mod bayar balik automatik](spot-margin-uta/set-auto-repay-mode) | 5 req/s| N |
+|GET |[Dapatkan mod bayar balik automatik](spot-margin-uta/get-auto-repay-mode) | 50 req/s| N |
+|GET |[Dapatkan maklumat liabiliti](spot-margin-uta/liability) | 5 req/s| N |
+
+</span>
+
+#### Dagangan spread {#spread-trading}
+<span class="blocky_table">
+
+|Kaedah |Laluan |Had |Boleh dinaik taraf|
+|:----|:----:|----|----|
+|POST |[Cipta pesanan](spread/trade/create-order) | 20 req/s| N |
+|POST |[Pinda pesanan](spread/trade/amend-order) | 20 req/s| N |
+|POST |[Batalkan pesanan](spread/trade/cancel-order) | 20 req/s| N |
+|POST |[Batalkan semua pesanan](spread/trade/cancel-all) | 5 req/s| N |
+|GET |[Dapatkan pesanan terbuka](spread/trade/open-order) | 50 req/s| N |
+|GET |[Dapatkan sejarah pesanan](spread/trade/order-history) | 50 req/s| N |
+|GET |[Dapatkan sejarah dagangan](spread/trade/trade-history) | 50 req/s| N |
+|GET |[Dapatkan kuantiti maksimum](spread/trade/max-qty) | 50 req/s | N |
+
+</span>
+
+## Arahan untuk endpoint kelompok {#instructions-for-batch-endpoints}
+:::tip
+Endpoint pesanan kelompok, yang merangkumi operasi mencipta, meminda dan membatalkan, mempunyai had kadarnya sendiri dan
+tidak berkongsi had tersebut dengan permintaan tunggal, *cth., katakan had kadar endpoint penciptaan pesanan tunggal ialah 100/s, dan endpoint penciptaan pesanan kelompok
+ialah 100/s, maka dalam kes ini, saya boleh membuat 200 pesanan linear dalam satu saat jika saya menggunakan kedua-dua endpoint untuk membuat pesanan*
+
+### Apabila category = linear spot atau inverse {#when-category--linear-spot-or-inverse}
+- Bagi API untuk mencipta/meminda/membatalkan pesanan secara kelompok, kekerapan API adalah selaras dengan konfigurasi semasa,
+tetapi penggunaan had dikira mengikut bilangan pesanan sebenar. (Bilangan penggunaan = bilangan
+permintaan * bilangan pesanan yang disertakan dalam satu permintaan), dan konfigurasi setiap barisan perniagaan adalah bebas antara satu sama lain.
+
+- API kelompok membenarkan 1-10 pesanan/permintaan. Contohnya, jika satu permintaan pesanan kelompok dibuat sekali dan mengandungi 5 pesanan,
+maka had permintaan akan digunakan sebanyak 5.
+
+- Jika sebahagian daripada kelompok pesanan terakhir yang diminta dalam 1s melebihi had, bahagian yang melebihi had akan gagal, dan
+bahagian yang tidak melebihi had akan berjaya. Contohnya, dalam 1 saat tersebut, baki had ialah 5, tetapi satu permintaan kelompok
+yang mengandungi 8 pesanan dibuat pada masa ini, maka 5 pesanan pertama akan berjaya dibuat, dan pesanan ke-6 hingga ke-8
+akan melaporkan ralat melebihi had, dan pesanan tersebut akan gagal.
+:::

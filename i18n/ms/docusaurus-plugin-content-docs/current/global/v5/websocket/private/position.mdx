@@ -1,0 +1,135 @@
+---
+title: Posisi
+sidebar_label: Posisi
+sidebar_position: 1
+---
+
+Langgan strim posisi untuk melihat perubahan pada data posisi anda dalam **masa nyata**.
+
+**Topik Semua-Dalam-Satu:** `position`<br/>
+**Topik Berkategori:** `position.linear`, `position.inverse`, `position.option`
+
+:::info
+* Topik Semua-Dalam-Satu dan Topik Berkategori **tidak boleh** berada dalam permintaan langganan yang sama
+* Topik Semua-Dalam-Satu: Membolehkan anda mendengar kemas kini WebSocket bagi semua kategori (linear, inverse, option)
+* Topik Berkategori: Membolehkan anda mendengar kemas kini WebSocket bagi kategori tertentu sahaja
+:::
+
+:::tip
+Setiap kali anda mencipta/meminda/membatalkan pesanan, topik posisi akan menjana mesej baharu (tanpa mengira sama ada terdapat perubahan sebenar)
+:::
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|id |string |ID mesej|
+|topic |string |Nama topik |
+|creationTime |number |Cap masa data dicipta (ms) |
+|data |array |Object |
+|> [category](../../enum#category) |string |Jenis produk `linear`, `inverse`, `option`|
+|> symbol |string |Nama simbol |
+|> side |string  |Sisi posisi. `Buy`: long, `Sell`: short<br/>mengembalikan rentetan kosong `""` untuk posisi kosong|
+|> size |string |Saiz posisi |
+|> [positionIdx](../../enum#positionidx) |integer |Digunakan untuk mengenal pasti posisi dalam mod posisi yang berbeza|
+|> positionValue |string |Nilai posisi |
+|> riskId |integer |ID peringkat risiko<br/>_untuk mod margin portfolio, medan ini mengembalikan 0, yang bermaksud peraturan had risiko tidak sah_ |
+|> riskLimitValue |string  | Nilai had risiko, menjadi tidak bermakna apabila peringkat had risiko automatik digunakan<br/>_untuk mod margin portfolio, medan ini mengembalikan 0, yang bermaksud peraturan had risiko tidak sah_ |
+|> entryPrice |string |Harga masuk purata <ul><li>Untuk USDC Perpetual & Futures, ini menunjukkan harga masuk purata, dan tidak akan berubah dengan penyelesaian sesi 8 jam</li></ul> |
+|> markPrice |string |Harga tanda |
+|> leverage | string  |Leveraj posisi<br/>_untuk mod margin portfolio, medan ini mengembalikan "", yang bermaksud peraturan leveraj tidak sah_|
+|> breakEvenPrice| string | Harga pulang modal, hanya untuk `linear`,`inverse`.  <ul><li> breakeven_price = (entry_price * qty - realized_pnl) / (qty - abs(qty) * max(kadar yuran taker, 0.00055))</li></ul>|
+|> autoAddMargin | integer |Sama ada hendak menambah margin secara automatik semasa menggunakan mod margin terasing <ul><li>`0`: false</li><li>`1`: true</li></ul> |
+|> positionIM | string  |Margin permulaan, nilai yang sama dengan `positionIMByMp`, sila ambil perhatian tentang perubahan ini [Pengiraan Margin Baharu: Pelarasan dan Implikasi](https://support.hata.io)<ul><li>Mod margin portfolio: mengembalikan ""</li></ul> |
+|> positionMM | string  |Margin penyelenggaraan, nilai yang sama dengan `positionMMByMp`<ul><li>Mod margin portfolio: mengembalikan ""</li></ul> |
+|> liqPrice | string  |Harga pembubaran posisi <ul><li>Margin terasing: <br/>ini ialah harga sebenar untuk posisi terasing dan silang, dan kekal `""` apabila liqPrice &lt;= minPrice atau liqPrice >= maxPrice</li><li>Margin silang:<br/>ini ialah harga <b>anggaran</b> untuk posisi silang(kerana mod bersepadu mengawal kadar risiko mengikut akaun), dan kekal `""` apabila liqPrice &lt;= minPrice atau liqPrice >= maxPrice</li></ul>_medan ini kosong untuk mod margin portfolio, dan tiada harga pembubaran akan diberikan_|
+|> takeProfit |string |Harga ambil untung |
+|> stopLoss |string |Harga henti rugi |
+|> trailingStop |string |Henti rugi jejak |
+|> unrealisedPnl |string |Untung dan rugi belum direalisasikan |
+|> curRealisedPnl | string  |PnL direalisasikan untuk posisi pegangan semasa|
+|> sessionAvgPrice | string  |Harga purata sesi kontrak USDC, angka yang sama dengan harga masuk purata yang ditunjukkan dalam UI web |
+|> delta | string  |Delta. Hanya dihantar apabila anda melanggan posisi opsyen. |
+|> gamma | string  |Gamma. Hanya dihantar apabila anda melanggan posisi opsyen.|
+|> vega | string  |Vega. Hanya dihantar apabila anda melanggan posisi opsyen.|
+|> theta | string  |Theta. Hanya dihantar apabila anda melanggan posisi opsyen.|
+|> netDeltaRatio | string  |Nisbah delta bersih. Delta opsyen dikecualikan daripada pengiraan. Pengiraan: `coinAccountSize = abs(longSize + shortSize)`, `coinBaseSize = max(longSize, abs(shortSize))`, `netDeltaRatio = coinAccountSize / coinBaseSize`. Memulangkan `""` jika mod delta neutral tidak didayakan. Panggil [POST /v5/account/set-delta-mode](../../account/set-delta-mode) untuk mendayakan mod delta neutral.|
+|> cumRealisedPnl | string  |PnL direalisasikan terkumpul <ul><li>Futures & Perpetual: P&L direalisasikan terkumpul sepanjang masa</li><li>Opsyen: P&L direalisasikan semasa anda memegang posisi tersebut</li></ul>|
+|> [positionStatus](../../enum#positionstatus) |string |Status posisi. `Normal`, `Liq`, `Adl` |
+|> [adlRankIndicator](../../enum#adlrankindicator) |integer |Penunjuk kedudukan nyahleveraj automatik. <a href="https://support.hata.io">Apakah nyahleveraj automatik?</a>|
+|> isReduceOnly |boolean |Berguna apabila Hata menurunkan had risiko <ul><li>`true`: Hanya dibenarkan untuk mengurangkan posisi. Anda boleh mempertimbangkan beberapa langkah, cth., menurunkan had risiko, mengurangkan leveraj atau posisi, menambah margin, atau membatalkan pesanan; selepas operasi ini, anda boleh memanggil endpoint [sahkan had risiko baharu](../../position/confirm-mmr#) untuk menyemak sama ada tanda reduceOnly pada posisi anda boleh dialih keluar</li><li>`false`: Tiada sekatan, dan ini bermaksud posisi anda berada di bawah had risiko apabila had risiko dilaraskan secara sistematik</li><li>Hanya bermakna untuk margin terasing & margin silang bagi Perpetual USDT, Perpetual USDC, Futures USDC, Perpetual Inverse dan Futures Inverse, tidak bermakna untuk yang lain</li></ul>|
+|> createdTime |string |Cap masa kali pertama posisi dicipta pada simbol ini (ms) |
+|> updatedTime |string |Cap masa data posisi dikemas kini (ms) |
+|> openTime | integer  |Cap masa posisi dibuka (ms), lalai: `0`|
+|> seq |long |Jujukan silang, digunakan untuk mengaitkan setiap pemenuhan dan setiap kemas kini posisi<ul><li>Simbol yang berbeza mungkin mempunyai seq yang sama, sila gunakan seq + symbol untuk menyemak keunikan</li><li>Memulangkan `"-1"` jika simbol tidak pernah didagangkan</li><li>Memulangkan seq yang dikemas kini oleh transaksi terakhir apabila terdapat tetapan seperti leveraj, had risiko</li></ul>|
+|> mmrSysUpdatedTime |string |Berguna apabila Hata menurunkan had risiko <ul><li>Apabila isReduceOnly=`true`: cap masa (ms) apabila MMR akan dilaraskan secara paksa oleh sistem</li>Apabila isReduceOnly=`false`: cap masa apabila MMR telah dilaraskan oleh sistem<ul><li>Cap masa semasa sistem beroperasi dikembalikan, dan jika anda beroperasi secara manual, tiada cap masa</li><li>Kekal `""` secara lalai; jika sebelum ini terdapat pelarasan sistem yang menurunkan had risiko, cap masa operasi sistem tersebut ditunjukkan</li><li>Hanya bermakna untuk margin terasing & margin silang bagi USDT Perpetual, USDC Perpetual, USDC Futures, Inverse Perpetual dan Inverse Futures, tidak bermakna untuk yang lain</li></ul></ul>|
+|> leverageSysUpdatedTime |string |Berguna apabila Hata menurunkan had risiko <ul><li>Apabila isReduceOnly=`true`: cap masa (ms) apabila leveraj akan dilaraskan secara paksa oleh sistem</li>Apabila isReduceOnly=`false`: cap masa apabila leveraj telah dilaraskan oleh sistem<ul><li>Cap masa semasa sistem beroperasi dikembalikan, dan jika anda beroperasi secara manual, tiada cap masa</li><li>Kekal `""` secara lalai; jika sebelum ini terdapat pelarasan sistem yang menurunkan had risiko, cap masa operasi sistem tersebut ditunjukkan</li><li>Hanya bermakna untuk margin terasing & margin silang bagi USDT Perpetual, USDC Perpetual, USDC Futures, Inverse Perpetual dan Inverse Futures, tidak bermakna untuk yang lain</li></ul></ul>|
+|> positionIMByMp | string  |Margin permulaan yang dikira mengikut harga tanda, nilai yang sama dengan `positionIM`<ul><li>Mod margin portfolio: mengembalikan ""</li></ul>|
+|> positionMMByMp | string  |Margin penyelenggaraan yang dikira mengikut harga tanda, nilai yang sama dengan `positionMM`<ul><li>Mod margin portfolio: mengembalikan ""</li></ul> |
+|> tpslMode | string  |**Tidak digunakan lagi**, sentiasa "Full"|
+|> bustPrice | string  |**Tidak digunakan lagi**, sentiasa `""`|
+|> positionBalance | string  |**Tidak digunakan lagi**, boleh rujuk medan `positionIM` atau `positionIMByMp`|
+|> tradeMode | integer |**Tidak digunakan lagi**, sentiasa `0`, semak [Dapatkan maklumat akaun](/global/v5/account/account-info) untuk mengetahui mod margin|
+
+### Contoh langganan {#subscribe-example}
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "position"
+    ]
+}
+```
+
+
+
+### Contoh strim {#stream-example}
+
+```json
+{
+    "id": "1003076014fb7eedb-c7e6-45d6-a8c1-270f0169171a",
+    "topic": "position",
+    "creationTime": 1697682317044,
+    "data": [
+        {
+            "positionIdx": 2,
+            "tradeMode": 0,
+            "riskId": 1,
+            "riskLimitValue": "2000000",
+            "symbol": "BTCUSDT",
+            "side": "",
+            "size": "0",
+            "entryPrice": "0",
+            "leverage": "10",
+            "breakEvenPrice":"93556.73034991",
+            "positionValue": "0",
+            "positionBalance": "0",
+            "markPrice": "28184.5",
+            "positionIM": "0",
+            "positionIMByMp": "0",
+            "positionMM": "0",
+            "positionMMByMp": "0",
+            "takeProfit": "0",
+            "stopLoss": "0",
+            "trailingStop": "0",
+            "unrealisedPnl": "0",
+            "curRealisedPnl": "1.26",
+            "cumRealisedPnl": "-25.06579337",
+            "sessionAvgPrice": "0",
+            "createdTime": "1694402496913",
+            "updatedTime": "1697682317038",
+            "tpslMode": "Full",
+            "liqPrice": "0",
+            "bustPrice": "",
+            "category": "linear",
+            "positionStatus": "Normal",
+            "adlRankIndicator": 0,
+            "autoAddMargin": 0,
+            "leverageSysUpdatedTime": "",
+            "mmrSysUpdatedTime": "",
+            "seq": 8327597863,
+            "isReduceOnly": false
+        }
+    ]
+}
+```
+

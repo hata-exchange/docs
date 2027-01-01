@@ -1,0 +1,93 @@
+---
+title: 查询钱包余额
+sidebar_label: 查询钱包余额
+sidebar_position: 1
+---
+获取统一账户钱包余额, 查询各个币种的资产信息. 默认不返回资产或负债为0的币种信息。
+
+:::info
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/account/wallet-balance" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[accountType](../enum#accounttype) |**true** |string |账户类型 `UNIFIED` <ul><li>要查询资金账户余额, 可以使用这个[接口](../asset/balance/all-balance)</li></ul> |
+|coin |false |string |币种名称 <ul><li>不传则返回非零资产信息</li><li>可以传多个币进行查询，以逗号分隔，例如 `BTC,MYR`</li></ul>|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |Object |
+|> accountType |string |账户类型 |
+|> totalEquity |string |总净值为账户中每个币种资产净值的法币估值之和 (MYR): ∑Asset Equity By MYR value of each asset|
+|> totalWalletBalance |string |账户维度换算成usd的钱包余额: ∑Asset Wallet Balance By MYR value of each asset|
+|> totalAvailableBalance |string |账户可用余额（MYR）|
+|> coin |arrays |币种列表|
+|>> coin |string |币种名称，例如 BTC, ETH, MYR|
+|>> equity |string |币种权益|
+|>> myrValue |string |币种的 MYR 价值|
+|>> walletBalance |string |当前币种的钱包余额|
+|>> locked |string |现货挂单冻结金额 |
+|>> unrealisedPnl |string |以当前币种结算的所有仓位的未结盈亏之和|
+|>> cumRealisedPnl |string |以当前币种结算的所有仓位的累计已结盈亏之和|
+|>> bonus |string |体验金|
+|>> availableToWithdraw |string |可划转余额。参见 [查询可划转余额](/my/v5/account/unified-trans-amnt)|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/wallet-balance?accountType=UNIFIED&coin=BTC HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672125440406
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "totalEquity": "18070.32797922",
+                "accountType": "UNIFIED",
+                "totalAvailableBalance": "17887.72614237",
+                "totalWalletBalance": "18070.43799271",
+                "coin": [
+                    {
+                        "bonus": "0",
+                        "availableToWithdraw": "0",
+                        "equity": "0",
+                        "myrValue": "0",
+                        "unrealisedPnl": "0",
+                        "walletBalance": "0",
+                        "cumRealisedPnl": "0",
+                        "locked": "0",
+                        "coin": "BTC"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672125441042
+}
+```

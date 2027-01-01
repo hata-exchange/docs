@@ -1,0 +1,91 @@
+---
+title: 执行卖出
+sidebar_label: 执行卖出
+sidebar_position: 6
+---
+
+执行预测市场结果代币份额的卖出委托，将份额兑换为 USDC。
+
+:::info
+- 必须先调用 [获取撮合引擎状态](engine-status) 确认引擎可用
+- 必须先调用 [获取持仓列表](position-list) 确认持仓存在并查看可用 `shares`
+- 必须先调用 [获取委托预估](order-estimate) 预览卖出委托
+- 必须向用户展示预估结果并取得明确确认后，方可调用本接口
+- 第一阶段仅支持 `orderType=1`（FOK）——无法完全成交的委托将被取消
+- `size` 为份额数量，非 USDC 金额
+- `200` 响应仅表示委托已受理，请调用 [获取委托记录](order-list) 查询最终成交状态
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/prediction/sell" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|tokenId |**true** |string |要卖出的结果代币 ID（从 [获取持仓列表](position-list) 获取）|
+|size |**true** |string |卖出的份额数量（正数字符串）|
+|orderType |**true** |integer |委托类型。参考 [predictionOrderType](../../enum#predictionordertype-prediction-market--order-type)。第一阶段：`1`（FOK）|
+|slippage |**true** |string |最大可接受滑点（小数）。`0.05` = 5% 容忍度|
+|eventId |**true** |string |代币对应的赛事 ID|
+|toTokenCode |false |string |目标代币代码，第一阶段固定为 `USDC`|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|orderNo |string |委托号。请调用 [获取委托记录](order-list) 查询成交状态|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/prediction/sell HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "tokenId": "token_yes_123",
+    "size": "50",
+    "orderType": 1,
+    "slippage": "0.05",
+    "eventId": "event_123",
+    "toTokenCode": "USDC"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderNo": "ord_sell_20240101_001"
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

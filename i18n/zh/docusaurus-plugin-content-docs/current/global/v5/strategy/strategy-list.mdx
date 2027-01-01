@@ -1,0 +1,167 @@
+---
+title: 查询策略列表
+sidebar_label: 查询策略列表
+sidebar_position: 2
+---
+查询策略列表。支持依策略 ID、交易对、状态、产品类型及策略类型进行筛选。您也可以通过订阅[strategy](../websocket/private/strategy)流获得实时更新
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/strategy/list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|strategyId |false |string |策略 ID（精确匹配） |
+|symbol |false |string |交易对名称，例如 `BTCUSDT` |
+|status |false |string |策略状态。`2`：执行中，`3`：已终止，`4`：已终止但订单还未成交, `5`：已暂停，`6`：待触发 |
+|category |false |string |产品类型。`UTA_USDT`、`UTA_USDC`、`UTA_USDC_FUTURE`、`UTA_SPOT`、`UTA_INVERSE`、`UTA_INVERSE_FUTURE`、`UTA_USDT_FUTURE` |
+|strategyType |false |string |策略类型。`twap`、`chaseOrder`、`iceberg`、`pov` |
+|beginTimeE0 |false |int64 |起始时间（Unix 时间戳，秒） |
+|endTimeE0 |false |int64 |结束时间（Unix 时间戳，秒） |
+|pageSize |false |integer |每页数据笔数。默认：`20`，最大：`50` |
+|cursor |false |string |分页游标，从上一次响应中返回 |
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|list |array |对象 |
+|> strategyId |string |策略 ID（UUID 格式） |
+|> category |string |产品类型 |
+|> symbol |string |交易对名称 |
+|> side |string |`Buy`、`Sell` |
+|> size |string |总下单数量 |
+|> strategyType |string |策略类型。`twap`、`chaseOrder`、`iceberg`、`pov` |
+|> status |integer |策略状态。`2`：执行中，`3`：已终止，`4`：已终止但订单还未成交，`5`：已暂停，`6`：待触发 |
+|> executedSize |string |已成交数量 |
+|> executedAvgPrice |string |平均成交价格 |
+|> executedStartTimeE3 |int64 |执行开始时间（毫秒） |
+|> executedEndTimeE3 |int64 |执行结束时间（毫秒）。`0` 表示尚未结束 |
+|> createdTimeE3 |int64 |策略创建时间（毫秒） |
+|> updatedTimeE3 |int64 |策略最后更新时间（毫秒） |
+|> reduceOnly |boolean |是否为只减仓订单 |
+|> triggerPrice |string |触发价格 |
+|> isTriggered |boolean |策略是否已被触发 |
+|> leverageType |integer |杠杆类型。`0`：普通，`1`：借贷 |
+|> terminateType |integer |终止原因代码。`0`：未知，`1`：用户停止，`2`：正常完成，`3`：余额不足，`4`：持仓模式变更，`5`：UID 被封禁，`6`：触发强平，`7`：只减仓但无持仓，`8`：升级至 UTA，`9`：OI 超限，`10`：用户交易被禁，`11`：超过风险限额，`12`：交易对交割停止，`13`：交易对下架，`14`：连续下单失败，`15`：缺少模板参数，`16`：信号延迟，`17`：交易对不匹配，`18`：超出最大追踪价格，`19`：子订单数量超限，`20`：订单已取消，`21`：超出最大风险限额，`22`：风险限额最大杠杆超限，`23`：币种非抵押品，`24`：达到限价，`25`：只减仓状态下有待处理的 UTA 升级，`26`：用户处于冷静期 |
+|> terminateRemark |string |终止原因说明 |
+|> triggerCount |integer |触发尝试次数 |
+|> tradingCount |integer |实际下单笔数 |
+|> realizedPnl |string |已实现盈亏（仅合约） |
+|> strategyName |string |策略自订名称 |
+|> strategyPrefer |string |执行偏好。`limit`、`priceSpeedBalance`、`fastestExecution`、`quickExecution` |
+|> duration |integer |计划总执行时间（秒）。_仅 TWAP/POV_ |
+|> executedDuration |integer |实际已执行时间（秒）。_仅 TWAP/POV_ |
+|> isRandom |boolean |是否启用子订单数量随机化。_仅 TWAP_ |
+|> interval |integer |子订单挂出间隔（秒）。_仅 TWAP/POV_ |
+|> limitPrice |string |固定限价。订单不会在此价格以外挂出 |
+|> chasePercentE4 |int64 |追踪价格偏移（基点，1/10000）。_Chase / Iceberg_ |
+|> chaseDistance |string |追踪价格距离（绝对值）。_Chase / Iceberg_ |
+|> maxChasePrice |string |最大追踪价格保护。_Chase / Iceberg_ |
+|> chaseOrderPrice |string |当前追踪委托价格（实时）。_仅 Chase_ |
+|> chasePrice |string |追踪委托的参考价格方向，例如 `Bid1`、`Ask1`。_Chase / Iceberg_ |
+|> postOnly |integer |挂单模式。`0`：允许吃单，`1`：仅挂单。_仅 Iceberg_ |
+|> isRebalance |boolean |是否启用再平衡 |
+|> orderType |integer |订单类型。`1`：市价单，`2`：限价单 |
+|> orderPriceOffset |string |限价单价格偏移百分比。_仅 TWAP_ |
+|> strategySl |string |策略止损价格 |
+|> strategyTp |string |策略止盈价格 |
+|> arbitrageOrders |array |关联套利订单列表 |
+|> positionValue |string |总持仓价值 |
+|> filledPositionValue |string |已成交持仓价值 |
+|> mode |string |执行模式, `TradeVolume` `OppositeSideLiquidity` `SameSideLiquidity`, _仅 POV_ |
+|> participationRate |string |参与率, _仅 POV_|
+|> referenceWindow |string |历史成交量的参考窗口, _仅 POV_|
+|> depthReference |string |参考深度, _仅 POV_|
+|nextCursor |string |下一页游标。空字符串表示无更多数据 |
+|prevCursor |string |上一页游标 |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/strategy/list?strategyId=119b6211-2611-461b-be5e-5ac557099e82 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773718018000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "strategyId": "119b6211-2611-461b-be5e-5ac557099e82",
+                "category": "UTA_USDT",
+                "symbol": "BTCUSDT",
+                "side": "Buy",
+                "size": "0.05",
+                "duration": 1560,
+                "status": 3,
+                "executedDuration": 1608,
+                "executedSize": "0.046",
+                "executedAvgPrice": "76695.48",
+                "executedStartTimeE3": "1773711467045",
+                "executedEndTimeE3": "1773713075628",
+                "createdTimeE3": "1773711467045",
+                "updatedTimeE3": "1773713075628",
+                "isRandom": false,
+                "limitPrice": "",
+                "reduceOnly": false,
+                "terminateType": 2,
+                "terminateRemark": "RunningStop",
+                "strategyName": "",
+                "triggerCount": "26",
+                "tradingCount": "0",
+                "realizedPnl": "0",
+                "strategyType": "twap",
+                "chasePrice": "Bid1",
+                "chasePercentE4": "0",
+                "chaseDistance": "0",
+                "maxChasePrice": "",
+                "chaseOrderPrice": "",
+                "arbitrageOrders": [],
+                "strategyPrefer": "quickExecution",
+                "isRebalance": false,
+                "interval": 60,
+                "leverageType": 0,
+                "postOnly": 0,
+                "triggerPrice": "0",
+                "isTriggered": false,
+                "strategyTp": "",
+                "strategySl": "",
+                "orderType": "UNKNOWN",
+                "orderPriceOffset": "",
+                "positionValue": "",
+                "filledPositionValue": ""
+            }
+        ],
+        "nextCursor": "",
+        "prevCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1774583153599
+}
+```

@@ -1,0 +1,82 @@
+---
+title: 查询定期借贷可借额度
+sidebar_label: 查询定期借贷可借额度
+sidebar_position: 20
+---
+查询指定币种、借款期限及年化利率下的定期借贷可借额度。返回值 = min（平台可出借总额，UTA 用户剩余借币上限，[查询持仓层级](position-tiers)中当前杠杆档位的 `borrowLimit`），向下取整至借币精度。
+
+:::info
+- 仅支持统一账户
+- `currency`、`term`、`annualRate` 三个参数均为必填
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/fixed-available-inventory" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency |**true** |string |币种名称，仅大写。如 `USDT`、`BTC` |
+|term |**true** |string |借款天数。如 `7`、`14`、`30`、`90`、`180` |
+|annualRate |**true** |string |年化利率。如 `0.02` 表示 2% |
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|currency |string |币种名称 |
+|term |string |借款天数 |
+|annualRate |string |年化利率 |
+|availableInventory |string |可借额度。显示值 = min（平台可出借总额，UTA 用户剩余借币上限，[查询持仓层级](position-tiers)中当前杠杆档位的 `borrowLimit`）|
+|updateTime |string |最后更新时间戳（秒）|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/fixed-available-inventory?currency=USDT&term=7&annualRate=0.02 HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1699272487000
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 返回示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "currency": "USDT",
+        "term": "7",
+        "annualRate": "0.02",
+        "availableInventory": "500000",
+        "updateTime": "1699272487"
+    },
+    "retExtInfo": {},
+    "time": 1672221263862
+}
+```

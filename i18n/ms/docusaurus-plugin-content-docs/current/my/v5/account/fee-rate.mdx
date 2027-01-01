@@ -1,0 +1,66 @@
+---
+title: Dapatkan kadar yuran
+sidebar_label: Dapatkan kadar yuran
+sidebar_position: 7
+---
+Dapatkan kadar yuran dagangan.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/account/fee-rate" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|category |**true** |string |Jenis produk. `spot`|
+|symbol |false |string |Nama simbol, seperti `BTCMYR`, huruf besar sahaja|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|category |string |Jenis produk. `spot`.|
+|list |array |Object |
+|> symbol |string |Nama simbol|
+|> takerFeeRate |string |Kadar yuran taker|
+|> makerFeeRate |string |Kadar yuran maker|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/fee-rate?symbol=ETHMYR HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1676360412362
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "symbol": "ETHMYR",
+                "takerFeeRate": "0.0006",
+                "makerFeeRate": "0.0001"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1676360412576
+}
+```

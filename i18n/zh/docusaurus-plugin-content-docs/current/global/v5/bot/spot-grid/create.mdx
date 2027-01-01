@@ -1,0 +1,99 @@
+---
+title: 创建网格机器人
+sidebar_label: 创建现货网格机器人
+sidebar_position: 2
+---
+
+创建一个新的现货网格交易机器人，指定交易对、价格范围、网格数量及投资金额。
+
+:::info
+- **前置条件：**<br/>
+在调用本端点前，请先调用[验证现货网格输入](./validate-input)，确保参数在有效范围内。<br/>
+用户必须完成身份验证及 KYC 合规审核。
+
+- **投资模式（`invest_mode`）：**<br/>
+`0`：仅报价币（默认）— 以报价币种投资（例如 USDT）<br/>
+`1`：仅基础币 — 以基础币种投资（例如 BTC）<br/>
+`2`：基础币 + 报价币 — 跨两种币种分配投资
+
+- **网格追踪（`enable_trailing`）：**<br/>
+启用后，网格随价格自动移动。要求 `cell_number >= 5`。
+
+- **响应 `grid_id`：**<br/>
+成功时返回，用于后续[查询详情](./get-detail)和[关闭](./close)操作。
+
+- **频率限制：**<br/>
+每个 UID 每秒最多 3 次请求。
+
+- **受合规管控及 KYC 验证约束。**<br/>
+若用户被封禁（status_code=421），`ban_reason_text` 提供本地化说明。
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/grid/create-grid" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----------|:---------|:-----|------|
+|symbol |**true** |string |交易对名称，仅大写（例如 `BTCUSDT`）|
+|max_price |**true** |string |网格价格范围上限（小数字符串）|
+|min_price |**true** |string |网格价格范围下限（小数字符串）|
+|cell_number |**true** |integer |网格间隔数量，最小为 2|
+|invest_mode |false |integer |投资模式。`0`：仅报价币（默认），`1`：仅基础币，`2`：基础币+报价币|
+|base_investment |false |string |基础币种投资金额（小数字符串）。`invest_mode` 为 `1` 或 `2` 时**必填**|
+|quote_investment |false |string |报价币种投资金额（小数字符串）。`invest_mode` 为 `0` 或 `2` 时**必填**|
+|entry_price |false |string |入场触发价格（小数字符串），市场价格到达此水平时机器人启动|
+|stop_loss_price |false |string |止损触发价格（小数字符串）|
+|take_profit_price |false |string |止盈触发价格（小数字符串）|
+|ts_percent |false |string |移动止损回拨比例，范围 `[0, 0.99]`（例如 `"0.05"` 表示 5%）|
+|enable_trailing |false |boolean |启用网格追踪（自动移动）。要求 `cell_number >= 5`。默认：`false`|
+|limit_up_price |false |string |网格追踪上限价格（小数字符串），`enable_trailing`=`true` 时使用|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----------|:-----|------|
+|status_code |integer |`200` = 成功，`421` = 用户被封禁|
+|grid_id |integer |已创建的网格机器人 ID，用于后续查询和关闭操作|
+|ban_reason_text |string |用户语言的封禁原因，仅当 `status_code=421` 时返回|
+|debug_msg |string |调试信息（仅测试网）|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/grid/create-grid HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "symbol": "MNTUSDT",
+    "max_price": "1.0968",
+    "min_price": "0.3656",
+    "quote_investment": "200",
+    "base_investment": "",
+    "invest_mode": 0,
+    "cell_number": 50
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "status_code": 200,
+        "debug_msg": "",
+        "grid_id": "612340768081708828",
+        "ban_reason_text": ""
+    },
+    "retExtInfo": {},
+    "time": 1774513139729
+}
+```

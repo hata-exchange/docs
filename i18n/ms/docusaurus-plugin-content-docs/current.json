@@ -1,0 +1,250 @@
+{
+  "version.label": {
+    "message": "Seterusnya",
+    "description": "The label for version current"
+  },
+  "sidebar.mySideBar.category.Hata Platform": {
+    "message": "Platform Hata",
+    "description": "The label for category 'Hata Platform' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Market": {
+    "message": "Pasaran",
+    "description": "The label for category 'Market' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Trade": {
+    "message": "Dagangan",
+    "description": "The label for category 'Trade' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Bot": {
+    "message": "Bot",
+    "description": "The label for category 'Bot' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Spot Grid": {
+    "message": "Grid Spot",
+    "description": "The label for category 'Spot Grid' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.DCA": {
+    "message": "DCA",
+    "description": "The label for category 'DCA' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Strategy": {
+    "message": "Strategi",
+    "description": "The label for category 'Strategy' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Account": {
+    "message": "Akaun",
+    "description": "The label for category 'Account' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Asset": {
+    "message": "Aset",
+    "description": "The label for category 'Asset' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Balances": {
+    "message": "Baki",
+    "description": "The label for category 'Balances' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Transfer": {
+    "message": "Pindahan",
+    "description": "The label for category 'Transfer' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Deposit": {
+    "message": "Deposit",
+    "description": "The label for category 'Deposit' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Withdraw": {
+    "message": "Pengeluaran",
+    "description": "The label for category 'Withdraw' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.User": {
+    "message": "Pengguna",
+    "description": "The label for category 'User' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Affiliate": {
+    "message": "Rakan gabungan",
+    "description": "The label for category 'Affiliate' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Finance": {
+    "message": "Kewangan",
+    "description": "The label for category 'Finance' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Earn": {
+    "message": "Jana",
+    "description": "The label for category 'Earn' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.On-Chain Earn": {
+    "message": "Jana Atas Rantaian",
+    "description": "The label for category 'On-Chain Earn' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.WebSocket Stream": {
+    "message": "Strim WebSocket",
+    "description": "The label for category 'WebSocket Stream' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Public": {
+    "message": "Awam",
+    "description": "The label for category 'Public' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Private": {
+    "message": "Peribadi",
+    "description": "The label for category 'Private' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.WebSocketTrade": {
+    "message": "Dagangan",
+    "description": "The label for category 'Trade' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.Rate Limit": {
+    "message": "Had kadar",
+    "description": "The label for category 'Rate Limit' in sidebar 'mySideBar'"
+  },
+  "sidebar.mySideBar.category.API Rate Limit Rules for PROs": {
+    "message": "Peraturan had kadar API untuk PRO",
+    "description": "The label for category 'API Rate Limit Rules for PROs' in sidebar 'mySideBar'"
+  },
+  "sidebar.globalSideBar.category.Hata Platform": {
+    "message": "Platform Hata",
+    "description": "The label for category 'Hata Platform' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Market": {
+    "message": "Pasaran",
+    "description": "The label for category 'Market' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Trade": {
+    "message": "Dagangan",
+    "description": "The label for category 'Trade' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Bot": {
+    "message": "Bot",
+    "description": "The label for category 'Bot' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Futures Combo": {
+    "message": "Kombo Futures",
+    "description": "The label for category 'Futures Combo' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Futures Grid": {
+    "message": "Grid Futures",
+    "description": "The label for category 'Futures Grid' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Futures Martingale": {
+    "message": "Martingale Futures",
+    "description": "The label for category 'Futures Martingale' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Spot Grid": {
+    "message": "Grid Spot",
+    "description": "The label for category 'Spot Grid' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.DCA": {
+    "message": "DCA",
+    "description": "The label for category 'DCA' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Strategy": {
+    "message": "Strategi",
+    "description": "The label for category 'Strategy' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Spot Margin Trade": {
+    "message": "Dagangan margin spot",
+    "description": "The label for category 'Spot Margin Trade' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Position": {
+    "message": "Posisi",
+    "description": "The label for category 'Position' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Account": {
+    "message": "Akaun",
+    "description": "The label for category 'Account' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Asset": {
+    "message": "Aset",
+    "description": "The label for category 'Asset' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Balances": {
+    "message": "Baki",
+    "description": "The label for category 'Balances' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Transfer": {
+    "message": "Pindahan",
+    "description": "The label for category 'Transfer' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Deposit": {
+    "message": "Deposit",
+    "description": "The label for category 'Deposit' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Withdraw": {
+    "message": "Pengeluaran",
+    "description": "The label for category 'Withdraw' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Convert": {
+    "message": "Tukar",
+    "description": "The label for category 'Convert' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Convert Small Balances": {
+    "message": "Tukar baki kecil",
+    "description": "The label for category 'Convert Small Balances' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Fiat-Convert": {
+    "message": "Tukaran Fiat",
+    "description": "The label for category 'Fiat-Convert' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.User": {
+    "message": "Pengguna",
+    "description": "The label for category 'User' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Affiliate": {
+    "message": "Rakan gabungan",
+    "description": "The label for category 'Affiliate' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Finance": {
+    "message": "Kewangan",
+    "description": "The label for category 'Finance' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Earn": {
+    "message": "Jana",
+    "description": "The label for category 'Earn' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Easy & On-Chain Earn": {
+    "message": "Jana Mudah & Atas Rantaian",
+    "description": "The label for category 'Easy & On-Chain Earn' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Fixed Saving": {
+    "message": "Simpanan Tetap",
+    "description": "The label for category 'Fixed Saving' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Hold To Earn": {
+    "message": "Pegang untuk Jana",
+    "description": "The label for category 'Hold To Earn' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Spot X": {
+    "message": "Spot X",
+    "description": "The label for category 'Spot X' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Puzzle": {
+    "message": "Puzzle",
+    "description": "The label for category 'Puzzle' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Token Splash": {
+    "message": "Token Splash",
+    "description": "The label for category 'Token Splash' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.WebSocket Stream": {
+    "message": "Strim WebSocket",
+    "description": "The label for category 'WebSocket Stream' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Public": {
+    "message": "Awam",
+    "description": "The label for category 'Public' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Private": {
+    "message": "Peribadi",
+    "description": "The label for category 'Private' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.WebSocketTrade": {
+    "message": "Dagangan",
+    "description": "The label for category 'Trade' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.Rate Limit": {
+    "message": "Had kadar",
+    "description": "The label for category 'Rate Limit' in sidebar 'globalSideBar'"
+  },
+  "sidebar.globalSideBar.category.API Rate Limit Rules for PROs": {
+    "message": "Peraturan had kadar API untuk PRO",
+    "description": "The label for category 'API Rate Limit Rules for PROs' in sidebar 'globalSideBar'"
+  }
+}

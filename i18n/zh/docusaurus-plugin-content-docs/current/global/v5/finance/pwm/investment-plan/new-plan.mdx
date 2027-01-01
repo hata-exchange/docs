@@ -1,0 +1,156 @@
+---
+title: 查询待投资计划详情
+sidebar_label: 查询待投资计划详情
+sidebar_position: 2
+---
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/pwm/investment-plan/new-plan" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|planId|**true**|string|投资计划ID（须为 `PendingSubscription` 状态）|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|planId|string|投资计划唯一标识|
+|planName|string|投资计划名称|
+|planType|string|计划类型：`stable` / `advanced`|
+|status|string|计划状态，固定为 `PendingSubscription`|
+|source|string|创建来源：`consultant` / `direct` / `institution`|
+|totalConfiguredAmountUsd|string|计划配置的总投资金额（USD估值）|
+|products|object|各产品类别配置详情|
+|> multiCoinsEarning|object|活期理财配置|
+|>> configuredAmountUsd|string|该类别配置金额（USD）|
+|>> items|array|产品配置列表|
+|>>> category|string|产品类型|
+|>>> productId|string|产品ID|
+|>>> coin|string|币种|
+|>>> configuredAmount|string|配置的投资金额（本位币）|
+|>>> apr|string|当前年化收益率（参考值）|
+|> fixedYield|object|固定收益配置|
+|>> configuredAmountUsd|string|该类别配置金额（USD）|
+|>> items|array|产品配置列表|
+|>>> category|string|产品类型|
+|>>> productId|string|产品ID|
+|>>> coin|string|币种|
+|>>> configuredAmount|string|配置的投资金额（本位币）|
+|>>> apr|string|年化收益率|
+|>>> duration|int|锁定期天数|
+|> equityFunds|object|净值型基金配置|
+|>> configuredAmountUsd|string|该类别配置金额（USD）|
+|>> items|array|基金配置列表|
+|>>> category|string|产品类型|
+|>>> productId|string|基金ID|
+|>>> fundName|string|基金名称|
+|>>> coin|string|基金计价币种|
+|>>> configuredAmount|string|配置的投资金额（本位币）|
+|>>> tags|array[string]|基金标签|
+|>>> introduction|object|基金简介信息|
+|>>>> description|string|基金简介描述文案（英文版）|
+|>>>> historicalYieldRateMax|string|历史收益率上界|
+|>>>> historicalYieldRateMin|string|历史收益率下界|
+|>>>> sharpRatio|string|夏普比率|
+|>>>> maxDrawback|string|最大回撤（负数）|
+|>>>> lockupPeriod|string|锁仓周期描述（英文版）|
+|> onchainEarn|object|链上赚币配置|
+|>> configuredAmountUsd|string|该类别配置金额（USD）|
+|>> items|array|产品配置列表|
+|>>> category|string|产品类型|
+|>>> productId|string|产品ID|
+|>>> coin|string|币种|
+|>>> configuredAmount|string|配置的投资金额（本位币）|
+|>>> apr|string|当前年化收益率（参考值）|
+|createdTime|string|计划创建时间戳（毫秒）|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/pwm/investment-plan/new-plan?planId=10003 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "result": {
+        "planId": "10003",
+        "planName": "Aggressive Growth Plan",
+        "planType": "advanced",
+        "status": "PendingSubscription",
+        "source": "consultant",
+        "totalConfiguredAmountUsd": "500000.00",
+        "products": {
+            "multiCoinsEarning": {
+                "configuredAmountUsd": "100000.00",
+                "items": [
+                    {
+                        "category": "flexibleSavings",
+                        "productId": "430",
+                        "coin": "USDT",
+                        "configuredAmount": "100000.00",
+                        "apr": "0.05"
+                    }
+                ]
+            },
+            "fixedYield": {
+                "configuredAmountUsd": "80000.00",
+                "items": [
+                    {
+                        "category": "fundPoolPremium",
+                        "productId": "430",
+                        "coin": "USDT",
+                        "configuredAmount": "80000.00",
+                        "apr": "0.08",
+                        "duration": 30
+                    }
+                ]
+            },
+            "equityFunds": {
+                "configuredAmountUsd": "270000.00",
+                "items": [
+                    {
+                        "category": "equityFund",
+                        "productId": "2005",
+                        "fundName": "Market Neutral Alpha",
+                        "coin": "USDT",
+                        "configuredAmount": "270000.00",
+                        "tags": ["Delta Neutral", "Funding Rate"],
+                        "introduction": {
+                            "description": "A market-neutral strategy fund that generates stable returns through long-short hedging",
+                            "historicalYieldRateMax": "0.15",
+                            "historicalYieldRateMin": "0.08",
+                            "sharpRatio": "2.3",
+                            "maxDrawback": "-0.035",
+                            "lockupPeriod": "30 days"
+                        }
+                    }
+                ]
+            },
+            "onchainEarn": {
+                "configuredAmountUsd": "50000.00",
+                "items": [
+                    {
+                        "category": "onchainEarn",
+                        "productId": "430",
+                        "coin": "USDT",
+                        "configuredAmount": "50000.00",
+                        "apr": "0.075"
+                    }
+                ]
+            }
+        },
+        "createdTime": "1700800000000"
+    }
+}
+```

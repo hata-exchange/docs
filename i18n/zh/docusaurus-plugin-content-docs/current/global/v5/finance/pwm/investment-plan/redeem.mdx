@@ -1,0 +1,74 @@
+---
+title: 赎回
+sidebar_label: 赎回
+sidebar_position: 8
+---
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/pwm/investment-plan/redeem" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|planId|**true**|string|投资计划ID|
+|category|**true**|string|产品类型|
+|productId|**true**|string|产品ID（基金产品传 `fundId`）|
+|shares|条件必填|string|赎回份额数量（基金产品时必填）|
+|amount|条件必填|string|赎回金额（非基金产品时必填）|
+|orderLinkId|**true**|string|用户自定义订单ID，最长36字符，用于防重|
+|positionId|条件必填|string|赎回的仓位ID（FundPool 及 On-chain Earn 产品必填）|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|orderId|string|赎回订单ID|
+|planId|string|投资计划ID|
+|category|string|产品类型|
+|productId|string|产品ID|
+|shares|string|赎回份额数量（基金产品返回）|
+|amount|string|赎回金额（非基金产品返回）|
+|estimatedAmount|string|预估赎回到账金额（按当前份额价值计算，实际以结算时为准）|
+|coin|string|赎回币种|
+|status|string|赎回状态：`Success`（非基金产品实时赎回）/ `Pending`（净值型基金需审批）|
+|orderLinkId|string|用户自定义订单ID|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/pwm/investment-plan/redeem HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "planId": "10001",
+    "category": "equityFund",
+    "productId": "2001",
+    "shares": "3000",
+    "orderLinkId": "xxx"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "result": {
+        "orderId": "ORD20241115003",
+        "planId": "10001",
+        "category": "equityFund",
+        "productId": "2001",
+        "shares": "3000",
+        "estimatedAmount": "3087.00",
+        "coin": "USDT",
+        "status": "Pending",
+        "orderLinkId": "xxx"
+    }
+}
+```

@@ -1,0 +1,95 @@
+---
+title: 查询借贷历史利率
+sidebar_label: 查询借贷历史利率
+sidebar_position: 3
+---
+您可以查询最多过去6个月的借贷利率数据
+
+:::info
+* 需要鉴权, API密钥需要有"现货"权限
+* 仅支持统一账户访问
+* 返回的是公共数据, i.e., 不同用户在查询相同的vip等级时, 拿到的是相同的历史利率
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/interest-rate-history" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency|**true**|string|币种名称, 必须大写 |
+|[vipLevel](../enum#viplevel)|false|string|VIP等级 <ul><li>请注意对于"No VIP", 需要传入"No%20VIP"</li><li>若不传, 则返回匹配您账户等级的数据</li></ul>|
+|startTime|false|integer|开始时间戳 (毫秒) <ul><li>两个时间参数要么都传要么都不传</li><li>当都不传时, 默认返回过去7天的数据</li><li>当都传时, 最多支持30天的时间跨度</li></ul>|
+|endTime|false|integer|结束时间戳 (毫秒)|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array&lt;object&gt;||
+|> timestamp|long|时间|
+|> currency|string|币种名称|
+|> hourlyBorrowRate|string|每小时利率|
+|> vipLevel|string|VIP等级|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/interest-rate-history?currency=USDC&vipLevel=No%20VIP&startTime=1721458800000&endTime=1721469600000 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1721891663064
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "timestamp": 1721469600000,
+                "currency": "USDC",
+                "hourlyBorrowRate": "0.000014621596",
+                "vipLevel": "No VIP"
+            },
+            {
+                "timestamp": 1721466000000,
+                "currency": "USDC",
+                "hourlyBorrowRate": "0.000014621596",
+                "vipLevel": "No VIP"
+            },
+            {
+                "timestamp": 1721462400000,
+                "currency": "USDC",
+                "hourlyBorrowRate": "0.000014621596",
+                "vipLevel": "No VIP"
+            },
+            {
+                "timestamp": 1721458800000,
+                "currency": "USDC",
+                "hourlyBorrowRate": "0.000014621596",
+                "vipLevel": "No VIP"
+            }
+        ]
+    },
+    "retExtInfo": "{}",
+    "time": 1721899048991
+}
+```

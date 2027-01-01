@@ -1,0 +1,48 @@
+---
+title: Semua pembubaran
+sidebar_label: Semua pembubaran
+sidebar_position: 4.5
+---
+Langgan strim pembubaran yang menghantar semua pembubaran yang berlaku di Hata.
+> **Meliputi: Kontrak USDT / Kontrak USDC / Kontrak Inverse**
+
+Kekerapan tolakan: **500ms**
+
+**Topik:**<br/>
+`allLiquidation.{symbol}` cth., allLiquidation.BTCUSDT
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|topic |string |Nama topik |
+|type |string |Jenis data. `snapshot` |
+|ts |number |Cap masa (ms) apabila sistem menjana data |
+|data |Object | |
+|> T |number |Cap masa kemas kini (ms) |
+|> s |string |Nama simbol |
+|> S |string |Arah posisi. `Buy`,`Sell`. Apabila anda menerima kemas kini `Buy`, ini bermakna satu posisi long telah dibubarkan |
+|> v |string |Saiz yang dilaksanakan  |
+|> p |string |<a href="https://support.hata.io">Harga kebankrapan</a> |
+
+### Contoh langganan {#subscribe-example}
+
+
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "topic": "allLiquidation.ROSEUSDT",
+    "type": "snapshot",
+    "ts": 1739502303204,
+    "data": [
+        {
+            "T": 1739502302929,
+            "s": "ROSEUSDT",
+            "S": "Sell",
+            "v": "20000",
+            "p": "0.04499"
+        }
+    ]
+}
+```

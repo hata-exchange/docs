@@ -1,0 +1,78 @@
+---
+title: Sahkan sebut harga 
+sidebar_label: Sahkan sebut harga
+sidebar_position: 3
+---
+:::info
+* Kebenaran API key: `Convert`
+* Had kadar API: `5 req /s`
+* Penukaran adalah tak segerak; sila semak status akhir dengan memanggil pertanyaan [Dapatkan sejarah penukaran](exchange-history#).
+* Pastikan anda mengesahkan sebut harga sebelum ia tamat tempoh.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/asset/covert/small-balance-execute" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|quoteId |**true** |string |ID sebut harga daripada [Minta sebut harga](request-quote#response-parameters)|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|quoteId |string|ID sebut harga|
+|exchangeTxId |string|ID penukaran, nilai yang sama dengan `quoteId`|
+|submitTime |string|Cap masa penghantaran|
+|status |string|`init`, `processing`, `success`, `failure`, `partial_fulfillment`|
+|msg |string|Secara lalai ialah `""`|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/covert/small-balance-execute HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1766128195297
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+Content-Length: 49
+
+{
+    "quoteId": "1010075157602517596339322880"
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "quoteId": "1010075157602517596339322880",
+        "exchangeTxId": "1010075157602517596339322880",
+        "submitTime": "1766128195512",
+        "status": "processing",
+        "msg": ""
+    },
+    "retExtInfo": {},
+    "time": 1766128195512
+}
+```

@@ -1,0 +1,117 @@
+---
+title: Dapatkan Semua API Key Subakaun
+sidebar_label: Dapatkan Semua API Key Subakaun
+sidebar_position: 5.4
+---
+Semak maklumat semua API key bagi sesuatu sub UID.
+
+:::tip
+* Mana-mana kebenaran boleh mengakses endpoint ini
+* Hanya akaun induk boleh memanggil endpoint ini
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/user/sub-apikeys" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|subMemberId |**true** |string |Sub UID|
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `20`]. Lalai: `20` |
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|result |array |Object|
+|> id |string |ID unik. Kegunaan dalaman|
+|> ips |array&#60;string&#62; |IP yang diikat|
+|> apiKey |string |API key |
+|> note |string |Catatan |
+|> status |integer |`1`: kekal, `2`: tamat tempoh, `3`: dalam tempoh sah, `4`: akan tamat tempoh tidak lama lagi (kurang daripada 7 hari) |
+|> expiredAt |datetime |Tarikh tamat tempoh API key. Hanya untuk API key yang tidak diikat pada IP atau apabila kata laluan telah ditukar|
+|> createdAt |datetime |Tarikh API key dicipta |
+|> type |integer |Jenis API key. `1`: peribadi, `2`: disambungkan kepada aplikasi pihak ketiga |
+|> permissions |Object |Jenis kebenaran |
+|>> Spot |array |Kebenaran spot `SpotTrade` |
+|>> Wallet |array |Kebenaran dompet `AccountTransfer`, `SubMemberTransferList` |
+|>> Exchange |array |Kebenaran penukaran `ExchangeHistory` |
+|>> Earn |array |Kebenaran produk Jana `Earn` |
+|>> Affiliate |array |Tidak terpakai untuk subakaun, sentiasa `[]` |
+|>> BlockTrade |array |Tidak terpakai untuk subakaun, sentiasa `[]`|
+|> secret |string |Sentiasa `"******"` |
+|> readOnly |boolean |`true`, `false`|
+|> deadlineDay |integer |Baki hari sah API key. Hanya untuk API key yang tidak diikat pada IP atau apabila kata laluan telah ditukar |
+|> flag |string |Jenis API key |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/user/sub-apikeys?subMemberId=100400345 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1699515251088
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "result": [
+            {
+                "id": "24828209",
+                "ips": [
+                    "*"
+                ],
+                "apiKey": "XXXXXX",
+                "note": "UTA",
+                "status": 3,
+                "expiredAt": "2023-12-01T02:36:06Z",
+                "createdAt": "2023-08-25T06:42:39Z",
+                "type": 1,
+                "permissions": {
+                    "Spot": [
+                        "SpotTrade"
+                    ],
+                    "Wallet": [
+                        "AccountTransfer",
+                        "SubMemberTransferList"
+                    ],
+                    "BlockTrade": [],
+                    "Exchange": [
+                        "ExchangeHistory"
+                    ],
+                    "Affiliate": [],
+                    "Earn": []
+                },
+                "secret": "******",
+                "readOnly": false,
+                "deadlineDay": 21,
+                "flag": "hmac"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1699515251698
+}
+```

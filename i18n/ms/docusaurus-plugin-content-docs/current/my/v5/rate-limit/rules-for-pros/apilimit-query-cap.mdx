@@ -1,0 +1,74 @@
+---
+title: Dapatkan siling had kadar
+sidebar_label: Dapatkan siling had kadar
+sidebar_position: 4
+---
+
+> Had kadar API: 50 permintaan setiap saat
+
+:::info
+* Dapatkan jumlah penggunaan dan siling had kadar institusi anda secara keseluruhan.
+* UID induk atau UID subakaun boleh menggunakan endpoint ini, tetapi UID induk hanya boleh melihat had kadar subakaun di bawahnya, dan bukan subakaun di bawah UID induk yang lain.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/apilimit/query-cap" />
+
+### Parameter permintaan {#request-parameters}
+Tiada
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array |Object|
+|> [bizType](/my/v5/enum#biztype) |string|Jenis perniagaan |
+|> totalRate |integer|Jumlah penggunaan had kadar API merentas semua subakaun dan akaun induk |
+|> insCap |integer|Had kadar API peringkat institusi setiap saat (bergantung pada tahap PRO anda) |
+|> uidCap |integer|Had kadar API peringkat UID setiap saat |
+
+### Contoh permintaan {#request-example}
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/apilimit/query-cap HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1728460942776
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 2
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "insCap": "30000",
+                "uidCap": "600",
+                "totalRate": "29882",
+                "bizType": "SPOT"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1758857589872
+}
+```
+

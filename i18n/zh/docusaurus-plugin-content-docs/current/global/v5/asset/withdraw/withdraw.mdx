@@ -1,0 +1,92 @@
+---
+title: 提现
+sidebar_label: 提现
+sidebar_position: 16
+---
+
+若目标地址是Hata平台内部地址, 您可以实现内部平台转账
+
+:::tip
+* 确保您已经将提现地址加入到<a href="https://hata.io">这里</a>
+* 仅支持**母账号**的API key
+:::
+
+:::info 公式
+**feeType=0:**
+* 若百分比手续费 != 0: _手续费 = 输入金额 / (1 - 百分比手续费) * 百分比手续费 + 固定手续费_
+* 若百分比手续费 = 0: _手续费 = 固定手续费_
+
+**feeType=1:**
+* 若百分比手续费 != 0: _手续费 = 固定手续费 + (输入金额 - 固定手续费) * 百分比手续费_
+* 若百分比手续费 = 0: _手续费 = 固定手续费_
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/asset/withdraw/create" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|coin |**true** |string |币种 |
+|chain |false |string |<ul><li>链名, 当`forceChain`=0 或者 1: 该字段**必填**</li><li>当`forceChain`=2: 该字段可忽略</li></ul> |
+|address |**true** |string |钱包地址或者Hata UID <ul><li>当`forceChain`=0 或者 1: 请填写钱包地址, 确保将地址添加到了[网页地址簿](https://hata.io)中, 注意大小写，请使用和提币地址簿中完全一样的地址</li><li>当`forceChain`=2: 仅支持填写目标Hata母账户UID, 确保将目标UID添加到了[网页地址簿](https://hata.io)中</li></ul> |
+|tag |false |string |标签 <ul><li>若添加地址时有填写tag，则该字段**必传**.</li><li>**注意**: 如果链不支持tag/memo，请移除地址簿中的tag/memo，然后调用接口时，也不要传tag字段</li></ul> |
+|amount |**true** |string |提现金额 |
+|timestamp |**true** |integer |当前时间戳 (毫秒). 用于防止请求重放 |
+|forceChain |false |integer |是否强制走链<ul><li>`0`(默认): 若提现地址解析后发现是平台内部地址，则自动转为走内部平台转账**(仅识别Hata母账户钱包地址)**</li><li>`1`: 强制走链</li><li>`2`: 使用Hata UID转账</li> </ul>|
+|accountType|**true**|string |设置出金账户<br/>`FUND`: 资金钱包出金<br/>`UTA`: 系统从Unified钱包划转到Funding钱包, 然后提现<br/>`EARN`: 系统从理财账户提币, 有些币种可能不支持, 请先划转到资金账户再发起提币<br/>`FUND,UTA,EARN`: 多账户组合出金, 优先从资金账户扣款, 若资金不足, 再从Unified钱包和理财账户扣款|
+|feeType|false|integer |手续费选项 <ul><li>`0`(默认): 输入金额即实际收到的金额, 所以您需要额外考虑手续费</li><li>`1`: 输入金额不是实际收到的金额, 系统将会自动计算所需的手续费</li></ul> |
+|requestId |false |string |自定义ID, 全局唯一, 用于幂等校验<ul><li>字母(区分大小写)数字组合, 可以是纯字母或者纯数字, 长度在1-32字符之间</li></ul> |
+|transactionPurpose |false |string |旧版交易目的；新接入请在 `questionnaire` 中传入 `transactionPurpose` |
+|questionnaire |**true** |string |Travel Rule JSON 字符串（最多 16,384 字节）。每笔提现都必须提供，无论提至 VASP 还是非托管钱包；若同时传入旧版 `transactionPurpose`，以本字段为准。参见[问卷说明](/global/v5/asset/withdraw/questionnaire) |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|id |string|提现Id |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/asset/withdraw/create HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672196570254
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+Content-Type: application/json
+
+{
+    "coin": "USDT",
+    "chain": "ETH",
+    "address": "0x99ced129603abc771c0dabe935c326ff6c86645d",
+    "amount": "24",
+    "timestamp": 1672196561407,
+    "forceChain": 0,
+    "accountType": "FUND",
+    "questionnaire": "{\"walletType\":1,\"legalType\":\"individual\",\"isSelfWallet\":true,\"firstName\":\"Alex\",\"lastName\":\"Tan\",\"transactionPurpose\":\"Transfer between my own wallets\"}"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "id": "10195"
+    },
+    "retExtInfo": {},
+    "time": 1672196571239
+}
+```

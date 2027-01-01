@@ -1,0 +1,95 @@
+---
+title: Cipta bot DCA
+sidebar_label: Cipta bot DCA
+sidebar_position: 1
+---
+
+Cipta bot DCA (Dollar-Cost Averaging, pemurataan kos dolar) baharu yang melabur secara automatik pada selang masa tetap merentas pasangan dagangan yang dinyatakan.
+
+:::info
+- **Cara ia berfungsi:**<br/>
+Bot membeli jumlah tetap bagi setiap pasangan dagangan yang dikonfigurasikan pada setiap selang `frequency_in_second`, tanpa mengira harga pasaran.
+
+- **Pasangan dagangan yang disokong:**<br/>
+Maksimum **5** pasangan setiap bot.
+
+- **Kekerapan minimum:**<br/>
+10 saat. Nilai lazim: `600` (10 min), `3600` (1 jam), `86400` (1 hari).
+
+- **`max_invest_amount`:**<br/>
+Had pilihan bagi jumlah pelaburan kumulatif. Bot ditutup secara automatik apabila perbelanjaan kumulatif mencapai jumlah ini.
+
+- **Respons `bot_id`:**<br/>
+Dikembalikan apabila berjaya. Gunakan ID ini untuk operasi [Tutup](./close) yang berikutnya.
+
+- **Had kadar:**<br/>
+3 permintaan sesaat bagi setiap UID.
+
+- **Tertakluk kepada sekatan pematuhan dan pengesahan KYC.**<br/>
+Jika pengguna disekat (status_code=421), `ban_reason_text` memberikan penjelasan dalam bahasa setempat.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/dca/create-bot" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----------|:---------|:-----|---------|
+|parameters |**true** |object |Objek konfigurasi bot DCA (lihat di bawah)|
+|> frequency_in_second |**true** |integer |Kekerapan pelaburan dalam saat. Minimum `10`. Lazim: `600` (10 min), `3600` (1 jam), `86400` (1 hari)|
+|> quote_coin |**true** |string |Token sebut harga yang digunakan untuk pembelian (cth. `MYR`, `MYR`)|
+|> pairs |**true** |array |Pasangan dagangan untuk dilaburkan. Maksimum 5 pasangan|
+|>> base |**true** |string |syiling untuk dilaburkan (cth. `BTC`)|
+|>> amount |**true** |string |Jumlah pelaburan setiap pusingan dalam syiling sebut harga (string perpuluhan, cth. `"10"` untuk 10 MYR)|
+|> max_invest_amount |false |string |Pilihan. Jumlah pelaburan maksimum dalam syiling sebut harga (string perpuluhan). Bot ditutup secara automatik apabila dicapai|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----------|:-----|---------|
+|status_code |integer |`200` = berjaya, `421` = pengguna disekat|
+|bot_id |integer |ID bot DCA yang dicipta. Gunakan untuk operasi tutup yang berikutnya|
+|debug_msg |string |Sebab kegagalan penciptaan (testnet: maklumat nyahpepijat)|
+|ban_reason_text |string |Sebab sekatan dalam bahasa setempat pengguna. Dikembalikan hanya apabila `status_code=421`|
+
+---
+
+### Contoh permintaan {#request-example}
+
+```http
+POST /v5/dca/create-bot HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "parameters": {
+        "frequency_in_second": "600",
+        "quote_coin": "MYR",
+        "max_invest_amount": "2000",
+        "pairs": [
+            {
+                "base": "BTC",
+                "amount": "66"
+            },
+            {
+                "base": "ETH",
+                "amount": "88"
+            }
+        ]
+    }
+}
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "status_code": 200,
+    "bot_id": 9876543210,
+    "debug_msg": "",
+    "ban_reason_text": ""
+}
+```

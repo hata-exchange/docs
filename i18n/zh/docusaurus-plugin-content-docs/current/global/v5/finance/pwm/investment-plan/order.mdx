@@ -1,0 +1,105 @@
+---
+title: 查询投资计划订单列表
+sidebar_label: 查询投资计划订单列表
+sidebar_position: 9
+---
+
+查询当前用户投资计划下的申购 / 赎回 / 自动续投订单列表，支持按投资计划、产品类别、订单类型、状态及日期范围等条件筛选。
+
+:::info
+订单按创建时间**降序排列**（最新订单在前）。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/pwm/investment-plan/order" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|planId|false|string|投资计划ID，不传返回全部计划的订单|
+|category|false|string|产品类型筛选：`flexibleSavings` / `fundPool` / `fundPoolPremium` / `equityFund` / `onchainEarn`，不传返回全部|
+|type|false|string|订单类型筛选：`Subscribe` / `Redeem`，不传返回全部|
+|status|false|string|订单状态筛选：`Completed`（已完成）/ `Pending`（处理中）/ `Failed`（失败），不传返回全部|
+|startTime|false|string|起始时间毫秒时间戳，不传默认无限制|
+|endTime|false|string|结束时间毫秒时间戳，不传默认为当前时间|
+|limit|false|int|分页大小，默认 `20`，最大 `50`|
+|cursor|false|string|分页游标|
+|orderLinkId|false|string|用户自定义订单ID，最长36字符|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|list|array|订单列表|
+|> orderId|string|订单唯一标识（UUID格式）|
+|> planId|string|所属投资计划ID|
+|> type|string|订单类型：`Subscribe`（申购）/ `Redeem`（赎回）/ `AutoReinvest`（自动续投）|
+|> accountType|string|资金来源账户类型：`Funding`（资金账户）/ `Unified`（统一交易账户）|
+|> coin|string|订单币种，如 `USDT`、`BTC`|
+|> amount|string|订单金额（本位币数量）|
+|> category|string|产品类型：`flexibleSavings` / `fundPool` / `fundPoolPremium` / `equityFund` / `onchainEarn`|
+|> productId|string|产品ID|
+|> status|string|订单状态：`Completed`（已完成）/ `Pending`（处理中）/ `Failed`（失败）|
+|> orderTime|string|订单创建时间戳（毫秒），UTC时间|
+|nextPageCursor|string|下一页游标，为空表示无更多数据|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/pwm/investment-plan/order?planId=10001&limit=20 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "result": {
+        "list": [
+            {
+                "orderId": "a285b975-9968-4ba0-bd78-58430ead715f",
+                "planId": "10001",
+                "type": "Subscribe",
+                "accountType": "Funding",
+                "coin": "USDT",
+                "amount": "100.0000",
+                "category": "flexibleSavings",
+                "productId": "11123",
+                "status": "Completed",
+                "orderTime": "1739519687000"
+            },
+            {
+                "orderId": "f463ad6e-263c-499a-aff6-70c23be846ef",
+                "planId": "10001",
+                "type": "Subscribe",
+                "accountType": "Funding",
+                "coin": "BTC",
+                "amount": "0.002000",
+                "category": "equityFund",
+                "productId": "11123",
+                "status": "Completed",
+                "orderTime": "1739519687000"
+            },
+            {
+                "orderId": "98dc5a11-a578-49c2-830f-fc5d8c317ea7",
+                "planId": "10005",
+                "type": "AutoReinvest",
+                "accountType": "Funding",
+                "coin": "BTC",
+                "amount": "10.409201",
+                "category": "fundPool",
+                "productId": "11123",
+                "status": "Completed",
+                "orderTime": "1739498401000"
+            }
+        ],
+        "nextPageCursor": ""
+    }
+}
+```

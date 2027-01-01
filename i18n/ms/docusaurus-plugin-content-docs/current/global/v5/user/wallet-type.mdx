@@ -1,0 +1,72 @@
+---
+title: Dapatkan Jenis Dompet UID
+sidebar_label: Dapatkan Jenis Dompet UID
+sidebar_position: 5.5
+---
+Dapatkan jenis dompet yang tersedia untuk akaun induk atau subakaun
+
+:::tip
+* API key induk: anda boleh mendapatkan jenis dompet yang tersedia bagi akaun induk dan subakaun yang ditentukan, serta menyokong sehingga 200 sub UID dalam satu permintaan.
+* API key sub: anda boleh mendapatkan jenis dompetnya sendiri yang tersedia
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/user/get-member-type" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|memberIds |false |string |<ul><li>Menyemak jenis dompet sendiri apabila tidak dihantar</li><li>Apabila menggunakan API key induk untuk menyemak sub UID, data UID induk sentiasa dipulangkan di bahagian atas array</li><li>Berbilang sub UID disokong, dipisahkan dengan koma</li><li>Parameter ini diabaikan apabila anda menggunakan API key subakaun</li></ul>|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|accounts |array |Object |
+|> uid |string |ID pengguna induk/subpengguna |
+|> [accountType](../enum#accounttype) |array |Array dompet. `FUND`,`UNIFIED`|
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/user/get-member-type HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1686884973961
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "accounts": [
+            {
+                "uid": "533285",
+                "accountType": [
+                    "UNIFIED",
+                    "FUND"
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1686884974151
+}
+```

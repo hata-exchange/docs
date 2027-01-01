@@ -1,0 +1,86 @@
+---
+title: 资金账户历史记录
+sidebar_label: 资金账户历史记录
+---
+
+查询资金账户的交易记录，支持按交易类型和时间范围进行筛选。
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/fundinghistory" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|createTimeFrom |false |string |起始时间戳（秒）。须与 `createTimeTo` 同时传入，两者相差不可超过 7 天。若两者均不传，默认查询最近 7 天 |
+|createTimeTo |false |string |结束时间戳（秒）。须与 `createTimeFrom` 同时传入，两者相差不可超过 7 天。若两者均不传，默认查询最近 7 天 |
+|limit |false |string |每页数据条数。[`1`, `100`]. 默认: `10` |
+|cursor |false |string |游标，用于翻页 |
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|nextPageCursor |string |下一页游标 |
+|list |array |交易记录列表 |
+|> memberId |string |用户ID |
+|> currency |string |币种 |
+|> ioDirection |string |方向。`I`: 收入，`O`: 支出 |
+|> txnAmt |string |交易金额 |
+|> afterAmt |string |交易后余额 |
+|> createTime |string |创建时间（Unix 秒） |
+|> showBusiType |string |业务类型（本地化 key） |
+|> showBusiTypeEn |string |英文业务类型 |
+|> description |string |描述（本地化 key） |
+|> descriptionEn |string |英文描述 |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/fundinghistory?limit=1&cursor=MTM3MTU3OTk= HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1739433600000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "nextPageCursor": "MTM3MTU3OTk=",
+        "list": [
+            {
+                "memberId": "290118",
+                "currency": "BTC",
+                "ioDirection": "I",
+                "txnAmt": "0.00003561",
+                "afterAmt": "7.5547230662687035",
+                "createTime": "1772669763",
+                "showBusiType": "fundingAccountRecordEarn",
+                "showBusiTypeEn": "Earn",
+                "description": "fundingAccountRecordFlexSavingInterestDistribution",
+                "descriptionEn": "Easy Earn | Flexible Interest Distribution"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1772699449372
+}
+```

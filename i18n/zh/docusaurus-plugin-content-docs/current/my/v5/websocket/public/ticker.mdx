@@ -1,0 +1,89 @@
+---
+title: 行情
+sidebar_label: 行情
+sidebar_position: 3
+---
+
+订阅行情数据推送.<br/>
+:::caution
+* 注意，该topic推送delta数据和snapshot数据。如果delta数据中缺失一些字段，表明该字段自上次推送以来没有发生变化。
+* 现货只推送snapshot类型数据
+:::
+推送频率: **50ms**
+
+**Topic:**<br/>
+`tickers.{symbol}`
+
+### 响应参数
+    <table border="0.8">
+        <tr>
+            <th>参数</th><th>类型</th><th>说明</th>
+        </tr>
+        <tr>
+            <td>topic</td><td>string</td><td>Topic名称</td>
+        </tr>
+        <tr>
+            <td>type</td><td>string</td><td>数据类型. <code>snapshot</code></td>
+        </tr>
+        <tr>
+            <td>cs</td><td>integer</td><td>撮合版本号</td>
+        </tr>
+        <tr>
+            <td>ts</td><td>number</td><td>行情服务生成数据的时间戳 (毫秒)</td>
+        </tr>
+        <tr>
+            <td>data</td><td>array</td><td>Object</td>
+        </tr>
+        <tr>
+            <td>> symbol</td><td>string</td><td>交易对名称 </td>
+        </tr>
+        <tr>
+            <td>> lastPrice</td><td>string</td><td>最新市场成交价 </td>
+        </tr>
+        <tr>
+            <td>> highPrice24h</td><td>string</td><td>最近24小时的最高价</td>
+        </tr>
+        <tr>
+            <td>> lowPrice24h</td><td>string</td><td>最近24小时的最低价 </td>
+        </tr>
+        <tr>
+            <td>> prevPrice24h</td><td>string</td><td>24小时前的整点市价 </td>
+        </tr>
+        <tr>
+            <td>> volume24h</td><td>string</td><td>最近24小时成交量 </td>
+        </tr>
+        <tr>
+            <td>> turnover24h</td><td>string</td><td>最近24小时成交额 </td>
+        </tr>
+        <tr>
+            <td>> price24hPcnt</td><td>string</td><td>市场价格相对24h前变化的百分比 </td>
+        </tr>
+    </table>
+
+
+
+
+
+
+
+
+### 响应示例
+
+```json
+{
+    "topic": "tickers.BTCMYR",
+    "ts": 1673853746003,
+    "type": "snapshot",
+    "cs": 2588407389,
+    "data": {
+        "symbol": "BTCMYR",
+        "lastPrice": "21109.77",
+        "highPrice24h": "21426.99",
+        "lowPrice24h": "20575",
+        "prevPrice24h": "20704.93",
+        "volume24h": "6780.866843",
+        "turnover24h": "141946527.22907118",
+        "price24hPcnt": "0.0196"
+    }
+}
+```

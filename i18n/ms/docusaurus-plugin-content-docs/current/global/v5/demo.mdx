@@ -1,0 +1,228 @@
+---
+title: Perkhidmatan dagangan demo
+sidebar_label: Perkhidmatan dagangan demo
+---
+## Pengenalan {#introduction}
+Open API Hata v5 menyokong akaun dagangan demo, tetapi sila ambil perhatian bahawa **bukan** semua API tersedia untuk akaun dagangan demo kerana perkhidmatan dagangan demo 
+adalah terutamanya untuk tujuan pengalaman berdagang, maka fungsinya tidak lengkap berbanding dengan perkhidmatan dagangan sebenar.
+
+## Cipta API key {#create-api-key}
+1. Anda perlu log masuk ke akaun [mainnet](https://www.hata.io/ms/) anda;
+2. Tukar ke `Demo Trading`, sila ambil perhatian bahawa ini ialah akaun berasingan untuk dagangan demo sahaja, dan ia mempunyai ID pengguna tersendiri;
+3. Halakan tetikus pada avatar pengguna, kemudian klik "API" untuk menjana API key dan rahsia;
+
+## Peraturan penggunaan {#usage-rules}
+* Peraturan dagangan asas adalah sama seperti dagangan sebenar
+* Pesanan yang dijana dalam dagangan demo disimpan selama **7 hari**
+* Had kadar lalai, tidak boleh dinaik taraf
+
+## Domain {#domain}
+API REST: `https://api-demo-global.hata.io`<br/>
+WebSocket: `wss://stream-demo-global.hata.io` (ambil perhatian bahawa ini hanya menyokong strim peribadi; data awam adalah sama dengan yang terdapat pada mainnet dengan `wss://stream.hata.io`; WS Trade tidak disokong)
+
+## Petua {#tips}
+* Sila ambil perhatian bahawa dagangan demo ialah modul berasingan. Apabila anda mencipta key daripada dagangan demo, sila gunakan domain di atas untuk menyambung.
+
+## Senarai API yang tersedia {#available-api-list}
+<span class="blocky_table">
+<table border="0.8">
+    <tr>
+        <th>Kategori</th><th>Tajuk</th><th>Endpoint</th>
+    </tr>
+    <tr>
+        <td>Pasaran</td><td align="center">Semua</td><td align="center">semua endpoint</td>
+    </tr>
+    <tr>
+        <td rowSpan="10">Dagangan</td><td align="center"><a href="/global/v5/order/create-order">Buat pesanan</a></td><td align="center">/v5/order/create</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/order/amend-order">Pinda pesanan</a></td><td align="center">/v5/order/amend</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/order/cancel-order">Batalkan pesanan</a></td><td align="center">/v5/order/cancel</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/order/open-order">Dapatkan pesanan terbuka</a></td><td align="center">/v5/order/realtime</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/order/cancel-all">Batalkan semua pesanan</a></td><td align="center">/v5/order/cancel-all</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/order/order-list">Dapatkan sejarah pesanan</a></td><td align="center">/v5/order/history</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/order/execution">Dapatkan sejarah dagangan</a></td><td align="center">/v5/execution/list</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/order/batch-place">Buat pesanan kelompok</a></td><td align="center">/v5/order/create-batch (linear,option)</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/order/batch-amend">Pinda pesanan kelompok</a></td><td align="center">/v5/order/amend-batch (linear,option)</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/order/batch-cancel">Batalkan pesanan kelompok</a></td><td align="center">/v5/order/cancel-batch (linear,option)</td>
+    </tr>
+    <tr>
+        <td rowSpan="7">Posisi</td><td align="center"><a href="/global/v5/position">Dapatkan maklumat posisi</a></td><td align="center">/v5/position/list</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/position/leverage">Tetapkan leveraj</a></td><td align="center">/v5/position/set-leverage</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/position/position-mode">Tukar mod posisi</a></td><td align="center">/v5/position/switch-mode</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/position/trading-stop">Tetapkan henti dagangan</a></td><td align="center">/v5/position/trading-stop</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/position/auto-add-margin">Tetapkan penambahan margin automatik</a></td><td align="center">/v5/position/set-auto-add-margin</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/position/manual-add-margin">Tambah atau kurangkan margin</a></td><td align="center">/v5/position/add-margin</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/position/close-pnl">Dapatkan PnL tertutup</a></td><td align="center">/v5/position/closed-pnl</td>
+    </tr>
+    <tr>
+        <td rowSpan="9">Akaun</td><td align="center"><a href="/global/v5/account/wallet-balance">Dapatkan baki dompet</a></td><td align="center">/v5/account/wallet-balance</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/account/borrow-history">Dapatkan sejarah pinjaman</a></td><td align="center">/v5/account/borrow-history</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/account/set-collateral">Tetapkan syiling cagaran</a></td><td align="center">/v5/account/set-collateral-switch</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/account/collateral-info">Dapatkan maklumat cagaran</a></td><td align="center">/v5/account/collateral-info</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/account/coin-greeks">Dapatkan Greeks syiling</a></td><td align="center">/v5/asset/coin-greeks</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/account/account-info">Dapatkan maklumat akaun</a></td><td align="center">/v5/account/info</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/account/transaction-log">Dapatkan log transaksi</a></td><td align="center">/v5/account/transaction-log</td>
+    </tr>
+     <tr>
+        <td align="center"><a href="/global/v5/account/set-margin-mode">Tetapkan mod margin</a></td><td align="center">/v5/account/set-margin-mode</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/account/set-spot-hedge">Tetapkan lindung nilai spot</a></td><td align="center">/v5/account/set-hedging-mode</td>
+    </tr>
+    <tr>
+        <td rowSpan="2">Aset</td><td align="center"><a href="/global/v5/asset/delivery">Dapatkan rekod penyerahan</a></td><td align="center">/v5/asset/delivery-record</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/asset/settlement">Dapatkan penyelesaian sesi USDC</a></td><td align="center">/v5/asset/settlement-record</td>
+    </tr>
+    <tr>
+        <td rowSpan="3">Dagangan margin spot</td><td align="center"><a href="/global/v5/spot-margin-uta/switch-mode">Togol dagangan margin</a></td><td align="center">/v5/spot-margin-trade/switch-mode</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/spot-margin-uta/set-leverage">Tetapkan leveraj</a></td><td align="center">/v5/spot-margin-trade/set-leverage</td>
+    </tr>
+    <tr>
+        <td align="center"><a href="/global/v5/spot-margin-uta/status">Dapatkan status dan leveraj</a></td><td align="center">/v5/spot-margin-uta/status</td>
+    </tr>
+    <tr>
+        <td><a href="/global/v5/websocket/private/position">WS peribadi</a></td><td align="center">order,execution,position,wallet,greeks</td><td align="center">/v5/private</td>
+    </tr>
+</table>
+</span>
+
+### Mohon dana dagangan demo {#request-demo-trading-funds}
+> Had kadar API: 1 permintaan seminit
+
+#### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/account/demo-apply-money" />
+
+#### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|adjustType|false|integer |`0`(lalai): tambah dana demo; `1`: kurangkan dana demo|
+|utaDemoApplyMoney|false|array ||
+|> coin |false|string|Syiling yang dimohon, menyokong `BTC`, `ETH`, `USDT`, `USDC`|
+|> amountStr |false|string|Jumlah yang dimohon, jumlah maksimum yang boleh dimohon dalam setiap permintaan <ul><li>`BTC`: "15"</li><li>`ETH`: "200"</li><li>`USDT`: "100000"</li><li>`USDC`: "100000"</li></ul>|
+
+#### Contoh permintaan {#request-example}
+```http
+POST /v5/account/demo-apply-money HTTP/1.1
+Host: api-demo-global.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1711420489915
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "adjustType": 0,
+    "utaDemoApplyMoney": [
+        {
+            "coin": "USDT",
+            "amountStr": "109"
+        },
+        {
+            "coin": "ETH",
+            "amountStr": "1"
+        }
+    ]
+}
+```
+
+### Cipta akaun demo {#create-demo-account}
+> Had kadar API: 5 permintaan sesaat<br/>
+> Kebenaran: AccountTransfer, SubMemberTransfer atau SubMemberTransferList
+
+:::info
+* Gunakan key akaun induk atau subakaun persekitaran produksi untuk memanggil antara muka, domain hendaklah "api.hata.io"
+* Jika akaun demo sudah wujud, permintaan POST ini akan terus memulangkan UID sedia ada
+* Jika menggunakan key akaun induk untuk panggilan, akaun demo yang dijana akan berada di bawah akaun induk
+* Jika menggunakan key subakaun untuk panggilan, akaun demo yang dijana akan berada di bawah subakaun
+:::
+
+#### Permintaan HTTP {#http-request-1}
+<APIEndpoint method="POST" url="/v5/user/create-demo-member" />
+
+#### Parameter permintaan {#request-parameters-1}
+Tiada
+
+#### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|subMemberId |string |ID akaun demo |
+
+#### Contoh permintaan {#request-example-1}
+```http
+POST /v5/user/create-demo-member HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1728460942776
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 2
+
+{}
+```
+
+### [Cipta API key akaun demo](/global/v5/user/create-subuid-apikey) {#create-demo-account-api-key}
+:::info
+* Masukkan UID akaun demo yang dijana
+* Gunakan **key akaun induk produksi** untuk memanggil antara muka, domain hendaklah **"api.hata.io"**
+:::
+
+### [Kemas kini API key akaun demo](/global/v5/user/modify-sub-apikey) {#update-demo-account-api-key}
+:::info
+* Gunakan **key akaun induk produksi** untuk memanggil antara muka, domain hendaklah **"api.hata.io"**
+:::
+
+### [Dapatkan maklumat API key akaun demo](/global/v5/user/apikey-info) {#get-demo-account-api-key-info}
+:::info
+* Gunakan **key akaun demo yang berkaitan** untuk memanggil antara muka, domain hendaklah **"api-demo-global.hata.io"**
+:::
+
+### [Padam API key akaun demo](/global/v5/user/rm-sub-apikey) {#delete-demo-account-api-key}
+:::info
+* Gunakan **key akaun induk produksi** untuk memanggil antara muka, domain hendaklah **"api.hata.io"**
+:::

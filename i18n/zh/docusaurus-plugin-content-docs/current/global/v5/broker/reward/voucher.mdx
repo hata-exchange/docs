@@ -1,0 +1,70 @@
+---
+title: 查询代金券参数
+sidebar_label: 查询代金券参数
+sidebar_position: 1
+---
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/broker/award/info" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|id |**true** |string |代金券ID|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|id |string |代金券ID|
+|coin |string |币种|
+|amountUnit |string |计价单位<ul><li><code>AWARD_AMOUNT_UNIT_USD</code></li><li><code>AWARD_AMOUNT_UNIT_COIN</code></li></ul>|
+|productLine |string |业务线|
+|subProductLine |string |子业务线|
+|totalAmount |Object |代金券总金额|
+|usedAmount |string |代金券已发出金额|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/broker/award/info HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1726107086048
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 22
+
+{
+    "id": "80209"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "id": "80209",
+        "coin": "USDT",
+        "amountUnit": "AWARD_AMOUNT_UNIT_USD",
+        "productLine": "PRODUCT_LINE_CONTRACT",
+        "subProductLine": "SUB_PRODUCT_LINE_CONTRACT_DEFAULT",
+        "totalAmount": "10000",
+        "usedAmount": "100"
+    },
+    "retExtInfo": {},
+    "time": 1726107086313
+}
+```

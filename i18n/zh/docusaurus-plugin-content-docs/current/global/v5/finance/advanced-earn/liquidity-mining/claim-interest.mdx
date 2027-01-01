@@ -1,0 +1,53 @@
+---
+title: 领取利息
+sidebar_label: 领取利息
+sidebar_position: 6
+---
+
+:::info
+* 需要身份验证。每个 UID 每秒**最多 5 次请求**。API 密钥需要具备 Earn（理财）权限。
+* 领取指定产品的所有可用收益。传入 `productId=-1` 可一次性领取所有流动性挖矿持仓的收益。
+* 收益将存入默认账户，无法指定账户类型。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/liquidity-mining/claim-interest" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|productId|**true**|string|产品 ID。传入 `-1` 可一次性领取所有持仓的利息|
+
+### 响应参数
+无
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/liquidity-mining/claim-interest HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+   
+    "productId": "-1"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1741651200000
+}
+```

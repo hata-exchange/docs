@@ -1,0 +1,113 @@
+---
+title: 查询子账户的所有API Key信息
+sidebar_label: 查询子账户的所有API Key信息
+sidebar_position: 5.4
+---
+查询某个子账户下所有的api key
+
+:::tip
+* 任意权限可以访问该接口
+* 仅支持母账户调用
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/user/sub-apikeys" />
+
+### 请求参数
+| 参数 | 是否必须 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|subMemberId |**true** |string |子账户UID|
+|limit |false |integer |每页数量限制. [`1`, `20`]. 默认: `20`|
+|cursor |false |string |游标，用于翻页|
+
+### 返回参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|result |array |Object|
+|> id |string |唯一id. 内部使用|
+|> ips |array&#60;string&#62; |绑定的IP, 未绑定IP则是`*`|
+|> apiKey |string |Api key |
+|> note |string |备注 |
+|> status |integer |当前状态 `1`: 永久, `2`: 已过期, `3`: 仍在有效期内, `4`: 即将过期 (少于7天) |
+|> expiredAt |datetime |API key的过期日. 针对那些未绑定IP的api key或者修改过密码的账户|
+|> createdAt |datetime |API key的创建日 |
+|> type |integer |Api key类型. `1`：个人使用, `2`：绑定到第三方应用 |
+|> permissions |Object |权限类型 |
+|>> Spot |array |现货交易的权限 `SpotTrade` |
+|>> Wallet |array |钱包的权限 `AccountTransfer`, `SubMemberTransferList` |
+|>> Exchange |array |兑换的权限 `ExchangeHistory` |
+|>> Earn |array |理财产品的权限 `Earn`|
+|>> Affiliate |array |子账户暂不支持, 总是 `[]` |
+|>> BlockTrade |array |子账户暂不支持，总是[]|
+|> secret |string |总是`"******"` |
+|> readOnly |boolean |`true`：可读可写. `false`：只读 |
+|> deadlineDay |integer |API key失效的倒数日. 针对那些未绑定IP的api key或者修改过密码的账户 |
+|> flag |string |API Key的类型|
+|nextPageCursor |string |游标，用于翻页 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/user/sub-apikeys?subMemberId=100400345 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1699515251088
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXXX
+Content-Type: application/json
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "result": [
+            {
+                "id": "24828209",
+                "ips": [
+                    "*"
+                ],
+                "apiKey": "XXXXXX",
+                "note": "UTA",
+                "status": 3,
+                "expiredAt": "2023-12-01T02:36:06Z",
+                "createdAt": "2023-08-25T06:42:39Z",
+                "type": 1,
+                "permissions": {
+                    "Spot": [
+                        "SpotTrade"
+                    ],
+                    "Wallet": [
+                        "AccountTransfer",
+                        "SubMemberTransferList"
+                    ],
+                    "BlockTrade": [],
+                    "Exchange": [
+                        "ExchangeHistory"
+                    ],
+                    "Affiliate": []
+                },
+                "secret": "******",
+                "readOnly": false,
+                "deadlineDay": 21,
+                "flag": "hmac"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1699515251698
+}
+```

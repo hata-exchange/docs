@@ -1,0 +1,63 @@
+---
+title: 获取NAV历史数据
+sidebar_label: 获取NAV历史数据
+sidebar_position: 5
+---
+
+:::info
+* 无需身份验证。
+* `startTime` 默认为 `endTime` 的 7 天前；`endTime` 默认为当前时间。
+* 时间跨度（`endTime - startTime`）不得超过 180 天。
+* **频率限制：** 20 次/秒（IP）
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/rwa/nav-chart" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|productId|**true**|integer|产品 ID|
+|startTime|false|integer|起始时间戳（Unix 秒）。默认：`endTime - 7 天`|
+|endTime|false|integer|结束时间戳（Unix 秒）。默认：当前时间|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|productId|integer|产品 ID|
+|list|array|NAV 数据点列表，按日期升序排列|
+|> date|string|日期，格式 `YYYY-MM-DD`（UTC）|
+|> nav|string|当日 NAV（单份净值）|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/rwa/nav-chart?productId=1001 HTTP/1.1
+Host: api.hata.io
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "productId": 1001,
+        "list": [
+            {
+                "date": "2024-03-10",
+                "nav": "1.024"
+            },
+            {
+                "date": "2024-03-11",
+                "nav": "1.025"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1710691200000
+}
+```

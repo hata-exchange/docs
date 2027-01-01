@@ -1,0 +1,81 @@
+---
+title: 查询兑换订单纪录
+sidebar_label: 查询兑换订单纪录
+sidebar_position: 0.01
+---
+
+:::caution
+您可能会遭遇较长的数据返回延迟
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/exchange/order-record" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|fromCoin |false |string |兑出币种. e.g,`BTC` |
+|toCoin |false |string |兑入币种. e.g,`MYR` |
+|limit |false |integer |每页数量限制. [`1`, `50`]. 默认: `10` |
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|nextPageCursor |string|游标，用于翻页 |
+|orderBody |array |Object |
+|> fromCoin |string |兑出币种 |
+|> fromAmount |string |兑出金额|
+|> toCoin |string |兑入币种|
+|> toAmount |string |兑入金额|
+|> exchangeRate |string |兑换汇率 |
+|> createdTime |string |兑换创建时间戳 (秒) |
+|> exchangeTxId |string |兑换订单号 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/exchange/order-record?limit=10 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672990462492
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "orderBody": [
+            {
+                "fromCoin": "BTC",
+                "fromAmount": "0.100000000000000000",
+                "toCoin": "ETH",
+                "toAmount": "1.385866230000000000",
+                "exchangeRate": "13.858662380000000000",
+                "createdTime": "1672197760",
+                "exchangeTxId": "145102533285208544812654440448"
+            }
+        ],
+        "nextPageCursor": "173341:1672197760"
+    },
+    "retExtInfo": {},
+    "time": 1672990464021
+}
+```

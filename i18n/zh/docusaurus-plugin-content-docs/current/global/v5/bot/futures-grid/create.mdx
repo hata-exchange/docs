@@ -1,0 +1,119 @@
+---
+title: 创建网格机器人
+sidebar_label: 创建网格机器人
+sidebar_position: 2
+---
+
+创建一个新的合约网格交易机器人，在指定价格范围内自动挂出网格订单。
+
+:::info
+- **前置条件：**<br/>
+在调用本端点前，请先调用[验证网格输入](./validate-input)，确保参数在有效范围内。
+
+- **网格模式（`grid_mode`）：**<br/>
+`1`：中性 — 无方向偏好<br/>
+`2`：做多 — 看涨策略<br/>
+`3`：做空 — 看跌策略
+
+- **网格类型（`grid_type`）：**<br/>
+`1`：等差 — 网格之间价格差相等<br/>
+`2`：等比 — 网格之间价格比例相等
+
+- **止盈止损类型（`tp_sl_type`）：**<br/>
+`1`：止盈止损均按百分比<br/>
+`2`：止盈止损均按价格<br/>
+`3`：止盈按价格，止损按百分比<br/>
+`4`：止盈按百分比，止损按价格
+
+- **响应 `bot_id`：**<br/>
+成功时返回，用于[查询详情](./get-detail)和[关闭](./close)。
+
+- **`check_code`：**<br/>
+响应中返回，表示具体验证错误。`FGRID_CHECK_CODE_SUCCESS` = 正常。
+
+- **频率限制：**<br/>
+每个 UID 每秒最多 10 次请求。
+
+- **受合规管控及 KYC 验证约束。**
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/fgridbot/create" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----------|:---------|:-----|------|
+|symbol |**true** |string |交易对名称，仅大写（例如 `BTCUSDT`）|
+|grid_mode |**true** |integer |策略方向：`1` 中性，`2` 做多，`3` 做空|
+|min_price |**true** |string |网格价格范围下限（小数字符串）|
+|max_price |**true** |string |网格价格范围上限（小数字符串）|
+|cell_number |**true** |integer |网格层数，最小为 2|
+|leverage |**true** |string |仓位杠杆倍数（例如 `"5"` 表示 5 倍），必须 >= 1|
+|grid_type |**true** |integer |网格间距类型：`1` 等差，`2` 等比|
+|total_investment |**true** |string |初始投资金额，以报价币种计（小数字符串，例如 `"1000"` 表示 1000 USDT）|
+|take_profit_per |false |string |止盈百分比（例如 `"0.2"` 表示 20%），当 `tp_sl_type` 包含百分比止盈时使用|
+|stop_loss_per |false |string |止损百分比（例如 `"0.1"` 表示 10%），当 `tp_sl_type` 包含百分比止损时使用|
+|take_profit_price |false |string |止盈触发价格（小数字符串），当 `tp_sl_type` 包含价格止盈时使用|
+|stop_loss_price |false |string |止损触发价格（小数字符串），当 `tp_sl_type` 包含价格止损时使用|
+|tp_sl_type |false |integer |止盈止损触发模式：`1` 均按百分比，`2` 均按价格，`3` 止盈按价格+止损按百分比，`4` 止盈按百分比+止损按价格|
+|entry_price |false |string |可选入场触发价格，用于延迟启动（小数字符串）|
+|trailing_stop_per |false |string |移动止损退出百分比（例如 `"0.05"` 表示 5%）|
+|move_up_price |false |string |网格移动上限价格，`grid_type`=`2` 时不适用|
+|move_down_price |false |string |网格移动下限价格，`grid_type`=`2` 时不适用|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----------|:-----|------|
+|status_code |integer |`0` = 成功，`421` = 用户被封禁|
+|bot_id |integer |唯一机器人 ID，用于[查询详情](./get-detail)和[关闭](./close)|
+|check_code |string |验证结果。`FGRID_CHECK_CODE_SUCCESS` = 正常。详见[验证合约网格输入](./validate-input)|
+|ban_reason_text |string |用户语言的封禁原因，仅当 `status_code=421` 时返回|
+|debug_msg |string |调试信息（仅测试网）|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/fgridbot/create HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "symbol": "BTCUSDT",
+    "grid_mode": 2,
+    "min_price": "230000",
+    "max_price": "800000",
+    "cell_number": 88,
+    "leverage": "6",
+    "grid_type": 2,
+    "total_investment": "950",
+    "entry_price": "370000",
+    "trailing_stop_per": "0.18",
+    "tp_sl_type": 4,
+    "stop_loss_price": "200000",
+    "take_profit_per": "0.28"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 200,
+        "debug_msg": "",
+        "bot_id": "612330315406398322",
+        "check_code": "FGRID_CHECK_CODE_UNSPECIFIED",
+        "ban_reason_text": ""
+    },
+    "retExtInfo": {},
+    "time": 1774506909426
+}
+```

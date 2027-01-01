@@ -1,0 +1,141 @@
+---
+title: 查询 LP 订单列表
+sidebar_label: 查询 LP 订单列表
+sidebar_position: 3
+---
+
+查询用户的 LP 订单历史记录（质押和赎回操作），支持可选条件过滤。
+
+:::info
+- 执行 [执行 LP 质押](./stake) 或 [执行 LP 赎回](./redeem) 后，可调用本接口确认订单状态
+- 订单按创建时间倒序排列
+- 最大查询范围：365 天
+- 查询当前仓位详情请使用查询 LP 仓位列表接口
+- **频率限制：** 3 次/秒（用户），2000 次/秒（全局）
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/lp/order-list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|orderType |false |integer |按订单类型过滤。`0`: 全部（默认），`1`: 质押，`2`: 赎回|
+|tokenCode |false |string |按代币代码过滤|
+|orderStatus |false |array |按订单状态过滤（支持多值）。`1`: 处理中，`2`: 成功，`3`: 失败|
+|days |false |integer |查询最近 N 天。默认: `90`，最大: `365`|
+|limit |false |integer |每页条数。默认: `20`，最大: `100`|
+|pageIndex |false |integer |页码（从 1 开始）。默认: `1`|
+|poolAddress |false |string |按矿池合约地址过滤|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|total |integer |符合条件的订单总数|
+|pageIndex |integer |当前页码|
+|orders |array |订单列表|
+|> orderType |integer |订单类型。`1`: 质押，`2`: 赎回|
+|> orderNo |string |系统订单号|
+|> orderStatus |integer |订单状态。`1`: 处理中，`2`: 成功，`3`: 失败|
+|> poolAddress |string |矿池合约地址|
+|> poolName |string |矿池名称|
+|> positionId |integer |关联仓位ID|
+|> tokenCode |string |支付代币代码|
+|> tokenSymbol |string |支付代币符号|
+|> tokenIconUrlDay |string |代币图标 URL（亮色模式）|
+|> tokenIconUrlNight |string |代币图标 URL（暗色模式）|
+|> amount |string |订单金额|
+|> chainCode |string |区块链标识符|
+|> chainIconUrl |string |区块链图标 URL|
+|> gasTokenSymbol |string |Gas 代币符号|
+|> gasOnchain |string |链上 Gas 费用|
+|> gasUsd |string |Gas 费用（USD）|
+|> platformFee |string |平台费用|
+|> platformFeeUsd |string |平台费用（USD）|
+|> createTime |integer |订单创建时间（Unix 秒）|
+|> executionTime |integer |订单完成时间（Unix 秒）|
+|> failureReason |string |失败原因；仅在 `orderStatus` = `3` 时有值|
+|> dercRatio |string |减仓比例；仅适用于赎回订单|
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/lp/order-list HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "orderType": 0,
+    "days": 7,
+    "limit": 20,
+    "pageIndex": 1
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "total": 1,
+        "pageIndex": 1,
+        "orders": [
+            {
+                "orderType": 1,
+                "orderNo": "LP_ORD_20240101_001",
+                "orderStatus": 2,
+                "poolAddress": "0x1234567890abcdef",
+                "poolName": "ETH-USDC Pool",
+                "positionId": 12345,
+                "tokenCode": "CEX_1",
+                "tokenSymbol": "USDT",
+                "tokenIconUrlDay": "",
+                "tokenIconUrlNight": "",
+                "amount": "1000",
+                "chainCode": "",
+                "chainIconUrl": "",
+                "gasTokenSymbol": "",
+                "gasOnchain": "",
+                "gasUsd": null,
+                "platformFee": "",
+                "platformFeeUsd": null,
+                "createTime": 1704067200,
+                "executionTime": 1704067230,
+                "failureReason": "",
+                "dercRatio": ""
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1704067300000
+}
+```

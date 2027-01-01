@@ -1,0 +1,54 @@
+---
+title: MMGW 接入指南
+sidebar_label: MMGW
+---
+
+Market Maker Gateway (MMGW) 是面向做市商与机构客户的专属 HTTP 接入路径，用于发送与订单相关的 API 请求。它为延迟敏感的交易流程提供稳定路由，并降低对共享公共 API 路由的依赖。
+
+MMGW 的设计重点是路由质量与连接稳定性。它可以协助降低路由漂移、间歇性请求超时以及 HTTP session 非预期终止的情况。不过，MMGW 并不保证相较标准的 api.hata.io 具备绝对延迟优势。
+
+## 支持路径
+
+MMGW 支持以下 V5 HTTP API 路径:
+
+| 类型 | 路径 |
+| --- | --- |
+| 订单 API | `/v5/order/*` |
+| 仓位 API | `/v5/position/*` |
+| 成交列表 | `/v5/execution/list` |
+| 钱包余额 | `/v5/account/wallet-balance` |
+| unified可提现金额 | `/v5/account/withdrawal` |
+| Spread 订单 API | `/v5/spread/order/*` |
+| Spread 成交列表 | `/v5/spread/execution/list` |
+
+使用 Hata 提供的专属 hostname，并保持相同的 HTTP 路径结构:
+
+```text
+https://{MMGW hostname}/v5/order/create
+https://{MMGW hostname}/v5/order/amend
+https://{MMGW hostname}/v5/execution/list
+```
+
+对于 MMGW 不支持的 API，请继续使用标准的 api.hata.io。
+
+## 接入配置
+
+如需申请 MMGW 接入，请提供将通过 gateway 发送 API 请求的 IP 地址或 CIDR 范围。Hata 支持最多 10 个 IP 条目或 CIDR 范围用于白名单配置。若您的基础设施可能在固定网段内扩展或轮换，建议使用 CIDR 范围。
+
+审核通过后，Hata 会为您的账户提供私有 MMGW hostname。请对这些 hostname 保密。若 Hata 侦测到通过已分配 hostname 发起的恶意流量，Hata 可能会紧急停用相关 hostname。
+
+## 接入步骤
+
+1. 确认您的流量只使用上方列出的 MMGW 支持路径。
+2. 将源 IP 地址或 CIDR 范围提交给您的 Hata 对接人，用于白名单配置。
+3. 将支持 endpoint 的 api.hata.io 替换为专属 MMGW hostname。
+4. 保持与标准 V5 REST API 相同的请求签名、timestamp、receive window、重试和错误处理逻辑。
+5. 将不支持的 endpoint 路由至标准 API hostname。
+6. 迁移后监控超时率、session 稳定性以及路由一致性。
+
+## 运维注意事项
+
+- MMGW 是以稳定性为重点的接入路径，并不是保证低延迟的捷径。
+- 不要在已批准的基础设施之外分享已分配的 MMGW hostname。
+- 若源 IP 发生变更，请先更新白名单，再将生产流量路由到专属 hostname。
+- 请为不支持的 API 路径保留备用路由。

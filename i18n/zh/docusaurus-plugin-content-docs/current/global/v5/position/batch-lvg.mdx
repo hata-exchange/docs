@@ -1,0 +1,95 @@
+---
+title: 查询合约杠杆
+sidebar_label: 查询合约杠杆
+sidebar_position: 2.5
+---
+查询合约交易对的逐仓杠杆设置。与[查询持仓](/global/v5/position)不同，此接口无需持有仓位即可查询杠杆设置。
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/position/symbol-info" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型 `linear`(USDT合约, USDC合约), `inverse`|
+|symbol |false |string |合约名称，如 `BTCUSDT`，仅支持大写|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|[category](../enum#category) |string |产品类型 |
+|list |array |Object |
+|> symbol |string |合约名称 |
+|> leverage |string |杠杆倍数 |
+|> side |string |无意义, 可以忽略 `Buy`, `Sell`, `""`|
+|> positionIdx |integer |持仓模式。`0`: 单向持仓；`1`: 双向持仓-多头；`2`: 双向持仓-空头 |
+
+:::info
+在组合保证金模式下，此接口会返回错误。
+:::
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/position/symbol-info?category=linear&symbol=BTCUSDT HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672284128523
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+<TabItem value="java" label="Java">
+
+```java
+
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "category": "linear",
+        "list": [
+            {
+                "symbol": "MNTUSDT",
+                "leverage": "10",
+                "side": "Sell",
+                "positionIdx": 2
+            },
+            {
+                "symbol": "MNTUSDT",
+                "leverage": "10",
+                "side": "Sell",
+                "positionIdx": 1
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1781518340920
+}
+```

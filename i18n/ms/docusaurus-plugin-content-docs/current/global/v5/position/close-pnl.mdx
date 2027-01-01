@@ -1,0 +1,104 @@
+---
+title: Dapatkan PnL ditutup
+sidebar_label: Dapatkan PnL ditutup (2 tahun)
+sidebar_position: 11
+---
+Dapatkan rekod untung dan rugi ditutup pengguna
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/position/closed-pnl" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk `linear`(Kontrak USDT, Kontrak USDC), `inverse`|
+|symbol |false |string |Nama simbol, seperti `BTCUSDT`, huruf besar sahaja|
+|startTime |false |integer |Cap masa mula (ms) <ul><li>Jika startTime dan endTime tidak dihantar, 7 hari dikembalikan secara lalai</li><li>Jika hanya startTime dihantar, julat antara startTime dan startTime+7 hari dikembalikan</li><li>Jika hanya endTime dihantar, julat antara endTime-7 hari dan endTime dikembalikan</li><li>Jika kedua-duanya dihantar, peraturannya ialah endTime - startTime &lt;= 7 hari</li></ul>|
+|endTime |false |integer |Cap masa tamat (ms)|
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `100`]. Lalai: `50`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+| [category](../enum#category) | string  | Jenis produk |
+|list |array |Object |
+|> symbol |string |Nama simbol |
+|> orderId |string |ID pesanan |
+|> side |string |`Buy`, `Sell` |
+|> qty |string |Kuantiti pesanan |
+|> orderPrice |string |Harga pesanan |
+|> [orderType](../enum#ordertype) |string |Jenis pesanan. `Market`,`Limit` |
+|> execType |string |Jenis pelaksanaan<br/>`Trade`, `BustTrade`<br/>`SessionSettlePnL`<br/>`Settle`, `MovePosition`<br/>`ForwardSplitSettle`, `ReverseSplitSettle` |
+|> closedSize |string |Saiz yang ditutup |
+|> cumEntryValue |string |Nilai posisi terkumpul |
+|> avgEntryPrice |string |Harga masuk purata |
+|> cumExitValue |string |Nilai posisi keluar terkumpul |
+|> avgExitPrice |string |Harga keluar purata |
+|> closedPnl |string |PnL ditutup |
+|> fillCount |string |Bilangan pemenuhan dalam satu pesanan |
+|> leverage |string |leverage |
+|> openFee |string |Yuran dagangan pembukaan posisi |
+|> closeFee |string |Yuran dagangan penutupan posisi|
+|> createdTime |string |Masa dicipta (ms) |
+|> updatedTime |string |Masa dikemas kini (ms) |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/position/closed-pnl?category=linear&limit=1 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672284128523
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "nextPageCursor": "5a373bfe-188d-4913-9c81-d57ab5be8068%3A1672214887231423699%2C5a373bfe-188d-4913-9c81-d57ab5be8068%3A1672214887231423699",
+        "category": "linear",
+        "list": [
+            {
+                "symbol": "ETHPERP",
+                "orderType": "Market",
+                "leverage": "3",
+                "updatedTime": "1672214887236",
+                "side": "Sell",
+                "orderId": "5a373bfe-188d-4913-9c81-d57ab5be8068",
+                "closedPnl": "-47.4065323",
+                "avgEntryPrice": "1194.97516667",
+                "qty": "3",
+                "cumEntryValue": "3584.9255",
+                "createdTime": "1672214887231",
+                "orderPrice": "1122.95",
+                "closedSize": "3",
+                "avgExitPrice": "1180.59833333",
+                "execType": "Trade",
+                "fillCount": "4",
+                "cumExitValue": "3541.795"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672284129153
+}
+```

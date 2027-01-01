@@ -1,0 +1,76 @@
+---
+title: 机构创建投资计划
+sidebar_label: 机构创建投资计划
+sidebar_position: 3
+---
+
+:::info
+1. 每个机构最多创建 **10 个投资计划**。每个用户最多拥有 **20 个投资计划**。
+2. 基金状态必须为 **`PendingSubscribe`**（待申购），否则返回错误码 `180040`。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/pwm/asset-manager/create-investment-plan" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|accountUid|**true**|string|目标用户UID|
+|planName|**true**|string|投资计划名称，最大50字符|
+|planType|**true**|string|计划类型：`stable`（稳健增值）/ `advanced`（进阶收益）|
+|investmentDistribution|**true**|array|基金配置列表，至少包含1个基金|
+|> productId|**true**|string|基金ID（必须是该机构管辖的基金）|
+|> amount|**true**|string|配置金额（本位币）|
+|reqLinkId|**true**|string|用户自定义请求ID，最长36字符，用于幂等|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|planId|string|新创建的投资计划唯一标识|
+|planType|string|计划类型：`stable` / `advanced`|
+|accountUid|string|目标用户UID|
+|status|string|计划状态，创建后固定为 `PendingSubscription`|
+|createdTime|string|创建时间戳（毫秒）|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/pwm/asset-manager/create-investment-plan HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "accountUid": "800001",
+    "planName": "Conservative Growth Plan",
+    "planType": "stable",
+    "investmentDistribution": [
+        {
+            "productId": "12345",
+            "amount": "100000.00"
+        }
+    ],
+    "reqLinkId": "create-plan-001"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "planId": "10088",
+        "planType": "stable",
+        "accountUid": "800001",
+        "status": "pending_subscribe",
+        "createdTime": "1640000000000"
+    }
+}
+```

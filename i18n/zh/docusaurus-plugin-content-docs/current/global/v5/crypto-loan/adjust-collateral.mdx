@@ -1,0 +1,68 @@
+---
+title: 调整质押金额
+sidebar_label: 调整质押金额
+sidebar_position: 10
+---
+您可以增加或减少质押金额. 选择减少时, 请先确认允许减少的最大质押数量
+> 权限: "现货交易"
+
+:::info
+* 调整的质押数量会在资金账户进行返还或者扣减
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/crypto-loan/adjust-ltv" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|orderId |**true** |string |借贷订单ID|
+|amount |**true** |string |调整金额|
+|direction |**true** |string |`0`: 增加质押金; `1`: 减少质押金|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|adjustId |string |质押金调整交易ID|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/crypto-loan/adjust-ltv HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1728635421137
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 85
+
+{
+    "orderId": "1794267532472646144",
+    "amount": "0.001",
+    "direction": "1"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "request.success",
+    "result": {
+        "adjustId": "1794318409405331968"
+    },
+    "retExtInfo": {},
+    "time": 1728635422833
+}
+```

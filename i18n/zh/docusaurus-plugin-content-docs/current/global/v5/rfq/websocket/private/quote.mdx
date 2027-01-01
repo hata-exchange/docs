@@ -1,0 +1,86 @@
+---
+title: 报价频道
+sidebar_label: 报价频道
+sidebar_position: 1
+---
+
+获取用户自己发送或接收的报价信息。每当用户自己发送或接收报价时，数据将被推送。
+
+**主题：** `rfq.open.quotes`
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|id |string |消息 ID|
+|topic | string  | 主题名称                                                                                                                              |
+|creationTime | int   | 数据创建时间戳（毫秒）                                                                                                              |
+|data |array |Object |
+| > rfqId         | string           | 询价单 ID                                                                                                                             |
+| > rfqLinkId     | string           | 询价单的自定义 ID，客户的敏感信息，不会向报价方披露，返回 ""。                |
+| > quoteId       | string           | 报价单 ID                                                                                                                           |
+| > quoteLinkId   | string           | 报价单自定义 ID，客户的敏感信息，不会向询价方披露，返回 ""。                     |
+| > expiresAt     | string           | 报价单到期时间，Unix 时间戳的毫秒格式                                                     |
+| > deskCode      | string           | 报价方的唯一识别码，如果在报价期间设置为匿名，则不可见             |
+| > status        | string           | 报价单状态：`Active`（活跃）、`Canceled`（已取消）、`PendingFill`（待成交）、`Filled`（已成交）、`Expired`（已过期）、`Failed`（失败）                                                           |
+| >execQuoteSide | string           | 执行报价方向，`Buy`（买入） 或 `Sell`（卖出）。当报价方向为 "buy" 时，对于 maker（做市方），执行方向与 legs 中的方向一致；对于 taker（接单方），执行方向相反。反之亦然。 |
+| > createdAt     | string           | 交易创建的时间（毫秒），例如 1650380963                                                                         |
+| > updatedAt     | string           | 交易更新的时间（毫秒），例如 1650380964                                                                         |
+| > quoteBuyList  | array of objects | 报价买入方向                                                                                                                |
+| >> category     | string           | 产品类型：`spot`（现货）、`linear`（线性）、`option`（期权）                                                                                                   |
+| >> symbol       | string           | 交易对名称                                                                                                               |
+| >> price        | string           | 报价价格                                                                                    |
+| >> qty          | string           | 数量                                                                                                                               |
+| > quoteSellList | array of objects | 报价卖出方向                                                                                                               |
+| >> category     | string           | 产品类型：`spot`（现货）、`linear`（线性）、`option`（期权）                                                                                                 |
+| >> symbol       | string           | 交易对名称                                                                                                           |
+| >> price        | string           | 报价价格                                                                                                                            |
+| >> qty          | string           | 数量                                                                                                                               |
+
+### 订阅示例
+```json
+{
+    "op": "subscribe",
+    "args": [
+        "rfq.open.quotes"
+    ]
+}
+```
+
+### 数据流示例
+
+```json
+{
+  "topic": "rfq.open.quotes",
+  "creationTime": 1757578449562,
+  "data": [
+    {
+      "rfqLinkId": "",
+      "rfqId": "1757578410512325974246073709371267",
+      "quoteId": "1757578449553042047579782748460520",
+      "quoteLinkId": "",
+      "expiresAt": "1757578509556",
+      "status": "Active",
+      "deskCode": "test0904",
+      "execQuoteSide": "",
+      "quoteBuyList": [
+        {
+          "category": "linear",
+          "symbol": "BTCUSDT",
+          "price": "95800",
+          "qty": "1"
+        }
+      ],
+      "quoteSellList": [
+        {
+          "category": "linear",
+          "symbol": "BTCUSDT",
+          "price": "95000",
+          "qty": "1"
+        }
+      ],
+      "createdAt": "1757578449556",
+      "updatedAt": "1757578449556"
+    }
+  ]
+}
+```

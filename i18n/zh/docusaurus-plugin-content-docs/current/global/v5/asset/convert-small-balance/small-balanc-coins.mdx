@@ -1,0 +1,84 @@
+---
+title: 获取小额资产币种
+sidebar_label: 获取小额资产币种
+sidebar_position: 1
+slug: /global/v5/asset/convert-small-balance/small-balance-coins
+---
+查询USDT等值小于10 USDT的小额资产币种，并确保每笔兑换交易的总金额在1.0e-8至200 USDT之间。
+
+:::info
+* API密钥权限: `Convert`
+* API速率限制: `10 req /s`
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/asset/covert/small-balance-list" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|accountType |**true** |string |钱包类型 `eb_convert_uta`，仅支持统一钱包|
+|fromCoin |false |string |源币种|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|smallAssetCoins |array&lt;object&gt;|小额资产信息 |
+|> fromCoin |string|源币种 |
+|> supportConvert |integer |`1`: 支持, `2`: 不支持 |
+|> availableBalance |string |可用余额, 该余额可能比实际可转换余额要大 |
+|> baseValue |string |USDT等值金额|
+|> toAmount |string |**忽略**，保留字段 |
+|> exchangeRate|string |**忽略**，保留字段|
+|> feeInfo |null |**忽略**，保留字段|
+|> taxFeeInfo |null |**忽略**，保留字段|
+|supportToCoins |array |支持的目标币种，例如`["MNT","USDT","USDC"]`|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/asset/covert/small-balance-list?fromCoin=XRP&accountType=eb_convert_uta HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1766125546001
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "smallAssetCoins": [
+            {
+                "fromCoin": "XRP",
+                "supportConvert": 1,
+                "availableBalance": "0.0002",
+                "baseValue": "0.00036554008",
+                "toCoin": "",
+                "toAmount": "",
+                "exchangeRate": "",
+                "feeInfo": null,
+                "taxFeeInfo": null
+            }
+        ],
+        "supportToCoins": [
+            "MNT",
+            "USDT",
+            "USDC"
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1766125546274
+}
+```

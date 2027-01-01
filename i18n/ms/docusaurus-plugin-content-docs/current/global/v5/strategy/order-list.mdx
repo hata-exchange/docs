@@ -1,0 +1,147 @@
+---
+title: Dapatkan Senarai Pesanan Strategi
+sidebar_label: Dapatkan Senarai Pesanan Strategi
+sidebar_position: 3
+---
+Semak pesanan individu yang dijana oleh strategi tertentu.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/strategy/order-list" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan |
+|:----- |:-------|:-----|------ |
+|strategyId |**true** |string |ID strategi |
+|status |false |string |Penapis status pesanan. `2`: dicipta, `3`: gagal dicipta, `4`: dipenuhi sebahagian, `5`: dipenuhi sepenuhnya, `6`: ditolak, `7`: dibatalkan |
+|symbol |false |string |Nama simbol, cth. `BTCUSDT` |
+|strategyType |false |string |Jenis strategi. `twap`, `chaseOrder`, `iceberg`, `pov` |
+|beginTimeE0 |false |int64 |Masa mula dalam saat (cap masa Unix) |
+|endTimeE0 |false |int64 |Masa tamat dalam saat (cap masa Unix) |
+|pageSize |false |integer |Had saiz data setiap halaman. Lalai: `20` |
+|cursor |false |string |Kursor untuk penomboran halaman, dipulangkan daripada respons sebelumnya |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan |
+|:----- |:-----|----- |
+|list |array |Object |
+|> strategyId |string |ID strategi |
+|> orderId |string |ID pesanan (diberikan oleh bursa) |
+|> symbol |string |Nama simbol |
+|> side |string |`Buy`, `Sell` |
+|> size |string |Kuantiti pesanan |
+|> price |string |Harga pesanan |
+|> status |string |Status pesanan. `2`: dicipta, `3`: gagal dicipta, `4`: dipenuhi sebahagian, `5`: dipenuhi sepenuhnya, `6`: ditolak, `7`: dibatalkan |
+|> executedSize |string |Kuantiti yang dilaksanakan |
+|> dealTimeE3 |int64 |Masa urus niaga (ms). `0` bermaksud belum dipenuhi |
+|> parentOrderId |string |ID pesanan induk. Digunakan dalam senario cubaan semula untuk mengenal pasti pesanan asal |
+|> createdTimeE3 |int64 |Masa pesanan dicipta (ms) |
+|> updatedTimeE3 |int64 |Masa pesanan terakhir dikemas kini (ms) |
+|> code |integer |Kod ralat. `0` bermaksud berjaya |
+|> msg |string |Mesej ralat |
+|> category |string |Jenis produk |
+|> positionIdx |integer |Indeks posisi. `0`: mod sehala, `1`: sisi beli dalam mod lindung nilai, `2`: sisi jual dalam mod lindung nilai |
+|> orderType |integer |Jenis pesanan. `1`: pesanan pasaran, `2`: pesanan had |
+|> leverageType |integer |Jenis leveraj. `0`: biasa, `1`: margin |
+|> tpPrice |string |Harga ambil untung pesanan |
+|> slPrice |string |Harga henti rugi pesanan |
+|> orderPriceOffset |string |Peratusan ofset harga pesanan had |
+|> positionValue |string |Jumlah nilai posisi |
+|> filledPositionValue |string |Nilai posisi yang dipenuhi |
+|nextCursor |string |Kursor untuk halaman seterusnya. String kosong bermaksud tiada lagi data |
+|prevCursor |string |Kursor untuk halaman sebelumnya |
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/strategy/order-list?strategyId=119b6211-2611-461b-be5e-5ac557099e82&pageSize=2 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1773718074685
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "list": [
+            {
+                "strategyId": "119b6211-2611-461b-be5e-5ac557099e82",
+                "orderId": "d67e97b1-7a6e-4a89-b9d7-098756e8b86f",
+                "symbol": "BTCUSDT",
+                "side": "Buy",
+                "size": "0.004",
+                "price": "",
+                "status": "3",
+                "executedSize": "0",
+                "dealTimeE3": "0",
+                "parentOrderId": "276a053f-fedf-4834-bbab-d5fc3bc0dc94",
+                "createdTimeE3": "1773713015709",
+                "updatedTimeE3": "1773713020768",
+                "code": 30208,
+                "msg": "Failed to submit order(s). The order price is higher than the maximum buying price.",
+                "category": "UTA_USDT",
+                "positionIdx": 0,
+                "leverageType": 0,
+                "tpPrice": "",
+                "slPrice": "",
+                "orderType": "UNKNOWN",
+                "orderPriceOffset": "0",
+                "positionValue": "",
+                "filledPositionValue": ""
+            },
+            {
+                "strategyId": "119b6211-2611-461b-be5e-5ac557099e82",
+                "orderId": "276a053f-fedf-4834-bbab-d5fc3bc0dc94",
+                "symbol": "BTCUSDT",
+                "side": "Buy",
+                "size": "0.004",
+                "price": "",
+                "status": "7",
+                "executedSize": "0",
+                "dealTimeE3": "0",
+                "parentOrderId": "",
+                "createdTimeE3": "1773713015400",
+                "updatedTimeE3": "1773713015701",
+                "code": 60068,
+                "msg": "",
+                "category": "UTA_USDT",
+                "positionIdx": 0,
+                "leverageType": 0,
+                "tpPrice": "",
+                "slPrice": "",
+                "orderType": "UNKNOWN",
+                "orderPriceOffset": "0",
+                "positionValue": "",
+                "filledPositionValue": ""
+            }
+        ],
+        "nextCursor": "eyJPZmZzZXQiOjIwMzM3MjU5MDU4MjU4NTM0NDAsIlBhZ2VTaXplIjoyLCJycGNDdXJzb3IiOiIifQ==",
+        "prevCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1774590281733
+}
+```

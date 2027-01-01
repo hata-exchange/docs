@@ -1,0 +1,60 @@
+---
+title: 设置自动续投
+sidebar_label: 设置自动续投
+sidebar_position: 5
+---
+
+API key权限：`Earn`<br/>
+API 频率限制：每秒5次
+
+:::info
+* 自动续投只能在 `allowAutoReinvest` 为 `true` 的产品上启用。
+* 持仓必须为活跃状态且未进行提前赎回处理。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/fixed-term/position/auto-invest" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|productId|**true**|string|产品ID|
+|category|**true**|string|产品子类型：`FixedTermSaving`、`FundPool`、`FundPoolPremium`|
+|positionId|**true**|string|持仓ID|
+|status|**true**|string|自动续投设置：`Enable` 或 `Disable`|
+
+### 响应参数
+无
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/fixed-term/position/auto-invest HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "productId": "23",
+    "category": "FundPool",
+    "positionId": "19454",
+    "status": "Enable"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1776075584538
+}
+```

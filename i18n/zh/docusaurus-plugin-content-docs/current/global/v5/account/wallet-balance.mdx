@@ -1,0 +1,138 @@
+---
+title: 查询钱包余额
+sidebar_label: 查询钱包余额
+sidebar_position: 1
+---
+获取统一账户钱包余额, 查询各个币种的资产信息. 默认不返回资产或负债为0的币种信息。
+
+:::info
+* 旧 `walletBalance` = 新 `walletBalance` - `spotBorrow`
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/account/wallet-balance" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[accountType](../enum#accounttype) |**true** |string |账户类型 `UNIFIED` <ul><li>要查询资金账户余额, 可以使用这个[接口](../asset/balance/all-balance)</li></ul> |
+|coin |false |string |币种名称 <ul><li>不传则返回非零资产信息</li><li>可以传多个币进行查询，以逗号分隔, `USDT,USDC`</li></ul>|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list |array |Object |
+|> accountType |string |账户类型 |
+|> accountIMRate |string |账户初始保证金率 <ul><li>您可以参考该[链结](https://support.hata.io)了解统一账户下字段含义和计算方式</li><li>下面所有账户维度的字段都不适用于逐仓模式</li></ul>|
+|> accountMMRate |string |账户维持保证金率|
+|> totalEquity |string |总净值为账户中每个币种资产净值的法币估值之和 (USD): ∑Asset Equity By USD value of each asset|
+|> totalWalletBalance |string |账户维度换算成usd的钱包余额: ∑Asset Wallet Balance By USD value of each asset|
+|> totalMarginBalance |string |账户维度换算成usd的保证金余额: totalWalletBalance + totalPerpUPL|
+|> totalAvailableBalance |string |账户维度换算成usd的可用余额: <ul><li>全仓保证金: totalMarginBalance - Haircut - totalInitialMargin.</li><li>组合保证金: total Equity - Haircut - totalInitialMargin </li></ul>|
+|> totalPerpUPL |string |账户维度换算成usd的永续和USDC交割合约的浮动盈亏: ∑Each perp and USDC Futures upl by base coin|
+|> totalInitialMargin |string |账户维度换算成usd的总初始保证金: ∑Asset Total Initial Margin Base Coin|
+|> totalMaintenanceMargin |string |账户维度换算成usd的总维持保证金: ∑Asset Total Maintenance Margin Base Coin|
+|> accountIMRateByMp |string |可**忽略**, 可以使用`accountIMRate`, 算法和值保持一致|
+|> accountMMRateByMp |string |可**忽略**, 可以使用`accountMMRate`, 算法和值保持一致|
+|> totalInitialMarginByMp |string |可**忽略**, 可以使用`totalInitialMargin`, 算法和值保持一致|
+|> totalMaintenanceMarginByMp |string |可**忽略**, 可以使用`totalMaintenanceMargin`, 算法和值保持一致|
+|> accountLTV |string |**废弃**字段|
+|> coin |arrays |币种列表|
+|>> coin |string |币种名称，例如 BTC, ETH, USDT, USDC|
+|>> equity |string |当前币种的资产净值. Asset Equity = Asset Wallet Balance + Asset Perp UPL + Asset Future UPL + Asset Option Value = `walletBalance` - `spotBorrow` + `unrealisedPnl` + Asset Option Value|
+|>> usdValue |string |当前币种折算成 usd 的价值|
+|>> walletBalance |string |当前币种的钱包余额|
+|>> locked |string |现货挂单冻结金额 |
+|>> spotHedgingQty |string |用于组合保证金(PM)现货对冲的数量, 截断至8为小数, 默认为0|
+|>> borrowAmount |string |当前币种的已用借贷额度 = 现货负债 + 合约浮亏导致借币产生的借币负债|
+|>> accruedInterest	|string	|当前币种的预计要在下一个利息周期收取的利息金额|
+|>> totalOrderIM |string |以当前币种结算的订单委托预占用保证金. 组合保证金模式下，该字段返回空字符串|
+|>> totalPositionIM	|string	|以当前币种结算的所有仓位起始保证金求和 + 所有仓位的预占用平仓手续费. 组合保证金模式下，该字段返回空字符串|
+|>> totalPositionMM	|string |以当前币种结算的所有仓位维持保证金求和. 组合保证金模式下，该字段返回空字符串|
+|>> unrealisedPnl |string |以当前币种结算的所有仓位的未结盈亏之和|
+|>> cumRealisedPnl |string |以当前币种结算的所有仓位的累计已结盈亏之和|
+|>> bonus |string |体验金|
+|>> marginCollateral |boolean |是否可作为保证金抵押币种(平台维度), `true`: 是. `false`: 否 <ul><li>当marginCollateral=false时, 则collateralSwitch无意义</li></ul>|
+|>> collateralSwitch |boolean |用户是否开启保证金币种抵押(用户维度), `true`: 是. `false`: 否 <ul><li>仅当marginCollateral=true时, 才能主动选择开关抵押</li></ul>|
+|>> colRes |string |平台层面的抵押品限制状态。`-1`: 未知。`0`: 未启用限制。`1`: 未启用限制，但该币种已接近平台抵押上限。`2`: 已启用限制，增加抵押品、开启抵押开关及切换保证金模式的操作均将被拒绝。详见[公告](https://hata.io/zh/gb/announcements/)。|
+|>> spotBorrow |string |现货杠杆交易借入金额（不包含现货杠杆活跃订单预留的借入金额）。|
+|>> free |string |**废弃**, 不再有现货钱包|
+|>> availableToWithdraw |string |该字段从2025年1月9日起已经**废弃** <ul><li>可划转余额: 可以使用[查询可划转余额(统一账户)](unified-trans-amnt#) 或 [查询账户所有币种余额](../asset/balance/all-balance#)</li><li>合约可用余额: <br/><b>逐仓</b>: walletBalance - totalPositionIM - totalOrderIM - locked - bonus<br/><b>全仓/组合保证金</b>: 使用字段`totalAvailableBalance`(USD), 但需要通过index price来转换成对应币种的可用余额</li><li>现货(杠杆)可用余额: 可以使用[查询用户可用额度 (现货)](../order/spot-borrow-quota#)</li></ul>|
+|>> availableToBorrow |string |**废弃**, 由于母子共享借贷限额, 总是返回`""`. 请通过[查询抵押品信息](collateral-info)接口查询`availableToBorrow` |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/wallet-balance?accountType=UNIFIED&coin=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672125440406
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "totalEquity": "18070.32797922",
+                "accountIMRate": "0.0101",
+                "accountIMRateByMp": "0.0101",
+                "totalMarginBalance": "18070.32797922",
+                "totalInitialMargin": "182.60183684",
+                "totalInitialMarginByMp": "182.60183684",
+                "accountType": "UNIFIED",
+                "totalAvailableBalance": "17887.72614237",
+                "accountMMRate": "0",
+                "accountMMRateByMp": "0",
+                "totalPerpUPL": "-0.11001349",
+                "totalWalletBalance": "18070.43799271",
+                "accountLTV": "0.017",
+                "totalMaintenanceMargin": "0.38106773",
+                "totalMaintenanceMarginByMp": "0.38106773",
+                "coin": [
+                    {
+                        "availableToBorrow": "3",
+                        "bonus": "0",
+                        "accruedInterest": "0",
+                        "availableToWithdraw": "0",
+                        "totalOrderIM": "0",
+                        "equity": "0",
+                        "totalPositionMM": "0",
+                        "usdValue": "0",
+                        "spotHedgingQty": "0.01592413",
+                        "unrealisedPnl": "0",
+                        "collateralSwitch": true,
+                        "borrowAmount": "0.0",
+                        "totalPositionIM": "0",
+                        "walletBalance": "0",
+                        "cumRealisedPnl": "0",
+                        "locked": "0",
+                        "marginCollateral": true,
+                        "coin": "BTC",
+                        "spotBorrow": "0"
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1672125441042
+}
+```

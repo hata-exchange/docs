@@ -1,0 +1,126 @@
+---
+title: 获取空投产品列表
+sidebar_label: 获取空投产品列表
+sidebar_position: 1
+---
+
+:::info
+不需要鉴权。支持访客存取，已登录用户将根据账户资格获得过滤后的产品列表。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/hold-to-earn/product" />
+
+### 请求参数
+无
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|products|array|Object|
+|> coinName|string|**投资币种**名称，如 `"USDE"`、`"USDTB"`、`"USD1"`。跨币种空投时可与 `coinName` 不同（例如 USD1 持仓 → WLFI 奖励）|
+|> yields|string|**收益币种**明细|
+|>> coinName|string|收益币种|
+|>> apy|string|该收益币种**昨日 APR**，已格式化为可直接展示的文案，如 `"10%"`、`"3.5%"`|
+|>> personalApy|string|该收益币种的个人 APR，含 `%` 后缀，如 `"5.285982%"`。反映用户应用个人倍率后的实际利率|
+|>> multiplier|string|个人系数，适用于基础 APR。未持仓时返回 `"1"`|
+|> status|string|产品当前阶段，`NotStarted`, `Online`, `Ended`|
+|> apy|string|**昨日综合APR**，昨日无收益时返回 `"0%"`|
+|> personalApy|string|所有收益币种个人 APR 之和，含 `%` 后缀，如 `"6.52459%"`|
+|> announcementUrl|string|**活动规则连结**（公告页 URL）|
+
+:::info
+* 产品列表经过合规规则、地区（EEA）、伊斯兰账户、灰度名单及产品状态多重过滤，仅返回当前用户可见且可参与的产品。
+* 当 `coinName != yields.coinName` 时，为跨币种空投，前端需同时展示投资币与收益币。
+* 结果按产品创建时间倒序排列（较新在前）。
+:::
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/earn/hold-to-earn/product HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "products": [
+            {
+                "coinName": "USDE",
+                "yields": [
+                    {
+                        "coinName": "USDE",
+                        "apy": "0.210604%",
+                        "personalApy": "0.421208%",
+                        "multiplier": "2"
+                    }
+                ],
+                "status": "Online",
+                "apy": "0.210604%",
+                "personalApy": "0.421208%",
+                "announcementUrl": "https://hata.io"
+            },
+            {
+                "coinName": "USDTB",
+                "yields": [
+                    {
+                        "coinName": "USDTB",
+                        "apy": "0.029978%",
+                        "personalApy": "0.029978%",
+                        "multiplier": "1"
+                    }
+                ],
+                "status": "Online",
+                "apy": "0.029978%",
+                "personalApy": "0.029978%",
+                "announcementUrl": "https://hata.io"
+            },
+            {
+                "coinName": "USD1",
+                "yields": [
+                    {
+                        "coinName": "WLFI",
+                        "apy": "10%",
+                        "personalApy": "10%",
+                        "multiplier": "1"
+                    }
+                ],
+                "status": "Ended",
+                "apy": "10%",
+                "personalApy": "10%",
+                "announcementUrl": "https://hata.io"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1779348459085
+}
+```

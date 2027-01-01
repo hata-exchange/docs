@@ -1,0 +1,175 @@
+---
+title: 查询实时和终态委托单
+sidebar_label: 查询实时和终态委托单
+sidebar_position: 4
+---
+主要用于实时查询未成交或部分成交的订单信息, 但结合入参`openOnly`能够查询到最近500条到达终态的订单. 若需要查询更久的订单纪录，请使用[查询历史订单](order-list#)接口.
+
+:::tip
+- 支持查询已成交, 取消和拒绝类型的最近500条订单信息对于spot, linear, inverse和option类别. 
+- 您可以通过指定symbol, baseCoin, orderId 和 orderLinkId字段来查询. 如果您使用多字段组合，系统的查询优先级如下: orderId > orderLinkId > symbol > baseCoin.
+- 返回的结果将以`createdTime`从新到旧排序.
+:::
+
+:::info
+* 服务器重启或发布后请使用[查询历史订单](order-list#)接口去查询已成交，取消和拒绝类型的订单信息
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/order/realtime" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|category |**true** |string |产品类型 `spot`, `linear`, `inverse`, `option`|
+|symbol |false |string |合约名称<ul><li>当category=**linear**, `symbol`, `baseCoin` 和 `settleCoin`**必传**其中一个</li></ul>|
+|baseCoin |false |string |交易币种<ul><li>支持`linear`, `inverse`和`option`</li><li>对于category=**option**, 若不传baseCoin, 则返回期权下所有活动委托单</li></ul>|
+|settleCoin |false |string |结算币种 <ul><li><b>linear</b>: `symbol` 和 `settleCoin`**必传**其中一个</li><li>`spot`: 该字段无效</li><li>`option`: USDT 或 USDC</li></ul>|
+|orderId |false |string |订单Id |
+|orderLinkId |false |string |用户自定义订单Id |
+|openOnly |false |integer |<ul><li>`0`(默认): 仅查询活动委托订单, 比如New, PartiallyFilled订单</li><li>`1`: 返回仅终态（已取消/拒绝/完全成交）的订单数据, 每个账户每个category下最多保留500条纪录. <i>如果因Hata服务更新重启则该部分数据会情况并重新累计, 但是订单纪录仍然可以从[历史订单](order-list#)中查询到</i></li><li>当查询是按照_orderId_ 或者 _orderLinkId_时, `openOnly`入参将会被忽略</li></ul>
+|orderFilter |false |string|`Order`: 活动单<br/>`StopOrder`: 条件单, 支持现货和期货<br/>`tpslOrder`: 止盈止损单, 仅现货有效<br/>`OcoOrder`: OCO订单<br/>`BidirectionalTpslOrder`: 现货双向止盈止损订单<br/>默认返回全部类型订单|
+|limit |false |integer |每页数量限制. [`1`, `50`]. 默认: `20`|
+|cursor |false |string |游标，用于翻页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|------ |
+|category |string |产品类型 |
+|nextPageCursor |string |游标，用于翻页 |
+|list |array |Object |
+|> orderId  |string |订单Id |
+|> orderLinkId |string |用户自定义Id |
+|> parentOrderLinkId |string |表示关联到的母订单, 用于关联附带的止盈(Take Profit)与止损(Stop Loss)订单. 支持期货与期权. <ul><li>对止盈或止损订单进行[修改](amend-order#)不会改变parentOrderLinkId</li><li>**期货**: 使用[设置止盈止损](../position/trading-stop#)修改从原始订单更新附带的TP/SL, 不会改变 parentOrderLinkId<br/>**期权**: 使用[设置止盈止损](../position/trading-stop#)修改从原始订单更新附带的TP/SL, 会改变 parentOrderLinkId<br/>**期货与期权**: 若对原本没有附带 TP/SL 的仓位，通过[设置止盈止损](../position/trading-stop#)设置 TP/SL, 则parentOrderLinkId没有实际意义</li></ul> |
+|> blockTradeId |string |Paradigm大宗交易Id |
+|> symbol |string |合约名称 |
+|> price |string |订单价格 |
+|> qty |string |订单数量 |
+|> side |string |方向. `Buy`,`Sell`|
+|> isLeverage |string |是否借贷. 仅`spot`有效<ul><li>`0`: 否</li><li>`1`: 是</li></ul>|
+|> [positionIdx](../enum#positionidx) |integer |仓位标识。用户不同仓位模式 |
+|> [orderStatus](../enum#orderstatus) |string |订单状态 |
+|> [createType](../enum#createtype) |string |订单创建类型<ul><li>现货不返回该字段</li></ul> |
+|> [cancelType](../enum#canceltype) |string |订单被取消类型 |
+|> [rejectReason](../enum#rejectreason) |string |拒绝原因|
+|> avgPrice |string |订单平均成交价格 <ul><li>不存在avg price场景的订单将会返回`""`</li></ul>|
+|> leavesQty |string |订单剩余未成交的数量|
+|> leavesValue |string |订单剩余未成交的价值|
+|> cumExecQty |string |订单累计成交数量 |
+|> cumExecValue |string |订单累计成交价值|
+|> cumExecFee |string |<ul><li>`inverse`, `option`: 订单累计成交的手续费.</li><li>`linear`, `spot`: 已弃用. 用`cumFeeDetail`替代.</li></ul>|
+|> [timeInForce](../enum#timeinforce) |string |执行策略 |
+|> [orderType](../enum#ordertype) |string |订单类型. `Market`,`Limit`. 对于止盈止损单, 则表示为触发后的订单类型 |
+|> [stopOrderType](../enum#stopordertype) |string |条件单类型 |
+|> orderIv |string |隐含波动率 |
+|> marketUnit |string |现货交易时给入参`qty`选择的单位. `baseCoin`, `quoteCoin` |
+|> triggerPrice |string |触发价格. 若`stopOrderType`=_TrailingStop_, 则这是激活价格. 否则, 它是触发价格|
+|> takeProfit |string |止盈价格 |
+|> stopLoss |string |止损价格 |
+|> tpslMode |string |止盈止损模式 `Full`: 全部仓位止盈止损, `Partial`: 部分仓位止盈止损<br/>现货不返回该字段, 期权总是返回""|
+|> ocoTriggerBy |string |现货OCO订单的触发类型.`OcoTriggerByUnknown`, `OcoTriggerByTp`, `OcoTriggerBySl`|
+|> tpLimitPrice |string |触发止盈后转换为限价单的价格 |
+|> slLimitPrice |string |触发止损后转换为限价单的价格 |
+|> [tpTriggerBy](../enum#triggerby) |string |触发止盈的价格类型 |
+|> [slTriggerBy](../enum#triggerby) |string |触发止损的价格类型 |
+|> triggerDirection |integer |触发方向. `1`: 上涨, `2`: 下跌 |
+|> [triggerBy](../enum#triggerby) |string |触发价格的触发类型 |
+|> lastPriceOnCreated |string |下单时的市场价格, 现货不适用 |
+|> basePrice |string |下单时的市场价格, 仅现货有这个字段 |
+|> reduceOnly |boolean |只减仓. `true`表明这是只减仓单 |
+|> closeOnTrigger |boolean |触发后平仓委托. <a href="https://support.hata.io">什么是触发后平仓委托?</a> |
+|> placeType |string |下单类型, 仅期权使用. `iv`, `price`|
+|> [smpType](../enum#smptype) |string |SMP执行类型|
+|> smpGroup |string |所属Smp组ID. 如果uid不属于任何组, 则默认为`"0"` |
+|> smpOrderId |string |触发此SMP执行的交易对手的 orderID|
+|> createdTime |string |创建订单的时间戳 (毫秒) |
+|> updatedTime |string |订单更新的时间戳 (毫秒) |
+|> cumFeeDetail |json |`linear`, `spot`: 累积交易费详情, 替代`cumExecFee`|
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/order/realtime?symbol=ETHUSDT&category=linear&openOnly=0&limit=1  HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672219525810
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "orderId": "fd4300ae-7847-404e-b947-b46980a4d140",
+                "orderLinkId": "test-000005",
+                "blockTradeId": "",
+                "symbol": "ETHUSDT",
+                "price": "1600.00",
+                "qty": "0.10",
+                "side": "Buy",
+                "isLeverage": "",
+                "positionIdx": 1,
+                "orderStatus": "New",
+                "cancelType": "UNKNOWN",
+                "rejectReason": "EC_NoError",
+                "avgPrice": "0",
+                "leavesQty": "0.10",
+                "leavesValue": "160",
+                "cumExecQty": "0.00",
+                "cumExecValue": "0",
+                "cumExecFee": "0",
+                "timeInForce": "GTC",
+                "orderType": "Limit",
+                "stopOrderType": "UNKNOWN",
+                "orderIv": "",
+                "triggerPrice": "0.00",
+                "takeProfit": "2500.00",
+                "stopLoss": "1500.00",
+                "tpTriggerBy": "LastPrice",
+                "slTriggerBy": "LastPrice",
+                "triggerDirection": 0,
+                "triggerBy": "UNKNOWN",
+                "lastPriceOnCreated": "",
+                "reduceOnly": false,
+                "closeOnTrigger": false,
+                "smpType": "None",
+                "smpGroup": "0",
+                "smpOrderId": "",
+                "tpslMode": "Full",
+                "tpLimitPrice": "",
+                "slLimitPrice": "",
+                "placeType": "",
+                "createdTime": "1684738540559",
+                "updatedTime": "1684738540561",
+                "cumFeeDetail": {
+                    "MNT": "0.00242968"
+                }
+            }
+        ],
+        "nextPageCursor": "page_args%3Dfd4300ae-7847-404e-b947-b46980a4d140%26symbol%3D6%26",
+        "category": "linear"
+    },
+    "retExtInfo": {},
+    "time": 1684765770483
+}
+```

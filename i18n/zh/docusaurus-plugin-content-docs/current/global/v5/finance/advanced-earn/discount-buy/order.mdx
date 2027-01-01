@@ -1,0 +1,114 @@
+---
+title: 查询订单信息
+sidebar_label: 查询订单信息
+sidebar_position: 5
+---
+
+:::info
+* API 密钥需要具备 Earn（理财）权限。
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/advance/order" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|category|**true**|string|产品类别，`DiscountBuy`|
+|orderId|false|string|按订单 ID 筛选|
+|orderLinkId|false|string|按用户自定义订单 ID 筛选|
+|productId|false|string|按产品 ID 筛选|
+|startTime|false|int|开始时间（订单创建时间），毫秒级 Unix 时间戳|
+|endTime|false|int|结束时间，毫秒级 Unix 时间戳|
+|limit|false|int|每页返回数量|
+|cursor|false|string|分页游标，使用上次响应中的 `nextPageCursor`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|----- |
+|nextPageCursor|string|下一页游标，为空字符串表示无更多数据|
+|list|array|列表|
+|> orderId|string|订单 ID|
+|> orderLinkId|string|用户自定义订单 ID|
+|> productId|string|产品 ID|
+|> category|string|产品类别，`DiscountBuy`|
+|> orderType|string|固定值：`Stake`|
+|> amount|string|投资金额|
+|> coin|string|投资币种，例如：`USDT`|
+|> underlyingAsset|string|标的资产，例如：`BTC`, `ETH`|
+|> status|string|订单状态：`Pending`（处理中），`Success`（订单成功，已创建仓位），`Settled`（产品已结算，敲出或行权），`Fail`（订单失败）|
+|> createdTime|string|创建时间，毫秒级 Unix 时间戳|
+|> purchasePrice|string|锚定买入价|
+|> knockoutPrice|string|敲出价|
+|> knockoutCouponE8|string|年化息率（e8 精度），实际利率 = `knockoutCouponE8` / 1e8|
+|> duration|string|产品期限，例如：`7d`|
+|> settlementTime|string|结算时间，毫秒级 Unix 时间戳|
+|> accountType|string|扣款账户：`FUND`（资金账户），`UNIFIED`（统一账户）|
+|> toAccountType|string|结算入账账户。`status=Settled` 时固定为 `FUND`；`status=Fail` 时为扣款账户|
+|> settleType|string|行权结算方式：`Base` = 收取标的资产；`Quote` = 收取 USDT。敲出时此参数无效|
+|> settlementPrice|string|结算价（`settlementTime` 前 30 分钟 TWAP），仅 `status=Settled` 时有值|
+|> settlementCoin|string|结算币种，仅 `status=Settled` 时有值|
+|> settlementAmount|string|结算金额，仅 `status=Settled` 时有值，计算规则见下表|
+|> isVip|bool|是否为 VIP 产品订单|
+|> refundStatus|string|退款状态，仅 `status=Fail` 时有效：`REFUNDING`（退款处理中），`REFUND_DONE`（退款完成）。其他状态为空字符串|
+
+#### 结算金额计算规则
+
+| 结算结果 | 条件 | `settlementCoin` | `settlementAmount` |
+|:--------|:----------|:------------|:---------|
+|敲出|`settlementPrice` >= `knockoutPrice`|`USDT`|`amount × (1 + knockoutCouponE8/1e8 × 期限天数/365)`|
+|行权（Base）|`settlementPrice` < `knockoutPrice` 且 `settleType=Base`|标的资产|`amount / purchasePrice`|
+|行权（Quote）|`settlementPrice` < `knockoutPrice` 且 `settleType=Quote`|`USDT`|`amount / purchasePrice × settlementPrice`|
+
+### 请求示例
+
+```http
+GET /v5/earn/advance/order?category=DiscountBuy&orderLinkId=my-order-001 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1776154473104
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "category": "",
+        "list": [
+            {
+                "orderId": "38f6f5ce-57e2-4d69-b4d3-c39464389ccb",
+                "orderLinkId": "my-order-001",
+                "productId": "7037",
+                "category": "DiscountBuy",
+                "orderType": "Stake",
+                "amount": "200",
+                "coin": "USDT",
+                "underlyingAsset": "BTC",
+                "status": "Success",
+                "createdTime": "1776154116000",
+                "purchasePrice": "74019",
+                "knockoutPrice": "76050",
+                "knockoutCouponE8": "1000000",
+                "duration": "1d",
+                "settlementTime": "1776240000000",
+                "accountType": "FUND",
+                "toAccountType": "",
+                "settlementPrice": "",
+                "settlementCoin": "",
+                "settlementAmount": "",
+                "settleType": "Base",
+                "isVip": false,
+                "refundStatus": ""
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1776154473104
+}
+```

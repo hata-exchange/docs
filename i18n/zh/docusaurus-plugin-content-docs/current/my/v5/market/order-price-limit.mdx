@@ -1,0 +1,76 @@
+---
+title: 查询订单价格限制
+sidebar_label: 查询订单价格限制
+sidebar_position: 17
+---
+
+现货交易订单价格限制，请参考<a href="https://hata.io/zh/my/announcements/">公告</a><br/>
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/market/price-limit" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------|
+|[category](../enum#category) |false |string |产品类型. `spot` <ul><li>当`category`不指定时, 默认是`spot`</li></ul>|
+|[symbol](../enum#symbol) |<b>true</b> |string |交易对名称|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|symbol |string |交易对名称 |
+|buyLmt |string |最高买价 |
+|sellLmt |string |最低卖价 |
+|ts |string |时间戳（以毫秒为单位） |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/price-limit?category=spot&symbol=BTCMYR HTTP/1.1
+Host: api-my.hata.io
+```
+
+</TabItem>
+
+<TabItem value="Go" label="Go">
+
+```go
+
+```
+
+</TabItem>
+<TabItem value="java" label="Java">
+
+```java
+
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "symbol": "BTCMYR",
+        "buyLmt": "105878.10",
+        "sellLmt": "103781.60",
+        "ts": "1750302284491"
+    },
+    "retExtInfo": {},
+    "time": 1750302285376
+}
+```

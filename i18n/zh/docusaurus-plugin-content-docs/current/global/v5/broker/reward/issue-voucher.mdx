@@ -1,0 +1,59 @@
+---
+title: 发放代金券
+sidebar_label: 发放代金券
+sidebar_position: 2
+---
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/broker/award/distribute-award" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|accountId |**true** |string |用户ID|
+|awardId |**true** |string |代金券ID|
+|specCode |**true** |string |自定义唯一标识码, 最长8位|
+|amount |**true** |string |代金券金额 <ul><li>现货空投最多支持16位小数</li><li>其他类型最多支持4位小数</li></ul> |
+|brokerId |**true** |string |Broker ID|
+
+### 响应参数
+无
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/broker/award/distribute-award HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1726110531734
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 128
+
+{
+    "accountId": "2846381",
+    "awardId": "123456",
+    "specCode": "award-001",
+    "amount": "100",
+    "brokerId": "v-28478"
+}
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": ""
+}
+```

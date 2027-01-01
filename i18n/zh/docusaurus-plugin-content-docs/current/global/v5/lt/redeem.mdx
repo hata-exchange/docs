@@ -1,0 +1,74 @@
+---
+title: 赎回
+sidebar_label: 赎回
+sidebar_position: 4
+---
+赎回
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/spot-lever-token/redeem" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|ltCoin |**true** |string |LT资产名称，例如BTC3L |
+|quantity |**ture** |string |赎回代币数量 |
+|serialNo |false |string |序列号 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|ltCoin |string |杠杆代币资产简称 |
+|ltOrderStatus |string |申购单状态. `1`: 已完成, `2`: 等待中, `3`: 失败 |
+|quantity |string |数量 |
+|execQty |string |订单数量 |
+|execAmt |string |实际成交的金额 |
+|redeemId|string |交易单号 |
+|serialNo |string |序列号 |
+|valueCoin |string |报价币种 |
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/spot-lever-token/redeem HTTP/1.1
+Host: api.hata.io
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672296416024
+X-BAPI-SIGN: XXXXX
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "ltCoin": "EOS3L",
+    "quantity": "150",
+    "serialNo": "redeem-001"
+}
+```
+
+</TabItem>
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "execAmt": "",
+        "execQty": "150",
+        "ltCoin": "EOS3L",
+        "ltOrderStatus": "2",
+        "quantity": "",
+        "redeemId": "2619",
+        "serialNo": "redeem-001",
+        "valueCoin": "EOS3L"
+    },
+    "retExtInfo": {},
+    "time": 1672296417363
+}
+```

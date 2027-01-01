@@ -1,0 +1,65 @@
+---
+title: 关闭拼盘机器人
+sidebar_label: 关闭拼盘机器人
+sidebar_position: 3
+---
+
+关闭一个正在运行的合约拼盘交易机器人。机器人将取消所有挂单并平仓投资组合中的所有仓位。
+
+:::info
+- **机器人状态要求：**<br/>
+只有处于运行状态的机器人才能被关闭。`bot_id` 可从[创建合约拼盘机器人](./create)响应或[查询合约拼盘机器人详情](./get-detail)中获取。
+
+- **关闭后：**<br/>
+使用[查询合约拼盘机器人详情](./get-detail)查看最终盈亏及关闭原因。
+
+- **频率限制：**<br/>
+每个 UID 每秒最多 10 次请求。
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/fcombobot/close" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----------|:---------|:-----|------|
+|bot_id |**true** |string |要关闭的机器人 ID，从[创建合约拼盘机器人](./create)响应中获取|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----------|:-----|------|
+|status_code |integer |`0` = 成功，非零 = 错误|
+|debug_msg |string |调试信息（仅测试网）|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/fcombobot/close HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672211928338
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "bot_id": "612324421335537259"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "status_code": 0,
+        "debug_msg": ""
+    },
+    "retExtInfo": {},
+    "time": 1774503410522
+}
+```

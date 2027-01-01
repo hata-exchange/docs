@@ -1,0 +1,80 @@
+---
+title: Tetapkan Mod Bayaran Balik Automatik
+sidebar_label: Tetapkan Mod Bayaran Balik Automatik
+sidebar_position: 11
+---
+Tetapkan mod bayaran balik automatik spot
+
+:::info
+1. Jika `currency` tidak dihantar, bayaran balik automatik spot akan didayakan untuk semua mata wang.
+2. Jika `autoRepayMode` sesuatu mata wang ditetapkan kepada 1, sistem akan membuat bayaran balik secara automatik tanpa penukaran aset bagi mata wang tersebut pada minit ke-0 dan ke-30 setiap jam.
+3. Jumlah bayaran balik tanpa penukaran aset ialah nilai minimum antara baki spot tersedia dalam mata wang tersebut dengan liabiliti mata wang tersebut. 
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="POST" url="/v5/spot-margin-trade/set-auto-repay-mode" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|currency |false| string |Nama syiling, huruf besar sahaja. Jika `currency` tidak dihantar, bayaran balik automatik spot akan didayakan untuk semua mata wang.|
+|autoRepayMode |**true**| string |<ul><li>`1`: Hidup</li><li>`0`: Mati</li></ul>|
+
+---
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|data |array |Object|
+|> currency | string |Nama syiling, huruf besar sahaja. |
+|> autoRepayMode | string |<ul><li>`1`: Hidup</li><li>`0`: Mati</li></ul>|
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/spot-margin-trade/set-auto-repay-mode HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672299806626
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "currency": "ETH",
+    "autoRepayMode":"1"
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "data": [
+            {
+                "currency": "ETH",
+                "autoRepayMode": "1"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1766976677678
+}
+```

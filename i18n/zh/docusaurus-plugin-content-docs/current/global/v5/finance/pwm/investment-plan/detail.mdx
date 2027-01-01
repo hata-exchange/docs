@@ -1,0 +1,214 @@
+---
+title: 查询已投资计划详情
+sidebar_label: 查询已投资计划详情
+sidebar_position: 1
+---
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/earn/pwm/investment-plan/detail" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|planId|**true**|string|投资计划ID（须为 `Active` 或 `Closed` 状态）|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|planId|string|投资计划唯一标识|
+|planName|string|投资计划名称|
+|planType|string|计划类型：`stable` / `advanced`|
+|status|string|计划状态：`Active` / `Closed`|
+|currentAssetUsd|string|当前总资产（USD估值）|
+|accumulateYieldUsd|string|累计总收益（USD估值）|
+|weightedAvgApr|string|加权平均年化收益率（小数形式，如 `0.086` 表示8.6%）|
+|currentAssets|array|当前持有的币种资产列表|
+|> coin|string|币种名称|
+|> amount|string|持有数量（本位币）|
+|positions|object|各产品类别持仓详情|
+|> multiCoinsEarning|object|活期理财持仓|
+|>> totalInvestmentUsd|string|该类别总投资（USD）|
+|>> accumulateYieldUsd|string|该类别累计收益（USD）|
+|>> weightedAvgApr|string|该类别加权平均年化|
+|>> items|array|活期产品持仓明细列表|
+|>>> category|string|产品类别|
+|>>> productId|string|产品ID|
+|>>> coin|string|币种|
+|>>> currentAmount|string|当前持有数量|
+|>>> accumulateYield|string|累计收益（本位币）|
+|>>> apr|string|当前年化收益率|
+|>>> positionId|string|产品的仓位ID|
+|>>> status|string|产品状态：`0`-Processing（申购中）/ `1`-Active / `2`-Redeeming（赎回中）/ `3`-PendingSubscription / `4`-Closed|
+|> fixedYield|object|固定收益持仓（Classic/Premium WM）|
+|>> totalInvestmentUsd|string|该类别总投资（USD）|
+|>> accumulateYieldUsd|string|该类别累计收益（USD）|
+|>> weightedAvgApr|string|该类别加权平均年化|
+|>> items|array|固定收益产品持仓明细列表|
+|>>> category|string|产品类别|
+|>>> productId|string|产品ID|
+|>>> coin|string|币种|
+|>>> currentAmount|string|当前持有金额|
+|>>> accumulateYield|string|累计收益（本位币）|
+|>>> apr|string|年化收益率|
+|>>> duration|int|锁定期天数|
+|>>> maturityTime|string|到期时间戳（毫秒）|
+|>>> autoReinvest|boolean|是否自动续投|
+|>>> positionId|string|产品的仓位ID|
+|>>> status|string|产品状态：`0`-Processing（申购中）/ `1`-Active / `2`-Redeeming（赎回中）/ `3`-PendingSubscription / `4`-Closed|
+|> equityFunds|object|净值型基金持仓|
+|>> totalInvestmentUsd|string|该类别总投资（USD）|
+|>> accumulateYieldUsd|string|该类别累计收益（USD）|
+|>> weightedAvgApr|string|该类别加权平均年化|
+|>> items|array|基金持仓明细列表|
+|>>> category|string|产品类别|
+|>>> productId|string|基金唯一标识|
+|>>> fundName|string|基金名称|
+|>>> coin|string|基金计价币种|
+|>>> tags|array[string]|基金标签|
+|>>> nav|string|当前基金净值|
+|>>> userShares|string|用户持有份额数量|
+|>>> shareValue|string|当前每份价值|
+|>>> holdingValue|string|用户持仓总价值|
+|>>> accumulateYield|string|累计收益（本位币）|
+|>>> apr30d|string|近30日年化收益率|
+|>>> aprTotal|string|成立以来年化收益率|
+|>>> sharpRatio|string|夏普比率|
+|>>> maxDrawdown|string|最大回撤（负数）|
+|>>> createdTime|string|基金成立时间戳（毫秒）|
+|>>> runningDays|int|基金运行天数|
+|>>> positionId|string|产品的仓位ID|
+|>>> status|string|产品状态：`0`-Processing（申购中）/ `1`-Active / `2`-Redeeming（赎回中）/ `3`-PendingSubscription / `4`-Closed|
+|> onchainEarn|object|链上赚币持仓|
+|>> totalInvestmentUsd|string|该类别总投资（USD）|
+|>> accumulateYieldUsd|string|该类别累计收益（USD）|
+|>> items|array|链上产品持仓列表|
+|>>> category|string|产品类别|
+|>>> productId|string|产品ID|
+|>>> coin|string|币种|
+|>>> stakeAmount|string|质押数量|
+|>>> apr|string|当前年化收益率|
+|>>> positionId|string|产品的仓位ID|
+|>>> status|string|产品状态：`0`-Processing（申购中）/ `1`-Active / `2`-Redeeming（赎回中）/ `3`-PendingSubscription / `4`-Closed|
+|> fundingAccount|array|WM Vendor子账户中的闲置资金列表|
+|>> coin|string|币种|
+|>> amount|string|闲置金额|
+|createdTime|string|投资计划创建时间戳（毫秒）|
+
+---
+
+### 请求示例
+
+```http
+GET /v5/earn/pwm/investment-plan/detail?planId=10001 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "result": {
+        "planId": "10001",
+        "planName": "Conservative Growth Plan",
+        "planType": "conservative",
+        "status": "Active",
+        "currentAssetUsd": "200137.50",
+        "accumulateYieldUsd": "2137.50",
+        "weightedAvgApr": "0.086",
+        "currentAssets": [
+            {
+                "coin": "USDT",
+                "amount": "150000.00"
+            }
+        ],
+        "positions": {
+            "multiCoinsEarning": {
+                "totalInvestmentUsd": "60000.00",
+                "accumulateYieldUsd": "500.00",
+                "weightedAvgApr": "0.052",
+                "items": [
+                    {
+                        "category": "flexibleSavings",
+                        "productId": "430",
+                        "coin": "USDT",
+                        "currentAmount": "30000.00",
+                        "accumulateYield": "250.00",
+                        "apr": "0.05",
+                        "positionId": "123"
+                    }
+                ]
+            },
+            "fixedYield": {
+                "totalInvestmentUsd": "50000.00",
+                "accumulateYieldUsd": "800.00",
+                "weightedAvgApr": "0.08",
+                "items": [
+                    {
+                        "category": "fundPool",
+                        "productId": "430",
+                        "coin": "USDT",
+                        "currentAmount": "50000.00",
+                        "accumulateYield": "800.00",
+                        "apr": "0.08",
+                        "duration": 30,
+                        "maturityTime": "1700500000000",
+                        "autoReinvest": true,
+                        "positionId": "123"
+                    }
+                ]
+            },
+            "equityFunds": {
+                "totalInvestmentUsd": "70000.00",
+                "accumulateYieldUsd": "700.00",
+                "weightedAvgApr": "0.12",
+                "items": [
+                    {
+                        "category": "equityFund",
+                        "productId": "2001",
+                        "fundName": "Market Neutral Alpha",
+                        "coin": "USDT",
+                        "tags": ["Delta Neutral", "Funding Rate"],
+                        "nav": "1.035",
+                        "userShares": "68000.00",
+                        "shareValue": "1.029",
+                        "holdingValue": "69972.00",
+                        "accumulateYield": "700.00",
+                        "apr30d": "0.12",
+                        "aprTotal": "0.105",
+                        "sharpRatio": "2.5",
+                        "maxDrawdown": "-0.032",
+                        "createdTime": "1695000000000",
+                        "runningDays": 58
+                    }
+                ]
+            },
+            "onchainEarn": {
+                "totalInvestmentUsd": "18000.00",
+                "accumulateYieldUsd": "137.50",
+                "items": [
+                    {
+                        "category": "onchainEarn",
+                        "productId": "430",
+                        "coin": "USDT",
+                        "stakeAmount": "18000.00",
+                        "apr": "0.075",
+                        "positionId": "123"
+                    }
+                ]
+            },
+            "fundingAccount": [
+                {
+                    "coin": "USDT",
+                    "amount": "165.50"
+                }
+            ]
+        },
+        "createdTime": "1700000000000"
+    }
+}
+```

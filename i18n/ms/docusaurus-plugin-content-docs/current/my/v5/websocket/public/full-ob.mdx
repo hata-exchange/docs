@@ -1,0 +1,145 @@
+---
+title: Orderbook penuh
+sidebar_label: Orderbook penuh
+sidebar_position: 2
+---
+
+Langgan strim orderbook penuh. Menghantar kemas kini **delta sahaja** untuk data pasaran mendalam dengan kedalaman penuh.
+
+> **Meliputi: Spot**
+
+:::info
+* Pesanan [Retail Price Improvement (RPI)](https://support.hata.io) tidak akan disertakan dalam mesej.
+* Strim ini menghantar **kemas kini delta sahaja** — tiada mesej syot kilat awal. Anda mesti memulakan orderbook setempat anda melalui [syot kilat orderbook penuh REST](../../market/full-ob) sebelum menggunakan delta.
+:::
+
+### Kekerapan tolakan {#push-frequency}
+
+**Spot:**<br/>
+Data kedalaman penuh, kekerapan tolakan: **200ms**<br/>
+
+**Topik:**<br/>
+`orderbook.full.{symbol}` e.g., `orderbook.full.BTCMYR`
+
+:::info Senario tetapan semula (`u=1`)
+
+| Senario | Payload WS | Syot kilat REST | Tindakan klien |
+|:---------|:-----------|:--------------|:--------------|
+| Perkhidmatan dimulakan semula | `u=1` | `u` mungkin juga ditetapkan semula kepada `1` | Tulis ganti orderbook setempat dengan syot kilat |
+| Simbol dinyahsenarai | `u=1`, `b=[]`, `a=[]` | Mengembalikan data kosong | Kosongkan orderbook setempat, tandakan sebagai **tidak tersedia** |
+| Sebelum lelongan prapasaran | `u=1`, delta kosong | Mungkin mengembalikan data kosong | Kekalkan orderbook kosong, anggap sebagai **NO_BOOK** |
+| Lelongan → dagangan berterusan | `u=1`, delta kosong | Mengembalikan syot kilat yang sah | Dapatkan syot kilat, kemudian teruskan dengan delta |
+| Perubahan konfigurasi lot / tick | `u=1`, delta boleh kosong | Syot kilat sedia apabila berkenaan | Kosongkan dan segerakkan semula orderbook setempat |
+
+:::
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|topic |string |Nama topik |
+|type |string |Jenis data. Sentiasa `delta` |
+|ts |number |Cap masa (ms) apabila sistem menjana data |
+|data |object |Object |
+|> s |string |Nama simbol |
+|> b |array |Entri delta bida. Diisih mengikut harga dalam tertib menurun |
+|>> b[0] |string |Harga bida |
+|>> b[1] |string |Saiz bida. `0` bermakna aras harga ini perlu dipadamkan |
+|> a |array |Entri delta tawaran. Diisih mengikut harga dalam tertib menaik |
+|>> a[0] |string |Harga tawaran |
+|>> a[1] |string |Saiz tawaran. `0` bermakna aras harga ini perlu dipadamkan |
+|> u |integer |ID kemas kini<ul><li>Sentiasa meningkat dalam satu sesi</li><li>Apabila `u=1`, ini ialah isyarat pemulaan semula — tulis ganti orderbook setempat anda dengan [syot kilat REST](../../market/full-ob) yang baharu</li></ul>|
+|> seq |integer |Jujukan silang. Gunakan nilai ini untuk membandingkan aras orderbook yang berbeza — `seq` yang lebih kecil bermakna data dijana lebih awal |
+|cts |number |Cap masa daripada enjin pemadanan semasa data orderbook ini dihasilkan. Ia boleh dikaitkan dengan `T` daripada [saluran dagangan awam](trade#) |
+
+### Contoh langganan {#subscribe-example}
+
+```python
+
+```
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "topic": "orderbook.full.MNTMYR",
+    "ts": 1784103477732,
+    "type": "delta",
+    "data": {
+        "s": "MNTMYR",
+        "b": [
+            [
+                "0.4758",
+                "2342.47"
+            ],
+            [
+                "0.4757",
+                "1735.35"
+            ],
+            [
+                "0.4755",
+                "952.38"
+            ],
+            [
+                "0.4753",
+                "522.68"
+            ],
+            [
+                "0.4752",
+                "387.21"
+            ]
+        ],
+        "a": [],
+        "u": 278547,
+        "seq": 1501100579
+    },
+    "cts": 1784103477730
+}
+```
+
+### Prosedur penyegerakan orderbook penuh {#full-order-book-synchronization-procedure}
+Gunakan endpoint REST untuk mendapatkan syot kilat orderbook (OB), kemudian langgan kemas kini delta OB melalui WebSocket untuk mengekalkan orderbook setempat yang lengkap. Syot kilat OB dan mesej delta OB kedua-duanya mengandungi dua medan — `seq` dan `u` — untuk pemadanan dan penjujukan data.
+
+* `seq`: Nombor versi enjin pemadanan. Nilainya meningkat secara monotonik tetapi tidak dijamin berturutan — paket delta bersebelahan bagi simbol yang sama mungkin mempunyai nilai `seq` yang tidak berturutan.
+* `u`: ID kemas kini. Nilainya berturutan — nilai `u` bagi setiap paket delta bertambah satu daripada yang sebelumnya (`u+1`). Walau bagaimanapun, apabila sistem dimulakan semula atau tick size dilaraskan, `u` ditetapkan semula kepada `1` dan penomboran delta bermula semula.
+
+1. Buka sambungan WebSocket data pasaran dan langgan saluran orderbook kedalaman penuh.
+2. Simpan semua delta yang diterima daripada strim dalam penimbal, dan rekodkan nilai `seq` dan `u` bagi delta pertama.
+  - Jika ketidaksinambungan pada `u` dikesan, kosongkan penimbal dan mulakan semula penimbalan.
+  - Jika `seq` dikesan telah menurun, buang paket delta tersebut.
+3. Dapatkan [syot kilat orderbook kedalaman penuh](../../market/full-ob) daripada endpoint REST.
+4. Bandingkan `seq` dan `u` syot kilat dengan delta dalam penimbal:
+  - Jika `seq` syot kilat benar-benar kurang daripada `seq` delta pertama dalam penimbal, ulang langkah 3 sehingga syot kilat yang cukup terkini diperoleh.
+  - Dalam delta yang ditimbal, buang semua delta yang `seq`-nya kurang daripada `seq` syot kilat.
+  - Jika `seq` syot kilat sama dengan `seq` delta tetapi nilai `u` kedua-duanya berbeza, ulang langkah 3 sehingga syot kilat yang cukup terkini diperoleh.
+5. Setelah `seq` dan `u` syot kilat kedua-duanya sepadan dengan `seq` dan `u` delta, mulakan orderbook setempat dengan syot kilat tersebut. Tetapkan versi orderbook setempat kepada nilai `u` syot kilat.
+7. Gunakan semua baki delta dalam penimbal pada orderbook setempat seperti yang diterangkan di bawah, kemudian teruskan memproses delta masa nyata yang berikutnya.
+
+#### Prosedur kemas kini orderbook {#order-book-update-procedure}
+
+Bagi setiap peristiwa delta yang diterima:
+
+1. Sahkan kesinambungan peristiwa
+
+* Jika `u` peristiwa kurang daripada `u` orderbook setempat, abaikan peristiwa tersebut.
+* Jika `u` peristiwa lebih besar daripada `u` orderbook setempat + 1, satu atau lebih peristiwa telah terlepas. Dalam kes ini:
+    * Buang orderbook setempat.
+    * Mulakan semula proses penyegerakan dari awal.
+* Dalam keadaan biasa, u peristiwa seterusnya sepatutnya sama dengan u peristiwa sebelumnya + 1.
+* Jika `u` peristiwa = 1, mulakan semula prosedur penyegerakan
+
+2. Gunakan kemas kini aras harga
+
+Bagi setiap aras harga dalam bida (b) dan tawaran (a):
+
+* Jika aras harga tidak wujud dalam orderbook setempat, masukkan aras tersebut dengan kuantiti yang dinyatakan.
+* Jika kuantiti ialah sifar, buang aras harga tersebut daripada orderbook setempat.
+* Jika tidak, kemas kini kuantiti aras harga yang sedia ada.
+
+:::info
+Endpoint syot kilat REST mengembalikan maksimum 10,000 aras harga bagi setiap sisi. Oleh itu, aras harga di luar julat syot kilat 
+awal tidak diketahui melainkan aras tersebut muncul kemudian dalam kemas kini delta.
+
+Oleh yang demikian, kuantiti bagi aras yang melebihi kedalaman syot kilat mungkin tidak mewakili keadaan lengkap orderbook. Walau bagaimanapun, bagi kebanyakan kes penggunaan dagangan 
+dan analisis pasaran, kedalaman yang tersedia (biasanya lebih daripada 10,000 aras bagi setiap sisi) mencukupi untuk memberikan 
+gambaran yang tepat tentang kecairan pasaran dan keadaan dagangan.
+:::

@@ -1,0 +1,106 @@
+---
+title: 获取委托预估
+sidebar_label: 获取委托预估
+sidebar_position: 4
+---
+
+在执行前预估预测市场买入或卖出委托的结果。这是**必填步骤**——在调用 [买入](buy) 或 [卖出](sell) 前，必须先向用户展示预估结果并取得明确确认。
+
+:::info
+- **买入**：设置 `side=1`，`amount` 为投入的 USDC，需包含 `payTokenCode="USDC"`
+- **卖出**：设置 `side=2`，`amount` 为卖出的份额数量
+- 第一阶段仅支持 `orderType=1`（FOK）
+- 向用户展示 `estimatedCost`、`estimatedReceive`、`feeAmount`，买入时还需展示 `toWin`
+- 未取得用户明确确认前，请勿调用 [买入](buy) 或 [卖出](sell)
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/alpha/prediction/order-estimate" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|tokenId |**true** |string |结果代币 ID（从 [获取赛事详情](event-detail) 获取）|
+|side |**true** |integer |交易方向。参考 [predictionSide](../../enum#predictionside-prediction-market--trade-direction)|
+|eventId |**true** |string |代币对应的赛事 ID|
+|amount |**true** |string |买入：投入的 USDC；卖出：卖出的份额数量（正数字符串）|
+|orderType |**true** |integer |委托类型。参考 [predictionOrderType](../../enum#predictionordertype-prediction-market--order-type)。第一阶段：`1`（FOK）|
+|payTokenCode |false |string |支付代币代码。买入时必填，第一阶段固定为 `USDC`|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|avgPrice |string |预估平均成交价格（0–1）|
+|estimatedCost |string |买入：需支付的 USDC；卖出：卖出的份额|
+|estimatedReceive |string |买入：预估获得的份额；卖出：预估获得的 USDC|
+|toWin |string |仅限买入：若结果正确可获得的金额（份额 × 1 USDC）|
+|feeAmount |string |总手续费（USDC）= `serverFee` + `polymarketFee`|
+|feeDetail |object |手续费明细|
+|> serverFee |string |平台服务费（USDC）|
+|> polymarketFee |string |Polymarket 协议费（USDC）|
+|slippage |string |本次预估所用的滑点|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/alpha/prediction/order-estimate HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1704067200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "tokenId": "token_yes_123",
+    "side": 1,
+    "eventId": "event_123",
+    "amount": "100",
+    "orderType": 1,
+    "payTokenCode": "USDC"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "avgPrice": "0.65",
+        "estimatedCost": "100",
+        "estimatedReceive": "153.84",
+        "toWin": "153.84",
+        "feeAmount": "1.00",
+        "feeDetail": {
+            "serverFee": "0.70",
+            "polymarketFee": "0.30"
+        },
+        "slippage": "0.05"
+    },
+    "retExtInfo": {},
+    "time": 1704067200000
+}
+```

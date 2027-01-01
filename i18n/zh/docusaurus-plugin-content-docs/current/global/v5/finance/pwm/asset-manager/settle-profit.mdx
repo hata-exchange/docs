@@ -1,0 +1,64 @@
+---
+title: 执行指定基金的分润
+sidebar_label: 执行指定基金的分润
+sidebar_position: 1
+---
+
+:::info
+仅对 **Active（运行中）** 状态的基金有效。对 **Closed（已关闭）** 状态的基金调用将返回 error code `180040`。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/pwm/asset-manager/settle-profit" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|fundId|**true**|string|基金ID|
+|reqLinkId|**true**|string|用户自定义请求ID，最长36字符，用于幂等|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|fundId|string|基金ID|
+|status|string|分润状态：`Processing`（分润处理中）/ `Completed`（分润完成）/ `Failed`（分润失败）。执行分润后可以通过同一个 `reqLinkId` 查询当前订单的执行状态|
+|totalProfitShared|string|本次利润分成结算总额（本位币）|
+|instIncome|string|机构本次收入（本位币）|
+|coin|string|基金计价币种|
+|createdTime|string|结算时间戳（毫秒）|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/pwm/asset-manager/settle-profit HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "fundId": "12323",
+    "reqLinkId": "settle-001"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "fundId": "12323",
+        "status": "Processing",
+        "totalProfitShared": "2.73",
+        "instIncome": "1.5",
+        "coin": "BTC",
+        "createdTime": "1700000000000"
+    }
+}
+```

@@ -1,0 +1,72 @@
+---
+title: 设置限价单行为
+sidebar_label: 设置限价单行为
+sidebar_position: 22
+---
+您可以设置当限价单价格超过最高买价或最低卖价时，系统的行为方式。
+您可以使用[查询交易行为设置](/my/v5/account/get-user-setting-config#)接口查询限价单行为
+
+* **最高买入价格**: *Min[Max(指数价格, 指数价格 × (1 + y%) + 2分钟平均溢价), 指数价格 × (1 + z%)]*
+* **最低卖出价格**: *Max[Min(指数价格, 指数价格 × (1 - y%) + 2分钟平均溢价), 指数价格 × (1 - z%)]*
+
+:::info 默认设置
+**modifyEnable = false.** 若下单价格超出限制范围，系统将拒绝该请求 <br/>
+对应[Get Limit Price Behaviour](./get-user-setting-config)接口返回值：**lpaSpot = false**
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/account/set-limit-px-action" />
+
+### 请求参数
+| 参数 | 类型 | 说明| 默认值 |
+|:----- |:-------|:-----|------ |
+|category |**true** |string |`spot`|
+|modifyEnable |**true** |boolean |`true`: 允许系统自动修改价格<br/>`false`: 拒绝请求|
+
+### 响应参数
+无
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/account/set-limit-px-action HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1753255927950
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 52
+
+{
+    "category": "spot",
+    "modifyEnable": true
+}
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1753255927952
+}
+```

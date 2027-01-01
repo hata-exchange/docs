@@ -1,0 +1,65 @@
+---
+title: Dapatkan Maklumat Liabiliti
+sidebar_label: Dapatkan Maklumat Liabiliti
+sidebar_position: 18
+---
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/liability" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|currency |**true** |string |Nama syiling, huruf besar sahaja |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|currency |string |Nama syiling, huruf besar sahaja |
+|totalBorrowAmount |string |Jumlah liabiliti = borrowSize |
+|spotTotalBorrow |string |Liabiliti spot + liabiliti pesanan terbuka |
+|derivativesBorrow |string |Liabiliti derivatif = borrowSize - spotBorrow - reservation |
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/liability?currency=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1692696840996
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "currency": "BTC",
+        "totalBorrowAmount": "0.05000000",
+        "spotTotalBorrow": "0.04000000",
+        "derivativesBorrow": "0.01000000"
+    },
+    "retExtInfo": {},
+    "time": 1756273388821
+}
+```

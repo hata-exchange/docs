@@ -1,0 +1,185 @@
+---
+title: Dapatkan amaran ADL
+sidebar_label: Dapatkan amaran ADL
+sidebar_position: 18
+---
+
+Tanya amaran [ADL](https://support.hata.io) (mekanisme pengurangan leveraj automatik) dan maklumat kolam insurans.
+> **Meliputi: USDT Perpetual / Penyerahan USDT / USDC Perpetual / Penyerahan USDC / Kontrak Inverse**
+
+:::tip
+Kekerapan kemas kini data: setiap 1 minit.
+:::
+
+:::info
+- **Syarat pencetus dan henti ADL adalah berdasarkan tiga kes berikut:**
+
+1. **ADL susutan PnL kontrak (berdasarkan mekanisme kolam insurans berkelompok yang baharu, lihat contoh 1 dan 2)**
+   - **Syarat pencetus**:<br/>
+     `balance` (baki dana insurans) > `adlTriggerThreshold` (ambang pencetus bagi ADL susutan PnL kontrak)<br/>
+     dan `pnlRatio` < `insurancePnlRatio` (ambang nisbah PnL untuk mencetuskan ADL)
+
+     Di mana:
+     - **pnlRatio**: nisbah susutan simbol dalam tempoh 8 jam terakhir<br/>
+       Formula: `pnlRatio` = (PnL semasa simbol - PnL maksimum 8h simbol) / Baki maksimum 8h kolam insurans (`maxBalance`)<br/>
+       *Nota: PnL semasa dan PnL maksimum 8h simbol tidak disediakan oleh API*.
+     - **Baki maksimum 8h kolam insurans (`maxBalance`)**: baki maksimum kolam insurans berkelompok dalam tempoh 8 jam terakhir
+
+   - **Syarat henti**:
+     `pnlRatio` > `adlStopRatio` (ambang nisbah henti bagi ADL)
+
+2. **ADL susutan ekuiti kolam insurans (mekanisme asal, lihat contoh 3)**
+   - **Syarat pencetus**:
+     `balance` (baki dana insurans) ≤ 0
+   - **Syarat henti**:
+     `balance` (baki dana insurans) > 0
+
+3. **Kerugian margin berlebihan bagi sesuatu simbol selepas dikeluarkan daripada kolam insurans berkelompok (boleh dianggap sebagai kes khas ADL susutan ekuiti kolam)**
+   - Untuk memastikan keselamatan kolam, pasukan kawalan risiko boleh mengeluarkan sesuatu simbol daripada kolam berkelompoknya dan menubuhkannya buat sementara waktu sebagai kolam insurans bebas yang baharu.
+   - **Syarat pencetus**:
+     `balance` (baki dana insurans) ≤ 0
+   - **Syarat henti**:
+     `balance` (baki dana insurans) > 0
+:::
+
+:::info Contoh ADL: Dicetuskan oleh susutan PnL dan baki kolam insurans
+
+1. **Contoh 1: Kolam tiada keuntungan ketara dalam tempoh 8 jam terakhir, kemudian kerugian simbol melebihi ambang nisbah PnL (`insurancePnlRatio`), ADL akan dicetuskan**
+   - Andaikan simbol A, B dan C berkongsi kolam yang sama dengan `balance` 8h awal sebanyak **1M USDT**
+   - A mengalami kerugian sebanyak **350K**
+   - Pengiraan:
+     - `pnlRatio` = -35%
+     - `balance` = 1M
+     - `adlTriggerThreshold` = 1 (pemalar yang ditetapkan oleh Hata)
+     - `insurancePnlRatio` = -0.3 (pemalar yang ditetapkan oleh Hata)
+   - Semakan syarat:
+     - `balance` (1M) > `adlTriggerThreshold` (1)
+     - `pnlRatio` (-0.35) < `insurancePnlRatio` (-0.3)
+   - → ADL susutan PnL kontrak dicetuskan
+   - Sistem mengira harga kebankrapan pada **susutan -30%**, jadi ADL menutup posisi pengguna bernilai **50K** untuk mengekalkan `pnlRatio` A pada -30%
+   - **Syarat henti**: ADL berhenti jika `pnlRatio` A > `adlStopRatio` (-0.25, pemalar yang ditetapkan oleh Hata)
+
+   **Kaedah pemulihan**:
+   1. Platform menyuntik dana ke dalam kolam dan melaraskan PnL A
+   2. Kolam terus mengambil alih posisi A dan memperoleh margin penyelenggaraan melalui pembubaran di pasaran
+
+---
+
+2. **Contoh 2: Kolam mempunyai keuntungan ketara dalam tempoh 8 jam terakhir, tetapi kerugian simbol melebihi ambang nisbah PnL (`insurancePnlRatio`), ADL tetap akan dicetuskan**
+   - Andaikan simbol A, B, C berkongsi kolam yang sama, `balance` awal = **1M USDT**
+   - A memperoleh keuntungan melalui pembubaran, baki maksimum 8h kolam = **2M USDT** (PnL A = +1M)
+   - Kemudian A mengalami kerugian sebanyak **600K**
+   - Pengiraan:
+     - `pnlRatio` = -30%
+     - `balance` = 2M
+     - `adlTriggerThreshold` = 1 (pemalar yang ditetapkan oleh Hata)
+     - `insurancePnlRatio` = -0.3 (pemalar yang ditetapkan oleh Hata)
+   - Semakan syarat:
+     - `balance` (2M) > `adlTriggerThreshold` (1)
+     - `pnlRatio` (-0.30) ≤ `insurancePnlRatio` (-0.3)
+   - → ADL susutan PnL kontrak dicetuskan
+   - Sistem mengira harga kebankrapan pada **susutan -30%**
+   - **Syarat henti**: ADL berhenti jika `pnlRatio` A > `adlStopRatio` (-0.25, pemalar yang ditetapkan oleh Hata)
+
+   **Kaedah pemulihan**:
+   1. Platform menyuntik dana ke dalam kolam dan melaraskan PnL A
+   2. Kolam terus mengambil alih posisi A dan memperoleh margin penyelenggaraan melalui pembubaran di pasaran
+
+---
+
+3. **Contoh 3: Baki kolam mencapai sifar lalu mencetuskan ADL**
+   - Andaikan simbol A, B, C, D berkongsi kolam yang sama, `balance` awal = **1M USDT**
+   - Walaupun tiada nilai `pnlRatio` bagi simbol-simbol tersebut mencapai -30%, `balance` kolam jatuh kepada 0
+   - Semakan syarat:
+     - `balance` (0) ≤ 0
+   - → ADL ekuiti kolam insurans dicetuskan
+   - Sistem mengagihkan semula kerugian kebankrapan merentas simbol berdasarkan PnL masing-masing apabila baki kolam = 0
+   - **Syarat henti**: ADL berhenti jika `balance` > 0
+:::
+
+Langgan [topik WebSocket ADL](/global/v5/websocket/public/adl-alert) untuk kemas kini yang lebih pantas.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/adlAlert" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis   | Keterangan    |
+|:----------|:---------|:-------|-------------|
+|symbol     | false    | string | Nama kontrak, cth. `BTCUSDT`. Huruf besar sahaja |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis   | Keterangan    |
+|:----------|:------ |-------------|
+|updateTime | string | Cap masa kemas kini data terkini (ms) |
+|list       | array  | Object |
+|> coin     | string | Token kolam insurans |
+|> symbol   | string | Nama pasangan dagangan |
+|> balance  | string | Baki dana insurans. Digunakan untuk menentukan sama ada ADL dicetuskan. Bagi kolam insurans yang dikongsi, medan "balance" mengikut mekanisme penyegaran T+1 dan dikemas kini setiap hari pada 00:00 UTC. |
+|> maxBalance | string | Tidak digunakan lagi, sentiasa mengembalikan "". Baki maksimum kolam insurans dalam tempoh 8 jam terakhir |
+|> insurancePnlRatio | string | Ambang nisbah PnL untuk mencetuskan **ADL susutan PnL kontrak** <ul><li>ADL dicetuskan apabila nisbah susutan PnL simbol dalam tempoh 8 jam terakhir melebihi nilai ini</li></ul> |
+|> pnlRatio | string | Nisbah susutan PnL simbol dalam tempoh 8 jam terakhir. Digunakan untuk menentukan sama ada ADL dicetuskan atau dihentikan |
+|> adlTriggerThreshold | string | Ambang pencetus bagi **ADL susutan PnL kontrak** <ul><li>Syarat ini hanya berkuat kuasa apabila baki kolam insurans lebih besar daripada nilai ini; jika ya, susutan 8 jam yang melebihi n% boleh mencetuskan ADL</li></ul> |
+|> adlStopRatio | string | Ambang nisbah henti bagi **ADL susutan PnL kontrak** <ul><li>ADL berhenti apabila nisbah susutan 8 jam simbol jatuh di bawah nilai ini</li></ul> |
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/adlAlert&symbol=BTCUSDT HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+<TabItem value="Go" label="Go">
+
+```go
+
+```
+
+</TabItem>
+<TabItem value="java" label="Java">
+
+```java
+
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "updatedTime": "1757733960000",
+        "list": [
+            {
+                "coin": "USDT",
+                "symbol": "BTCUSDT",
+                "balance": "92203504694.99632",
+                "maxBalance": "92231510324.75948",
+                "insurancePnlRatio": "-0.3",
+                "pnlRatio": "-0.560973",
+                "adlTriggerThreshold": "10000",
+                "adlStopRatio": "-0.25"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1757734022014
+}
+```

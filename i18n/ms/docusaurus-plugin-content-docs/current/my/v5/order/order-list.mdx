@@ -1,0 +1,179 @@
+---
+title: Dapatkan sejarah pesanan
+sidebar_label: Dapatkan sejarah pesanan (2 tahun)
+sidebar_position: 6
+---
+
+Dapatkan sejarah pesanan. Oleh sebab penciptaan/pembatalan pesanan adalah **tak segerak**, data yang dikembalikan daripada endpoint ini mungkin lewat. Jika anda ingin mendapatkan
+maklumat pesanan masa nyata, anda boleh menggunakan [endpoint](open-order#) ini atau bergantung pada [strim WebSocket](../websocket/private/order) (disyorkan).
+
+:::tip rule
+* Pesanan dalam **7 hari lepas**:<br/>menyokong pertanyaan semua [status ditutup](../enum#orderstatus) kecuali status "Cancelled", "Rejected", "Deactivated"
+* Pesanan dalam **24 jam lepas**:<br/>pesanan dengan status "Cancelled" (pesanan yang dibatalkan sepenuhnya), "Rejected", "Deactivated" boleh didapatkan
+* Pesanan yang **melebihi 7 hari**: <br/>hanya menyokong pertanyaan pesanan yang mempunyai pemenuhan, iaitu pesanan yang dipenuhi sepenuhnya, atau dipenuhi sebahagian tetapi dibatalkan
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/order/history" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Jenis produk `spot`|
+|symbol |false |string |Nama simbol, seperti `BTCMYR`, huruf besar sahaja|
+|baseCoin |false |string |Syiling asas, huruf besar sahaja|
+|settleCoin |false |string |Syiling penyelesaian, huruf besar sahaja|
+|orderId |false |string |ID pesanan |
+|orderLinkId |false |string |ID pesanan tersuai pengguna |
+|orderFilter |false |string |`Order`: pesanan aktif<br/>`StopOrder`: pesanan bersyarat untuk Spot<br/>`tpslOrder`: pesanan TP/SL spot<br/>`OcoOrder`: pesanan OCO spot<br/>`BidirectionalTpslOrder`: pesanan TPSL dua arah Spot <ul><li>semua jenis pesanan dikembalikan secara lalai</li></ul>|
+|[orderStatus](../enum#orderstatus) |false |string |Status pesanan|
+|startTime |false |integer |Cap masa mula (ms)<ul><li>Jika startTime dan endTime tidak dihantar, 7 hari dikembalikan secara lalai</li><li>Jika hanya startTime dihantar, julat antara startTime dan startTime+7 hari dikembalikan</li><li>Jika hanya endTime dihantar, julat antara endTime-7 hari dan endTime dikembalikan</li><li>Jika kedua-duanya dihantar, peraturannya ialah endTime - startTime &lt;= 7 hari</li></ul>|
+|endTime |false |integer |Cap masa tamat (ms)|
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `50`]. Lalai: `20`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|------ |
+|category |string |Jenis produk |
+|list |array |Object |
+|> orderId  |string |ID pesanan |
+|> orderLinkId |string |ID pesanan tersuai pengguna |
+|> parentOrderLinkId |string |Menunjukkan pesanan induk yang dipautkan bagi pesanan ambil untung dan henti rugi yang dilampirkan.<ul><li>[Meminda](amend-order#) pesanan ambil untung atau henti rugi tidak mengubah parentOrderLinkId</li></ul> |
+|> blockTradeId  |string |ID dagangan blok |
+|> symbol |string |Nama simbol |
+|> price |string |Harga pesanan |
+|> qty |string |Kuantiti pesanan |
+|> side |string |Sisi. `Buy`,`Sell`|
+|> isLeverage |string |Sama ada hendak meminjam. `0`: false, `1`: true.|
+|> [positionIdx](../enum#positionidx) |integer |Indeks posisi. Digunakan untuk mengenal pasti posisi dalam mod posisi yang berbeza |
+|> [orderStatus](../enum#orderstatus) |string |Status pesanan |
+|> [createType](../enum#createtype) |string |Jenis penciptaan pesanan. Spot tidak mempunyai kunci ini|
+|> [cancelType](../enum#canceltype) |string |Jenis pembatalan |
+|> [rejectReason](../enum#rejectreason) |string |Sebab penolakan|
+|> avgPrice |string |Harga purata dipenuhi, mengembalikan `""` untuk pesanan tanpa harga purata|
+|> leavesQty |string |Baki kuantiti yang belum dilaksanakan|
+|> leavesValue |string |Anggaran nilai yang belum dilaksanakan|
+|> cumExecQty |string |Kuantiti pesanan terkumpul yang dilaksanakan |
+|> cumExecValue |string |Nilai pesanan terkumpul yang dilaksanakan|
+|> cumExecFee |string |<ul><li>`spot`: Tidak digunakan lagi. Gunakan `cumFeeDetail` sebagai ganti.</li></ul>|
+|> [timeInForce](../enum#timeinforce) |string |Tempoh sah pesanan |
+|> [orderType](../enum#ordertype) |string |Jenis pesanan. `Market`,`Limit`. Untuk pesanan TP/SL, ini ialah jenis pesanan selepas pesanan dicetuskan <ul><li>`Block trade Roll Back`, `Block trade-Limit`: Nilai enum unik untuk dagangan blok Akaun Bersepadu</li></ul>  |
+|> [stopOrderType](../enum#stopordertype) |string |Jenis pesanan henti |
+|> orderIv |string |Kemeruapan tersirat |
+|> marketUnit |string |Unit untuk `qty` semasa mencipta pesanan **pasaran Spot**. `baseCoin`, `quoteCoin` |
+|> slippageToleranceType |string |Jenis toleransi gelinciran harga pesanan pasaran spot `TickSize`, `Percent`, `UNKNOWN`(lalai)|
+|> slippageTolerance |string |Nilai toleransi gelinciran|
+|> triggerPrice |string |Harga pencetus |
+|> takeProfit |string |Harga ambil untung |
+|> stopLoss |string |Harga henti rugi |
+|> ocoTriggerBy |string |Jenis pencetus bagi pesanan OCO Spot.`OcoTriggerByUnknown`, `OcoTriggerByTp`, `OcoTriggerBySl`|
+|> tpLimitPrice |string |Harga pesanan had apabila harga ambil untung dicetuskan|
+|> slLimitPrice |string |Harga pesanan had apabila harga henti rugi dicetuskan|
+|> [tpTriggerBy](../enum#triggerby) |string |Jenis harga untuk mencetuskan ambil untung |
+|> [slTriggerBy](../enum#triggerby) |string |Jenis harga untuk mencetuskan henti rugi |
+|> triggerDirection |integer |Arah pencetus. `1`: naik, `2`: turun |
+|> [triggerBy](../enum#triggerby) |string |Jenis harga bagi harga pencetus |
+|> lastPriceOnCreated |string |Harga terakhir semasa pesanan dibuat, tidak terpakai untuk Spot |
+|> basePrice |string |Harga terakhir semasa pesanan dibuat, hanya Spot mempunyai medan ini |
+|> reduceOnly |boolean |Kurangkan sahaja. `true` bermaksud mengurangkan saiz posisi |
+|> closeOnTrigger |boolean |Tutup semasa dicetuskan. <a href="https://support.hata.io">Apakah pesanan tutup semasa dicetuskan?</a> |
+|> [smpType](../enum#smptype) |string |Jenis pelaksanaan SMP|
+|> smpGroup |string |ID kumpulan SMP. Jika UID tidak mempunyai kumpulan, nilainya ialah `"0"` secara lalai |
+|> smpOrderId |string |orderID pihak lawan yang mencetuskan pelaksanaan SMP ini|
+|> createdTime |string |Cap masa pesanan dicipta (ms) |
+|> updatedTime |string |Cap masa pesanan dikemas kini (ms) |
+|> extraFees |string |Maklumat kadar yuran dagangan. Pada masa ini, data ini hanya dikembalikan untuk pesanan spot yang dibuat di laman Indonesia atau pesanan mata wang fiat spot yang dibuat di laman EU. Dalam kes lain, rentetan kosong dikembalikan. Enum: [feeType](../enum#extrafeesfeetype), [subFeeType](../enum#extrafeessubfeetype) |
+|> cumFeeDetail |json |<ul><li>`spot`: Butiran yuran dagangan terkumpul sebagai ganti `cumExecFee`</li></ul> |
+|> rpiTakerAccess |boolean |Sama ada pesanan telah dipadankan dengan pesanan RPI sebagai pihak lawan. `true`: pihak lawan ialah pesanan RPI, `false`: pihak lawan bukan pesanan RPI. |
+|> rpiMatchedQty |string |Kuantiti terkumpul yang dipadankan dengan pesanan RPI sebagai pihak lawan. |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/order/history?category=spot&limit=1 HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672221263407
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "orderId": "14bad3a1-6454-43d8-bcf2-5345896cf74d",
+                "orderLinkId": "YLxaWKMiHU",
+                "blockTradeId": "",
+                "symbol": "BTCMYR",
+                "price": "26864.40",
+                "qty": "0.003",
+                "side": "Buy",
+                "isLeverage": "",
+                "positionIdx": 1,
+                "orderStatus": "Cancelled",
+                "cancelType": "UNKNOWN",
+                "rejectReason": "EC_PostOnlyWillTakeLiquidity",
+                "avgPrice": "0",
+                "leavesQty": "0.000",
+                "leavesValue": "0",
+                "cumExecQty": "0.000",
+                "cumExecValue": "0",
+                "cumExecFee": "0",
+                "timeInForce": "PostOnly",
+                "orderType": "Limit",
+                "stopOrderType": "UNKNOWN",
+                "orderIv": "",
+                "triggerPrice": "0.00",
+                "takeProfit": "0.00",
+                "stopLoss": "0.00",
+                "tpTriggerBy": "UNKNOWN",
+                "slTriggerBy": "UNKNOWN",
+                "triggerDirection": 0,
+                "triggerBy": "UNKNOWN",
+                "lastPriceOnCreated": "0.00",
+                "reduceOnly": false,
+                "closeOnTrigger": false,
+                "smpType": "None",
+                "smpGroup": "0",
+                "smpOrderId": "",
+                "tpLimitPrice": "",
+                "slLimitPrice": "",
+                "slippageToleranceType": "UNKNOWN",
+                "slippageTolerance": "",
+                "createdTime": "1684476068369",
+                "updatedTime": "1684476068372",
+                "extraFees": "",
+                "cumFeeDetail": {
+                    "MNT": "0.00242968"
+                },
+                "rpiTakerAccess": false,
+                "rpiMatchedQty": "0"
+            }
+        ],
+        "nextPageCursor": "page_token%3D39380%26",
+        "category": "spot"
+    },
+    "retExtInfo": {},
+    "time": 1684766282976
+}
+```

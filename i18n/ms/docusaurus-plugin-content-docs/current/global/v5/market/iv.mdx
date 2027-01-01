@@ -1,0 +1,73 @@
+---
+title: Dapatkan volatiliti lampau
+sidebar_label: Dapatkan volatiliti lampau
+sidebar_position: 10
+---
+
+Tanya volatiliti lampau opsyen
+> **Meliputi: Opsyen**
+
+:::info
+* Data adalah mengikut jam.
+* Jika kedua-dua `startTime` dan `endTime` tidak dinyatakan, ia akan mengembalikan data bagi 1 jam yang terkini.
+* `startTime` dan `endTime` ialah sepasang parameter. Sama ada kedua-duanya dihantar atau kedua-duanya tidak dihantar langsung.
+* Endpoint ini boleh menanyakan data bagi 2 tahun yang lalu, tetapi pastikan [`endTime` - `startTime`] &lt;= 30 hari.
+:::
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/market/historical-volatility" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|category |**true** |string |Jenis produk. `option` |
+|baseCoin |false |string |Syiling asas, huruf besar sahaja. Lalai: kembalikan data BTC|
+|quoteCoin |false |string |Syiling sebut harga, `USD` atau `USDT`. Lalai: kembalikan quoteCoin=USD|
+|[period](../enum#optionperiod) |false |integer |Tempoh. Jika tidak dinyatakan, ia akan mengembalikan data dengan purata 7 hari secara lalai|
+|startTime |false |integer |Cap masa mula (ms) |
+|endTime |false |integer |Cap masa tamat (ms) |
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|category |string |Jenis produk |
+|list |array |Object |
+|> period |integer |Tempoh |
+|> value |string |Volatiliti |
+|> time |string |Cap masa (ms) |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/historical-volatility?category=option&baseCoin=ETH&period=30 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "SUCCESS",
+    "category": "option",
+    "result": [
+        {
+            "period": 30,
+            "value": "0.45024716",
+            "time": "1672052400000"
+        }
+    ]
+}
+```

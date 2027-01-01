@@ -1,0 +1,74 @@
+---
+title: 查询期权波动率
+sidebar_label: 查询期权波动率
+sidebar_position: 10
+---
+
+获取期权的历史波动率数据
+> **覆盖范围: 期权**
+
+:::info
+* 数据为每小时数据.
+* 若没有入参时间，则默认返回最近1小时的数据，即最近的一条数据.
+* `starTime` 和 `endTime` 要么都传，要么都不传
+* 接口支持查询过去2年的数据, 但确保[`endTime` - `startTime`] 小于等于30天.
+:::
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/market/historical-volatility" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|category |**true** |string |产品类型. `option` |
+|baseCoin |false |string |交易币种. 不传则默认返回BTC数据|
+|quoteCoin |false |string |报价币种, `USD` 或 `USDT`. 不传则默认返回quoteCoin=USD数据|
+|[period](../enum#optionperiod) |false |string |周期. 不传则默认返回7天加权的数据|
+|startTime |false |integer |开始时间戳 (毫秒) |
+|endTime |false |integer |结束时间戳 (毫秒) |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|category |string |产品类型 |
+|list |array |Object |
+|> period |string |周期 |
+|> value |string |波动率 |
+|> time |string |数据生成时间戳 (毫秒) |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/market/historical-volatility?category=option&baseCoin=ETH&period=30 HTTP/1.1
+Host: api.hata.io
+```
+
+</TabItem>
+
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "SUCCESS",
+    "category": "option",
+    "result": [
+        {
+            "period": 7,
+            "value": "0.27545620",
+            "time": "1672232400000"
+        }
+    ]
+}
+```

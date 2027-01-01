@@ -1,0 +1,74 @@
+---
+title: 查询用户可用额度 (现货)
+sidebar_label: 查询用户可用额度 (现货)
+sidebar_position: 10
+---
+可以查询现货币币交易以及杠杆交易时, 可用对应币种的实时余额
+
+:::info
+* 在极端市场波动期间, 此接口可能会出现延迟增加或数据传递暂时延迟的情况
+:::
+
+### HTTP请求
+<APIEndpoint method="GET" url="/v5/order/spot-borrow-check" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |产品类型 `spot`|
+|symbol |**true** |string |交易对名称|
+|side |**true** |string |交易方向. `Buy`,`Sell` |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|------ |
+|symbol |string |交易对名称 |
+|side |string |方向 |
+|maxTradeQty |string |最大可用于交易的交易币种数量<ul><li>若启用了全仓杠杆且是杠杆币对, 则返回现货可用+最大可借贷数量 = min(平台单一用户可借贷上限，UTA账户IMR MMR反推出来的最大可借，平台资金池可用额度)</li><li>否则, 仅代表现货可用</li><li>最多支持4位小数</li></ul>|
+|maxTradeAmount |string |最大可用于交易的报价币种金额<ul><li>若启用了全仓杠杆且是杠杆币对, 则返回现货可用+最大可借贷数量 = min(平台单一用户可借贷上限，UTA账户IMR MMR反推出来的最大可借，平台资金池可用额度) </li><li>否则, 仅代表现货可用</li><li>最多支持8位小数</li> </ul>|
+|spotMaxTradeQty |string |无论是否开启了杠杆, 这个字段表示交易币种在币币交易下的可交易数量或者余额 (不包含可借贷数量), 最多支持4位小数 |
+|spotMaxTradeAmount |string |无论是否开启了杠杆, 这个字段表示报价币种在币币交易下的可交易数量或者余额 (不包含可借贷数量), 最多支持8位小数 |
+|borrowCoin |string |借贷币种 |
+
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/order/spot-borrow-check?category=spot&symbol=BTCUSDT&side=Buy HTTP/1.1
+Host: api-my.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672228522214
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "symbol": "BTCUSDT",
+        "maxTradeQty": "6.6065",
+        "side": "Buy",
+        "spotMaxTradeAmount": "9004.75628594",
+        "maxTradeAmount": "218014.01330797",
+        "borrowCoin": "USDT",
+        "spotMaxTradeQty": "0.2728"
+    },
+    "retExtInfo": {},
+    "time": 1698895841534
+}
+```

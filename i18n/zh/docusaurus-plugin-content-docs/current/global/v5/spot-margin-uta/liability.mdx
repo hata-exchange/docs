@@ -1,0 +1,70 @@
+---
+title: 查询负债信息
+sidebar_label: 查询负债信息
+sidebar_position: 18
+---
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/spot-margin-trade/liability" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|currency |**true** |string |币名称，仅限大写 |
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|currency |string |币名称，仅限大写 |
+|totalBorrowAmount |string |总负债 = borrowSize |
+|spotTotalBorrow |string |现货负债 + 挂单负债 |
+|derivativesBorrow |string |衍生品负债 = borrowSize - spotBorrow - reservation |
+
+---
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/spot-margin-trade/liability?currency=BTC HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1692696840996
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+```
+
+</TabItem>
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+        "currency": "BTC",
+        "totalBorrowAmount": "0.05000000",
+        "spotTotalBorrow": "0.04000000",
+        "derivativesBorrow": "0.01000000"
+    },
+    "retExtInfo": {},
+    "time": 1756273388821
+}
+```

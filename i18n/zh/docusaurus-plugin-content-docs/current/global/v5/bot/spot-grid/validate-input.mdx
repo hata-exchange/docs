@@ -1,0 +1,173 @@
+---
+title: 验证网格输入
+sidebar_label: 验证网格输入
+sidebar_position: 1
+---
+
+在创建现货网格机器人前验证参数。返回各参数的可接受范围及表示验证错误的校验码。
+
+:::info
+- **何时调用：**<br/>
+在调用[创建现货网格机器人](./create)之前，务必先调用此端点，确保参数在有效范围内。
+
+- **`check_code`：**<br/>
+`SPOT_CHECK_CODE_SUCCESS_UNSPECIFIED`（值 `0`）表示所有参数均有效。其他值表示超出范围的具体参数。
+
+- **频率限制：**<br/>
+每个 IP 每秒最多 100 次请求。
+:::
+
+### HTTP请求
+<APIEndpoint method="POST" url="/v5/grid/validate-input" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明 |
+|:----------|:---------|:-----|------|
+|symbol |**true** |string |交易对名称，仅大写（例如 `BTCUSDT`）|
+|cell_number |**true** |integer |网格间隔数量，最小为 2|
+|min_price |**true** |string |网格价格范围下限（小数字符串）|
+|max_price |**true** |string |网格价格范围上限，必须大于 `min_price`（小数字符串）|
+|invest_mode |false |integer |投资模式：`0` 仅报价币（默认），`1` 仅基础币，`2` 基础币+报价币|
+|base_investment |false |string |基础币种投资金额（小数字符串）。`invest_mode` 为 `1` 或 `2` 时**必填**|
+|quote_investment |false |string |报价币种投资金额（小数字符串）。`invest_mode` 为 `0` 或 `2` 时**必填**|
+|stop_loss |false |string |止损绝对价格（小数字符串）|
+|take_profit |false |string |止盈绝对价格（小数字符串）|
+|entry_price |false |string |入场触发绝对价格（小数字符串）|
+|ts_percent |false |string |移动止损回拨比例，范围 `[0, 0.99]`（例如 `"0.05"` 表示 5%）|
+|enable_trailing |false |boolean |是否启用网格追踪。要求 `cell_number >= 5`|
+|limit_up_price |false |string |网格追踪上限价格（小数字符串）|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----------|:-----|------|
+|status_code |integer |`0` 或 `200` = 成功|
+|debug_msg |string |调试信息（仅测试网）|
+|check_code |string |验证结果码。`SPOT_CHECK_CODE_SUCCESS_UNSPECIFIED` = 正常。详见下方校验码表|
+|investment |object |可接受的总投资金额范围（`from` / `to`，小数字符串）|
+|profit |object |可接受的每格利润率范围，小数比例（`from` / `to`）|
+|cell_number |object |可接受的网格数量范围（`from` / `to`）|
+|min_price |object |可接受的价格下限范围（`from` / `to`）|
+|max_price |object |可接受的价格上限范围（`from` / `to`）|
+|stop_loss |object |可接受的止损价格范围（`from` / `to`）|
+|take_profit |object |可接受的止盈价格范围（`from` / `to`）|
+|entry_price |object |可接受的入场价格范围（`from` / `to`）|
+|base_investment |object |可接受的基础币种投资金额范围（`from` / `to`）|
+|cell_distance |string |网格间隔距离，以报价币种价格单位计（小数字符串）|
+|ts_percent |object |可接受的移动止损比例范围（`from` / `to`）|
+|limit_up_price |object |可接受的追踪上限价格范围（`from` / `to`）|
+
+#### 校验码说明
+
+| check_code | 说明 |
+|:-----------|:----|
+|`SPOT_CHECK_CODE_SUCCESS_UNSPECIFIED` |正常 — 无错误|
+|`SPOT_CHECK_CODE_LOW_PRICE_TOO_LOW` |`min_price` 过低|
+|`SPOT_CHECK_CODE_LOW_PRICE_TOO_HIGH` |`min_price` 过高|
+|`SPOT_CHECK_CODE_HIGH_PRICE_TOO_LOW` |`max_price` 过低|
+|`SPOT_CHECK_CODE_HIGH_PRICE_TOO_HIGH` |`max_price` 过高|
+|`SPOT_CHECK_CODE_GRID_NO_TOO_LOW` |`cell_number` 过少|
+|`SPOT_CHECK_CODE_GRID_NO_TOO_HIGH` |`cell_number` 过多|
+|`SPOT_CHECK_CODE_INVESTMENT_TOO_LOW` |投资金额过低|
+|`SPOT_CHECK_CODE_INVESTMENT_TOO_HIGH` |投资金额过高|
+|`SPOT_CHECK_CODE_TP_TOO_LOW` |止盈价格过低|
+|`SPOT_CHECK_CODE_TP_TOO_HIGH` |止盈价格过高|
+|`SPOT_CHECK_CODE_SL_TOO_LOW` |止损价格过低|
+|`SPOT_CHECK_CODE_SL_TOO_HIGH` |止损价格过高|
+|`SPOT_CHECK_CODE_EP_TOO_LOW` |入场价格过低|
+|`SPOT_CHECK_CODE_EP_TOO_HIGH` |入场价格过高|
+|`SPOT_CHECK_CODE_TS_PERCENT_TOO_LOW` |移动止损百分比过低|
+|`SPOT_CHECK_CODE_TS_PERCENT_TOO_HIGH` |移动止损百分比过高|
+|`SPOT_CHECK_CODE_TP_TOO_LOW_THAN_MARKET` |止盈价格低于市场价格|
+|`SPOT_CHECK_CODE_SL_TOO_HIGH_THAN_MARKET` |止损价格高于市场价格|
+|`SPOT_CHECK_CODE_LIMIT_UP_PRICE_TOO_LOW` |`limit_up_price` 过低|
+|`SPOT_CHECK_CODE_LIMIT_UP_PRICE_TOO_HIGH` |`limit_up_price` 过高|
+|`SPOT_CHECK_CODE_CAN_NOT_ENABLE_TRAILING_UP` |`cell_number < 5`，不允许追踪|
+|`SPOT_CHECK_CODE_ENTRY_PRICE_FORBIDDEN_TRAILING_UP` |入场价格超出网格范围，不允许追踪|
+|`SPOT_CHECK_CODE_LAST_PRICE_FORBIDDEN_TRAILING_UP` |市场价格超出网格范围，不允许追踪|
+|`SPOT_CHECK_CODE_INVESTMENT_FORBIDDEN_TRAILING_UP` |投资金额不足以支持追踪|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/grid/validate-input HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672222064519
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "symbol": "MNTUSDT",
+    "max_price": "1.2",
+    "min_price": "0.3",
+    "quote_investment": "",
+    "base_investment": "300",
+    "invest_mode": 1,
+    "cell_number": 66,
+    "entry_price": "0.4"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "status_code": 200,
+        "debug_msg": "",
+        "investment": {
+            "from": "0",
+            "to": "0"
+        },
+        "profit": {
+            "from": "0.0114",
+            "to": "0.0453"
+        },
+        "cell_number": {
+            "from": "2",
+            "to": "562"
+        },
+        "min_price": {
+            "from": "0.1568",
+            "to": "3.92"
+        },
+        "max_price": {
+            "from": "0.3012",
+            "to": "40"
+        },
+        "stop_loss": {
+            "from": "0",
+            "to": "0.3"
+        },
+        "take_profit": {
+            "from": "1.2",
+            "to": ""
+        },
+        "entry_price": {
+            "from": "0.2352",
+            "to": "0.784"
+        },
+        "cell_distance": "0.0136",
+        "check_code": "SPOT_CHECK_CODE_SUCCESS_UNSPECIFIED",
+        "base_investment": {
+            "from": "228.36",
+            "to": "1366590.08"
+        },
+        "ts_percent": {
+            "from": "0.03",
+            "to": "0.99"
+        },
+        "limit_up_price": {
+            "from": "1.2112",
+            "to": "3.9065"
+        }
+    },
+    "retExtInfo": {},
+    "time": 1774513367099
+}
+```

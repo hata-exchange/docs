@@ -1,0 +1,83 @@
+---
+title: Dapatkan sejarah pinjaman
+sidebar_label: Dapatkan sejarah pinjaman (2 tahun)
+sidebar_position: 11
+---
+Dapatkan rekod faedah, disusun mengikut urutan menurun masa penciptaan.
+
+### Permintaan HTTP {#http-request}
+<APIEndpoint method="GET" url="/v5/account/borrow-history" />
+
+### Parameter permintaan {#request-parameters}
+| Parameter | Wajib | Jenis | Keterangan|
+|:----- |:-------|:-----|------ |
+|currency |false |string |`USDC`,`USDT`,`BTC`,`ETH` dsb., huruf besar sahaja|
+|startTime |false |integer |Cap masa mula (ms) <ul><li>Jika startTime dan endTime tidak dihantar, 30 hari dikembalikan secara lalai</li><li>Jika hanya startTime dihantar, julat antara startTime dengan startTime + 30 hari dikembalikan </li><li>Jika hanya endTime dihantar, julat antara endTime-30 hari dengan endTime dikembalikan</li><li>Jika kedua-duanya dihantar, peraturannya ialah endTime - startTime &lt;= 30 hari</li></ul> |
+|endTime |false |integer |Masa tamat. Cap masa (ms) |
+|limit |false |integer |Had saiz data setiap halaman. [`1`, `50`]. Lalai: `20`|
+|cursor |false |string |Kursor. Gunakan token `nextPageCursor` daripada respons untuk mendapatkan halaman seterusnya bagi set hasil|
+
+### Parameter respons {#response-parameters}
+| Parameter | Jenis | Keterangan|
+|:----- |:-----|----- |
+|list |array |Object|
+|> currency |string |`USDC`,`USDT`,`BTC`,`ETH`|
+|> createdTime |integer |Cap masa penciptaan (ms)|
+|> borrowCost |string |Faedah|
+|> hourlyBorrowRate |string |Kadar pinjaman setiap jam |
+|> InterestBearingBorrowSize |string |Saiz pinjaman yang dikenakan faedah |
+|> costExemption |string |Pengecualian kos |
+|> borrowAmount |string |Jumlah keseluruhan pinjaman |
+|> unrealisedLoss |string |Kerugian belum direalisasikan |
+|> freeBorrowedAmount |string |Jumlah pinjaman tanpa faedah |
+|nextPageCursor |string |Rujuk parameter permintaan `cursor` |
+
+
+---
+
+### Contoh permintaan {#request-example}
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/account/borrow-history?currency=BTC&limit=1 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672277745427
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### Contoh respons {#response-example}
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "nextPageCursor": "2671153%3A1%2C2671153%3A1",
+        "list": [
+            {
+                "borrowAmount": "1.06333265702840778",
+                "costExemption": "0",
+                "freeBorrowedAmount": "0",
+                "createdTime": 1697439900204,
+                "InterestBearingBorrowSize": "1.06333265702840778",
+                "currency": "BTC",
+                "unrealisedLoss": "0",
+                "hourlyBorrowRate": "0.000001216904",
+                "borrowCost": "0.00000129"
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1697442206478
+}
+```

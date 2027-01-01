@@ -1,0 +1,96 @@
+---
+title: 查询还款纪录
+sidebar_label: 查询还款纪录
+sidebar_position: 12
+---
+> 权限: "现货"<br/>
+> 频率: 5次/秒
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/crypto-loan-fixed/repayment-history" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|repayId|false|string|还款订单ID|
+|loanCurrency|false|string|借款币种|
+|limit |false |string |每页数量限制. [`1`, `100`]. 默认: `10`|
+|cursor |false |string |游标，用于分页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array|Object|
+|> details|array |Object|
+|>> loanCurrency|string |借款币种名称|
+|>> repayAmount|long |还款金额|
+|>> loanId|string |借款合约 ID。一笔还款可能涉及多个借款合约。|
+|> loanCurrency|string |借款币种名称|
+|> repayAmount|long |还款金额|
+|> repayId|string |还款订单 ID|
+|> repayStatus|integer |状态，`1`: 成功；`2`: 处理中；`3`: 失败|
+|> repayTime|long |还款时间|
+|> repayType|integer |还款类型，`1`: 用户还款；`2`: 强制平仓还款；`3`: 自动还款；`4`: 逾期还款；`5`: 下架还款；`6`: 延期强平还款；`7`: 兑币还款；`8`: 转活期还款|
+|nextPageCursor |string |下一页游标|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan-fixed/repayment-history?repayId=1780 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXXX
+X-BAPI-API-KEY: XXXXXXX
+X-BAPI-TIMESTAMP: 1752714738425
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+<TabItem value="Node" label="Node.js">
+
+```n4js
+
+```
+
+</TabItem>
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "ok",
+    "result": {
+        "list": [
+            {
+                "details": [
+                    {
+                        "loanCurrency": "ETH",
+                        "loanId": "568",
+                        "repayAmount": "0.1"
+                    },
+                    {
+                        "loanCurrency": "ETH",
+                        "loanId": "571",
+                        "repayAmount": "1.4"
+                    }
+                ],
+                "loanCurrency": "ETH",
+                "repayAmount": "1.5",
+                "repayId": "1782",
+                "repayStatus": 1,
+                "repayTime": 1752717174353,
+                "repayType": 1
+            }
+        ],
+        "nextPageCursor": "1674"
+    },
+    "retExtInfo": {},
+    "time": 1752717183557
+}
+```

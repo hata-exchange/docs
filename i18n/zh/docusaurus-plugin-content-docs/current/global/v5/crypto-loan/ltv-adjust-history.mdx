@@ -1,0 +1,83 @@
+---
+title: 查询质押金调整历史
+sidebar_label: 查询质押金调整历史
+sidebar_position: 11
+---
+查询增减质押金的操作历史
+> 权限: "现货交易"
+
+:::info
+* 支持查询过去6个月的操作纪录
+* 仅返回由用户主动发起的质押金操作纪录
+:::
+
+### HTTP 请求
+<APIEndpoint method="GET" url="/v5/crypto-loan/adjustment-history" />
+
+### 请求参数
+| 参数 | 是否必需 | 类型 | 说明|
+|:----- |:-------|:-----|------ |
+|orderId|false|string|借贷订单ID|
+|adjustId|false|string|质押金调整操作ID|
+|collateralCurrency|false|string|质押币种|
+|limit |false |string |每页数量限制. [`1`, `100`]. 默认: `10`|
+|cursor |false |string |游标，用于分页|
+
+### 响应参数
+| 参数 | 类型 | 说明|
+|:----- |:-----|----- |
+|list|array|Object|
+|> collateralCurrency|string |质押币种|
+|> orderId|string |借贷订单ID|
+|> adjustId|string|质押金调整操作ID|
+|> adjustTime|string |调整时间戳|
+|> preLTV|string |调整前LTV|
+|> afterLTV|string |调整后LTV|
+|> direction|integer |调整方向, `0`: 增加; `1`: 减少|
+|nextPageCursor |string |下一页游标|
+
+### 请求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan/adjustment-history?adjustId=1794318409405331968 HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1728635871668
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+
+
+
+</Tabs>
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "request.success",
+    "result": {
+        "list": [
+            {
+                "adjustId": "1794318409405331968",
+                "adjustTime": "1728635422814",
+                "afterLTV": "0.7164",
+                "amount": "0.001",
+                "collateralCurrency": "BTC",
+                "direction": 1,
+                "orderId": "1794267532472646144",
+                "preLTV": "0.6546"
+            }
+        ],
+        "nextPageCursor": "1844656778923966466"
+    },
+    "retExtInfo": {},
+    "time": 1728635873329
+}
+```

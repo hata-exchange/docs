@@ -1,0 +1,67 @@
+---
+title: 下单
+sidebar_label: 下单
+sidebar_position: 1
+---
+
+:::info
+* 订单为非同步处理。成功响应表示订单已被接受，而非已完成结算。请使用[查询订单列表](./order)追踪订单状态。
+* `orderLinkId` 用于保证幂等性——重复提交相同的 `orderLinkId` 时，系统将返回订单已存在的错误。
+* **Mint（铸造）**：将 USDT 从活期理财账户转入，铸造 byUSDT。
+* **Redeem（赎回）**：销毁 byUSDT，将 USDT 返还至统一交易账户（UTA）。
+:::
+
+### HTTP 请求
+<APIEndpoint method="POST" url="/v5/earn/token/place-order" />
+
+### 请求参数
+| 参数 | 必填 | 类型 | 说明 |
+|:----- |:-------|:-----|------ |
+|coin|**true**|string|代币币种。目前仅支持 `BYUSDT`|
+|orderLinkId|**true**|string|用户自定义订单 ID（最多 36 个字符），用于幂等性控制及订单查询|
+|orderType|**true**|string|订单类型：`Mint`（USDT → byUSDT）、`Redeem`（byUSDT → USDT）|
+|amount|**true**|string|订单金额（十进制字符串）。`Mint` 时为 USDT 数量；`Redeem` 时为 byUSDT 数量|
+|accountType|**true**|string|账户类型。`Mint` 时必须为 `FlexibleSaving`；`Redeem` 时必须为 `UNIFIED`|
+
+### 响应参数
+| 参数 | 类型 | 说明 |
+|:----- |:-----|:---------|
+|orderId|string|系统生成的订单 ID（UUID）|
+|orderLinkId|string|用户自定义订单 ID|
+
+---
+
+### 请求示例
+
+```http
+POST /v5/earn/token/place-order HTTP/1.1
+Host: api.hata.io
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741651200000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "coin": "BYUSDT",
+    "orderLinkId": "my-order-001",
+    "orderType": "Mint",
+    "amount": "100.00",
+    "accountType": "FlexibleSaving"
+}
+```
+
+### 响应示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+        "orderId": "550e8400-e29b-41d4-a716-446655440000",
+        "orderLinkId": "my-order-001"
+    },
+    "retExtInfo": {},
+    "time": 1741651200000
+}
+```
