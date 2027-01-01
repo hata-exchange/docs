@@ -27,8 +27,8 @@ sidebar_position: 19
 
 | 場景 | 必填欄位 |
 |:-----|:---------|
-|個人提現 |`firstName` |
-|個人入金 |`firstName`、`poiType`、`poiNumber`、`addressStreet`、`addressPostalCode` |
+|個人提現 |`firstName`、`lastName` |
+|個人入金 |`firstName`、`lastName`、`poiType`、`poiNumber`、`addressStreet`、`addressPostalCode` |
 |公司提現 |`companyName`、`poiType`、`poiNumber`、`addressStreet`、`addressPostalCode` |
 |公司入金 |`companyName`、`firstName`、`poiType`、`poiNumber`、`addressStreet`、`addressPostalCode` |
 
@@ -49,7 +49,7 @@ sidebar_position: 19
 | 欄位 | 類型 | 是否必需 | 說明 |
 |:----- |:-----|:---------|:-----|
 |firstName |string(128) |**必填** |名 |
-|lastName |string(128) |否 |姓 |
+|lastName |string(128) |**必填** |姓 |
 |poiType |string(32) |條件必填 |入金時必填。[證件類型](#證件類型) |
 |poiNumber |string(64) |條件必填 |入金時必填。證件號碼 |
 |addressStreet |string(256) |條件必填 |入金時必填。街道地址 |

@@ -27,8 +27,8 @@ The `questionnaire` field is a JSON string containing Travel Rule information ab
 
 | Scenario | Required fields |
 |:---------|:----------------|
-|Individual, withdrawal |`firstName` |
-|Individual, deposit |`firstName`, `poiType`, `poiNumber`, `addressStreet`, `addressPostalCode` |
+|Individual, withdrawal |`firstName`, `lastName` |
+|Individual, deposit |`firstName`, `lastName`, `poiType`, `poiNumber`, `addressStreet`, `addressPostalCode` |
 |Company, withdrawal |`companyName`, `poiType`, `poiNumber`, `addressStreet`, `addressPostalCode` |
 |Company, deposit |`companyName`, `firstName`, `poiType`, `poiNumber`, `addressStreet`, `addressPostalCode` |
 
@@ -49,7 +49,7 @@ Use these fields when `legalType=individual`.
 | Field | Type | Required | Comments |
 |:----- |:-----|:---------|:---------|
 |firstName |string(128) |**true** |First name |
-|lastName |string(128) |false |Last name |
+|lastName |string(128) |**true** |Last name |
 |poiType |string(32) |Conditional |Required for deposits. [Identity document type](#identity-document-types) |
 |poiNumber |string(64) |Conditional |Required for deposits. Identity document number |
 |addressStreet |string(256) |Conditional |Required for deposits. Street address |
