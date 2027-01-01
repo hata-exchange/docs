@@ -17,8 +17,12 @@ The serialized JSON string must not exceed **16,384 bytes**. Country values use 
 |walletType |integer |Required |`0`: custodial/VASP; `1`: unhosted wallet |
 |vaspCode |string(64) |Required if `walletType=0` |Counterparty code from the [VASP list](./vasp-list); use `others` when not listed |
 |legalType |string |Required |`individual` or `company` |
-|isSelfWallet |boolean |Required |`true` if the wallet belongs to the user; `false` if it belongs to another person or company |
-|transactionPurpose |string |Required |Purpose of the transfer |
+|isSelfWallet |boolean |Required if `walletType=1` |Applies to unhosted wallets only. `true`: the user's own wallet; `false`: a wallet owned by another person or company |
+|transactionPurpose |string(512) |Required |Purpose of the transfer |
+|transactionPurposeCategory |string |Optional |Purpose category |
+|transactionPurposeDetail |string |Optional |Purpose detail |
+|transactionPurposeText |string |Optional |Free-text purpose, used when the purpose is "Other" |
+|sameEconomicGroup |string |Optional |Whether both parties belong to the same economic group: `yes` or `no` |
 
 ### Individual counterparty
 
@@ -27,20 +31,20 @@ The counterparty is the beneficiary for a withdrawal and the originator for a de
 | Field | Type | Withdrawal to VASP | Deposit from VASP | Another person's unhosted wallet | Description |
 |:------|:-----|:-------------------|:------------------|:---------------------------------|:------------|
 |firstName |string(128) |Required |Required |Required |First name |
-|lastName |string(128) |Required |Required |Required |Last name |
+|lastName |string(128) |Optional |Optional |Optional |Last name |
 |poiType |string(32) |Optional |Required |Required |Identity document type |
 |poiNumber |string(64) |Optional |Required |Required |Identity document number |
 |poiIssuingCountry |string(10) |Optional |Optional |Required |ISO alpha-3 country code |
 |poiExpiredDate |string(20) |Optional |Optional |Optional |Document expiration date, `YYYY-MM-DD` |
-|addressCity |string |Optional |Optional |Optional |City of residence |
-|addressState |string |Optional |Optional |Optional |State or province |
-|addressBuilding |string |Optional |Optional |Optional |Building name |
-|addressCountry |string |Optional |Optional |Optional |ISO alpha-3 country code |
-|address |string |Optional |Required |Optional |Street address |
-|addressPostalCode |string |Optional |Required |Optional |Postal code |
-|fullAddress |string |Optional |Optional |Required |Full address |
-|dateOfBirth |string |Optional |Optional |Optional |`YYYY-MM-DD` |
-|placeOfBirth |string |Optional |Optional |Optional |Place of birth |
+|city |string(128) |Optional |Optional |Optional |City of residence |
+|state |string(128) |Optional |Optional |Optional |State or province |
+|addressBuilding |string(256) |Optional |Optional |Optional |Building name |
+|country |string(10) |Optional |Optional |Optional |ISO alpha-3 country code |
+|addressStreet |string(256) |Optional |Required |Optional |Street address |
+|addressPostalCode |string(20) |Optional |Required |Optional |Postal code |
+|fullAddress |string(512) |Optional |Optional |Required |Full address |
+|dateOfBirth |string(20) |Optional |Optional |Optional |`YYYY-MM-DD` |
+|placeOfBirth |string(128) |Optional |Optional |Optional |Place of birth |
 
 ### Company counterparty
 
@@ -49,22 +53,19 @@ Fields below apply when `legalType=company`.
 | Field | Type | Withdrawal to VASP | Deposit from VASP | Another company's unhosted wallet | Description |
 |:------|:-----|:-------------------|:------------------|:----------------------------------|:------------|
 |companyName |string(256) |Required |Required |Required |Registered company name |
-|registrationNumber |string |Required |Required |Required |Company registration number |
+|firstName |string(128) |Optional |Required |Required for deposits |Set to the same value as `companyName`. For withdrawals, `companyName` is used if this field is omitted |
 |representativeFirstName |string(128) |Optional |Optional |Optional |Representative's first name |
 |representativeLastName |string(128) |Optional |Optional |Optional |Representative's last name |
-|representativePoiType |string |Optional |Optional |Required |Country ID, passport, driving license, residence permit, business identification number, or other |
-|representativePoiNumber |string |Optional |Optional |Required |Representative's document number |
-|representativePoiIssuingCountry |string |Optional |Optional |Required |ISO alpha-3 country code |
-|poiExpiredDate |string |Optional |Optional |Optional |Document expiration date, `YYYY-MM-DD` |
-|addressCity |string |Optional |Optional |Optional |City |
-|addressState |string |Optional |Optional |Optional |State or province |
-|addressBuilding |string |Optional |Optional |Optional |Building name |
-|addressCountry |string |Optional |Optional |Optional |ISO alpha-3 country code |
-|registeredAddress |string |Required |Required |Not applicable |Registered or business address |
-|addressPostalCode |string |Required |Required |Optional |Postal code |
-|fullAddress |string |Optional |Optional |Required |Full address |
-|dateOfBirth |string |Optional |Optional |Optional |`YYYY-MM-DD` if applicable |
-|placeOfBirth |string |Optional |Optional |Optional |Place of birth if applicable |
+|poiExpiredDate |string(20) |Optional |Optional |Optional |Expiration date of the company's own document, not the representative's, `YYYY-MM-DD` |
+|city |string(128) |Optional |Optional |Optional |City |
+|state |string(128) |Optional |Optional |Optional |State or province |
+|addressBuilding |string(256) |Optional |Optional |Optional |Building name |
+|country |string(10) |Optional |Optional |Optional |ISO alpha-3 country code |
+|addressStreet |string(256) |Required |Required |Optional |Registered or business street address |
+|addressPostalCode |string(20) |Required |Required |Optional |Postal code |
+|fullAddress |string(512) |Optional |Optional |Required |Full address |
+|dateOfBirth |string(20) |Optional |Optional |Optional |`YYYY-MM-DD` if applicable |
+|placeOfBirth |string(128) |Optional |Optional |Optional |Place of birth if applicable |
 
 ### Examples
 
@@ -77,7 +78,6 @@ These examples show the questionnaire object before serializing it into the API 
   "walletType": 0,
   "vaspCode": "others",
   "legalType": "individual",
-  "isSelfWallet": false,
   "firstName": "Alex",
   "lastName": "Tan",
   "transactionPurpose": "Transfer to a personal trading account"
@@ -108,10 +108,10 @@ These examples show the questionnaire object before serializing it into the API 
   "walletType": 0,
   "vaspCode": "others",
   "legalType": "company",
-  "isSelfWallet": false,
   "companyName": "Example Trading Sdn. Bhd.",
-  "registrationNumber": "202001234567",
-  "registeredAddress": "10 Example Street, Kuala Lumpur, Malaysia",
+  "addressStreet": "10 Example Street",
+  "city": "Kuala Lumpur",
+  "country": "MYS",
   "addressPostalCode": "50000",
   "transactionPurpose": "Business treasury transfer"
 }

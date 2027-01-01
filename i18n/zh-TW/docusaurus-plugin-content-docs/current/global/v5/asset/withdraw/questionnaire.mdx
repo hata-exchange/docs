@@ -18,8 +18,12 @@ sidebar_position: 19
 |walletType |integer |必填 |`0`：託管／VASP；`1`：非託管錢包 |
 |vaspCode |string(64) |`walletType=0` 時必填 |對手方代碼，參見 [VASP 清單](./vasp-list)；未列出時使用 `others` |
 |legalType |string |必填 |`individual` 個人或 `company` 公司 |
-|isSelfWallet |boolean |必填 |`true` 本人錢包；`false` 其他個人或公司的錢包 |
-|transactionPurpose |string |必填 |轉帳目的 |
+|isSelfWallet |boolean |`walletType=1` 時必填 |僅適用於非託管錢包。`true`：本人錢包；`false`：其他個人或公司的錢包 |
+|transactionPurpose |string(512) |必填 |轉帳目的 |
+|transactionPurposeCategory |string |選填 |轉帳目的類別 |
+|transactionPurposeDetail |string |選填 |轉帳目的明細 |
+|transactionPurposeText |string |選填 |轉帳目的為「其他」時的文字說明 |
+|sameEconomicGroup |string |選填 |雙方是否屬於同一經濟集團：`yes` 或 `no` |
 
 ### 個人對手方
 
@@ -28,20 +32,20 @@ sidebar_position: 19
 | 欄位 | 類型 | 提現至 VASP | 從 VASP 入金 | 他人的非託管錢包 | 說明 |
 |:------|:-----|:-------------------|:------------------|:---------------------------------|:------------|
 |firstName |string(128) |必填 |必填 |必填 |名 |
-|lastName |string(128) |必填 |必填 |必填 |姓 |
+|lastName |string(128) |選填 |選填 |選填 |姓 |
 |poiType |string(32) |選填 |必填 |必填 |身分證件類型 |
 |poiNumber |string(64) |選填 |必填 |必填 |證件號碼 |
 |poiIssuingCountry |string(10) |選填 |選填 |必填 |ISO alpha-3 國家碼 |
 |poiExpiredDate |string(20) |選填 |選填 |選填 |證件到期日, `YYYY-MM-DD` |
-|addressCity |string |選填 |選填 |選填 |居住城市 |
-|addressState |string |選填 |選填 |選填 |州／省 |
-|addressBuilding |string |選填 |選填 |選填 |建築名稱 |
-|addressCountry |string |選填 |選填 |選填 |ISO alpha-3 國家碼 |
-|address |string |選填 |必填 |選填 |街道地址 |
-|addressPostalCode |string |選填 |必填 |選填 |郵遞區號 |
-|fullAddress |string |選填 |選填 |必填 |完整地址 |
-|dateOfBirth |string |選填 |選填 |選填 |`YYYY-MM-DD` |
-|placeOfBirth |string |選填 |選填 |選填 |出生地 |
+|city |string(128) |選填 |選填 |選填 |居住城市 |
+|state |string(128) |選填 |選填 |選填 |州／省 |
+|addressBuilding |string(256) |選填 |選填 |選填 |建築名稱 |
+|country |string(10) |選填 |選填 |選填 |ISO alpha-3 國家碼 |
+|addressStreet |string(256) |選填 |必填 |選填 |街道地址 |
+|addressPostalCode |string(20) |選填 |必填 |選填 |郵遞區號 |
+|fullAddress |string(512) |選填 |選填 |必填 |完整地址 |
+|dateOfBirth |string(20) |選填 |選填 |選填 |`YYYY-MM-DD` |
+|placeOfBirth |string(128) |選填 |選填 |選填 |出生地 |
 
 ### 公司對手方
 
@@ -50,22 +54,19 @@ sidebar_position: 19
 | 欄位 | 類型 | 提現至 VASP | 從 VASP 入金 | 其他公司的非託管錢包 | 說明 |
 |:------|:-----|:-------------------|:------------------|:----------------------------------|:------------|
 |companyName |string(256) |必填 |必填 |必填 |註冊公司名稱 |
-|registrationNumber |string |必填 |必填 |必填 |公司註冊號碼 |
+|firstName |string(128) |選填 |必填 |入金時必填 |填寫與 `companyName` 相同的值。提現時若未提供，則使用 `companyName` |
 |representativeFirstName |string(128) |選填 |選填 |選填 |代表人名 |
 |representativeLastName |string(128) |選填 |選填 |選填 |代表人姓 |
-|representativePoiType |string |選填 |選填 |必填 |身分證、護照、駕照、居留證、商業登記證或其他 |
-|representativePoiNumber |string |選填 |選填 |必填 |代表人證件號碼 |
-|representativePoiIssuingCountry |string |選填 |選填 |必填 |ISO alpha-3 國家碼 |
-|poiExpiredDate |string |選填 |選填 |選填 |證件到期日, `YYYY-MM-DD` |
-|addressCity |string |選填 |選填 |選填 |城市 |
-|addressState |string |選填 |選填 |選填 |州／省 |
-|addressBuilding |string |選填 |選填 |選填 |建築名稱 |
-|addressCountry |string |選填 |選填 |選填 |ISO alpha-3 國家碼 |
-|registeredAddress |string |必填 |必填 |不適用 |註冊／營業地址 |
-|addressPostalCode |string |必填 |必填 |選填 |郵遞區號 |
-|fullAddress |string |選填 |選填 |必填 |完整地址 |
-|dateOfBirth |string |選填 |選填 |選填 |適用時提供 `YYYY-MM-DD` |
-|placeOfBirth |string |選填 |選填 |選填 |出生地 if applicable |
+|poiExpiredDate |string(20) |選填 |選填 |選填 |公司自身證件（非代表人證件）的到期日，`YYYY-MM-DD` |
+|city |string(128) |選填 |選填 |選填 |城市 |
+|state |string(128) |選填 |選填 |選填 |州／省 |
+|addressBuilding |string(256) |選填 |選填 |選填 |建築名稱 |
+|country |string(10) |選填 |選填 |選填 |ISO alpha-3 國家碼 |
+|addressStreet |string(256) |必填 |必填 |選填 |註冊／營業街道地址 |
+|addressPostalCode |string(20) |必填 |必填 |選填 |郵遞區號 |
+|fullAddress |string(512) |選填 |選填 |必填 |完整地址 |
+|dateOfBirth |string(20) |選填 |選填 |選填 |適用時提供 `YYYY-MM-DD` |
+|placeOfBirth |string(128) |選填 |選填 |選填 |出生地 if applicable |
 
 ### 範例
 
@@ -78,7 +79,6 @@ sidebar_position: 19
   "walletType": 0,
   "vaspCode": "others",
   "legalType": "individual",
-  "isSelfWallet": false,
   "firstName": "Alex",
   "lastName": "Tan",
   "transactionPurpose": "Transfer to a personal trading account"
@@ -109,10 +109,10 @@ sidebar_position: 19
   "walletType": 0,
   "vaspCode": "others",
   "legalType": "company",
-  "isSelfWallet": false,
   "companyName": "Example Trading Sdn. Bhd.",
-  "registrationNumber": "202001234567",
-  "registeredAddress": "10 Example Street, Kuala Lumpur, Malaysia",
+  "addressStreet": "10 Example Street",
+  "city": "Kuala Lumpur",
+  "country": "MYS",
   "addressPostalCode": "50000",
   "transactionPurpose": "Business treasury transfer"
 }
