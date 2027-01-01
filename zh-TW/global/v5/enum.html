@@ -5,7 +5,7 @@
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">枚舉定義 | Hata API Documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://hata-exchange.github.io/docs/zh-TW/global/v5/enum"><meta data-rh="true" property="og:locale" content="zh_TW"><meta data-rh="true" property="og:locale:alternate" content="en"><meta data-rh="true" name="docusaurus_locale" content="zh-TW"><meta data-rh="true" name="docsearch:language" content="zh-TW"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="枚舉定義 | Hata API Documentation"><meta data-rh="true" name="description" content="locale"><meta data-rh="true" property="og:description" content="locale"><link data-rh="true" rel="icon" href="/docs/zh-TW/img/hata_icon.png"><link data-rh="true" rel="canonical" href="https://hata-exchange.github.io/docs/zh-TW/global/v5/enum"><link data-rh="true" rel="alternate" href="https://hata-exchange.github.io/docs/global/v5/enum" hreflang="en"><link data-rh="true" rel="alternate" href="https://hata-exchange.github.io/docs/zh-TW/global/v5/enum" hreflang="zh-TW"><link data-rh="true" rel="alternate" href="https://hata-exchange.github.io/docs/global/v5/enum" hreflang="x-default"><link data-rh="true" rel="preconnect" href="https://T441D2N3XZ-dsn.algolia.net" crossorigin="anonymous"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"枚舉定義","item":"https://hata-exchange.github.io/docs/zh-TW/global/v5/enum"}]}</script><link rel="search" type="application/opensearchdescription+xml" title="Hata API Documentation" href="/docs/zh-TW/opensearch.xml">
 <meta name="algolia-site-verification" content="A9AB12977E14F77D"><link rel="stylesheet" href="/docs/zh-TW/assets/css/styles.cfb7d27d.css">
-<script src="/docs/zh-TW/assets/js/runtime~main.71ab7a97.js" defer="defer"></script>
+<script src="/docs/zh-TW/assets/js/runtime~main.b4334805.js" defer="defer"></script>
 <script src="/docs/zh-TW/assets/js/main.46b6c5d5.js" defer="defer"></script>
 </head>
 <body>
@@ -161,7 +161,7 @@
 <li class=""><code>CreateByTrailingProfit</code> 期貨追蹤止盈單</li>
 <li class=""><code>CreateByLiq</code> 階梯強平</li>
 <li class=""><code>CreateByTakeOver_PassThrough</code>強平觸發倉位被系統接管</li>
-<li class=""><code>CreateByAdl_PassThrough</code> <a href="https://support.hata.io" target="_blank" rel="noopener noreferrer" class="">自動減倉</a></li>
+<li class=""><code>CreateByAdl_PassThrough</code> <a href="https://support.hata.io" target="_blank" rel="noopener noreferrer" class="">自動減 倉</a></li>
 <li class=""><code>CreateByBlock_PassThrough</code> 從Paradigm下的大宗交易</li>
 <li class=""><code>CreateByBlockTradeMovePosition_PassThrough</code> 移倉觸發的訂單</li>
 <li class=""><code>CreateByClosing</code> 在持倉區進行平倉 - web/app</li>
@@ -215,7 +215,7 @@
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="tickdirection">tickDirection<a href="#tickdirection" class="hash-link" aria-label="tickDirection的直接連結" title="tickDirection的直接連結" translate="no">​</a></h3>
 <ul>
 <li class=""><code>PlusTick</code> 價格上漲</li>
-<li class=""><code>ZeroPlusTick</code> 交易的價格與前一筆交易的價格相同，前一筆交易的價格高於前一筆交易的  價格</li>
+<li class=""><code>ZeroPlusTick</code> 交易的價格與前一筆交易的價格相同，前一筆交易的價格高於前一筆交易的價  格</li>
 <li class=""><code>MinusTick</code> 價格下跌</li>
 <li class=""><code>ZeroMinusTick</code> 交易的價格與前一筆交易的價格相同，前一筆交易的價格低於前一筆交易的價格</li>
 </ul>
@@ -340,7 +340,7 @@
 <li class=""><code>2</code> 處理中</li>
 <li class=""><code>3</code> 成功 (這是一筆入金成功的終態；如果有回滚，则7XXXX这种是终态)</li>
 <li class=""><code>4</code> 儲值失敗</li>
-<li class=""><code>7</code> <strong>區塊鏈回滾處理中</strong>：入金完成入帳後發生區塊 鏈回滾，目前正在處理中。</li>
+<li class=""><code>7</code> <strong>區塊鏈回滾處理中</strong>：入金完成入帳後發生區塊鏈 回滾，目前正在處理中。</li>
 <li class=""><code>70011</code> <strong>入金已回滾</strong>：發生區塊鏈回滾，該筆入金已被撤銷。先前已入帳的資金已扣回，最終不會完成入帳。</li>
 <li class=""><code>70012</code> <strong>回滾審核後入金仍然有效</strong>：雖然發生了區塊鏈回滾，但該筆入金仍被認定為有效。經審核後，確認無需追回或扣除已入帳資金。</li>
 <li class=""><code>70013</code> <strong>回滾处理失败</strong>：該筆入金已初步完成入帳，但後端系統未能自動處理區塊鏈回滾，等待人工審核。</li>
@@ -516,7 +516,7 @@
 <li class=""><code>AUTO_DEDUCTION</code> 資金自動轉出 (鏈回滾)</li>
 <li class=""><code>FLEXIBLE_STAKING_SUBSCRIPTION</code> 理財靈活質押申購</li>
 <li class=""><code>FLEXIBLE_STAKING_REDEMPTION</code> 理財靈活質押贖回</li>
-<li class=""><code>FIXED_STAKING_SUBSCRIPTION</code> 理財固定質押申購</li>
+<li class=""><code>FIXED_STAKING_SUBSCRIPTION</code>  理財固定質押申購</li>
 <li class=""><code>FLEXIBLE_STAKING_REFUND</code> 理財靈活質押退款</li>
 <li class=""><code>FIXED_STAKING_REFUND</code> 理財固定質押退款</li>
 <li class=""><code>PREMARKET_TRANSFER_OUT</code> 盤前交易質押金上帳</li>
@@ -626,7 +626,7 @@
 <li class=""><code>4</code> 槓桿代幣無法申贖</li>
 <li class=""><code>5</code> 調倉中</li>
 </ul>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="convertaccounttype">convertAccountType<a href="#convertaccounttype" class="hash-link" aria-label="convertAccountType的直接連 結" title="convertAccountType的直接連結" translate="no">​</a></h3>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="convertaccounttype">convertAccountType<a href="#convertaccounttype" class="hash-link" aria-label="convertAccountType的直接連結" title="convertAccountType的直接連結" translate="no">​</a></h3>
 <ul>
 <li class=""><code>eb_convert_uta</code> 統一帳戶錢包</li>
 <li class=""><code>eb_convert_funding</code> 資金錢包</li>
@@ -860,7 +860,7 @@ Hata提供的USDC交割合約類型包括: 週報、雙週報、三週報、月�
 <li class=""><code>G5(Long Tail)</code> G5, 長尾資產交易對</li>
 <li class=""><code>Innovation-Zone</code> 創新區交易對</li>
 <li class=""><code>Pre-listing</code> 盤前交易對</li>
-<li class=""><code>USDC</code> USDC 合約組</li>
+<li class=""><code>USDC</code> USDC合  約組</li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="現貨交易手續費幣種說明">現貨交易手續費幣種說明<a href="#現貨交易手續費幣種說明" class="hash-link" aria-label="現貨交易手續費幣種說明的直接連結" title="現貨交易手續費幣種說明的直接連結" translate="no">​</a></h3>
 <p>以BTCUSDT為例:</p>

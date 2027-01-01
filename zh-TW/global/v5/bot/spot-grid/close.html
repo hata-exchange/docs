@@ -5,7 +5,7 @@
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">關閉網格機器人 | Hata API Documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://hata-exchange.github.io/docs/zh-TW/global/v5/bot/spot-grid/close"><meta data-rh="true" property="og:locale" content="zh_TW"><meta data-rh="true" property="og:locale:alternate" content="en"><meta data-rh="true" name="docusaurus_locale" content="zh-TW"><meta data-rh="true" name="docsearch:language" content="zh-TW"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="關閉網格機器人 | Hata API Documentation"><meta data-rh="true" name="description" content="以指定的結算模式關閉一個正在運行的現貨網格機器人。"><meta data-rh="true" property="og:description" content="以指定的結算模式關閉一個正在運行的現貨網格機器人。"><link data-rh="true" rel="icon" href="/docs/zh-TW/img/hata_icon.png"><link data-rh="true" rel="canonical" href="https://hata-exchange.github.io/docs/zh-TW/global/v5/bot/spot-grid/close"><link data-rh="true" rel="alternate" href="https://hata-exchange.github.io/docs/global/v5/bot/spot-grid/close" hreflang="en"><link data-rh="true" rel="alternate" href="https://hata-exchange.github.io/docs/zh-TW/global/v5/bot/spot-grid/close" hreflang="zh-TW"><link data-rh="true" rel="alternate" href="https://hata-exchange.github.io/docs/global/v5/bot/spot-grid/close" hreflang="x-default"><link data-rh="true" rel="preconnect" href="https://T441D2N3XZ-dsn.algolia.net" crossorigin="anonymous"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"關閉現貨網格機器人","item":"https://hata-exchange.github.io/docs/zh-TW/global/v5/bot/spot-grid/close"}]}</script><link rel="search" type="application/opensearchdescription+xml" title="Hata API Documentation" href="/docs/zh-TW/opensearch.xml">
 <meta name="algolia-site-verification" content="A9AB12977E14F77D"><link rel="stylesheet" href="/docs/zh-TW/assets/css/styles.cfb7d27d.css">
-<script src="/docs/zh-TW/assets/js/runtime~main.71ab7a97.js" defer="defer"></script>
+<script src="/docs/zh-TW/assets/js/runtime~main.b4334805.js" defer="defer"></script>
 <script src="/docs/zh-TW/assets/js/main.46b6c5d5.js" defer="defer"></script>
 </head>
 <body>
@@ -22,7 +22,7 @@
 <p><strong>結算模式（<code>close_mode</code>）：</strong><br>
 <code>2</code>：基礎幣模式 — 將所有資產轉換為基礎幣<br>
 <code>3</code>：報價幣模式 — 將所有資產轉換為報價幣（例如 USDT）<br>
-<code>4</code>：基礎幣 + 報價幣模式 — 按原樣返回資產，不 做轉換</p>
+<code>4</code>：基礎幣 + 報價幣模式 — 按原樣返回資產，不做  轉換</p>
 </li>
 <li class="">
 <p><strong>頻率限制：</strong><br>
@@ -33,7 +33,7 @@
 <span class="api-endpoint api-endpoint--post"><span class="api-endpoint__method">POST</span><code class="api-endpoint__url">/v5/grid/close-grid</code><button class="api-endpoint__copy" title="Copy path to clipboard" aria-label="Copy path to clipboard"><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>Copy</span></button></span>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="請求參數">請求參數<a href="#請求參數" class="hash-link" aria-label="請求參數的直接連結" title="請求參數的直接連結" translate="no">​</a></h3>
 <table><thead><tr><th style="text-align:left">參數</th><th style="text-align:left">是否必需</th><th style="text-align:left">類型</th><th>說明</th></tr></thead><tbody><tr><td style="text-align:left">grid_id</td><td style="text-align:left"><strong>true</strong></td><td style="text-align:left">string</td><td>要關閉的網格機器人 ID，從<a class="" href="/docs/zh-TW/global/v5/bot/spot-grid/create">創建現貨網格機器人</a>響應中獲取</td></tr><tr><td style="text-align:left">close_mode</td><td style="text-align:left"><strong>true</strong></td><td style="text-align:left">string</td><td>資產結算模式：<code>2</code> 基礎幣，<code>3</code> 報價幣（例如 USDT），<code>4</code> 基礎幣+報價幣</td></tr></tbody></table>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="響應參數">響應  參數<a href="#響應參數" class="hash-link" aria-label="響應參數的直接連結" title="響應參數的直接連結" translate="no">​</a></h3>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="響應參數">響應參數<a href="#響應參數" class="hash-link" aria-label="響應參數的直接連結" title="響應參數的直接連結" translate="no">​</a></h3>
 <table><thead><tr><th style="text-align:left">參數</th><th style="text-align:left">類型</th><th>說明</th></tr></thead><tbody><tr><td style="text-align:left">status_code</td><td style="text-align:left">integer</td><td><code>200</code> = 成功，非零 = 錯誤</td></tr><tr><td style="text-align:left">debug_msg</td><td style="text-align:left">string</td><td>調試信息（僅測試網）</td></tr></tbody></table>
 <hr>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="請求示例">請求示例<a href="#請求示例" class="hash-link" aria-label="請求示例的直接連結" title="請求示例的直接連結" translate="no">​</a></h3>

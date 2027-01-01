@@ -5,7 +5,7 @@
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">概覽 | Hata API Documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://hata-exchange.github.io/docs/zh-TW/my/v5/intro"><meta data-rh="true" property="og:locale" content="zh_TW"><meta data-rh="true" property="og:locale:alternate" content="en"><meta data-rh="true" name="docusaurus_locale" content="zh-TW"><meta data-rh="true" name="docsearch:language" content="zh-TW"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="概覽 | Hata API Documentation"><meta data-rh="true" name="description" content="簡介"><meta data-rh="true" property="og:description" content="簡介"><link data-rh="true" rel="icon" href="/docs/zh-TW/img/hata_icon.png"><link data-rh="true" rel="canonical" href="https://hata-exchange.github.io/docs/zh-TW/my/v5/intro"><link data-rh="true" rel="alternate" href="https://hata-exchange.github.io/docs/my/v5/intro" hreflang="en"><link data-rh="true" rel="alternate" href="https://hata-exchange.github.io/docs/zh-TW/my/v5/intro" hreflang="zh-TW"><link data-rh="true" rel="alternate" href="https://hata-exchange.github.io/docs/my/v5/intro" hreflang="x-default"><link data-rh="true" rel="preconnect" href="https://T441D2N3XZ-dsn.algolia.net" crossorigin="anonymous"><link rel="search" type="application/opensearchdescription+xml" title="Hata API Documentation" href="/docs/zh-TW/opensearch.xml">
 <meta name="algolia-site-verification" content="A9AB12977E14F77D"><link rel="stylesheet" href="/docs/zh-TW/assets/css/styles.cfb7d27d.css">
-<script src="/docs/zh-TW/assets/js/runtime~main.71ab7a97.js" defer="defer"></script>
+<script src="/docs/zh-TW/assets/js/runtime~main.b4334805.js" defer="defer"></script>
 <script src="/docs/zh-TW/assets/js/main.46b6c5d5.js" defer="defer"></script>
 </head>
 <body>
@@ -19,7 +19,7 @@
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="主要提升能力">主要提升能力：<a href="#主要提升能力" class="hash-link" aria-label="主要提升能力：的直接連結" title="主要提升能力：的直接連結" translate="no">​</a></h2>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="業務線整合">業務線整合<a href="#業務線整合" class="hash-link" aria-label="業務線整合的直接連結" title="業務線整合的直接連結" translate="no">​</a></h3>
 <p>V5 版本將交易產品的 API 合併成一套 API，實現一套 API 交易現貨的業務能力，通過不同的下單參數進行交易區分，無論訂單管理，查詢錢包數據等，
-採用同一個 API 都是相同格式的請求和返回結果。不需要切換多套接口來構建不同業務 模型。</p>
+採用同一個 API 都是相同格式的請求和返回結果。不需要切換多套接口來構建不同業務  模型。</p>
 <p>並且在 V5 中對全局字典做了唯一的定義，避免不同業務線對統一業務場景採用不同命名，或者同一命名有不同含義的問題。減少客戶對接時的困擾。</p>
 <p><em>舉例說明</em>：下單時統一使用 <code>POST /v5/order/create</code> ，在 body 中輸入具體的請求業務類型（通過 <code>category=spot</code> 指定），即可完成下單操作。</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="提升資金利用率">提升資金利用率<a href="#提升資金利用率" class="hash-link" aria-label="提升資金利用率的直接連結" title="提升資金利用率的直接連結" translate="no">​</a></h3>
@@ -33,7 +33,7 @@
 <p>{host}/{version}/{product}/{module}<br>
 舉例: api-my.hata.io/v5/market/recent-trade</p>
 </blockquote>
-<table><thead><tr><th style="text-align:left"> 地址分段</th><th>說明</th></tr></thead><tbody><tr><td style="text-align:left">v5/market/</td><td>交易產品的K線，深度，行情，平台成交等數據，以及基礎金融規則，風控規則</td></tr><tr><td style="text-align:left">v5/order/</td><td>交易產品的訂單管理</td></tr><tr><td style="text-align:left">v5/account/</td><td>單一賬戶的錢包，費率等，僅用於單個賬戶的業務</td></tr><tr><td style="text-align:left">v5/asset/</td><td>資產管理，資金流水，主要是跨不同賬戶的業務場景</td></tr></tbody></table>
+<table><thead><tr><th style="text-align:left">地址分段</th><th>說明</th></tr></thead><tbody><tr><td style="text-align:left">v5/market/</td><td>交易產品的K線，深度，行情，平台成交等數據，以及基礎金融規則，風控規則</td></tr><tr><td style="text-align:left">v5/order/</td><td>交易產品的訂單管理</td></tr><tr><td style="text-align:left">v5/account/</td><td>單一賬戶的錢包，費率等，僅用於單個賬戶的業務</td></tr><tr><td style="text-align:left">v5/asset/</td><td>資產管理，資金流水，主要是跨不同賬戶的業務場景</td></tr></tbody></table>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="數據精度統一規範">數據精度統一規範<a href="#數據精度統一規範" class="hash-link" aria-label="數據精度統一規範的直接連結" title="數據精度統一規範的直接連結" translate="no">​</a></h3>
 <p>V5 版本，返回的所有數值都是實際數值，您不需要做轉換調整。</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="open-api-文檔可讀性提升">Open API 文檔可讀性提升<a href="#open-api-文檔可讀性提升" class="hash-link" aria-label="Open API 文檔可讀性提升的直接連結" title="Open API 文檔可讀性提升的直接連結" translate="no">​</a></h3>
