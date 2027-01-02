@@ -63,8 +63,8 @@ Gunakan medan ini apabila `legalType=company`.
 |:----- |:-----|:---------|:---------|
 |companyName |string(256) |**true** |Nama berdaftar syarikat |
 |firstName |string(128) |Bersyarat |Wajib untuk deposit. Tetapkan kepada nilai yang sama seperti `companyName`. Untuk pengeluaran, `companyName` digunakan jika medan ini diabaikan |
-|poiType |string(32) |**true** |[Jenis pengecam syarikat](#identity-document-types) |
-|poiNumber |string(64) |**true** |Nombor pengecam syarikat, sepadan dengan `poiType` |
+|poiType |string(32) |**true** |Gunakan `COMPANY_DOC`. Lihat [Jenis dokumen pengenalan](#identity-document-types) |
+|poiNumber |string(64) |**true** |Nombor dokumen syarikat, seperti nombor pendaftaran perniagaan |
 |addressStreet |string(256) |**true** |Alamat jalan berdaftar atau perniagaan |
 |addressPostalCode |string(20) |**true** |Poskod |
 
@@ -74,15 +74,12 @@ Nilai untuk `poiType`.
 
 | Terpakai kepada | Nilai | Keterangan |
 |:-----------|:------|:---------|
-|Individual |`ID_CARD` |Kad pengenalan |
-|Individual |`PASSPORT` |Pasport |
-|Individual |`DRIVERS` |Lesen memandu |
-|Individual |`RESIDENCE_PERMIT` |Permit kediaman |
-|Individual |`OTHER` |Dokumen lain |
-|Company |`RAID` |Pengecam Pihak Berkuasa Pendaftaran. Nombor pendaftaran yang dikeluarkan oleh pihak berkuasa pendaftaran, seperti nombor pendaftaran perniagaan |
-|Company |`LEIX` |Pengecam Entiti Undang-undang. Pengecam global yang dikeluarkan di bawah GLEIF |
-|Company |`TXID` |Nombor Pengenalan Cukai |
-|Company |`OTHER` |Pengecam lain |
+|Individu |`ID_CARD` |Kad pengenalan |
+|Individu |`PASSPORT` |Pasport |
+|Individu |`DRIVERS` |Lesen memandu |
+|Individu |`RESIDENCE_PERMIT` |Permit kediaman |
+|Individu |`OTHER` |Dokumen lain |
+|Syarikat |`COMPANY_DOC` |Dokumen syarikat, seperti sijil pendaftaran perniagaan |
 
 ### Medan pilihan {#optional-fields}
 
@@ -153,7 +150,7 @@ Contoh ini menunjukkan objek soal selidik sebelum disirikan menjadi string `ques
   "vaspCode": "others",
   "legalType": "company",
   "companyName": "Example Trading Sdn. Bhd.",
-  "poiType": "RAID",
+  "poiType": "COMPANY_DOC",
   "poiNumber": "202001234567",
   "addressStreet": "10 Example Street",
   "addressPostalCode": "50000",
@@ -170,7 +167,7 @@ Contoh ini menunjukkan objek soal selidik sebelum disirikan menjadi string `ques
   "legalType": "company",
   "companyName": "Example Trading Sdn. Bhd.",
   "firstName": "Example Trading Sdn. Bhd.",
-  "poiType": "RAID",
+  "poiType": "COMPANY_DOC",
   "poiNumber": "202001234567",
   "addressStreet": "10 Example Street",
   "addressPostalCode": "50000",
