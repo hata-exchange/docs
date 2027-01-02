@@ -63,8 +63,8 @@ Use these fields when `legalType=company`.
 |:----- |:-----|:---------|:---------|
 |companyName |string(256) |**true** |Registered company name |
 |firstName |string(128) |Conditional |Required for deposits. Set to the same value as `companyName`. For withdrawals, `companyName` is used if this field is omitted |
-|poiType |string(32) |**true** |[Company identifier type](#identity-document-types) |
-|poiNumber |string(64) |**true** |Company identifier number, matching `poiType` |
+|poiType |string(32) |**true** |Use `COMPANY_DOC`. See [Identity document types](#identity-document-types) |
+|poiNumber |string(64) |**true** |Company document number, such as the business registration number |
 |addressStreet |string(256) |**true** |Registered or business street address |
 |addressPostalCode |string(20) |**true** |Postal code |
 
@@ -79,10 +79,7 @@ Values for `poiType`.
 |Individual |`DRIVERS` |Driving license |
 |Individual |`RESIDENCE_PERMIT` |Residence permit |
 |Individual |`OTHER` |Other document |
-|Company |`RAID` |Registration Authority Identifier. Registration number issued by a registration authority, such as a business registration number |
-|Company |`LEIX` |Legal Entity Identifier. Global identifier issued under GLEIF |
-|Company |`TXID` |Tax Identification Number |
-|Company |`OTHER` |Other identifier |
+|Company |`COMPANY_DOC` |Company document, such as a business registration certificate |
 
 ### Optional fields
 
@@ -153,7 +150,7 @@ These examples show the questionnaire object before it is serialized into the `q
   "vaspCode": "others",
   "legalType": "company",
   "companyName": "Example Trading Sdn. Bhd.",
-  "poiType": "RAID",
+  "poiType": "COMPANY_DOC",
   "poiNumber": "202001234567",
   "addressStreet": "10 Example Street",
   "addressPostalCode": "50000",
@@ -170,7 +167,7 @@ These examples show the questionnaire object before it is serialized into the `q
   "legalType": "company",
   "companyName": "Example Trading Sdn. Bhd.",
   "firstName": "Example Trading Sdn. Bhd.",
-  "poiType": "RAID",
+  "poiType": "COMPANY_DOC",
   "poiNumber": "202001234567",
   "addressStreet": "10 Example Street",
   "addressPostalCode": "50000",

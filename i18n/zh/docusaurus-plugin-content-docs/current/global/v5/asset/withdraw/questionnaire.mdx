@@ -63,8 +63,8 @@ sidebar_position: 19
 |:----- |:-----|:---------|:-----|
 |companyName |string(256) |**必填** |注册公司名称 |
 |firstName |string(128) |条件必填 |入金时必填。填写与 `companyName` 相同的值。提现时若未提供，则使用 `companyName` |
-|poiType |string(32) |**必填** |[公司识别码类型](#证件类型) |
-|poiNumber |string(64) |**必填** |与 `poiType` 对应的公司识别号码 |
+|poiType |string(32) |**必填** |填 `COMPANY_DOC`，见[证件类型](#证件类型) |
+|poiNumber |string(64) |**必填** |公司证件号码，如工商注册号 |
 |addressStreet |string(256) |**必填** |注册／营业街道地址 |
 |addressPostalCode |string(20) |**必填** |邮政编码 |
 
@@ -79,10 +79,7 @@ sidebar_position: 19
 |个人 |`DRIVERS` |驾驶证 |
 |个人 |`RESIDENCE_PERMIT` |居留证 |
 |个人 |`OTHER` |其他证件 |
-|公司 |`RAID` |Registration Authority Identifier，登记机关颁发的注册号码（如工商注册号） |
-|公司 |`LEIX` |Legal Entity Identifier，GLEIF 全球法人识别编码 |
-|公司 |`TXID` |Tax Identification Number，税号 |
-|公司 |`OTHER` |其他 |
+|公司 |`COMPANY_DOC` |公司证件，如工商注册证书 |
 
 ### 选填字段
 
@@ -153,7 +150,7 @@ sidebar_position: 19
   "vaspCode": "others",
   "legalType": "company",
   "companyName": "Example Trading Sdn. Bhd.",
-  "poiType": "RAID",
+  "poiType": "COMPANY_DOC",
   "poiNumber": "202001234567",
   "addressStreet": "10 Example Street",
   "addressPostalCode": "50000",
@@ -170,7 +167,7 @@ sidebar_position: 19
   "legalType": "company",
   "companyName": "Example Trading Sdn. Bhd.",
   "firstName": "Example Trading Sdn. Bhd.",
-  "poiType": "RAID",
+  "poiType": "COMPANY_DOC",
   "poiNumber": "202001234567",
   "addressStreet": "10 Example Street",
   "addressPostalCode": "50000",
